@@ -234,7 +234,8 @@ export async function verifyInitData(initData, botToken, maxAgeSeconds = 6 * 360
     const hex = [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
     if (!igualesTiempoConstante(hex, hash)) return null;
     const authDate = parseInt(params.get('auth_date') || '0', 10);
-    if (!authDate || (Date.now() / 1000) - authDate > maxAgeSeconds) return null;
+    const delta = (Date.now() / 1000) - authDate;
+    if (!authDate || delta > maxAgeSeconds || delta < -60) return null;
     return JSON.parse(params.get('user') || 'null');
   } catch (e) {
     return null;
