@@ -29,6 +29,7 @@
 import { VERSION, NOVEDADES, NIVEL_MAX, MONSTRUOS, DIARIA, TORRE, HORA_FELIZ, diaJuego, temporadaDe, TEMP_DIAS, diaFiesta } from '../../mmo/js/data.js';
 import { riesgoEstafa, riesgoContacto, telefonoDisfrazado } from './social.js';
 import { SITIO, HOSTS_OFICIALES } from '../api/dominio.js';
+import { internoAutorizado } from '../api/lib.js';
 
 // ── Constantes ──
 // Dominio en functions/api/dominio.js: duendequest.com y el viejo workers.dev son oficiales.
@@ -797,7 +798,7 @@ export function instalarGrupo(proto) {
   // /interno/grupo (misma clave que el resto de rutas internas).
   envolver('interno', orig => async function (request, accion) {
     if (accion !== 'grupo') return orig.call(this, request, accion);
-    if (!this.env.TELEGRAM_BOT_TOKEN || request.headers.get('x-interno') !== this.env.TELEGRAM_BOT_TOKEN) return new Response('no', { status: 403 });
+    if (!internoAutorizado(request, this.env)) return new Response('no', { status: 403 });
     let b = {};
     try { b = await request.json(); } catch (e) {}
     let r;

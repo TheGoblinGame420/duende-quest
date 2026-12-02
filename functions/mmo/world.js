@@ -24,7 +24,7 @@ import {
   CONJUNTOS, CONJUNTO_PROB,
   semanaUTC, horaFelizActiva, HORA_FELIZ, PASE, MAESTRIA_XP, premioMaestria, afijosSemana, DES_SEM_MIN, premioDesSem, BESTIARIO_HITOS, premioBestiario, talento, TALENTOS, TALENTO_MAX, puntosTalento, costoReinicioTalentos, costoReparacion, SUELO, TICK_MS, NIVEL_MAX, FIS, limpiarNombre, CLASES, HABS, MONTURAS, velMontura, descansoGanado, DESCANSO_MAX, limpiarLook, ALAS,
 } from '../../mmo/js/data.js';
-import { getEnv, verifyInitData, verifySupabaseUser, supabaseQuery, tg, getSolPriceUsd, getDuendePriceSeguro, SOL_DEV_WALLET } from '../api/lib.js';
+import { getEnv, verifyInitData, internoAutorizado, verifySupabaseUser, supabaseQuery, tg, getSolPriceUsd, getDuendePriceSeguro, SOL_DEV_WALLET } from '../api/lib.js';
 import { MMO_URL } from '../api/telegram-bot.js';
 import { Cueva3D } from './cueva3d.js';
 import { Encargos } from './encargos.js';
@@ -1988,7 +1988,7 @@ export class MmoWorld {
   // Ordenes del bot (/retiros, /pagado, /rechazar, /fondo) y del cron.
   async interno(request, accion) {
     const json = o => new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } });
-    if (!this.env.TELEGRAM_BOT_TOKEN || request.headers.get('x-interno') !== this.env.TELEGRAM_BOT_TOKEN) return new Response('no', { status: 403 });
+    if (!internoAutorizado(request, this.env)) return new Response('no', { status: 403 });
     let b = {};
     try { b = await request.json(); } catch (e) {}
     const f = this.fondoHoy();

@@ -213,6 +213,16 @@ export function igualesTiempoConstante(a, b) {
   return d === 0;
 }
 
+// Rutas /interno/* del Durable Object: la cabecera x-interno tiene que traer
+// INTERNAL_SECRET o, si no existe, el token del bot. Quien LLAMA debe mandar
+// esa misma clave (claveInterna).
+export function claveInterna(env) { return env.INTERNAL_SECRET || env.TELEGRAM_BOT_TOKEN || ''; }
+export function internoAutorizado(request, env) {
+  const interno = request.headers.get('x-interno') || '';
+  const esperado = claveInterna(env);
+  return !!esperado && igualesTiempoConstante(interno, esperado);
+}
+
 // ── Telegram WebApp initData verification (HMAC-SHA256) ──
 // Returns the verified Telegram user object, or null if invalid/stale.
 export async function verifyInitData(initData, botToken, maxAgeSeconds = 6 * 3600) {

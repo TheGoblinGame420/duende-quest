@@ -11,6 +11,7 @@ import { evValido } from './functions/mmo/retencion.js';
 import { tocaMudanza, respuestaMudanza } from './functions/api/mudanza.js';
 import { authApi } from './functions/api/auth.js';
 import { SITIO, HSTS } from './functions/api/dominio.js';
+import { claveInterna } from './functions/api/lib.js';
 export { MmoWorld } from './functions/mmo/world.js';
 
 export default {
@@ -54,7 +55,7 @@ export default {
       if (request.headers.get('x-deploy') !== sec) return new Response('no', { status: 403 });
       let b = {};
       try { b = await request.json(); } catch (e) {}
-      const r = await env.MMO.get(env.MMO.idFromName('mundo-1')).fetch('https://mmo/interno/mantenimiento', { method: 'POST', headers: { 'x-interno': env.TELEGRAM_BOT_TOKEN || '' }, body: JSON.stringify({ solo: b && b.solo ? 1 : 0 }) });
+      const r = await env.MMO.get(env.MMO.idFromName('mundo-1')).fetch('https://mmo/interno/mantenimiento', { method: 'POST', headers: { 'x-interno': claveInterna(env) }, body: JSON.stringify({ solo: b && b.solo ? 1 : 0 }) });
       return new Response(await r.text(), { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     }
     // Pixel de Meta (/js/medir.js): solo dice el ID publico del pixel, o '' si
