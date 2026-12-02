@@ -19,11 +19,11 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=406';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=407';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=406';
+import { SKINS3D } from './skins3d.js?v=407';
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=406';
+import { crearBestias } from './bestias.js?v=407';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -1197,6 +1197,7 @@ const ROPA_SKIN = {
   // Exclusivas de pago (US$5-50): cada una con su propio aspecto, de menos a mas piezas.
   esmeralda:  { ropa: '#0f5e43', pantalon: '#0b3d2c', botas: '#082a1f', acento: '#34d399', neon: '#34d399', capucha: '#0b4a34', hombreras: true },
   sombra:     { ropa: '#1e1636', pantalon: '#140f26', botas: '#0d0a18', acento: '#a78bfa', capa: '#2a1d4f', ojosBrillo: '#c4b5fd', humo: '#7c3aed', hombreras: true },
+  rubi:       { ropa: '#7a0f1a', pantalon: '#4a0a12', botas: '#2c060b', acento: '#ffc04a', neon: '#ff5a4a', puas: '#ff5a4a', hojaNeon: '#ff5a4a', hombreras: true },
   solar:      { ropa: '#7a4a06', pantalon: '#4a2c04', botas: '#2e1b02', acento: '#fbbf24', corona: true, capa: '#b45309', orbe: '#facc15', hojaNeon: '#fde68a', hombreras: true },
   cosmico:    { ropa: '#0b1d3a', pantalon: '#081428', botas: '#050d1c', acento: '#38bdf8', neon: '#a78bfa', puas: '#38bdf8', orbe: '#38bdf8', ojosBrillo: '#e0f2fe', hojaNeon: '#7dd3fc', capa: '#1e3a8a', hombreras: true },
 };
@@ -1538,7 +1539,11 @@ export function crearDuende(o = {}) {
     r.dosArmas = true;
   } else if (arma === 'odachi') espada(r.manoD, { largo: 1.25, hoja: '#ffffff', guarda: '#2b2b2b', filo: '#cfe8ff', r, ...G2 });
   else if (arma === 'chispa') espada(r.manoD, { largo: 0.8, hoja: ARMAS.chispa.color, e: 0.9, guarda: '#1e3a5f', filo: ARMAS.chispa.color, r, ...G2 });
-  else if (R0.hojaNeon) espada(r.manoD, { largo: 0.95, hoja: R0.hojaNeon, e: 0.9, guarda: '#ff3cf0', filo: R0.hojaNeon, r, ...G2 });
+  else if (R0.hojaNeon) {
+    const de = def && def.espada, ge = espada(r.manoD, { largo: 0.95, hoja: R0.hojaNeon, e: 0.9, guarda: '#ff3cf0', filo: R0.hojaNeon, r, ...(de || {}), ...G2 });
+    // Adornos de la espada propia del traje (guarda, llamas, cristales); si fallan, queda la hoja sola.
+    if (de && de.adorno) try { de.adorno(ge, K, ctx); } catch (e) { anotarErrorTraje(idSkin, 'espada', e); }
+  }
   else espada(r.manoD, Object.assign({ largo: 0.75, guarda: ARMAS.katana.color, ...G2 }, gr >= 2 ? { filo: cg, r } : {}));   // forja 2-3: funda que late (se ve en el celular)
   if (brilla) auraSuelo(r, sk.color, 0.55);
   else if (gr >= 3) auraSuelo(r, cg, ligero ? 0.4 : 0.45);   // equipo legendario o forja alta: aura en el suelo (tambien en calidad baja, mas chica)

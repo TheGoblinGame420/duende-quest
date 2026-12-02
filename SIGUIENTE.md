@@ -5,7 +5,15 @@ medido o probado, no son ideas sueltas.
 
 ---
 
-## Seguridad F1–F8 (2-dic-2026): en local, SIN publicar
+## v407 (2-dic-2026): armaduras propias
+
+- **Pendiente del dueño**: precio de Duende Rubí (hoy sin `usd`: oculta en tiendas, se entrega con el Modo Dios).
+- **Retocar un dibujo 2D**: `python tools/skins2d/hornear.py <id>` y subir versión. **Retocar un traje 3D**: su archivo en `mundo/js/skins`, `unir_skins`, `foto_taller` y la miniatura `assets/skins/3d/<id>.webp`.
+- **Sombrío en 2D**: la lámina no trae piezas sueltas; la espada es la de Rubí recoloreada y la capa está dibujada por código.
+
+## Seguridad F1–F8 (2-dic-2026): PUBLICADA (85e9230)
+
+- **Estado**: `sql/09` aplicado (comprobado). `sql/10` no parece aplicado: las 8 tablas responden 200 `[]` a anon (el RLS las deja vacías, no se ve nada).
 
 - **Orden para publicar**: 1) el dueño ejecuta `sql/09-accrue-dq-replay.sql` en Supabase; 2) `verificar`, push y `humo_produccion`; 3) el dueño ejecuta `sql/10-revoke-select-anon.sql` (con SUPABASE_SERVICE_KEY puesta en el Worker); 4) cuando una partida de Telegram dé DQ, `DROP FUNCTION` de accrue_dq de 4 parámetros (comentado en el 09).
 - **Si se hace push sin el 09**: las partidas del arcade en Telegram acreditan 0 DQ, sin error visible.

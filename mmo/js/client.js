@@ -18,19 +18,19 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA,
-} from './data.js?v=406';
-import { iniciarRegalo } from './regalo.js?v=406';
-import * as vivo from '/js/vivo.js?v=406';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino } from './vecinos2d.js?v=406';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=406';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=406';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=406';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=406';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=406';
-import { franjaInstalar } from '/js/instalar.js?v=406';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=407';
+import { iniciarRegalo } from './regalo.js?v=407';
+import * as vivo from '/js/vivo.js?v=407';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino } from './vecinos2d.js?v=407';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=407';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=407';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=407';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=407';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=407';
+import { franjaInstalar } from '/js/instalar.js?v=407';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { GASTOS_DUENDE, MASCOTA_NV_MAX } from './data.js?v=406';   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=406';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible } from './data.js?v=407';   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=407';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -325,7 +325,7 @@ function pintarCarga() {
 const HOJAS_PUEBLO = new Set(((MAPAS.pueblo && MAPAS.pueblo.monstruos) || []).filter(k => MONSTRUOS[k]).map(k => MONSTRUOS[k].hoja));
 const FONDO_PUEBLO = MAPAS.pueblo ? MAPAS.pueblo.fondo : null;
 Object.keys(HOJAS).forEach(k => cargar('sh_' + k, A + 'enemigos/sheets/' + k + '.png', HOJAS_PUEBLO.has(k)));
-['skin_hero', 'skin_tactico', 'skin_necromancer', 'skin_king', 'skin_berserker', 'skin_legendariafull', 'skin_bruja', 'skin_momia', 'skin_frankenstein', 'skin_vampiro', 'skin_esqueleto', 'skin_lobo', 'skin_pirata'].forEach(k => cargar(k, A + 'skins/' + k + '.png', false));
+['skin_hero', 'skin_tactico', 'skin_necromancer', 'skin_king', 'skin_berserker', 'skin_legendariafull', 'skin_bruja', 'skin_momia', 'skin_frankenstein', 'skin_vampiro', 'skin_esqueleto', 'skin_lobo', 'skin_pirata', ...Object.values(SKINS).filter(s => s.hoja).flatMap(s => [s.img, s.hoja])].forEach(k => cargar(k, A + 'skins/' + k + '.png', false));
 cargar('anim', A + 'skins/duende_anim.png');
 [...new Set(Object.values(MAPAS).map(m => m.fondo))].forEach(f => { cargar('lejos_' + f, A + 'fondos/' + f + '_lejos.png', f === FONDO_PUEBLO); cargar('cerca_' + f, A + 'fondos/' + f + '_cerca.png', f === FONDO_PUEBLO); });
 ['item_potion', 'item_shield', 'item_skill', 'skill_fire'].forEach(k => cargar(k, A + 'items/' + k + '.png'));
@@ -4411,41 +4411,13 @@ async function pagarConPhantom(m) {
 }
 
 // ── SKINS PREMIUM ──
-// La hoja animada del duende (reposo, caminar, ataque, herido) teñida una
-// sola vez por skin: girar el tono pixel a pixel es caro, asi que se guarda
-// el lienzo. ctx.filter no sirve (Safari no lo soporta en canvas).
-const _hojasT = {}, _halos = {}, _retratos = {};
-function teñir(img, hue, sat) {
-  const c = document.createElement('canvas');
-  c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
-  const x = c.getContext('2d');
-  x.drawImage(img, 0, 0);
-  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
-  const giro = (hue || 0) / 360;
-  for (let i = 0; i < p.length; i += 4) {
-    if (!p[i + 3]) continue;
-    const r = p[i] / 255, gg = p[i + 1] / 255, b = p[i + 2] / 255;
-    const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2;
-    let h = 0, s = 0;
-    if (mx !== mn) {
-      const dd = mx - mn;
-      s = l > .5 ? dd / (2 - mx - mn) : dd / (mx + mn);
-      h = mx === r ? (gg - b) / dd + (gg < b ? 6 : 0) : mx === gg ? (b - r) / dd + 2 : (r - gg) / dd + 4;
-      h /= 6;
-    }
-    h = (h + giro) % 1; s = Math.min(1, s * (sat || 1));
-    const q2 = l < .5 ? l * (1 + s) : l + s - l * s, p2 = 2 * l - q2;
-    const k = t => { t = (t + 1) % 1; return t < 1 / 6 ? p2 + (q2 - p2) * 6 * t : t < .5 ? q2 : t < 2 / 3 ? p2 + (q2 - p2) * (2 / 3 - t) * 6 : p2; };
-    p[i] = k(h + 1 / 3) * 255; p[i + 1] = k(h) * 255; p[i + 2] = k(h - 1 / 3) * 255;
-  }
-  x.putImageData(d, 0, 0);
-  return c;
-}
-function hojaTenida(skin) {
-  if (_hojasT[skin]) return _hojasT[skin];
-  if (!IMG.anim || !IMG.anim.naturalWidth) return null;
-  const sk = SKINS[skin];
-  return (_hojasT[skin] = teñir(IMG.anim, sk.hue, sk.sat));
+// Cada una tiene su hoja animada (los mismos cuadros que duende_anim.png).
+// Hasta que baja se ve el duende de siempre.
+const _halos = {};
+function hojaPropia(skin) {
+  const k = SKINS[skin].hoja;
+  if (!IMG[k]) pedir(k);
+  return IMG[k] && IMG[k].naturalWidth ? IMG[k] : IMG.anim;
 }
 function haloSkin(skin) {
   if (_halos[skin]) return _halos[skin];
@@ -4457,16 +4429,8 @@ function haloSkin(skin) {
   x.fillStyle = rg; x.fillRect(0, 0, 120, 120);
   return (_halos[skin] = c);
 }
-// Retrato para la tienda y el marco del jugador (data URL cacheada).
-function retratoSkin(skin) {
-  const sk = SKINS[skin];
-  if (!sk || !sk.anim) return A + 'skins/' + (sk ? sk.img : 'skin_hero') + '.png';
-  if (_retratos[skin]) return _retratos[skin];
-  pedir(sk.img);
-  const img = IMG[sk.img];
-  if (!img || !img.naturalWidth) return A + 'skins/' + sk.img + '.png';
-  return (_retratos[skin] = teñir(img, sk.hue, sk.sat).toDataURL());
-}
+// Retrato para la tienda y el marco del jugador.
+const retratoSkin = skin => A + 'skins/' + (SKINS[skin] ? SKINS[skin].img : 'skin_hero') + '.png';
 
 // ── MODO DIOS (solo el dueño: el servidor decide quien lo es) ──
 let diosDatos = null, diosTab = 'poderes', diosCopias = null;
@@ -5307,7 +5271,7 @@ function dibujarDuende(q, esYo) {
   // Skin de pago aun sin bajar: se pide y mientras tanto se ve el duende base.
   const kPago = skd && skd.anim || skin === 'comun' ? null : SKINS[skin] ? SKINS[skin].img : 'skin_hero';
   if (kPago && !IMG[kPago]) pedir(kPago);
-  const hojaSkin = skd && skd.anim ? hojaTenida(skin) : (skin === 'comun' || !(IMG[kPago] && IMG[kPago].naturalWidth)) ? IMG.anim : null;
+  const hojaSkin = skd && skd.anim ? hojaPropia(skin) : (skin === 'comun' || !(IMG[kPago] && IMG[kPago].naturalWidth)) ? IMG.anim : null;
   if (hojaSkin && ANIM && IMG.anim.naturalWidth) {
     // Duende base: la hoja animada de verdad (reposo / caminar / atacar / herido).
     let lista = ANIM_IDX.reposo, vel = 14;
@@ -5349,7 +5313,7 @@ function dibujarDuende(q, esYo) {
   g.restore();
   // Todas las clases comparten el sprite del duende: un accesorio dibujado
   // las distingue de un vistazo (sombrero, aureola, capucha).
-  if (!muerto && !(fl & FJ.sigilo && !esYo)) accesorioClase(clase, x, pies - (hojaSkin ? FIS.jugH : 66), f);
+  if (!muerto && !(fl & FJ.sigilo && !esYo) && !(skd && skd.hoja)) accesorioClase(clase, x, pies - (hojaSkin ? FIS.jugH : 66), f);
   // Modo Dios invencible: anillo dorado.
   if (!muerto && (esYo ? yo.dios && yo.diosModo && yo.diosModo.inv : q.gi)) { g.save(); g.strokeStyle = '#ffd84a'; g.globalAlpha = .55 + Math.sin(frame * .15) * .25; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, pies - 32, 32, 44, 0, 0, Math.PI * 2); g.stroke(); g.restore(); }
   if (escudo) { g.save(); g.strokeStyle = '#00eeff'; g.globalAlpha = .6 + Math.sin(frame * .2) * .2; g.lineWidth = 2; g.beginPath(); g.ellipse(x, pies - 30, 30, 40, 0, 0, Math.PI * 2); g.stroke(); g.restore(); }
@@ -6302,6 +6266,7 @@ function pintarTienda() {
     const puesto = tabTienda === 'arma' ? yo.arma : yo.skin;
     for (const id in tabla) {
       const d = tabla[id];
+      if (tabTienda === 'skin' && !skinVisible(id, tiene)) continue;
       const ico = tabTienda === 'arma' ? `<img src="${A}armas/${d.icono}_item.png" style="${d.color && id !== 'katana' ? 'filter:drop-shadow(0 0 4px ' + d.color + ')' : ''}">` : `<img src="${retratoSkin(id)}" style="${d.premium ? 'filter:drop-shadow(0 0 5px ' + d.color + ')' : ''}">`;
       let acc;
       if (tiene.includes(id)) acc = puesto === id ? '<span class="precio" style="color:var(--ok)">✓ Equipado</span>' : `<button class="btn sec" data-equipar="${tabTienda}" data-id="${id}">Equipar</button>`;
@@ -6972,5 +6937,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas };
-if (TRAILER) import('./trailer.js?v=406').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=407').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

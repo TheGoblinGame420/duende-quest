@@ -1,142 +1,123 @@
 // Traje 3D de la skin «esmeralda» (Duende Esmeralda). Guía y contrato: LEEME.md (en esta carpeta).
 // Sin imports: todo llega por parámetro. K = caja de herramientas, ctx = datos de este duende.
-// Imagen del dueño: assets/skins/skin_hero.png teñida (hue 40)
-// Qué se ve en la imagen: Sin imagen propia: es el héroe teñido de verde esmeralda. Libertad para diseñar: explorador de jade con capucha y gemas esmeralda.
-//
-// DISEÑO (11-nov-2026): explorador de jade.
-//  - Casco de jade oscuro con cenefa de oro, gema en la frente, cubrenuca con gema y cresta de tres cristales.
-//  - Embozo (capucha bajada) al cuello y capa corta de dos puntas con ribete de oro y un rombo esmeralda grande a la espalda.
-//  - Peto de jade claro con marco de oro y gema, cinturón de oro, faldar de placas.
-//  - Hombreras con cristales, brazales y rodilleras con gema, vuelta de oro en las botas.
-//  - Hoja de luz esmeralda (como la espada de cristal del héroe) y tres esquirlas que orbitan (solo en calidad normal).
+// Imagen del dueño (2-dic-2026): assets/skins/skin_esmeralda.png
+// Qué se ve en la imagen: corona-casco verde y oro con astas de ciervo y gema, hombreras con ojo y púas,
+// peto de escamas con filetes de oro, garras, escudo redondo verde con aro de oro y espada ancha de luz verde.
 // El verde del traje es azulado y oscuro a propósito: así no se confunde con la piel lima de la mascota.
 
 /* Colores del cuerpo que arma humano(). */
-const base = { ropa: '#0e6b4e', mangas: '#0a4735', pantalon: '#0a3b2c', botas: '#07271d', acento: '#ffcf4a', cinto: '#ffcf4a', hojaNeon: '#2bff8a' };
-const OSC = '#0a4735', JADE = '#128a63', CLARO = '#2fc48d', GEMA = '#14c47c', ORO = '#ffcf4a', ORO2 = '#a8791c';
-const BRILLO = { e: 0.55 };
+const base = { ropa: '#0c5a3c', mangas: '#0a4735', pantalon: '#0a3b2c', botas: '#0c4a33', acento: '#ffcf4a', cinto: '#d99a1e', hojaNeon: '#3dff8c' };
+const OSC = '#083a2a', JADE = '#0f7d55', CLARO = '#25b87e', GEMA = '#2bff9a', ORO = '#ffd04a', GARRA = '#b9f5d0';
 
 export default {
   id: 'esmeralda',
   base,
-  /* CABEZA: casco abierto (cara, orejas y espadas libres). Unidades de cabeza: la escala final es H. */
+  escudoClase: false,
+  espada: {
+    largo: 0.92, ancho: 0.13, guarda: '#f5bb35', mango: '#083a2a',
+    adorno(g, K, ctx) {
+      K.MF(g, [
+        ['caja', ORO, [0, 0.1, 0.1], [0.05, 0.11, 0.045], [0.5, 0, 0]], ['caja', ORO, [0, -0.1, 0.1], [0.05, 0.11, 0.045], [-0.5, 0, 0]],   /* guarda en V */
+        ['caja', GEMA, [0, 0, 0.075], [0.06, 0.05, 0.05], [K.PI / 4, 0, 0]],
+        ['cono4', ORO, [0, 0, -0.15], [0.04, 0.07, 0.04], [-K.PI / 2, 0, 0]],
+      ]);
+      const F = [['cono4', null, [0, 0, 1.0], [0.05, 0.14, 0.065], [K.PI / 2, 0, 0]]];   /* punta */
+      if (!ctx.ligero) for (const z of [0.28, 0.5, 0.72]) F.push(['cono4', null, [0, 0.05, z], [0.025, 0.12, 0.04], [0.8, 0, 0]], ['cono4', null, [0, -0.05, z + 0.1], [0.025, 0.12, 0.04], [2.3, 0, 0]]);
+      K.MF(g, F, '#8dffbd', { e: 0.8 });
+    },
+  },
+  /* CABEZA: corona-casco con astas (cara, orejas y espadas de píxeles libres). Unidades de cabeza: la escala final es H. */
   cabeza(r, K, ctx) {
-    const g = K.fuera(K.G(r.cabeza));
+    const g = K.fuera(K.G(r.cabeza)), lig = ctx.ligero, sac = ctx.clase === 'sacerdote';
     const P = [
-      ['caja', OSC, [0, 0.565, 0], [0.59, 0.09, 0.55]],
-      ['caja', ORO, [0, 0.505, 0.005], [0.61, 0.045, 0.565]],
-      ['caja', JADE, [0, 0.625, 0], [0.4, 0.05, 0.38]],
-      /* cubrenuca: de espaldas la cabeza se ve de jade, no lima */
-      ['caja', OSC, [0, 0.27, -0.262], [0.5, 0.43, 0.04]],
-      ['caja', ORO, [0, 0.06, -0.266], [0.52, 0.04, 0.045]],
-      ['caja', OSC, [0.282, 0.3, -0.17], [0.03, 0.37, 0.17]],
-      ['caja', OSC, [-0.282, 0.3, -0.17], [0.03, 0.37, 0.17]],
+      ['caja', JADE, [0, 0.565, 0], [0.6, 0.1, 0.56]],
+      ['caja', OSC, [0, 0.635, -0.02], [0.42, 0.06, 0.4]],
+      ['caja', ORO, [0, 0.505, 0.005], [0.63, 0.045, 0.58]],            /* aro de la corona */
+      ['caja', JADE, [0, 0.29, -0.27], [0.54, 0.4, 0.05]],              /* cubrenuca */
+      ['caja', OSC, [0, 0.29, -0.298], [0.34, 0.26, 0.02]],
+      ['caja', ORO, [0, 0.085, -0.272], [0.56, 0.04, 0.06]],
+      ['caja', ORO, [0, 0.29, -0.302], [0.2, 0.2, 0.02], [0, 0, K.PI / 4]],
     ];
-    if (!ctx.ligero) {
-      P.push(['caja', ORO, [0, 0.5, 0.285], [0.17, 0.17, 0.02], [0, 0, K.PI / 4]]);
-      P.push(['caja', ORO, [0, 0.27, -0.285], [0.24, 0.24, 0.02], [0, 0, K.PI / 4]]);
+    for (const s of [1, -1]) {
+      P.push(['caja', JADE, [s * 0.295, 0.33, 0.15], [0.035, 0.36, 0.17]],          /* carrillera, delante de la oreja */
+        ['caja', ORO, [s * 0.297, 0.16, 0.15], [0.045, 0.04, 0.19]],
+        ['cono4', ORO, [s * 0.1, 0.52, 0.28], [0.05, 0.14, 0.04], [0, K.PI / 4, -s * 0.15]],   /* puntas de oro de la frente */
+        ['cono4', ORO, [s * 0.2, 0.52, 0.27], [0.05, 0.19, 0.04], [0, K.PI / 4, -s * 0.35]]);
+      /* astas: salen hacia fuera y se curvan hacia dentro */
+      if (!sac) P.push(
+        ['caja', CLARO, [s * 0.36, 0.64, 0.02], [0.16, 0.09, 0.1], [0, 0, s * 0.5]],
+        ['caja', CLARO, [s * 0.45, 0.76, 0.02], [0.085, 0.18, 0.09], [0, 0, -s * 0.15]],
+        ['caja', CLARO, [s * 0.445, 0.93, 0.02], [0.07, 0.18, 0.075], [0, 0, s * 0.25]],
+        ['cono4', GARRA, [s * 0.42, 1.0, 0.02], [0.045, 0.17, 0.045], [0, 0, s * 0.75]],
+        ['cono4', GARRA, [s * 0.48, 0.74, 0.02], [0.04, 0.17, 0.04], [0, 0, -s * 0.95]],
+        ['cono4', GARRA, [s * 0.4, 0.8, 0.02], [0.035, 0.13, 0.035], [0, 0, s * 0.8]]);
     }
     K.MF(g, P, null, null, null, ctx.H);
-    /* el halo del sacerdote flota a 0.8: con él, la cresta va más baja */
-    const sac = ctx.clase === 'sacerdote';
     const C = [
-      /* cresta de cristales: centro alto y dos inclinados hacia fuera (sacerdote: solo una gema baja) */
-      ['cono4', GEMA, [0, 0.64, 0], [0.13, sac ? 0.06 : 0.19, 0.13], [0, K.PI / 4, 0]],
-      ['caja', GEMA, [0, 0.5, 0.292], [0.105, 0.105, 0.03], [0, 0, K.PI / 4]],
-      ['caja', GEMA, [0, 0.27, -0.292], [0.16, 0.16, 0.03], [0, 0, K.PI / 4]],
+      ['caja', null, [0, 0.555, 0.295], [0.12, 0.12, 0.05], [0, 0, K.PI / 4]],      /* gema de la frente */
+      ['caja', null, [0, 0.29, -0.312], [0.13, 0.13, 0.03], [0, 0, K.PI / 4]],
+      ['cono4', null, [0, 0.62, 0.12], [0.07, sac ? 0.07 : 0.25, 0.07], [0, K.PI / 4, 0]],
     ];
-    if (!sac) {
-      C.push(['cono4', GEMA, [0.12, 0.63, 0], [0.1, 0.16, 0.1], [0, 0, -0.6]]);
-      C.push(['cono4', GEMA, [-0.12, 0.63, 0], [0.1, 0.16, 0.1], [0, 0, 0.6]]);
-    }
-    K.MF(g, C, GEMA, BRILLO, null, ctx.H);
+    if (!lig && !sac) C.push(['cono4', null, [0, 0.64, -0.1], [0.06, 0.18, 0.06], [-0.25, K.PI / 4, 0]]);
+    K.MF(g, C, GEMA, { e: 0.6 }, null, ctx.H);
     return 'peluca';
   },
-  /* CUERPO: peto, cinturón, faldar, embozo, capa corta con rombo, hombreras de cristal, brazales y grebas. */
   vestir(r, K, ctx) {
-    const { T, A, L } = ctx, W = ctx.cpo.ancho, P = ctx.cpo.panza, WP = W * P;
-    const zP = 0.22 * P + 0.015, zB = -(0.22 * P + 0.03), R = K.PI / 4;
-    const lig = ctx.ligero;
-    const C = [
-      /* peto */
-      ['caja', CLARO, [0, T * 0.6, zP], [0.3 * WP, T * 0.4, 0.05]],
-      ['caja', ORO, [0, T * 0.82, zP + 0.005], [0.34 * WP, 0.04, 0.055]],
-      /* cinturón */
-      ['caja', ORO, [0, T * 0.17, 0], [0.53 * WP, 0.06, 0.45 * P]],
-      /* embozo: la capucha bajada alrededor del cuello */
-      ['caja', OSC, [0, T * 0.93, -0.02], [0.44 * W, 0.08, 0.38]],
-      /* faldar */
-      ['caja', JADE, [0.1 * W, -0.06, 0.125], [0.15 * W, 0.17, 0.03]],
-      ['caja', JADE, [-0.1 * W, -0.06, 0.125], [0.15 * W, 0.17, 0.03]],
-      ['caja', JADE, [0.19 * W, -0.05, 0], [0.03, 0.15, 0.2]],
-      ['caja', JADE, [-0.19 * W, -0.05, 0], [0.03, 0.15, 0.2]],
+    const { T, A, L } = ctx, W = ctx.cpo.ancho, P = ctx.cpo.panza, WP = W * P, lig = ctx.ligero;
+    const zP = 0.2 * P + 0.025, zE = -(0.2 * P + 0.035);
+    const B = [
+      ['caja', JADE, [0, T * 0.66, zP], [0.38 * WP, 0.2, 0.05]],                       /* peto */
+      ['caja', JADE, [0, T * 0.38, zP - 0.004], [0.28 * WP, 0.09, 0.045]],             /* abdomen */
+      ['caja', ORO, [0, T * 0.88, zP - 0.02], [0.4 * WP, 0.04, 0.07]],
+      ['caja', ORO, [0, T * 0.49, zP + 0.004], [0.35 * WP, 0.025, 0.05]],
+      ['caja', JADE, [0, T * 0.56, zE], [0.42 * WP, 0.32, 0.05]],                      /* espaldar */
+      ['caja', ORO, [0, T * 0.91, zE], [0.44 * WP, 0.035, 0.06]], ['caja', ORO, [0, T * 0.2, zE], [0.42 * WP, 0.035, 0.06]],
+      ['caja', ORO, [0, T * 0.56, zE - 0.022], [0.21, 0.21, 0.02], [0, 0, K.PI / 4]],
+      ['caja', ORO, [0, T * 0.16, 0], [0.5 * WP, 0.06, 0.42 * P]],                     /* cinturón */
+      ['caja', JADE, [0, -0.1, zP - 0.03], [0.17, 0.26, 0.03]],                        /* paño delantero */
+      ['caja', ORO, [0, -0.235, zP - 0.028], [0.11, 0.035, 0.035]], ['caja', ORO, [0, -0.1, zP - 0.012], [0.03, 0.2, 0.012]],
+      ['caja', JADE, [0, -0.07, zE + 0.02], [0.2, 0.2, 0.03]], ['caja', ORO, [0, -0.175, zE + 0.02], [0.21, 0.03, 0.035]],
     ];
-    if (!lig) {
-      C.push(['caja', ORO, [0.1 * W, -0.15, 0.127], [0.15 * W, 0.03, 0.035]]);
-      C.push(['caja', ORO, [-0.1 * W, -0.15, 0.127], [0.15 * W, 0.03, 0.035]]);
-      C.push(['caja', ORO, [0, T * 0.6, zP + 0.022], [0.15, 0.15, 0.02], [0, 0, R]]);
-      C.push(['caja', ORO2, [0, T * 0.17, 0.225 * P + 0.01], [0.11, 0.09, 0.03]]);
-    }
-    K.MF(r.cuerpo, C);
-    K.MF(r.cuerpo, [
-      ['caja', GEMA, [0, T * 0.6, zP + 0.03], [0.095, 0.095, 0.03], [0, 0, R]],
-      ['caja', GEMA, [0, T * 0.17, 0.225 * P + 0.025], [0.06, 0.05, 0.02]],
-    ], GEMA, BRILLO);
-
-    /* capa corta a la espalda, un poco abierta hacia atrás; dos puntas abajo */
-    const capa = K.G(r.cuerpo, [0, T * 0.9, zB], [0.16, 0, 0]);
-    const an = 0.52 * WP, al = T * 0.92;
-    const Q = [
-      ['caja', JADE, [0, -al * 0.5, -0.02], [an, al, 0.035]],
-      ['caja', ORO, [0, -0.02, -0.022], [an, 0.04, 0.04]],
-      ['caja', JADE, [an * 0.3, -al - 0.05, -0.02], [an * 0.4, 0.12, 0.035]],
-      ['caja', JADE, [-an * 0.3, -al - 0.05, -0.02], [an * 0.4, 0.12, 0.035]],
-      ['caja', ORO, [an * 0.3, -al - 0.115, -0.022], [an * 0.4, 0.035, 0.04]],
-      ['caja', ORO, [-an * 0.3, -al - 0.115, -0.022], [an * 0.4, 0.035, 0.04]],
-      ['caja', ORO, [0, -al * 0.5, -0.042], [0.23, 0.23, 0.02], [0, 0, R]],
+    for (const s of [1, -1]) B.push(['caja', JADE, [s * 0.22 * WP, -0.02, 0], [0.05, 0.18, 0.24]], ['caja', ORO, [s * 0.223 * WP, -0.115, 0], [0.055, 0.03, 0.25]]);
+    if (!lig) for (const x of [-1, 0, 1]) for (const y of [0.6, 0.72]) B.push(['caja', CLARO, [(x + (y > 0.65 ? 0.5 : 0)) * 0.09 * WP, T * y, zP + 0.024], [0.055, 0.055, 0.015], [0, 0, K.PI / 4]]);   /* escamas */
+    K.MF(r.cuerpo, B);
+    const G = [
+      ['caja', null, [0, T * 0.82, zP + 0.02], [0.075, 0.075, 0.03], [0, 0, K.PI / 4]],
+      ['caja', null, [0, T * 0.56, zE - 0.035], [0.13, 0.13, 0.025], [0, 0, K.PI / 4]],
+      ['caja', null, [0, T * 0.16, 0.21 * P + 0.015], [0.07, 0.07, 0.03], [0, 0, K.PI / 4]],
     ];
-    if (!lig) {
-      Q.push(['caja', ORO, [an * 0.5, -al * 0.5, -0.022], [0.03, al, 0.04]]);
-      Q.push(['caja', ORO, [-an * 0.5, -al * 0.5, -0.022], [0.03, al, 0.04]]);
-    }
-    K.MF(capa, Q);
-    K.MF(capa, [['caja', GEMA, [0, -al * 0.5, -0.05], [0.155, 0.155, 0.03], [0, 0, R]]], GEMA, BRILLO);
-
-    /* hombreras con cristal, brazales */
+    if (!lig) for (const y of [0.78, 0.3]) G.push(['cono4', null, [0, T * y, zE - 0.01], [0.04, 0.12, 0.04], [-1.2, 0, 0]]);   /* púas del espinazo */
+    K.MF(r.cuerpo, G, GEMA, { e: 0.6 });
     for (const [b, s] of [[r.bI, 1], [r.bD, -1]]) {
-      const H = [
-        ['caja', JADE, [s * 0.02, 0.045, 0], [0.2, 0.09, 0.25]],
-        ['caja', ORO, [s * 0.02, -0.01, 0], [0.22, 0.035, 0.27]],
-        ['caja', JADE, [0, -A + 0.13, 0], [0.15, 0.1, 0.15]],
-        ['caja', ORO, [0, -A + 0.07, 0], [0.16, 0.035, 0.16]],
+      const Q = [
+        ['caja', JADE, [s * 0.05, 0.02, 0], [0.22, 0.12, 0.27]],                       /* hombrera en dos pisos */
+        ['caja', OSC, [s * 0.06, 0.09, 0], [0.16, 0.06, 0.2]],
+        ['caja', ORO, [s * 0.05, -0.05, 0], [0.235, 0.03, 0.285]],
+        ['caja', JADE, [0, -A + 0.13, 0], [0.17, 0.16, 0.17]], ['caja', ORO, [0, -A + 0.055, 0], [0.185, 0.03, 0.185]], ['caja', ORO, [0, -A + 0.215, 0], [0.18, 0.025, 0.18]],
+        ['cono4', CLARO, [s * 0.11, 0.08, 0], [0.05, 0.2, 0.05], [0, 0, -s * 0.55]],
+        ['cono4', CLARO, [s * 0.13, 0.04, 0.08], [0.04, 0.15, 0.04], [0.35, 0, -s * 0.95]],
+        ['cono4', CLARO, [s * 0.13, 0.04, -0.08], [0.04, 0.15, 0.04], [-0.35, 0, -s * 0.95]],
       ];
-      K.MF(b, H);
-      const G = [['cono4', GEMA, [s * 0.05, 0.08, 0], [0.1, 0.2, 0.1], [0, 0, -s * 0.6]]];
-      if (!lig) {
-        G.push(['cono4', GEMA, [s * 0.0, 0.08, 0.07], [0.06, 0.12, 0.06], [0.35, 0, -s * 0.25]]);
-        G.push(['caja', GEMA, [s * 0.08, -A + 0.13, 0], [0.02, 0.055, 0.055], [R, 0, 0]]);
-      }
-      K.MF(b, G, GEMA, BRILLO);
+      if (!lig) Q.push(['cono4', CLARO, [s * 0.07, -A + 0.13, -0.06], [0.03, 0.11, 0.03], [-0.5, 0, -s * 1.3]]);
+      K.MF(b, Q);
+      K.MF(b, [['caja', null, [s * 0.05, 0.03, 0.14], [0.06, 0.06, 0.02], [0, 0, K.PI / 4]], ['caja', null, [s * 0.05, 0.03, -0.14], [0.06, 0.06, 0.02], [0, 0, K.PI / 4]]], GEMA, { e: 0.7 });   /* ojos de la hombrera */
     }
-    /* rodilleras y vuelta de la bota */
     for (const p of [r.pI, r.pD]) {
-      K.MF(p, [
-        ['caja', JADE, [0, -L * 0.5, 0.075], [0.14, 0.13, 0.04]],
-        ['caja', ORO, [0, -L + 0.14, 0.03], [0.2, 0.04, 0.28]],
-      ]);
-      if (!lig) K.MF(p, [['caja', GEMA, [0, -L * 0.5, 0.098], [0.06, 0.06, 0.02], [0, 0, R]]], GEMA, BRILLO);
+      const Q = [
+        ['caja', JADE, [0, -L + 0.21, 0.015], [0.185, 0.16, 0.2]], ['caja', ORO, [0, -L + 0.125, 0.03], [0.195, 0.03, 0.27]], ['caja', ORO, [0, -L + 0.295, 0.02], [0.195, 0.03, 0.21]],
+      ];
+      for (const x of [-0.055, 0, 0.055]) Q.push(['cono4', GARRA, [x, -L + 0.035, 0.18], [0.026, 0.1, 0.03], [K.PI / 2 + 0.15, 0, 0]]);   /* garras del pie */
+      K.MF(p, Q);
+      if (!lig) K.M(p, 'caja', K.mat(GEMA, { e: 0.6 }), [0, -L + 0.295, 0.13], [0.055, 0.055, 0.03], [0, 0, K.PI / 4]);
     }
-    /* esquirlas de esmeralda que orbitan a la altura de las rodillas (un pivote, se funden en una malla) */
-    if (!lig) {
-      const o = K.piv(r, K.G(r.cuerpo, [0, -0.2, 0]));
-      const E = [];
-      for (let i = 0; i < 3; i++) {
-        const a = i * K.PI * 2 / 3, x = Math.sin(a) * 0.5, z = Math.cos(a) * 0.5, y = (i - 1) * 0.07;
-        E.push(['cono4', GEMA, [x, y, z], [0.05, 0.1, 0.05]]);
-        E.push(['cono4', GEMA, [x, y, z], [0.05, 0.06, 0.05], [K.PI, 0, 0]]);
-      }
-      K.MF(o, E, GEMA, BRILLO);
-      r.giran.push([o, 1.1]);
+    /* ESCUDO redondo verde con aro de oro y gema */
+    if (ctx.clase === 'guerrero' || (!ctx.clase && ctx.arma !== 'dagas')) {
+      const g = K.fuera(K.G(r.manoI, [0.1, 0.05, 0.04])), q = [0, 0, K.PI / 2]; r.manoI.userData.escudo = true;
+      const E = [['cil', ORO, [0, 0, 0], [0.31, 0.045, 0.31], q], ['cil', JADE, [0.012, 0, 0], [0.265, 0.045, 0.265], q]];
+      for (const s of [1, -1]) E.push(['caja', CLARO, [0.04, 0.02, s * 0.1], [0.02, 0.2, 0.045], [s * 0.5, 0, 0]], ['caja', CLARO, [0.04, -0.1, s * 0.07], [0.02, 0.16, 0.04], [-s * 0.7, 0, 0]]);
+      E.push(['caja', ORO, [0.02, 0.29, 0], [0.05, 0.07, 0.07], [K.PI / 4, 0, 0]], ['caja', ORO, [0.02, -0.29, 0], [0.05, 0.07, 0.07], [K.PI / 4, 0, 0]]);
+      K.MF(g, E);
+      K.MF(g, [['caja', null, [0.045, 0.03, 0], [0.04, 0.12, 0.12], [K.PI / 4, 0, 0]]], GEMA, { e: 0.8 });
     }
   },
 };

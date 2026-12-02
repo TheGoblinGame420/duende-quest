@@ -516,7 +516,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 406;
+export const VERSION = 407;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -535,6 +535,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 160, fecha: '2 dic 2026', items: [
+    '⚔️ Duende Esmeralda, Sombrío, Solar y Cósmico estrenan armadura propia, con escudo y espada, en CLASSIC (2D) y en ORIGINS (3D).',
+    '🎬 En CLASSIC caminan, atacan y caen con sus propios dibujos: ya no son el duende de siempre de otro color.',
+    '✅ Si ya tenías una de estas skins, el cambio es gratis y automático. Sus ventajas son las mismas.',
+  ] },
   { n: 159, fecha: '22 nov 2026', items: [
     '🎬 En la portada ya se ve el juego antes de entrar: gameplay real de ORIGINS (3D) y de CLASSIC (2D), cada uno con su botón para jugar.',
     '🧭 La portada sigue ahora el recorrido del jugador: ver el juego, empezar en 3 pasos y conocerlo; el token, la comunidad y la tienda van después.',
@@ -1907,8 +1912,8 @@ export function tienePiedra(id) {
 // Se compran con oro del MMO. Las que ya se pagaron con dinero real en el
 // juego principal se desbloquean solas (ver world.js, skinsPagadas()).
 // premium: solo con dinero (SOL, $DUENDE o Stars; precio null = no se vende
-// por oro). Las premium usan la hoja animada del duende teñida
-// (hue en grados, sat multiplicador) y un aura de su color. Sus ventajas
+// por oro). Las premium (v407) tienen hoja animada propia (`hoja`, 28 cuadros como
+// duende_anim.png; la hornea tools/skins2d/hornear.py) y un aura de su color. Sus ventajas
 // suben con el precio pero sin pasar a las de oro de final de juego (la
 // Berserker sigue con mas ataque y la Legendaria con mas oro): pagar acelera,
 // no gana solo. Ninguna skin cambia lo que se gana en mTON.
@@ -1930,11 +1935,15 @@ export const SKINS = {
   esqueleto:    { nombre: 'Duende Esqueleto', img: 'skin_esqueleto',    precio: 15000, color: '#efe6cf', buffs: { oroMult: 1.18, critBonus: .04 }, desc: '+18% oro · +4% crítico' },
   lobo:         { nombre: 'Duende Lobo',      img: 'skin_lobo',         precio: 15000, color: '#7a4a26', buffs: { oroMult: 1.18, atkMult: 1.1 }, desc: '+18% oro · +10% ataque' },
   pirata:       { nombre: 'Duende Pirata',    img: 'skin_pirata',       precio: 18000, color: '#c9a227', buffs: { oroMult: 1.3, critBonus: .02 }, desc: '+30% oro · +2% crítico' },
-  esmeralda:  { nombre: 'Duende Esmeralda', img: 'skin_hero', anim: true, hue: 40,  sat: 1.3, precio: null, premium: true, usd: 5,  color: '#34d399', buffs: { oroMult: 1.15, atkMult: 1.06, robo: .02 }, desc: '+15% oro · +6% ataque · roba 2% de vida' },
-  sombra:     { nombre: 'Duende Sombrío',   img: 'skin_hero', anim: true, hue: 200, sat: .55, precio: null, premium: true, usd: 10, color: '#a78bfa', buffs: { oroMult: 1.25, atkMult: 1.1, robo: .03, bonusHp: 10 }, desc: '+25% oro · +10% ataque · roba 3% · +HP' },
-  solar:      { nombre: 'Duende Solar',     img: 'skin_hero', anim: true, hue: 22, sat: 1.9, precio: null, premium: true, usd: 25, color: '#fbbf24', buffs: { oroMult: 1.3, atkMult: 1.14, bonusHp: 25, aura: true }, desc: '+30% oro · +14% ataque · +HP · aura que quema' },
-  cosmico:    { nombre: 'Duende Cósmico',   img: 'skin_hero', anim: true, hue: 150, sat: 1.5, precio: null, premium: true, usd: 50, color: '#38bdf8', buffs: { oroMult: 1.35, atkMult: 1.18, bonusHp: 35, robo: .04, aura: true }, desc: '+35% oro · +18% ataque · +HP · roba 4% · aura' },
+  esmeralda:  { nombre: 'Duende Esmeralda', img: 'skin_esmeralda', hoja: 'anim_esmeralda', anim: true, precio: null, premium: true, usd: 5,  color: '#34d399', buffs: { oroMult: 1.15, atkMult: 1.06, robo: .02 }, desc: '+15% oro · +6% ataque · roba 2% de vida' },
+  // Rubi: sin `usd` a proposito (el precio lo decide el dueño). Sin el no sale en las tiendas; el dueño la entrega con el Modo Dios.
+  rubi:       { nombre: 'Duende Rubí',      img: 'skin_rubi', hoja: 'anim_rubi', anim: true, precio: null, premium: true, color: '#ff5a4a', buffs: { oroMult: 1.28, atkMult: 1.12, robo: .03, bonusHp: 15 }, desc: '+28% oro · +12% ataque · roba 3% · +HP' },
+  sombra:     { nombre: 'Duende Sombrío',   img: 'skin_sombra', hoja: 'anim_sombra', anim: true, precio: null, premium: true, usd: 10, color: '#a78bfa', buffs: { oroMult: 1.25, atkMult: 1.1, robo: .03, bonusHp: 10 }, desc: '+25% oro · +10% ataque · roba 3% · +HP' },
+  solar:      { nombre: 'Duende Solar',     img: 'skin_solar', hoja: 'anim_solar', anim: true, precio: null, premium: true, usd: 25, color: '#fbbf24', buffs: { oroMult: 1.3, atkMult: 1.14, bonusHp: 25, aura: true }, desc: '+30% oro · +14% ataque · +HP · aura que quema' },
+  cosmico:    { nombre: 'Duende Cósmico',   img: 'skin_cosmico', hoja: 'anim_cosmico', anim: true, precio: null, premium: true, usd: 50, color: '#38bdf8', buffs: { oroMult: 1.35, atkMult: 1.18, bonusHp: 35, robo: .04, aura: true }, desc: '+35% oro · +18% ataque · +HP · roba 4% · aura' },
 };
+// Una exclusiva sin precio todavia (sin `usd`) solo la ve quien ya la tiene.
+export const skinVisible = (id, mias) => !(SKINS[id].premium && !SKINS[id].usd) || (mias || []).includes(id);
 // Noche de Duendes (Halloween): los siete disfraces de la mascota cuestan menos
 // oro (el `descuento` de su temporada en TEMPORADAS, 25%). Va por las fechas de
 // TEMPORADAS, no por un dia fijo. Cliente y servidor usan esta misma funcion.

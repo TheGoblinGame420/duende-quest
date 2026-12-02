@@ -84,10 +84,10 @@ async function montar() {
   grid.dataset.tp = '1';
   let D;
   try { D = await import('/mmo/js/data.js' + (V ? '?v=' + V : '')); } catch (e) { grid.dataset.tp = ''; return; }
-  const { SKINS, DISFRACES_SKIN, precioOro } = D;
+  const { SKINS, DISFRACES_SKIN, precioOro, skinVisible } = D;
   estilos();
   const mias = misSkins();
-  const lista = Object.entries(SKINS).map(([id, sk]) => {
+  const lista = Object.entries(SKINS).filter(([id]) => skinVisible(id, mias ? [...mias.s] : [])).map(([id, sk]) => {
     const r = rarezaDe(sk);
     const tipo = sk.premium ? 'premium' : DISFRACES_SKIN.includes(id) ? 'disfraz' : 'oro';
     const oro = precioOro('skin', id);
@@ -107,15 +107,14 @@ async function montar() {
   const tarjeta = x => {
     const [, nR, cR] = RAREZAS.find(r => r[0] === x.r);
     const sk = x.sk;
-    const f2 = sk.anim ? `hue-rotate(${sk.hue | 0}deg) saturate(${Number(sk.sat) || 1})` : '';   // las animadas son el duende base teñido
     let precio;
-    if (sk.premium) precio = `US$${sk.usd}<small>Animada, solo con pago<span class="solo-cripto"> (Stars, SOL o $DUENDE)</span></small>`;
+    if (sk.premium) precio = !sk.usd ? 'Exclusiva' : `US$${sk.usd}<small>Animada, solo con pago<span class="solo-cripto"> (Stars, SOL o $DUENDE)</span></small>`;
     else if (!x.oro) precio = 'Gratis<small>La tienes desde el inicio</small>';
     else precio = `${miles(x.oro)} oro${sk.usd ? `<small>o US$${sk.usd}</small>` : '<small>Solo con oro del juego</small>'}`;
     const acc = x.tiene ? 'Equípala en el juego' : !x.oro && !sk.premium ? 'Jugar gratis' : 'Conseguir en el juego';
     return `<div class="nft-card tp-skin" data-cat="skin" data-r="${x.r}" data-t="${x.tipo}"${x.tiene ? ' data-mia="1"' : ''} style="--c:${cR}">`
       + (x.tiene ? `<span class="tp-tiene">${x.usa ? 'En uso' : 'Ya la tienes'}</span>` : '')
-      + `<img class="nft-img tp-img" data-3d="/assets/skins/3d/${esc(x.id)}.webp" data-2d="/assets/skins/${esc(sk.img)}.png" data-f2="${esc(f2)}" src="/assets/skins/3d/${esc(x.id)}.webp" alt="Skin ${esc(sk.nombre)} en 3D" width="96" height="132" loading="lazy" decoding="async">`
+      + `<img class="nft-img tp-img" data-3d="/assets/skins/3d/${esc(x.id)}.webp" data-2d="/assets/skins/${esc(sk.img)}.png" src="/assets/skins/3d/${esc(x.id)}.webp" alt="Skin ${esc(sk.nombre)} en 3D" width="96" height="132" loading="lazy" decoding="async">`
       + `<span class="nft-badge">${nR.toUpperCase()}</span>`
       + `<h3 class="nft-name">${esc(sk.nombre)}</h3>`
       + `<div class="nft-desc">${esc(sk.desc || '')}. Vale en CLASSIC 2D y ORIGINS 3D.</div>`
@@ -166,7 +165,6 @@ async function montar() {
       grid.querySelectorAll('.tp-img').forEach(im => {
         im.src = d2 ? im.dataset['2d'] : im.dataset['3d'];
         im.classList.toggle('v2d', d2);
-        im.style.filter = d2 ? im.dataset.f2 || '' : '';
         im.alt = im.alt.replace(/en [23]D$/, d2 ? 'en 2D' : 'en 3D');
       });
       return;

@@ -40,6 +40,7 @@ export default {
   base,                         // colores con los que humano() arma el cuerpo (abajo)
   cuerpo: { },                  // opcional: opciones extra de humano() (casi nunca hace falta)
   escudoClase: false,           // opcional: el guerrero NO lleva escudo con esta skin (p. ej. si la zurda es un garfio)
+  espada: { hoja, filo, guarda, mango, ancho, largo, adorno(g, K, ctx) { } },   // opcional (v407): espada propia de la katana (pide `base.hojaNeon`). En g la hoja sale hacia +z (de 0.09 a 0.09 + largo) y su ancho va en y
   cabeza(r, K, ctx) { ...; return 'sombrero'; },   // opcional: lo de la cabeza; devuelve el TOCADO
   vestir(r, K, ctx) { ... },                       // opcional: ropa y accesorios de cuerpo, brazos, piernas, manos
 };
