@@ -6,7 +6,7 @@
 //   0 0 * * *     → fondo diario de mTON del MMO
 // ═══════════════════════════════════════════════════════
 
-import { tg, supabaseQuery, postDiscord } from './lib.js';
+import { tg, supabaseQuery, postDiscord, claveInterna } from './lib.js';
 import { SITIO } from './dominio.js';
 
 // El "pulso del mercado" (precio de $DUENDE publicado solo cada dia en
@@ -86,7 +86,7 @@ export async function mmoRecordatorios(env) {
   for (let tanda = 0; tanda < 8; tanda++) {
     let x;
     try {
-      const r = await stub.fetch('https://mmo/interno/recordatorios', { method: 'POST', headers: { 'x-interno': env.TELEGRAM_BOT_TOKEN || '' }, body: '{}' });
+      const r = await stub.fetch('https://mmo/interno/recordatorios', { method: 'POST', headers: { 'x-interno': claveInterna(env) }, body: '{}' });
       x = await r.json();
     } catch (e) {
       // Una tanda que falla no tira lo que ya se juntó (ids de los avisados).
@@ -188,7 +188,7 @@ export async function mmoFondo(env) {
   const ingresoTon = tonSemana + (precio ? usdSemana / precio : 0);
   const autoMton = Math.floor(ingresoTon * FONDO_PCT / 7 * 1000);
   const stub = env.MMO.get(env.MMO.idFromName('mundo-1'));
-  const r = await stub.fetch('https://mmo/interno/fondo', { method: 'POST', headers: { 'x-interno': env.TELEGRAM_BOT_TOKEN || '' }, body: JSON.stringify({ auto: autoMton, precioTon: precio }) });
+  const r = await stub.fetch('https://mmo/interno/fondo', { method: 'POST', headers: { 'x-interno': claveInterna(env) }, body: JSON.stringify({ auto: autoMton, precioTon: precio }) });
   console.log('[Fondo mTON]', { tonSemana, usdSemana, precio, autoMton, resp: await r.text() });
 }
 
@@ -212,7 +212,7 @@ export async function runCron(cronExpr, env) {
     if (!saltar || !permitidos) {
       try {
         const stub = env.MMO.get(env.MMO.idFromName('mundo-1'));
-        const r = await stub.fetch('https://mmo/interno/avisadosHoy', { method: 'POST', headers: { 'x-interno': env.TELEGRAM_BOT_TOKEN || '' }, body: '{}' });
+        const r = await stub.fetch('https://mmo/interno/avisadosHoy', { method: 'POST', headers: { 'x-interno': claveInterna(env) }, body: '{}' });
         const x = await r.json();
         if (x && x.ok) {
           if (!saltar) saltar = new Set([...(x.callar || []), ...(x.hoy || [])].map(String));

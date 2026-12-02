@@ -19,11 +19,12 @@
 // ═══════════════════════════════════════════════════════
 
 import { motivoSpam } from '../mmo/grupo.js';
+import { claveInterna } from './lib.js';
 
 async function llamar(env, cuerpo) {
   try {
     const stub = env.MMO.get(env.MMO.idFromName('mundo-1'));
-    const r = await stub.fetch('https://mmo/interno/grupo', { method: 'POST', headers: { 'x-interno': env.TELEGRAM_BOT_TOKEN || '' }, body: JSON.stringify(cuerpo) });
+    const r = await stub.fetch('https://mmo/interno/grupo', { method: 'POST', headers: { 'x-interno': claveInterna(env) }, body: JSON.stringify(cuerpo) });
     return await r.json();
   } catch (e) { console.error('[Grupo webhook]', e); return null; }
 }

@@ -16,7 +16,7 @@
 //
 // Todas exigen un Origin nuestro: otra web no puede canjear ni cerrar por ti.
 // ═══════════════════════════════════════════════════════
-import { getEnv, verifyInitData } from './lib.js';
+import { getEnv, verifyInitData, claveInterna } from './lib.js';
 import { ORIGENES_OFICIALES } from './dominio.js';
 import { COOKIE_SESION, COOKIE_DIAS } from '../mmo/llave.js';
 
@@ -49,7 +49,7 @@ export async function authApi(request, env, path) {
   try { const t = await request.text(); if (t.length > 8192) return responder({ ok: false }, 413); b = t ? JSON.parse(t) : {}; } catch (er) { b = {}; }
   if (!b || typeof b !== 'object') b = {};
   const interno = async (accion, cuerpo) => {
-    const r = await env.MMO.get(env.MMO.idFromName('mundo-1')).fetch('https://mmo/interno/' + accion, { method: 'POST', headers: { 'x-interno': env.TELEGRAM_BOT_TOKEN || '' }, body: JSON.stringify(cuerpo) });
+    const r = await env.MMO.get(env.MMO.idFromName('mundo-1')).fetch('https://mmo/interno/' + accion, { method: 'POST', headers: { 'x-interno': claveInterna(env) }, body: JSON.stringify(cuerpo) });
     return r.ok ? r.json() : { ok: false };
   };
   try {

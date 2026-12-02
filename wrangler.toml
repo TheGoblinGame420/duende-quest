@@ -61,9 +61,9 @@ enabled = true
 # Clave propia de las rutas internas del Durable Object (cabecera x-interno),
 # para no usar el token del bot. Sin ella sigue valiendo el token.
 #   wrangler secret put INTERNAL_SECRET
-# OJO, TODAVIA NO: auth.js, cron.js, api/grupo.js y telegram-bot.js aun mandan
-# TELEGRAM_BOT_TOKEN. Con el secreto puesto recibirian 403 (ordenes del bot,
-# recordatorios, grupo y «Jugar en Chrome»). Antes deben usar claveInterna(env).
+# OJO, TODAVIA NO: telegram-bot.js aun manda TELEGRAM_BOT_TOKEN. Con el secreto
+# puesto recibiria 403 (ordenes del bot que consultan el mundo). Antes tiene que
+# usar claveInterna(env), como ya hacen worker.js, auth.js, cron.js y api/grupo.js.
 
 # DUENDE QUEST ONLINE (mmo/): el mundo en tiempo real es un Durable Object
 # (functions/mmo/world.js) al que se conecta cada jugador por WebSocket en
