@@ -5,6 +5,14 @@ medido o probado, no son ideas sueltas.
 
 ---
 
+## Seguridad F1–F8 (2-dic-2026): en local, SIN publicar
+
+- **Orden para publicar**: 1) el dueño ejecuta `sql/09-accrue-dq-replay.sql` en Supabase; 2) `verificar`, push y `humo_produccion`; 3) el dueño ejecuta `sql/10-revoke-select-anon.sql` (con SUPABASE_SERVICE_KEY puesta en el Worker); 4) cuando una partida de Telegram dé DQ, `DROP FUNCTION` de accrue_dq de 4 parámetros (comentado en el 09).
+- **Si se hace push sin el 09**: las partidas del arcade en Telegram acreditan 0 DQ, sin error visible.
+- **INTERNAL_SECRET**: no definirlo hasta que `mmoInterno` de `telegram-bot.js` use `claveInterna(env)`. Es una línea, pero el bot no se toca sin permiso del dueño.
+- **CSP**: un origen externo nuevo va en `_headers` Y en `worker.js` (línea de 2000 letras como máximo, un solo bloque `/*`). Los puentes de TON salen de https://config.ton.org/wallets-v2.json. Etapa 2: nonce con HTMLRewriter para quitar 'unsafe-inline'.
+- **initData del juego**: sigue en 24 h por decisión del dueño (con 6 h, una Mini App abierta en segundo plano volvía como invitado).
+
 ## v406 (22-nov-2026): gameplay en la portada y plan por fases
 
 - **Plan vigente**: `GDD-TECNICO.md`. La fase A empieza por el libro mayor de oro (A1); nada de sumideros ni precios nuevos antes de dos semanas de datos. Decisiones pendientes del dueño: sección 8 de ese documento.
