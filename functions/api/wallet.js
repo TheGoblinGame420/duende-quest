@@ -494,7 +494,7 @@ async function onRequestPost(context) {
         const day = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);   // dia de Lima, como accrue_dq_web
         const res = await supabaseQuery(env, 'rpc/accrue_dq', {
           method: 'POST',
-          body: { p_tg_id: tgId, p_amount: plausibleDq(coins, wave), p_day: day, p_daily_cap: DQ_CAP_PER_DAY },
+          body: { p_tg_id: tgId, p_amount: plausibleDq(coins, wave), p_day: day, p_daily_cap: DQ_CAP_PER_DAY, p_run_ts: inicio },
         });
         granted = Number(Array.isArray(res) ? res[0] : res) || 0;
       } catch (e) {
