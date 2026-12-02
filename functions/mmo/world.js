@@ -626,10 +626,9 @@ export class MmoWorld {
     let uid = null, nombre = null, pagadas = null, extra = null;
     try {
       if (a.k === 'tg' && typeof a.d === 'string') {
-        // 24 h y no las 6 h de las rutas de dinero: si la Mini App quedo
-        // abierta en segundo plano, Telegram entrega el initData del momento
-        // en que se abrio y con 6 h el jugador quedaba bloqueado. Aqui no se
-        // mueve dinero real, asi que la ventana larga no arriesga nada.
+        // 6 h, como las rutas de dinero (antes 24 h). OJO: Telegram entrega el
+        // initData del momento en que se abrio la Mini App; si quedo abierta mas
+        // de 6 h y se reconecta, hay que cerrarla y abrirla desde el bot.
         const u = await verifyInitData(a.d, env.BOT_TOKEN, 6 * 3600);
         if (u?.id) {
           uid = 'tg:' + u.id;
