@@ -131,7 +131,8 @@ async function claimCredit(env, { txHash, tgId, nanotons, tokens, action }) {
 // Lo que si se puede es acotarlo: el servidor firma la hora de inicio de la
 // partida y al recibir el score comprueba que la oleada y los puntos caben
 // en el tiempo jugado. Medido con el jugador automatico: ~30 s por oleada y
-// ~5.000 puntos por oleada; los topes dejan 4-5 veces de margen.
+// ~5.000 puntos por oleada (~167 puntos/s). Los topes son 25 s por oleada y
+// 800 puntos/s: 1,25x y 4,8x ese ritmo.
 async function firmarRun(secret, tgId, ts) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey('raw', enc.encode('run:' + secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -449,11 +450,13 @@ async function onRequestPost(context) {
       const coins = Math.max(0, Math.min(100000, Math.floor(+body.coins || 0)));
       // Antes se aceptaba score 5.000.000 en la oleada 500 con una sola peticion
       // y sin jugar: primer puesto del torneo y 1.500 DQ canjeables por envio.
+      const MAX_RUN = 6 * 3600;
       const inicio = await leerRun(env.BOT_TOKEN, tgId, body.run);
       if (!inicio) return json(request, { error: 'bad_run' }, 400);
       const seg = (Date.now() - inicio) / 1000;
-      if (seg < 15 || seg > 6 * 3600) return json(request, { error: 'implausible' }, 422);
-      if (wave > 1 + seg / 20 || score > 25000 * wave + 30000) return json(request, { error: 'implausible' }, 422);
+      if (seg < 15 || seg > MAX_RUN) return json(request, { error: 'implausible' }, 422);
+      if (wave > 1 + seg / 25) return json(request, { error: 'implausible' }, 422);
+      if (score > 25000 * wave + 30000 || score > 800 * seg + 50000) return json(request, { error: 'implausible' }, 422);
       // Freno a envios en paralelo con el mismo ticket (memoria del isolate,
       // mejor esfuerzo: lo atomico de verdad necesita un indice UNIQUE en SQL).
       const claveRun = tgId + '|' + String(body.run);
@@ -600,11 +603,13 @@ async function onRequestPost(context) {
       const score = Math.max(0, Math.min(5000000, Math.floor(+body.score || 0)));
       const wave = Math.max(1, Math.min(500, Math.floor(+body.wave || 1)));
       const level = Math.max(1, Math.min(200, Math.floor(+body.level || 1)));
+      const MAX_RUN = 6 * 3600;
       const inicio = await leerRun(env.BOT_TOKEN, 'web:' + uid, body.run);
       if (!inicio) return json(request, { error: 'bad_run' }, 400);
       const seg = (Date.now() - inicio) / 1000;
-      if (seg < 15 || seg > 6 * 3600) return json(request, { error: 'implausible' }, 422);
-      if (wave > 1 + seg / 20 || score > 25000 * wave + 30000) return json(request, { error: 'implausible' }, 422);
+      if (seg < 15 || seg > MAX_RUN) return json(request, { error: 'implausible' }, 422);
+      if (wave > 1 + seg / 25) return json(request, { error: 'implausible' }, 422);
+      if (score > 25000 * wave + 30000 || score > 800 * seg + 50000) return json(request, { error: 'implausible' }, 422);
       // Tope por tiempo real: los puntos y las monedas no pueden crecer mas
       // rapido que el tiempo jugado (antes bastaba esperar con el ticket).
       if (score > WEB_SCORE_POR_SEG * seg + 30000) return json(request, { error: 'implausible' }, 422);
