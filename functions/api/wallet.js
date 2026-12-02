@@ -13,7 +13,7 @@
 // ═══════════════════════════════════════════════════════
 
 import {
-  getEnv, json, corsHeaders, supabaseQuery, verifyInitData, verifySupabaseUser, findTonPayment, tonDust, tonBucket, tonDustsValidos,
+  getEnv, json, corsHeaders, supabaseQuery, verifyInitData, igualesTiempoConstante, verifySupabaseUser, findTonPayment, tonDust, tonBucket, tonDustsValidos,
   getDuendePriceUsd, getTonPriceUsd, SKIN_PRICES_USD,
 } from './lib.js';
 
@@ -142,7 +142,7 @@ async function firmarRun(secret, tgId, ts) {
 async function leerRun(secret, tgId, run) {
   const [tsStr, sig] = String(run || '').split('.');
   const ts = parseInt(tsStr, 10);
-  if (!ts || !sig || sig !== await firmarRun(secret, tgId, ts)) return null;
+  if (!ts || !sig || !igualesTiempoConstante(sig, await firmarRun(secret, tgId, ts))) return null;
   return ts;
 }
 // Tickets ya presentados en este isolate (ver submit_score)

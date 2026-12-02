@@ -204,6 +204,15 @@ export async function verifySupabaseUser(env, accessToken) {
   }
 }
 
+// Compara dos textos sin cortar en la primera letra distinta: el tiempo de
+// respuesta no dice cuantas letras de una firma o clave se acertaron.
+export function igualesTiempoConstante(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
 // ── Telegram WebApp initData verification (HMAC-SHA256) ──
 // Returns the verified Telegram user object, or null if invalid/stale.
 export async function verifyInitData(initData, botToken, maxAgeSeconds = 6 * 3600) {
@@ -223,7 +232,7 @@ export async function verifyInitData(initData, botToken, maxAgeSeconds = 6 * 360
     const hmacKey = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
     const sig = await crypto.subtle.sign('HMAC', hmacKey, enc.encode(dataCheckString));
     const hex = [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
-    if (hex !== hash) return null;
+    if (!igualesTiempoConstante(hex, hash)) return null;
     const authDate = parseInt(params.get('auth_date') || '0', 10);
     if (!authDate || (Date.now() / 1000) - authDate > maxAgeSeconds) return null;
     return JSON.parse(params.get('user') || 'null');
