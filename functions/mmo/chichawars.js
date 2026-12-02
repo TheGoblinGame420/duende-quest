@@ -58,7 +58,7 @@ export const ChichaWars = {
     const env = getEnv({ env: this.env });
     let uid = null, nombre = '', extra = null;
     try {
-      if (a.k === 'tg' && typeof a.d === 'string') { const u = await verifyInitData(a.d, env.BOT_TOKEN, 24 * 3600); if (u?.id) { uid = 'tg:' + u.id; nombre = u.username || u.first_name || ''; } }
+      if (a.k === 'tg' && typeof a.d === 'string') { const u = await verifyInitData(a.d, env.BOT_TOKEN, 6 * 3600); if (u?.id) { uid = 'tg:' + u.id; nombre = u.username || u.first_name || ''; } }
       else if (a.k === 'web' && typeof a.tok === 'string') { const u = await verifySupabaseUser(env, a.tok); if (u?.id) { uid = 'web:' + u.id; nombre = (u.user_metadata && u.user_metadata.username) || ''; extra = { email: u.email || '', emailOk: !!u.email_confirmed_at }; } }
       else if (a.k === 'inv' && /^[a-f0-9]{32}$/.test(a.tok || '')) uid = 'inv:' + (await sha256hex('dq-mmo:' + a.tok)).slice(0, 24);
     } catch (e) { uid = null; }

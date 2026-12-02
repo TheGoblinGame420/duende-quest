@@ -630,7 +630,7 @@ export class MmoWorld {
         // abierta en segundo plano, Telegram entrega el initData del momento
         // en que se abrio y con 6 h el jugador quedaba bloqueado. Aqui no se
         // mueve dinero real, asi que la ventana larga no arriesga nada.
-        const u = await verifyInitData(a.d, env.BOT_TOKEN, 24 * 3600);
+        const u = await verifyInitData(a.d, env.BOT_TOKEN, 6 * 3600);
         if (u?.id) {
           uid = 'tg:' + u.id;
           nombre = limpiarNombre(u.username || u.first_name) || 'Duende' + String(u.id).slice(-4);
