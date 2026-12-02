@@ -191,7 +191,7 @@ export const Vincular = {
         let otro = '';
         try {
           if (typeof m.tok === 'string' && m.tok.length < 4096) { const u = await verifySupabaseUser(env, m.tok); if (u && u.id) otro = 'web:' + u.id; }
-          else if (typeof m.d === 'string' && m.d.length < 4096) { const u = await verifyInitData(m.d, env.BOT_TOKEN, 6 * 3600); if (u && u.id) otro = 'tg:' + u.id; }
+          else if (typeof m.d === 'string' && m.d.length < 4096) { const u = await verifyInitData(m.d, env.BOT_TOKEN, 24 * 3600); if (u && u.id) otro = 'tg:' + u.id; }
         } catch (e) { otro = ''; }
         if (s.cerrado || s.c !== c) return;
         if (!otro) return resp({ ok: false, m: 'No se pudo comprobar esa cuenta.' });
