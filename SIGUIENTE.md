@@ -5,6 +5,10 @@ medido o probado, no son ideas sueltas.
 
 ---
 
+## v410 (3-dic-2026): moderador por cuenta
+
+- **Josemiguel ACHE**: skins y rol `'mod'` ligados a su uid (`regaloMod` en `armas.js`, `MOD_NOMBRE`/`MOD_NV`; `calcularDios` mira `this.modUid`). Al entrar le salen dos avisos (moderador y regalo). Si él dice que sigue sin nada, mirar los registros del Worker: `[MMO regalo]`.
+
 ## v409 (3-dic-2026): duende 2D claro, dash con esquiva y tráileres 9:16
 
 - **«Duende transparente»**: era la Legendaria (solo contorno); arreglado con `rellenarInterior`. Otra skin de solo contorno: añadir `solido: '#color'` en su mapa de `MARIONETAS`. En un pícaro también puede ser Sigilo; en un mago, el Ataúd de Escarcha. Para medir: `node tools/sondeo_duende2d.mjs` (`MOVIL=1` para celular) con `mmo_local`.
