@@ -334,3 +334,10 @@ Para saber el estado real, el dueño puede ejecutar `sql/00-diagnostico.sql` (es
   - **Rubí no tiene `usd`**: `skinVisible` la oculta en las tiendas y no crea paquete. Se entrega con el Modo Dios. Para venderla basta con poner `usd` en `data.js`; lo decide el dueño.
   - Pruebas: `node tools/fotos_armaduras.mjs <carpeta>` con `mmo_local` en marcha.
   - `GDD-TECNICO.md`: plan por fases (A: libro mayor, esquema `c.v`, Chicha Wars, validador de mensajes, firmas únicas). Es un plan; no hay nada de eso programado.
+- **v408 (2-dic-2026), publicada: armas, facciones, tratos, Bloques de la Suerte y fiestas del Perú.**
+  - Servidor (todo por `Object.assign`): `functions/mmo/armas.js` (pasivas de W-101…W-404), `mecanicas.js` (enemigos con mecánicas), `tratos.js`, `suerte.js`, `calendario.js`. Reglas y números en `mmo/js/data.js` (`TRATO`, `BLOQUES`, `FACCION_NV`) y fiestas en `mmo/js/calendario.js` (fecha de Lima).
+  - Clientes: `js/comercio-ui.js` (2D y 3D, tecla B), `mmo/js/fiesta2d.js`, `mundo/js/fiesta3.js`, `mundo/js/armas3.js`.
+  - Tratos: cuentas registradas Nv 10+, versión + 3 s + doble confirmación, revalidación y put atómico. No viajan mTON, $DUENDE, skins, consumibles, fragmentos ni la forja.
+  - Bloques: Fragmentos + oro que se quema, 10 al día, `crypto.getRandomValues`, se cobra antes de tirar. Nunca con dinero real.
+  - PvP: zona abierta entre facciones distintas, protección de 10 s, máx. 30 % de vida por golpe, sin pérdida de XP.
+  - **Rubí ya tiene precio** (`usd: 15`): deja sin efecto lo dicho en la v407.

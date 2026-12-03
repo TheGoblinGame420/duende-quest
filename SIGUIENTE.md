@@ -5,9 +5,16 @@ medido o probado, no son ideas sueltas.
 
 ---
 
+## v408 (2-dic-2026): armas, facciones, tratos, Bloques de la Suerte y fiestas del Perú
+
+- **Pendiente del dueño**: número de Yape en `PAGO_LOCAL` (`mmo/js/data.js`; sin él, la tienda web manda a WhatsApp) y comprobar que Josemiguel ACHE recibió los duendes al entrar.
+- **Regalo al moderador**: `regalo:mod408` en el storage, ligado al uid de la única cuenta tg:/web: con ese nombre y Nv ≥ 37. Solo skins; no da rol técnico.
+- **Precios de skins**: la fuente es `SKINS` en `data.js` (TON, Stars y SOL la leen). Escritos a mano, hay que cambiarlos también en `index.html` (`.tier-price`) y `game.html` (`WEB_SKINS`).
+- **Vigilar**: ritmo de XP, quejas de PvP y oro quemado por los bloques.
+- **Pruebas**: `tools/arnes_408.mjs` (dentro de `verificar`) y `node tools/qa_408.mjs <carpeta> [2d|3d]` con `mmo_local`.
+
 ## v407 (2-dic-2026): armaduras propias
 
-- **Pendiente del dueño**: precio de Duende Rubí (hoy sin `usd`: oculta en tiendas, se entrega con el Modo Dios).
 - **Retocar un dibujo 2D**: `python tools/skins2d/hornear.py <id>` y subir versión. **Retocar un traje 3D**: su archivo en `mundo/js/skins`, `unir_skins`, `foto_taller` y la miniatura `assets/skins/3d/<id>.webp`.
 - **Sombrío en 2D**: la lámina no trae piezas sueltas; la espada es la de Rubí recoloreada y la capa está dibujada por código.
 
