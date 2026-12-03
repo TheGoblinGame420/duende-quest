@@ -5,6 +5,12 @@ medido o probado, no son ideas sueltas.
 
 ---
 
+## v409 (3-dic-2026): duende 2D claro, dash con esquiva y tráileres 9:16
+
+- **«Duende transparente»**: era la Legendaria (solo contorno); arreglado con `rellenarInterior`. Otra skin de solo contorno: añadir `solido: '#color'` en su mapa de `MARIONETAS`. En un pícaro también puede ser Sigilo; en un mago, el Ataúd de Escarcha. Para medir: `node tools/sondeo_duende2d.mjs` (`MOVIL=1` para celular) con `mmo_local`.
+- **Tráileres**: `node tools/promo/trailers916.mjs` (graba y monta, ~10 min). No se publican solos: el dueño decide dónde y cuándo.
+- **Ojo al probar con el panel oculto**: sin `requestAnimationFrame` el juego va a 2 FPS y parece «no responder».
+
 ## v408 (2-dic-2026): armas, facciones, tratos, Bloques de la Suerte y fiestas del Perú
 
 - **Pendiente del dueño**: número de Yape en `PAGO_LOCAL` (`mmo/js/data.js`; sin él, la tienda web manda a WhatsApp) y comprobar que Josemiguel ACHE recibió los duendes al entrar.

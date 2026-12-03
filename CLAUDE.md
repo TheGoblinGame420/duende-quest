@@ -341,3 +341,8 @@ Para saber el estado real, el dueño puede ejecutar `sql/00-diagnostico.sql` (es
   - Bloques: Fragmentos + oro que se quema, 10 al día, `crypto.getRandomValues`, se cobra antes de tirar. Nunca con dinero real.
   - PvP: zona abierta entre facciones distintas, protección de 10 s, máx. 30 % de vida por golpe, sin pérdida de XP.
   - **Rubí ya tiene precio** (`usd: 15`): deja sin efecto lo dicho en la v407.
+- **v409 (3-dic-2026): duende 2D claro, dash con esquiva y tráileres 9:16.**
+  - Skins de solo contorno: `solido` en `MARIONETAS` (`marioneta.js`, `rellenarInterior`); hoy la Legendaria.
+  - Estados translúcidos o inmóviles con rótulo (`rotuloEstado` en `client.js`); `estiramiento()` para saltar/aterrizar; `camAdelanto` (anticipación de cámara).
+  - Dash 2D: `{ t: 'dash' }` → `dash2d` (`world.js`) pone `esqInv` (`DASH2D` en `data.js`); `herir` ya lo respeta y responde `mesq`. Solo golpes de monstruo y balas, nunca zonas ni jugadores.
+  - Tráileres: `tools/promo/trailers916.mjs` (servidor propio en :8830, 2D con `?trailer=1`, 3D con GPU) y `montar_t916.py` (reutiliza `montar.py`). Guion en `promo-trailers-9x16.md`.
