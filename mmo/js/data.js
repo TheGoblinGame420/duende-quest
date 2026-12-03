@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=408';
+import { FIESTAS } from './calendario.js?v=409';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -548,7 +548,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 408;
+export const VERSION = 409;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -567,6 +567,13 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 162, fecha: '3 dic 2026', items: [
+    '✨ La skin Legendaria en CLASSIC (2D) ya no se ve como un fantasma: su armadura de neón ahora tiene cuerpo sólido.',
+    '💨 En CLASSIC (2D) el dash ahora esquiva: durante ese instante los golpes de monstruo y las balas no te tocan (sale «¡Esquivado!»).',
+    '🎥 La cámara se adelanta hacia donde corres, para ver antes lo que viene.',
+    '🦘 Tu duende se estira al saltar y se aplasta un poco al caer: el salto se siente más vivo.',
+    '👻 Si tu duende se ve transparente o no se mueve, ahora lo explica: «SIGILO», «CONGELADO 4 s» o «ATURDIDO». En sigilo ya no se pierde en los fondos oscuros.',
+  ] },
   { n: 161, fecha: '2 dic 2026', items: [
     '🗡️ 16 armas nuevas, 4 por clase, cada una con su propia habilidad pasiva. Se ven en la mano en CLASSIC (2D) y en ORIGINS (3D).',
     '⚖️ Combate más justo: todos tienen más vida y defensa, y un nivel bajo ya no tumba de un golpe a uno alto. Subir de nivel cuesta más.',
@@ -2119,6 +2126,9 @@ export const BLOQUES = {
 export const TRATO = { nv: 10, items: 6, armas: 2, oroMax: 5000000, px: 220, m: 12, esperaMs: 3000 };
 // ── FACCIONES EN EL MUNDO ABIERTO ── Desde este nivel se elige Luz o Sombra; quien no tiene faccion no entra al PvP.
 export const FACCION_NV = 10;
+// Dash de CLASSIC (2D): los fotogramas de invulnerabilidad los decide el servidor. Solo golpes de monstruo y
+// balas (como ESQUIVAR en ORIGINS): ni zonas, ni jugadores. cd = FIS.dashCd en ms, con margen de red.
+export const DASH2D = { inv: 220, cd: 830, margen: 120 };
 export const PVP_PROTEGE_MS = 10000;   // al revivir o entrar a una zona (se pierde si atacas tu)
 
 // ── MISIONES ──

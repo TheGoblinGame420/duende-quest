@@ -18,22 +18,22 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA,
-} from './data.js?v=408';
-import { iniciarRegalo } from './regalo.js?v=408';
-import * as vivo from '/js/vivo.js?v=408';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino } from './vecinos2d.js?v=408';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=408';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=408';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=408';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=408';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=408';
-import { franjaInstalar } from '/js/instalar.js?v=408';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=409';
+import { iniciarRegalo } from './regalo.js?v=409';
+import * as vivo from '/js/vivo.js?v=409';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino } from './vecinos2d.js?v=409';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=409';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=409';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=409';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=409';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=409';
+import { franjaInstalar } from '/js/instalar.js?v=409';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=408';
-import { ambienteDe } from './calendario.js?v=408';
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=408';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=408';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=408';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=409';
+import { ambienteDe } from './calendario.js?v=409';
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=409';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=409';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=409';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -522,7 +522,7 @@ const P = {
   dash: 0, dashCd: 0, atk: 0, paso: 0, comboT: 0, atkCdHasta: 0, herido: 0, muerto: false,
   hp: 100, maxHp: 100, escudo: false, fuego: false, rec: 0, recMax: 0, combo: 0, fl: 0,
 };
-let camX = 0;
+let camX = 0, camAdelanto = 0;
 
 // ── RED ──
 function urlWs() { return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/mmo/ws'; }
@@ -977,6 +977,7 @@ function recibir(m) {
       if (o && m.int) { flotante(o.x, o.y - o.alto - 20, '¡INTERRUMPIDO!', '#ffae00', 10); sfx('golpe', .4); }
       break;
     }
+    case 'mesq': flotante(P.x, P.y - FIS.jugH - 14, '¡Esquivado!', '#67e8f9', 12); break;   // el dash evitó un golpe (servidor)
     case 'au': {
       const mapaA = m.k === 'm' ? aurasM : aurasP;
       const id = m.k === 'p' && m.id === miId ? miId : m.id;
@@ -1374,6 +1375,7 @@ function fisica() {
   P.y += P.vy;
   const piso = sueloEn(mp, P.x, antesY, P.vy >= 0);
   if (P.y >= piso && antesY <= piso + 1 && P.vy >= 0) {
+    if (!P.suelo && P.vy > 4) P.aplasta = Math.min(.24, P.vy * .018);
     if (!P.suelo && P.vy > 6) { sfx('caida', .2); for (let i = 0; i < 8; i++) particula(P.x + (i - 3.5) * 4, piso - 2, 'rgba(220,210,190,.8)', 1.6); }
     P.y = piso; P.vy = 0; P.suelo = true; P.saltos = 0; P.aire = 0;
     if (P.bufSalto > 0) { P.bufSalto = 0; saltar(); }
@@ -1386,6 +1388,7 @@ function fisica() {
   if (P.atk > 0) P.atk--;
   if (P.comboT > 0) P.comboT--;
   if (P.herido > 0) P.herido--;
+  if (P.aplasta > 0) P.aplasta = Math.max(0, P.aplasta - .03);
 
   enviarPos(false);
 }
@@ -1432,6 +1435,7 @@ function soltarSalto() {
 function dash() {
   if (!yo || P.muerto || P.dashCd > 0 || congelado()) return;
   P.dash = FIS.dashT; P.dashCd = FIS.dashCd;
+  mandar({ t: 'dash' });   // fotogramas de invulnerabilidad: los decide el servidor (DASH2D)
   for (let i = 0; i < 10; i++) particula(P.x - P.f * 10, P.y - 25, '#00eeff', 3);
 }
 function atacar() {
@@ -5288,6 +5292,20 @@ function accesorioClase(clase, x, top, f) {
   }
   g.restore();
 }
+// + estira (subiendo), - aplasta (al aterrizar). Pequeño a propósito: se nota sin deformar el pixel art.
+function estiramiento() {
+  if (MENOS_MOV_C) return 0;
+  if (P.aplasta > 0) return -P.aplasta;
+  return P.suelo ? 0 : Math.max(-.06, Math.min(.1, -P.vy * .009));
+}
+// Estados que vuelven al duende translúcido o lo inmovilizan: siempre con un rótulo, para que no parezca un fallo.
+function rotuloEstado(x, cabeza, fl) {
+  const a = aurasP.get(miId) || {}, ahora = performance.now();
+  const resta = k => a[k] > ahora && a[k] < Infinity ? Math.ceil((a[k] - ahora) / 1000) + ' s' : '';
+  if (fl & FJ.bloque) etiqueta(x, cabeza - 16, 'CONGELADO ' + resta('bloque'), '#9be7ff', 7);
+  else if (fl & FJ.sigilo) etiqueta(x, cabeza - 16, 'SIGILO · ataca para salir', '#c4b5fd', 6);
+  else if (fl & FJ.aturdido) etiqueta(x, cabeza - 16, 'ATURDIDO ' + resta('aturdido'), '#fde68a', 7);
+}
 function dibujarDuende(q, esYo) {
   const x = q.x - camX;
   let pies = q.y;
@@ -5321,8 +5339,8 @@ function dibujarDuende(q, esYo) {
   pies = pies - (mo ? mo.dy : 0);
   g.save();
   if (muerto) g.globalAlpha = .35;
-  else if (fl & FJ.sigilo) g.globalAlpha = esYo ? .45 : .2;
-  else if (herido && Math.floor(frame / 3) % 2) g.globalAlpha = .55;
+  else if (fl & FJ.sigilo) g.globalAlpha = esYo ? .62 : .2;
+  else if (herido && Math.floor(frame / 3) % 2) g.globalAlpha = .78;
   const escudo = esYo ? P.escudo : q.escudo;
   const fuego = esYo ? P.fuego : q.fuego;
   const skd = SKINS[skin];
@@ -5354,6 +5372,7 @@ function dibujarDuende(q, esYo) {
     const ancho = alto * (cw / ch);
     g.translate(x, pies);
     if (f < 0) g.scale(-1, 1);
+    if (esYo && !mo && !muerto) { const e = estiramiento(); if (e) g.scale(1 - e * .55, 1 + e); }
     g.drawImage(hojaSkin, idx * cw, 0, cw, ch, -ancho / 2, -alto, ancho, alto);
   } else {
     // Skins de pago: una sola imagen, animada por codigo (respira, rebota al
@@ -5365,6 +5384,7 @@ function dibujarDuende(q, esYo) {
     if (mar) {
       g.translate(x, pies);
       if (f < 0) g.scale(-1, 1);
+      if (esYo && !mo && !muerto) { const e = estiramiento(); if (e) g.scale(1 - e * .55, 1 + e); }
       dibujarMarioneta(g, mar, q, 66, frame, anda && !mo, enAire && !mo, atk > 0 ? Math.min(1, atk / 14) : 0, herido, muerto);
     } else if (img && img.naturalWidth) {
       const h = 66, w = Math.min(h * img.naturalWidth / img.naturalHeight, 110);
@@ -5385,7 +5405,8 @@ function dibujarDuende(q, esYo) {
   if (!muerto && (esYo ? yo.dios && yo.diosModo && yo.diosModo.inv : q.gi)) { g.save(); g.strokeStyle = '#ffd84a'; g.globalAlpha = .55 + Math.sin(frame * .15) * .25; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, pies - 32, 32, 44, 0, 0, Math.PI * 2); g.stroke(); g.restore(); }
   if (escudo) { g.save(); g.strokeStyle = '#00eeff'; g.globalAlpha = .6 + Math.sin(frame * .2) * .2; g.lineWidth = 2; g.beginPath(); g.ellipse(x, pies - 30, 30, 40, 0, 0, Math.PI * 2); g.stroke(); g.restore(); }
   if (fl & FJ.escudoPoder) { g.save(); g.strokeStyle = '#ffe9a8'; g.fillStyle = 'rgba(255,233,168,.12)'; g.globalAlpha = .7 + Math.sin(frame * .12) * .2; g.lineWidth = 2; g.beginPath(); g.ellipse(x, pies - 30, 27, 37, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore(); }
-  if (fl & FJ.bloque) { g.save(); g.globalAlpha = .55; g.fillStyle = '#9be7ff'; g.fillRect(x - 22, pies - 66, 44, 68); g.globalAlpha = .9; g.strokeStyle = '#e0f7ff'; g.lineWidth = 2; g.strokeRect(x - 22, pies - 66, 44, 68); g.restore(); }
+  if (fl & FJ.bloque) { g.save(); g.globalAlpha = .3; g.fillStyle = '#9be7ff'; g.fillRect(x - 22, pies - 66, 44, 68); g.globalAlpha = .9; g.strokeStyle = '#e0f7ff'; g.lineWidth = 2; g.strokeRect(x - 22, pies - 66, 44, 68); g.restore(); }
+  if (esYo && !muerto) rotuloEstado(x, pies - (hojaSkin ? FIS.jugH : 66), fl);
   if (fl & FJ.muro) { g.save(); g.fillStyle = '#cbd5e1'; g.strokeStyle = '#475569'; g.globalAlpha = .85; const sx = x + f * 18; g.beginPath(); g.moveTo(sx - 9, pies - 46); g.lineTo(sx + 9, pies - 46); g.lineTo(sx + 9, pies - 26); g.lineTo(sx, pies - 16); g.lineTo(sx - 9, pies - 26); g.closePath(); g.fill(); g.stroke(); g.restore(); }
   if ((fl & FJ.renovar) && frame % 8 === 0) particula(q.x + (Math.random() - .5) * 24, pies - Math.random() * 50, '#4ade80', 1);
   if ((fl & FJ.supresion) && frame % 6 === 0) particula(q.x + (Math.random() - .5) * 24, pies - Math.random() * 60, '#e0e7ff', 1);
@@ -5580,7 +5601,10 @@ function dibujarZonas() {
 
 function dibujar() {
   const mp = MAPAS[mapaId];
-  const objCam = Math.max(0, Math.min(mp.ancho - VW, P.x - VW / 2));
+  // Anticipación (look-ahead): al correr, la cámara se adelanta un 12 % de la pantalla; quieto, vuelve poco a poco.
+  const mira = Math.abs(P.vx) > 1 ? Math.sign(P.vx) * VW * .12 : P.f * VW * .04;
+  camAdelanto += (mira - camAdelanto) * (MENOS_MOV_C ? 1 : .035);
+  const objCam = Math.max(0, Math.min(mp.ancho - VW, P.x - VW / 2 + camAdelanto));
   camX += (objCam - camX) * .15;
   if (mp.ancho <= VW) camX = (mp.ancho - VW) / 2;
   g.save();
@@ -7017,5 +7041,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=408').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=409').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

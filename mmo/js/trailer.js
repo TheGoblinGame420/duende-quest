@@ -33,7 +33,7 @@ export function iniciarTrailer(api) {
     body.trailer #pie,body.trailer #tactil{display:none!important}
     body.trailer #escena{position:fixed!important;inset:0!important;overflow:hidden!important;z-index:1}
     body.trailer #gc{will-change:transform}
-    body.trailer{cursor:none}
+    body.trailer{cursor:none;background:transparent!important}
     body.trailer.trailer-v #escena{bottom:16%!important}`;
   document.head.appendChild(css);
   // En vertical el suelo del mapa queda pegado al borde de abajo, justo donde

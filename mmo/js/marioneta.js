@@ -21,6 +21,8 @@
 //   relleno  color con que se tapa el hueco cuando la pieza va por delante del cuerpo
 //   zona     polígono que limita ese relleno (solo donde de verdad hay cuerpo detrás)
 //   osc   giro al caminar (rad) · golpe: giro al atacar (rad) · empuje: avance al atacar (px)
+// Por skin: solido = color con que se rellena el INTERIOR de la silueta (skins de solo contorno, como la
+//   Legendaria: sin él, dentro del duende se ve el fondo y parece un fantasma). Ver rellenarInterior().
 // ═══════════════════════════════════════════════════════
 
 const ALTO_HORNO = 132;   // alto en px de la figura recortada (el doble del tamaño de juego: nítida y barata)
@@ -137,7 +139,7 @@ export const MARIONETAS = {
     ],
   },
   skin_legendariafull: {
-    w: 316, h: 210, tronco: [200, 200], flota: true,
+    w: 316, h: 210, tronco: [200, 200], flota: true, solido: '#1c1030',
     piezas: [
       { rol: 'cuerpo' },
       { rol: 'brazoB', piv: [250, 140], r: 0, osc: .1, poly: [240, 70, 316, 70, 316, 180, 240, 180] },
@@ -167,11 +169,45 @@ export function marioneta(k, img) {
   if (!def) { _hechas.set(k, null); return null; }
   if (!img || !img.naturalWidth) return null;   // aún bajando: se reintenta
   m = null;
-  try { if (img.naturalWidth === def.w && img.naturalHeight === def.h) m = hornear(def, img); } catch (e) { m = null; }
+  try { if (img.naturalWidth === def.w && img.naturalHeight === def.h) m = hornear(def, def.solido ? rellenarInterior(img, def.solido) : img); } catch (e) { m = null; }
   _hechas.set(k, m);
   return m;
 }
 
+// Rellena por detrás lo que queda DENTRO del contorno: se engorda la silueta 6 px (cierra los huecos
+// entre las líneas de neón), se inunda desde los bordes lo transparente que es «fuera», y todo lo demás
+// recibe el color por debajo del dibujo (destination-over: las líneas y brillos quedan igual). Una vez por skin.
+export function rellenarInterior(img, color) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const c = lienzo(w, h), x = c.getContext('2d');
+  x.drawImage(img, 0, 0);
+  const a = x.getImageData(0, 0, w, h).data, R = 6;
+  const lleno = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) lleno[i] = a[i * 4 + 3] > 40 ? 1 : 0;
+  const gordo = new Uint8Array(w * h);   // dilatación cuadrada de radio R (separable: filas y luego columnas)
+  const tmp = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x0 = 0; x0 < w; x0++) { let v = 0; for (let d = -R; d <= R && !v; d++) { const xx = x0 + d; if (xx >= 0 && xx < w && lleno[y * w + xx]) v = 1; } tmp[y * w + x0] = v; }
+  for (let y = 0; y < h; y++) for (let x0 = 0; x0 < w; x0++) { let v = 0; for (let d = -R; d <= R && !v; d++) { const yy = y + d; if (yy >= 0 && yy < h && tmp[yy * w + x0]) v = 1; } gordo[y * w + x0] = v; }
+  const fuera = new Uint8Array(w * h), pila = [];
+  const meter = i => { if (!fuera[i] && !gordo[i]) { fuera[i] = 1; pila.push(i); } };
+  for (let i = 0; i < w; i++) { meter(i); meter((h - 1) * w + i); }
+  for (let j = 0; j < h; j++) { meter(j * w); meter(j * w + w - 1); }
+  while (pila.length) { const i = pila.pop(), px = i % w, py = (i - px) / w; if (px > 0) meter(i - 1); if (px < w - 1) meter(i + 1); if (py > 0) meter(i - w); if (py < h - 1) meter(i + w); }
+  // Lo que quedó «fuera» pero dentro del engorde también es fuera (borde exterior de 6 px): se encoge el relleno otra vez.
+  const sol = x.createImageData(w, h), d = sol.data;
+  const rgb = [1, 3, 5].map(k => parseInt(color.slice(k, k + 2), 16));
+  for (let i = 0; i < w * h; i++) {
+    if (fuera[i]) continue;
+    let borde = false;
+    for (let dy = -R; dy <= R && !borde; dy++) for (let dx = -R; dx <= R && !borde; dx++) { const xx = (i % w) + dx, yy = ((i / w) | 0) + dy; if (xx >= 0 && xx < w && yy >= 0 && yy < h && fuera[yy * w + xx]) borde = true; }
+    if (borde && !lleno[i]) continue;
+    d[i * 4] = rgb[0]; d[i * 4 + 1] = rgb[1]; d[i * 4 + 2] = rgb[2]; d[i * 4 + 3] = 255;
+  }
+  const f = lienzo(w, h); f.getContext('2d').putImageData(sol, 0, 0);
+  x.globalCompositeOperation = 'destination-over'; x.drawImage(f, 0, 0);
+  c.naturalWidth = w; c.naturalHeight = h;
+  return c;
+}
 function trazar(x, poly) {
   x.beginPath();
   x.moveTo(poly[0], poly[1]);

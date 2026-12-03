@@ -13,7 +13,7 @@
 // ═══════════════════════════════════════════════════════
 
 import {
-  armaPara, xpPorNivel, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, statsMonstruo, statsJugador, xpParaSubir, SKINS, precioOro, ARMAS, PODERES, MISIONES, DIARIA, premioDiaria, hoyUTC,
+  armaPara, xpPorNivel, PVP_PROTEGE_MS, DASH2D, MAPAS, MONSTRUOS, statsMonstruo, statsJugador, xpParaSubir, SKINS, precioOro, ARMAS, PODERES, MISIONES, DIARIA, premioDiaria, hoyUTC,
   FORJA_MAX, costoForja, multForja,
   RANURAS, RAREZAS, BOLSA_MAX, baseItem, precioVenta, nombreItem, costoReforja, textoBonos,
   LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, RACHA_HITOS, LOGROS, MUNDIAL_DURA_MS, proximoMundial,
@@ -503,6 +503,7 @@ export class MmoWorld {
     if (s.m3) return this.recibir3d(s, m);
     switch (m.t) {
       case 'mv': return this.mover(s, m);
+      case 'dash': return this.dash2d(s);
       case 'atk': return this.atacar(s, m);
       case 'clase': return this.elegirClase(s, m);
       case 'espec': return this.elegirEspec(s, m);
@@ -3110,6 +3111,13 @@ export class MmoWorld {
     this.guardar(s);
   }
 
+  // Dash de CLASSIC: el cliente avisa y el servidor cuenta la recarga (no se puede encadenar invulnerabilidad).
+  dash2d(s) {
+    if (s.muerto || s.cast || this.aura(s, 'aturdido') || this.aura(s, 'bloque')) return;
+    const ahora = Date.now();
+    if (ahora - (s.dashT || 0) < DASH2D.cd - DASH2D.margen) return;
+    s.dashT = ahora; s.esqInv = Math.max(s.esqInv || 0, ahora + DASH2D.inv);
+  }
   herir(s, dmg, fuente) {
     if (s.muerto) return;
     const ahora = Date.now();

@@ -643,6 +643,7 @@ async function pruebas() {
   await pruebasPvP3d();
   await pruebasSinPvP();
   await (await import('./arnes_408.mjs')).pruebas408({ mundo, entrar, entrar3d, dejar, ponerNivel, aMapa, monstruo, limpiarMapa, avanzar, tick, chequear });
+  await (await import('./arnes_409.mjs')).pruebas409({ mundo, entrar, dejar, ponerNivel, aMapa, chequear });
   await pruebasVasos();
   await pruebasCaso();
   await pruebasRecetario();
