@@ -7,6 +7,7 @@
 // ni «estoy a su espalda»: todo sale de la posicion y los relojes del servidor.
 // ═══════════════════════════════════════════════════════
 import { MONSTRUOS, SKINS, CLASES, PASIVAS, ARMAS, RZ_ARMA, armaDe, armaPara, mitigaMon, topeGolpeMon } from '../../mmo/js/data.js';
+const MOD_NOMBRE = 'Josemiguel ACHE', MOD_NV = 37;   // regalo y rol de moderador (regaloMod)
 
 export const Armas = {
   pasiva(s) { return armaDe(s.c).pas || ''; },
@@ -212,26 +213,35 @@ export const Armas = {
   // ── REGALO AL MODERADOR ── (dueño, 2-dic-2026) Los cinco duendes, para siempre, a Josemiguel ACHE.
   // Se concede a su CUENTA, no a su nombre: la primera vez se busca en el indice del ranking la unica cuenta
   // registrada con ese nombre exacto y Nv 37+ (el que tenia ese dia) y se guarda su uid. Despues solo cuenta el uid.
+  // v410 (3-dic-2026): no le llegaba nada. Antes se buscaba en el ranking UNA sola fila con ese nombre y, si habia
+  // 0 o 2 (cuentas unidas, filas viejas), se rendia en silencio. Ahora decide la cuenta con la que entra: los nombres
+  // son unicos, asi que la cuenta registrada que se llama asi (Nv 37+) es la suya. El uid guardado solo cambia de
+  // cuenta si la anterior ya no lleva ese nombre. Ademas recibe el rol de moderador (dueño: «que tenga el Modo Dios»):
+  // 'mod' nunca mueve oro, skins, copias ni pedidos (SOLO_DUENO en dios.js).
   async regaloMod(s) {
-    if (this.modUid === undefined) {
-      let uid = await this.state.storage.get('regalo:mod408');
-      if (!uid) {
-        const m = await this.rkCargar();
-        const l = [...m].filter(([u, f]) => f[0] === 'Josemiguel ACHE' && f[1] >= 37 && /^(tg|web):/.test(u));
-        if (l.length !== 1) return;
-        uid = l[0][0];
-        await this.state.storage.put('regalo:mod408', uid);
-      }
-      this.modUid = uid;
-    }
     const c = s.c;
-    if (!c || s.cerrado || c.uid !== this.modUid) return;
+    if (!c || s.cerrado) return;
+    if (this.modUid === undefined) this.modUid = (await this.state.storage.get('regalo:mod408')) || null;
+    if (c.uid !== this.modUid) {
+      if (c.nombre !== MOD_NOMBRE || (c.nivel | 0) < MOD_NV || !/^(tg|web):/.test(c.uid)) return;
+      if (this.modUid) {
+        const f = (await this.rkCargar()).get(this.modUid);
+        if (f && f[0] === MOD_NOMBRE) { console.warn('[MMO regalo] otra cuenta con el nombre del moderador:', c.uid, 'guardada:', this.modUid); return; }
+      }
+      this.modUid = c.uid;
+      await this.state.storage.put('regalo:mod408', c.uid);
+      console.log('[MMO regalo] moderador ->', c.uid);
+    }
+    if (s.cerrado || s.c !== c) return;
+    let cambio = false;
+    if (!s.dios) { s.dios = 'mod'; cambio = true; this.enviar(s, { t: 'toast', ok: true, imp: 1, m: '🛡️ Eres moderador de Duende Quest: pulsa F2 (o Ajustes → Modo Dios) para abrir tu panel.' }); }
     const faltan = ['esmeralda', 'rubi', 'sombra', 'solar', 'cosmico'].filter(id => Object.hasOwn(SKINS, id) && !c.skins.includes(id));
-    if (!faltan.length) return;
-    c.skins.push(...faltan);
-    await this.guardar(s);
-    this.enviar(s, { t: 'toast', ok: true, imp: 1, m: `🎁 El Duende te regala ${faltan.map(id => SKINS[id].nombre).join(', ')}: son tuyos para siempre. ¡Gracias por cuidar el juego!` });
-    this.actualizarYo(s);
+    if (faltan.length) {
+      c.skins.push(...faltan); cambio = true;
+      await this.guardar(s);
+      this.enviar(s, { t: 'toast', ok: true, imp: 1, m: `🎁 El Duende te regala ${faltan.map(id => SKINS[id].nombre).join(', ')}: son tuyos para siempre. ¡Gracias por cuidar el juego!` });
+    }
+    if (cambio && !s.cerrado) this.actualizarYo(s);
   },
   esVara(s) { const cl = CLASES[s.c.clase]; return !!(cl && cl.basico === 'vara'); },
 };

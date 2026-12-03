@@ -84,6 +84,8 @@ export const Dios = {
     if (tgs.some(id => uids.includes('tg:' + id))) return 'mod';
     const lista = partes(this.env.MMO_ADMINS);
     if (uids.some(u => lista.includes(u.toLowerCase()))) return env.ADMIN_TG_ID || tgs.length ? 'mod' : 'dueno';
+    // v410 — el moderador ligado a su cuenta (regaloMod en armas.js guarda su uid en this.modUid).
+    if (this.modUid && uids.includes(this.modUid)) return 'mod';
     // v403 — ADMIN_EMAILS: rol admin (moderador, nunca dueño: no mueve oro, skins, copias ni pedidos)
     // para la cuenta de correo VERIFICADO que este en la lista. Solo vale si ademas el dueño pone
     // CORREO_CONFIRMADO=1: con «Confirm email» apagado en Supabase cualquiera registra un correo
