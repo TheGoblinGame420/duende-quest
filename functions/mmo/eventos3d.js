@@ -154,14 +154,15 @@ export const Eventos3D = {
   // ── ELITES RAROS ──
   crearRaro3d(zona, cerca) {
     const W = this.iniciar3d(), mp = MAPAS[zona];
-    const k = azar(mp.monstruos), nom = azar(NOMBRES), ti = azar(TINTES);
+    const fi = this.fiestaTema();   // en fiestas, el elite tematico (calendario.js)
+    const k = azar(mp.monstruos), nom = fi ? fi.jefe : azar(NOMBRES), ti = fi ? fi.color : azar(TINTES);
     const p = cerca ? this.puntoCerca3d(cerca, zona) : { x: 0, z: 0 };
     if (!p) return null;   // junto al Claro del Titán: este minuto no hay raro
     // Nivel a la medida de quien lo encuentra (su nivel +2, dentro del rango de la zona): el novato no muere por el "raro seguro".
     const nvR = Math.max(mp.nv[0], Math.min(mp.nv[1], ((cerca && cerca.c && cerca.c.nivel) || mp.nv[0]) + 2));
     // Afijo visible: furioso (pega +50 % bajo el 30 % de vida) o sanguinario (se cura al caer sus esbirros).
     const af = azar(['furioso', 'sanguinario']), expira = Date.now() + RARO3D_VIDA_MS;
-    const o = this.crearEspecial3d(k, p.x, p.z, { zona, nv: nvR, hpX: 6, atkX: 1.3, ex: { raro: 1, nom, ti, af }, expira });
+    const o = this.crearEspecial3d(k, p.x, p.z, { zona, nv: nvR, hpX: 6, atkX: 1.3, ex: { raro: 1, nom, ti, af, fi: fi ? fi.id : undefined }, expira });
     // Dos esbirros normales de su misma especie a su lado (caducan con el); pelean de verdad.
     for (const lado of [-1, 1]) this.crearEspecial3d(k, p.x + lado * 3, p.z + lado * 1.5, { zona, nv: nvR, agresivo: true, ex: { esb: o.id }, expira });
     (W.raros || (W.raros = {}))[zona] = { id: o.id, prox: Date.now() + RARO3D_TIRADA_MS };
@@ -189,6 +190,7 @@ export const Eventos3D = {
       const xp = base.xp * 4, oro = base.oro * 5;
       s.c.oro += oro;
       s.c.raros = (s.c.raros || 0) + 1;
+      this.dropFiesta(s, o, true);
       const it = this.darItem(s, this.generarItem(Math.min(o.nv, s.c.nivel), 1));   // nunca por encima de tu nivel: que se pueda equipar ya
       this.sumarXp(s, xp);
       this.progresoTarea && this.progresoTarea(s, 'raro');

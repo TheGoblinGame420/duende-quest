@@ -307,9 +307,9 @@ export const Eventos = {
     if (vivo && !vivo.muere) return vivo;
     const mp = MAPAS[w.mapa];
     const k = azar(mp.monstruos);
-    const nom = azar(NOMBRES_RARO);
+    const fi = this.fiestaTema(), nom = fi ? fi.jefe : azar(NOMBRES_RARO);   // en fiestas, el elite tematico
     const o = this.crearMonstruo(clave, k, Math.round(rnd(300, mp.ancho - 300)), {
-      nv: mp.nv[1], hpX: 6, atkX: 1.3, ex: { raro: 1, nom, ti: azar(TINTE_RARO) },
+      nv: mp.nv[1], hpX: 6, atkX: 1.3, ex: { raro: 1, nom, ti: fi ? fi.color : azar(TINTE_RARO), fi: fi ? fi.id : undefined },
     });
     w.raroId = o.id;
     // Solo a la zona: es un premio para quien explora, no un aviso del servidor.
@@ -350,6 +350,7 @@ export const Eventos = {
       const xp = base.xp * 4, oro = base.oro * 5;
       s.c.oro += oro;
       s.c.raros = (s.c.raros || 0) + 1;
+      this.dropFiesta(s, o, true);
       this.progresoTarea && this.progresoTarea(s, 'raro');
       const it = this.darItem(s, this.generarItem(Math.min(o.nv, s.c.nivel), 1));   // nunca por encima de tu nivel: que se pueda equipar ya
       this.sumarXp(s, xp);

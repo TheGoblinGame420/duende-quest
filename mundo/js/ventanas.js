@@ -20,14 +20,14 @@ import {
   BANDA_MONTURA, TORRE, ambulanteActivo, ambulanteOferta,
   EXPEDICION, premioExpedicion, MATERIALES, RECETAS,
   PAQUETES, estrellasDe, solesDeStars, precioLocal, ordenTienda, grupoPaquete, GRUPOS_TIENDA, LOGROS, progresoLogro, statsJugador, ALAS, paqueteParaFaltante, ENTREGA, textoPagoRecibido, atencionAhora, PEDIDO_VIGENCIA_MS,
-  pagoLocalActivo, textoSoles, YAPE_VIGENCIA_MS, premioDiaria, MISIONES,
+  waPedido, armaPara, textoArma, RZ_ARMA, pagoLocalActivo, textoSoles, YAPE_VIGENCIA_MS, premioDiaria, MISIONES,
   ORO_POR_USD, STAR_TIENDA_USD, PEN_POR_USD,
   temporadaDe, TEMPORADAS, TEMP_DIAS, premioDiaFiesta, esNochebuena, diaFiesta, diasFiesta,
   ESPECIES, MAPAS, MONSTRUOS, BESTIARIO_HITOS, premioBestiario, DEBIL_EMO,
   skinVisible,
-} from '/mmo/js/data.js?v=407';
-import { LORE_MONSTRUOS } from './lore.js?v=407';
-import * as vivo from '/js/vivo.js?v=407';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+} from '/mmo/js/data.js?v=408';
+import { LORE_MONSTRUOS } from './lore.js?v=408';
+import * as vivo from '/js/vivo.js?v=408';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
 
 const A = '/assets/';
 const TACTIL = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -198,7 +198,10 @@ function tarjeta(ico, nombre, desc, acc, extra, cls) {
 }
 const icoEquipo = (n, gris) => `<img src="${A}items/equipo/${n}.png" alt=""${gris ? ' style="filter:grayscale(1);opacity:.45"' : ''}>`;
 const icoItem = it => `<img src="${A}items/equipo/${iconoItem(it)}.png" alt="" style="filter:drop-shadow(0 0 4px ${RAREZAS[it.r] ? RAREZAS[it.r].color : '#fff'})">`;
-const icoArma = (id, d) => `<img src="${A}armas/${d.icono}_item.png" alt=""${id !== 'katana' && d.color ? ` style="filter:drop-shadow(0 0 4px ${d.color})"` : ''}>`;
+const icoArma = (id, d) => `<img src="${d.img || `${A}armas/${d.icono}_item.png`}" alt=""${id !== 'katana' && d.color ? ` style="filter:drop-shadow(0 0 4px ${d.color})"` : ''}>`;
+// Arsenal de clase (data.js ARMAS): ficha corta y si se enseña (las de tu clase, las de siempre y las que ya tienes).
+const fichaArma = (y, d) => d.st ? `<b style="color:${RZ_ARMA[d.rz].color}">${RZ_ARMA[d.rz].nombre}</b> · ${esc(d.tipo)} · ${textoArma(d)}<br>${esc(d.desc)}${d.clase !== y.clase ? `<br><span class="vv-err">Solo ${esc(CLASES[d.clase].nombre)}</span>` : ''}` : esc(d.desc);
+const armaSeVe = (y, id) => armaPara(id, y.clase) || (y.armas || []).includes(id);
 const icoSkin = (id, d) => `<img src="${retratoSkin(id)}" alt=""${d.premium ? ` style="filter:drop-shadow(0 0 5px ${d.color})"` : ''}>`;
 const icoHoja = (hoja, tinte) => `<canvas data-hoja="${esc(hoja)}" data-tinte="${esc(tinte || '')}" width="52" height="52"></canvas>`;
 const muestraTinte = tn => `<div class="muestra" style="${tn.color === 'arcoiris' ? 'background:linear-gradient(90deg,#f43f5e,#facc15,#34d399,#38bdf8,#c084fc)' : 'background:' + tn.color}"></div>`;
@@ -471,15 +474,16 @@ function htmlColeccion(y, tab) {
   const tiene = (tab === 'arma' ? y.armas : y.skins) || [];
   const puesto = tab === 'arma' ? y.arma : y.skin;
   let h = '<div class="vv-lista">';
-  for (const id in tabla) {
+  for (const id of tab === 'arma' ? Object.keys(tabla).sort((a, b) => (tabla[b].clase === y.clase) - (tabla[a].clase === y.clase)) : Object.keys(tabla)) {   // las de tu clase, primero
     const d = tabla[id];
     if (tab === 'skin' && !skinVisible(id, tiene)) continue;
+    if (tab === 'arma' && !armaSeVe(y, id)) continue;
     const ico = tab === 'arma' ? icoArma(id, d) : icoSkin(id, d);
     const acc = !tiene.includes(id) ? btn('Ver en el Mercader', 'ir-tienda', { id: tab }, 'sec')
-      : puesto === id ? etq('✓ Equipado', 'vv-ok') : btn('Equipar', 'equipar', { k: tab, id });
+      : puesto === id ? etq('✓ Equipado', 'vv-ok') : tab === 'arma' && !armaPara(id, y.clase) ? etq('Otra clase') : btn('Equipar', 'equipar', { k: tab, id });
     const mas = tab === 'arma' && tiene.includes(id) ? ' +' + ((y.forja || {})[id] || 0) : '';
     const nom = d.premium ? `<span style="color:${d.color}">${esc(d.nombre)}</span>` : esc(d.nombre) + mas;
-    h += tarjeta(ico, nom + (tiene.includes(id) ? '' : ' <span class="vv-dim">🔒</span>'), esc(d.desc) + (tab === 'skin' && puesto !== id ? difSkin(y, id) : ''), acc, d.color && tiene.includes(id) ? ` style="--rz:${d.color}"` : '');
+    h += tarjeta(ico, nom + (tiene.includes(id) ? '' : ' <span class="vv-dim">🔒</span>'), (tab === 'arma' ? fichaArma(y, d) : esc(d.desc)) + (tab === 'skin' && puesto !== id ? difSkin(y, id) : ''), acc, d.color && tiene.includes(id) ? ` style="--rz:${d.color}"` : '');
   }
   return h + '</div>';
 }
@@ -487,8 +491,8 @@ function htmlColeccion(y, tab) {
 function difSkin(y, id) {
   if (!y.clase) return '';
   try {
-    const a = statsJugador(y.nivel, y.skin, y.eq, y.clase, y.espec, y.tal, y.runas);
-    const b = statsJugador(y.nivel, id, y.eq, y.clase, y.espec, y.tal, y.runas);
+    const a = statsJugador(y.nivel, y.skin, y.eq, y.clase, y.espec, y.tal, y.runas, y.arma);
+    const b = statsJugador(y.nivel, id, y.eq, y.clase, y.espec, y.tal, y.runas, y.arma);
     const l = [];
     const v = (x, z, t) => `<b class="${z > x ? 'vv-ok' : 'vv-err'}">${t}</b>`;
     if (b.atk !== a.atk) l.push(`Ataque ${a.atk} → ${v(a.atk, b.atk, b.atk)}`);
@@ -528,7 +532,7 @@ function htmlHabs(y) {
   let h = `<div class="vv-sec">Habilidades <small>${lista.filter(x => y.nivel >= x.nv).length} de ${lista.length} aprendidas</small></div><div class="vv-lista">`;
   for (const hb of lista) {
     const bloq = y.nivel < hb.nv;
-    const costo = costoHab(hb, y.recMax || 0, y.espec);
+    const costo = costoHab(hb, y.recMax || 0, y.espec, y.arma);
     const datos = [hb.costo ? costo + ' ' + rec.toLowerCase() : 'sin costo', hb.cast ? (hb.cast / 1000).toLocaleString('es') + ' s de lanzamiento' : 'instantánea', hb.cd ? 'recarga ' + Math.round(hb.cd / 1000) + ' s' : '', hb.rango ? 'alcance ' + hb.rango : '', hb.radio ? 'radio ' + hb.radio : ''].filter(Boolean).join(' · ');
     const i = barra.indexOf(hb);
     const acc = bloq ? etq('🔒 Nv ' + hb.nv, 'vv-warn') : etq(hb.barra === false ? 'Botón de acción' : 'Aprendida' + (i >= 0 ? ' · ' + (i + 1) : ''), 'vv-ok');
@@ -560,8 +564,8 @@ function siguienteTal(y, id) {
   const st = TAL_STAT[id];
   if (!y || !st) return 0;
   const tal = y.tal || {};
-  const a = statsJugador(y.nivel, y.skin, y.eq, y.clase, y.espec, tal, y.runas);
-  const b = statsJugador(y.nivel, y.skin, y.eq, y.clase, y.espec, { ...tal, [id]: (tal[id] || 0) + 1 }, y.runas);
+  const a = statsJugador(y.nivel, y.skin, y.eq, y.clase, y.espec, tal, y.runas, y.arma);
+  const b = statsJugador(y.nivel, y.skin, y.eq, y.clase, y.espec, { ...tal, [id]: (tal[id] || 0) + 1 }, y.runas, y.arma);
   return b[st[0]] - a[st[0]];
 }
 // Talento pre-elegido entre Nv 7 y 9 (solo localStorage de este equipo).
@@ -772,7 +776,7 @@ const solesYDolar = usd => '≈ ' + precioLocal(usd) + ` <small style="opacity:.
 function accPrecio(y, tab, id, d) {
   if (typeof d.precio !== 'number') return `<span class="vv-etq" style="color:${d.color}">Exclusiva · ${esTg() ? estrellasDe(d.usd) + ' ⭐' : anuncio() && !(pagoLocalActivo() && (PAQUETES.find(p => p.id === 'skin_' + id) || {}).pen) ? estrellasDe(d.usd) + ' ⭐ · ≈ ' + solesDeStars(estrellasDe(d.usd)) : solesYDolar(d.usd)}</span>` + botonesPago(y, 'skin_' + id, d.usd, true);
   const pr = precioOro(tab, id);
-  let acc = (pr !== d.precio ? `<s style="opacity:.55;font-size:11px">${d.precio.toLocaleString('es')}</s> 🎃 ` : '') + oro(pr) + botonOro(y, pr, 'Comprar', 'comprar', { k: tab, id });
+  let acc = (pr !== d.precio ? `<s style="opacity:.55;font-size:11px">${d.precio.toLocaleString('es')}</s> 🎃 ` : '') + (d.nv && y.nivel < d.nv ? etq('Nv ' + d.nv, 'vv-warn') + oro(pr) : oro(pr) + botonOro(y, pr, 'Comprar', 'comprar', { k: tab, id }));
   if (tab === 'skin' && d.usd) acc += botonesPago(y, 'skin_' + id, d.usd, false);
   return acc;
 }
@@ -781,12 +785,13 @@ function htmlArmasSkins(y, tab) {
   const tiene = (tab === 'arma' ? y.armas : y.skins) || [];
   const puesto = tab === 'arma' ? y.arma : y.skin;
   let h = '<div class="vv-lista">';
-  for (const id in tabla) {
+  for (const id of tab === 'arma' ? Object.keys(tabla).sort((a, b) => (tabla[b].clase === y.clase) - (tabla[a].clase === y.clase)) : Object.keys(tabla)) {   // las de tu clase, primero
     const d = tabla[id];
     if (tab === 'skin' && !skinVisible(id, tiene)) continue;
+    if (tab === 'arma' && !armaSeVe(y, id)) continue;
     const ico = tab === 'arma' ? icoArma(id, d) : icoSkin(id, d);
     let acc, extra = '';
-    if (tiene.includes(id)) acc = puesto === id ? etq('✓ Equipado', 'vv-ok') : btn('Equipar', 'equipar', { k: tab, id }, 'sec');
+    if (tiene.includes(id)) acc = puesto === id ? etq('✓ Equipado', 'vv-ok') : tab === 'arma' && !armaPara(id, y.clase) ? etq('Otra clase') : btn('Equipar', 'equipar', { k: tab, id }, 'sec');
     else {
       acc = accPrecio(y, tab, id, d);
       // Probador 3D (ORIGINS): te la pones unos segundos, solo tú la ves y no se manda nada.
@@ -795,7 +800,7 @@ function htmlArmasSkins(y, tab) {
     }
     const nom = d.premium ? `<span style="color:${d.color}">${esc(d.nombre)}</span>` : esc(d.nombre);
     h += extra ? '<div>' : '';
-    h += tarjeta(ico, nom, esc(d.desc) + (tab === 'skin' && puesto !== id ? difSkin(y, id) : ''), acc, d.color ? ` style="--rz:${d.color}"` : '', est.foco === id ? 'foco' : '');
+    h += tarjeta(ico, nom, (tab === 'arma' ? fichaArma(y, d) : esc(d.desc)) + (tab === 'skin' && puesto !== id ? difSkin(y, id) : ''), acc, d.color ? ` style="--rz:${d.color}"` : '', est.foco === id ? 'foco' : '');
     if (extra) h += extra + '</div>';
   }
   h += '</div>';
@@ -1284,7 +1289,7 @@ function pedidoEnRevision(y) {
 // Yape / Plin (PAGO_LOCAL): monto exacto en soles, #codigo en la nota y el
 // numero de operacion. NADA se entrega solo: El Duende lo revisa en su app.
 function mostrarPedidoYape(m) {
-  if (!m || !m.numero) { H.aviso('El pago con Yape / Plin aún no está disponible.', 'err'); return; }
+  if (!m || !pagoLocalActivo()) { H.aviso('El pago con Yape / Plin aún no está disponible.', 'err'); return; }
   pagoActual = m; guardarPago(m);
   const id = IDS.pago;
   let hora = '';
@@ -1295,8 +1300,9 @@ function mostrarPedidoYape(m) {
   parte(id, 'cuerpo').innerHTML =
     `<div class="vv-monto"><b>S/ ${esc(m.monto)}</b><small>Yapea este monto <b>exacto</b> (con sus céntimos): así sabemos que es tu pedido</small></div>` +
     (/^\/[\w/.-]+$/.test(m.qr || '') ? `<div class="vv-qr"><img src="${esc(m.qr)}" alt="QR de Yape de El Duende" style="width:180px;max-width:70%;background:#fff;border-radius:8px;padding:6px"></div>` : '') +
+    (!m.numero ? `<p class="vv-p">1. Escribe a El Duende por WhatsApp: te da el número de Yape. Es el mismo trato que el pase de Chicha Wars.</p><a class="btn" href="${esc(waPedido(m.codigo, m.nombre, m.monto))}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:6px 0;background:#128c4b">WhatsApp 900 877 863</a><div style="margin:6px 0"><button class="btn sec" data-p="monto" style="width:100%">Copiar monto</button></div>` :
     `<p class="vv-p">1. Yapea o plinea al número <b style="font-size:15px;white-space:nowrap">${esc(m.numero)}</b>${m.titular ? ` (${esc(m.titular)})` : ''}.</p>` +
-    `<div class="vv-fila2" style="margin-top:6px"><button class="btn sec" data-p="num">Copiar número</button><button class="btn sec" data-p="monto">Copiar monto</button></div>` +
+    `<div class="vv-fila2" style="margin-top:6px"><button class="btn sec" data-p="num">Copiar número</button><button class="btn sec" data-p="monto">Copiar monto</button></div>`) +
     `<p class="vv-p">2. En la nota del yapeo escribe <b>#${esc(m.codigo)}</b>. <button class="btn sec" data-p="cod" style="padding:3px 8px">Copiar</button></p>` +
     `<p class="vv-p">3. Pega aquí el número de operación del comprobante:</p>` +
     `<input class="vv-input" data-op inputmode="numeric" maxlength="16" placeholder="Nº de operación (solo cifras)" autocomplete="off" spellcheck="false">` +

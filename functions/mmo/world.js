@@ -13,7 +13,7 @@
 // ═══════════════════════════════════════════════════════
 
 import {
-  MAPAS, MONSTRUOS, statsMonstruo, statsJugador, xpParaSubir, SKINS, precioOro, ARMAS, PODERES, MISIONES, DIARIA, premioDiaria, hoyUTC,
+  armaPara, xpPorNivel, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, statsMonstruo, statsJugador, xpParaSubir, SKINS, precioOro, ARMAS, PODERES, MISIONES, DIARIA, premioDiaria, hoyUTC,
   FORJA_MAX, costoForja, multForja,
   RANURAS, RAREZAS, BOLSA_MAX, baseItem, precioVenta, nombreItem, costoReforja, textoBonos,
   LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, RACHA_HITOS, LOGROS, MUNDIAL_DURA_MS, proximoMundial,
@@ -41,6 +41,11 @@ import { Vincular } from './vincular.js';
 import { Llave, cookieSesion } from './llave.js';   // «Jugar en Chrome»: la cuenta de Telegram fuera de Telegram
 import { rangoDe, enAbismo, islaEn } from '../../mmo/js/abismo3d.js';
 import { Combate } from './combate.js';
+import { Armas } from './armas.js';
+import { Mecanicas } from './mecanicas.js';
+import { Tratos } from './tratos.js';
+import { Suerte } from './suerte.js';
+import { Calendario } from './calendario.js';
 import { Social, pub } from './social.js';
 import { Mazmorras } from './mazmorras.js';
 import { Hermandades } from './hermandades.js';
@@ -442,7 +447,7 @@ export class MmoWorld {
     if (s.m3 && !s.i3 && !s.muerto && !s.mant && s.p && enAbismo(s.p.x) && (!islaEn(s.p.x, s.p.z) || Date.now() - (s.pvpT || 0) < 10000)) {
       s.muerto = true;   // guardar() lo pasa a c.muerto: al volver revive en el pueblo con su coste
       if (islaEn(s.p.x, s.p.z)) s.c.muertoPvP = true;   // huida del PvP: como morir ante la otra faccion (sin perder XP)
-    }
+    } else if (!s.muerto && !s.mant && Date.now() - (s.pvpT || 0) < 10000 && this.zonaPvp(s)) { s.muerto = true; s.c.muertoPvP = true; }   // lo mismo en zona abierta, 2D y 3D
   }
 
   enviar(s, obj) {
@@ -592,6 +597,10 @@ export class MmoWorld {
       case 'capturar': return this.capturar(s, m);   // criaturas.js (Fase 3)
       case 'v2': return this.vecino(s, m);   // vecinos2d.js: hablar con un vecino de la zona
       case 'irGrupo': return this.irConGrupo(s, m);
+      case 'faccion': return this.elegirFaccion(s, m);   // mundo3d.js: vale en los dos mundos
+      case 'trato': return this.trato(s, m);   // tratos.js
+      case 'suerte': return this.suerte(s, m);   // suerte.js
+      case 'infusion': return this.infusion(s);   // armas.js
     }
   }
 
@@ -875,7 +884,7 @@ export class MmoWorld {
     if (!Object.hasOwn(CLASES, c.clase || '')) c.clase = null;
     // Skin o arma que ya no existe en data.js (renombrada, quitada o de una copia vieja): se vuelve a la basica.
     if (!Object.hasOwn(SKINS, c.skin || '')) c.skin = 'comun';
-    if (!Object.hasOwn(ARMAS, c.arma || '')) c.arma = 'katana';
+    this.revisarArma(c);   // arma que ya no existe o de otra clase: katana (armas.js)
     // Las mazmorras son instancias que no sobreviven a una desconexion: se
     // vuelve a la puerta (en el pueblo).
     // (Si la instancia sigue abierta se le devuelve a ella mas abajo.)
@@ -969,6 +978,8 @@ export class MmoWorld {
 
     c.en3d = m.modo === '3d';   // las tareas que solo existen en CLASSIC (expediciones, Torre) no le tocan en ORIGINS
     this.enviar(s, { t: 'bienvenido', id: s.id, yo: this.datosPropios(s), nuevo, heredado, regaladas, on: this.contarOnline(), ver: VERSION_JUEGO });
+    this.enviar(s, this.fiestaMsg());   // calendario.js: que fiesta es hoy en el Peru
+    this.regaloMod(s).catch(e => console.error('[MMO regalo]', e));   // armas.js
     // Criaturas (Fase 2): una vez al entrar y luego solo cuando cambian (no en cada 'yo': actualizarYo se llama en 100 sitios).
     if (!s.m3) this.enviar(s, this.infoCriaturas(c));
     if (!s.m3) this.enviar(s, this.infoVecinos(c));
@@ -1121,11 +1132,11 @@ export class MmoWorld {
     this.actualizarYo(s);
   }
 
-  stats(c) { return statsJugador(c.nivel, c.skin, c.eq, c.clase, c.espec, c.tal, c.runas); }
+  stats(c) { return statsJugador(c.nivel, c.skin, c.eq, c.clase, c.espec, c.tal, c.runas, c.arma); }
   // Stats sin la skin: en el PvP (duelos y Abismo) las ventajas de combate de
   // las skins no cuentan; ahi todos pelean igual. Se recalcula si cambian.
   statsSinSkin(s) {
-    if (s._stBaseDe !== s.st) { s._stBase = statsJugador(s.c.nivel, null, s.c.eq, s.c.clase, s.c.espec, s.c.tal, s.c.runas); s._stBaseDe = s.st; }
+    if (s._stBaseDe !== s.st) { s._stBase = statsJugador(s.c.nivel, null, s.c.eq, s.c.clase, s.c.espec, s.c.tal, s.c.runas, s.c.arma); s._stBaseDe = s.st; }
     return s._stBase;
   }
   // Parte del daño de s en o como si nadie llevara skin (el ataque extra de
@@ -2257,7 +2268,7 @@ export class MmoWorld {
       eq: c.eq, bolsa: c.bolsa, logros: c.logros, titulo: c.titulo, mundiales: c.mundiales, login: c.login, crit: s.st.crit,
       clase: c.clase, rec: Math.round(s.rec || 0), recMax: s.st.recMax, combo: s.combo || 0, mazDia: c.mazDia || null, mazmorras: c.mazmorras || 0, torreSem: this.torreSem(c).max, torreMax: c.torreMax || 0, exped: c.exped || null, nVisitadas: c.nVisitadas || 0, visitadas: c.visitadas || [], especies: c.especies || {}, nEspecies: c.nEspecies || 0, dorados: c.dorados || 0, seca: c.seca || 0, secaEp: c.secaEp || 0, exped8: c.exped8 || 0, peces: c.peces || 0, expediciones: c.expediciones || 0, duelosG: c.duelosG || 0, desafioMax: c.desafioMax || 0, amigosN: c.amigos || 0, desafio: c.desafio || {}, ...Object.fromEntries(TEMPORADAS.map(t => [t.campo, c[t.campo] || 0])), chicha: this.infoChicha(c), temp: (temporadaDe() || {}).id || '', herm: c.herm || null, pid: pub(c.uid), descanso: c.descanso || 0, tareas: this.infoTareas(c), mat: c.mat || {}, tal: c.tal || {}, talGratis8: !c.talR8 ? 1 : 0, best: c.best || {}, bestR: c.bestR || {}, sellos: c.sellos || {},
       boveda: c.boveda, bovedaOpc: c.bovedaOpc || null, pase: this.infoPase(c), banda: this.infoBanda(c), runas: c.runas || {}, gestaCob: c.gestaCob || null, cuevaHoy: c.cuevaDia && c.cuevaDia.d === hoyUTC() ? Math.min(3, c.cuevaDia.n) : 0, cuevaRec: c.cuevaRecord || 0, recetas: c.recetas || {}, bestD: c.bestD || {},
-      vaso: this.infoVaso(c), faccion: c.faccion || null, pa: c.pa || 0, bajasPvP: c.bajasPvP || 0, look: c.look || null, alas: c.alas || ['aprendiz'], ala: c.ala || 'aprendiz', espec: c.espec || null, monturas: c.monturas || [], montura: c.montura || null, tintes: c.tintes || [], tinte: c.tinte || '', mascotas: c.mascotas || [], mascota: c.mascota || '', montado: s.montado || null, huevo: this.infoHuevo(c), petNv: c.petNv || undefined, mv: 1 + this.bonoMascota(c, 'vel'), bmax: this.bolsaMax(c),
+      vaso: this.infoVaso(c), faccion: c.faccion || null, pa: c.pa || 0, bajasPvP: c.bajasPvP || 0, look: c.look || null, alas: c.alas || ['aprendiz'], ala: c.ala || 'aprendiz', espec: c.espec || null, monturas: c.monturas || [], montura: c.montura || null, tintes: c.tintes || [], tinte: c.tinte || '', mascotas: c.mascotas || [], mascota: c.mascota || '', montado: s.montado || null, huevo: this.infoHuevo(c), petNv: c.petNv || undefined, frag: c.frag || 0, inf: c.arma === 'w404' ? this.cargasInfusion(c).n : undefined, mv: 1 + this.bonoMascota(c, 'vel'), bmax: this.bolsaMax(c),
       mton: c.mton, wallet: c.wallet ? { a: tonAmigable(c.wallet.a), desde: c.wallet.desde } : null,
       p2e: this.elegibilidad(c), creado: c.creado,
       retiros: this.retiros.filter(x => x.uid === c.uid).slice(-5).map(x => ({ id: x.id, ton: x.ton, estado: x.estado, creado: x.creado })),
@@ -2279,7 +2290,7 @@ export class MmoWorld {
   // CLASSIC 2D: lo mismo pero al momento (sin tick3d): 'yoC' de ~250 B por
   // caza en vez del 'yo' entero; con AUTO continuo ahorra datos moviles.
   yoLuego(s, full) { if (!s.m3) { if (full) return this.actualizarYo(s); return this.enviar(s, { t: 'yoC', yo: { ...this.datosCaza(s), best: s.c.best || {}, bestR: s.c.bestR || {}, sellos: s.c.sellos || {} } }); } s.yoPend = full || s.yoPend === 'full' ? 'full' : 'caza'; }
-  datosCaza(s) { const c = s.c, max = c.nivel >= NIVEL_MAX; return { nivel: c.nivel, xp: max ? (c.mae || {}).p || 0 : c.xp, xpSig: max ? MAESTRIA_XP : xpParaSubir(c.nivel), mae: (c.mae || {}).n || 0, oro: c.oro, kills: c.kills, jefes: c.jefes, mis: c.mis, diaria: c.diaria, pw: c.pw, descanso: c.descanso || 0, mat: c.mat || {}, ...(c.huevo ? { huevo: this.infoHuevo(c) } : null) }; }
+  datosCaza(s) { const c = s.c, max = c.nivel >= NIVEL_MAX; return { nivel: c.nivel, xp: max ? (c.mae || {}).p || 0 : c.xp, xpSig: max ? MAESTRIA_XP : xpParaSubir(c.nivel), mae: (c.mae || {}).n || 0, oro: c.oro, kills: c.kills, jefes: c.jefes, mis: c.mis, diaria: c.diaria, pw: c.pw, descanso: c.descanso || 0, mat: c.mat || {}, frag: c.frag || 0, ...(c.huevo ? { huevo: this.infoHuevo(c) } : null) }; }
   vaciarYo(s, ahora) {
     if (!s.yoPend || ahora - (s.yoT || 0) < 1000) return;
     if (s.yoPend === 'full') return this.actualizarYo(s);
@@ -2342,6 +2353,7 @@ export class MmoWorld {
       if (!s.c.visitadas.includes(mapaId)) { s.c.visitadas.push(mapaId); s.c.nVisitadas = s.c.visitadas.length; s.sucio = true; this.revisarLogros(s); }
     }
     s.movBud = undefined;   // tras un viaje el presupuesto de movimiento empieza lleno
+    s.pvpProt = Date.now() + PVP_PROTEGE_MS;   // y nadie te embosca al llegar
     s.x = clamp(x, 20, MAPAS[mapaId].ancho - 20);
     s.y = SUELO;
     s.movT = Date.now();
@@ -2405,7 +2417,7 @@ export class MmoWorld {
     // mapa de 2600 px en 0,2 s (speed-hack, encontrado en la auditoria).
     // El dios con "velocidad libre" no tiene limite.
     if (!(s.dios && s.diosModo && s.diosModo.vel)) {
-      const velPx = FIS.vel * velMontura(s.montado) * (1 + talento(s.c, 'agilidad')) * (1 + this.bonoMascota(s.c, 'vel')) * 60;   // Zorro Místico: el cliente usa yo.mv
+      const velPx = FIS.vel * velMontura(s.montado) * (1 + talento(s.c, 'agilidad')) * (1 + this.bonoMascota(s.c, 'vel')) * this.velArma(s, ahora) * 60;   // Zorro Místico: el cliente usa yo.mv
       const dashPx = FIS.dashVel * FIS.dashT;
       const tope = velPx + dashPx + 80;
       const recarga = velPx * 1.2 + dashPx / (FIS.dashCd / 60);
@@ -2426,6 +2438,7 @@ export class MmoWorld {
     }
     // Moverse cancela el hechizo que se esta lanzando (como en WoW).
     if (s.cast && (Math.abs(m.x - s.cast.x) > 6 || Math.abs(y - s.cast.y) > 6)) this.cancelarCast(s, s.cast.h === 'hogar' ? 'Te moviste: la Piedra de Hogar se canceló.' : s.cast.h === 'pescar' || s.cast.h === 'pica' ? 'Te moviste: se cortó el sedal.' : '');
+    if (Math.abs(m.x - s.x) > 2) s.quietoT = ahora;   // Concentracion (armas.js)
     s.x = clamp(m.x, 10, ancho - 10);
     // Altura: como mucho un doble salto (~195 px) sobre el suelo o una
     // plataforma cercana. Antes se aceptaba cualquier y: se podia "volar"
@@ -2725,6 +2738,7 @@ export class MmoWorld {
     o.muere = true;
     o.hp = 0;
     o.borrarEn = Date.now() + 1600;
+    this.mecMuere(o);
     if (MONSTRUOS[o.k].mundial) {
       this.premiosMundial(o);
       this.aClave(o.cl, { t: 'md', id: o.id, pr: [] });
@@ -2881,6 +2895,8 @@ export class MmoWorld {
     // Ceviche del Duende (pesca + artesania): +10% del oro de caza.
     if (this.elixir(s, 'ceviche')) oro = Math.round(oro * 1.1);
     if (this.elixir(s, 'chichaE')) oro = Math.round(oro * 1.1);   // Chicha Morada del Duende
+    // La diferencia de nivel manda en la XP (anti «me pasean por zonas altas»).
+    if (o && xp > 0) xp = Math.max(1, Math.round(xp * xpPorNivel(o.nv || MONSTRUOS[o.k].nivel, c.nivel)));
     c.oro += oro;
     c.kills++;
     if (c.kills === 1 && this.hitoEmbudo) this.hitoEmbudo(c, 'c1');
@@ -2933,7 +2949,7 @@ export class MmoWorld {
       }
     }
     if (Math.random() < 0.05) { c.pw.pocion = Math.min(99, c.pw.pocion + 1); drops.push('pocion'); }
-    if (pelea) this.dropVaso(s, o);
+    if (pelea) { this.dropVaso(s, o); this.dropFrag(s, o); this.dropArma(s, o, n); this.dropFiesta(s, o, false); }
     if (o && o.jefe) {
       const r = PODERES[1 + Math.floor(Math.random() * 3)].id;
       c.pw[r] = Math.min(99, c.pw[r] + 1); drops.push(r);
@@ -3103,11 +3119,12 @@ export class MmoWorld {
     // El Escudo (consumible que se puede comprar) protege de monstruos, no de jugadores.
     if ((ahora < s.inv && !pct && !duelo && !pvp) || (ahora < s.escudo && !duelo && !pvp) || this.aura(s, 'bloque')) return;
     if (s.dios && s.diosModo && s.diosModo.inv) return;   // Modo Dios: invencible
+    if (this.orbitaBloquea(s, fuente)) return;   // Orbe Flotante (armas.js)
     // ESQUIVAR de ORIGINS (esquivar3d): golpes de monstruo y balas. Ni pisotones/zonas ni jugadores.
     if (ahora < (s.esqInv || 0) && fuente && fuente.id && !fuente.zona && !pct && !duelo && !pvp) { this.enviar(s, { t: 'mesq', id: fuente.id }); return; }
     // Evasion del picaro: esquiva golpes cuerpo a cuerpo (las bolas y las
     // zonas no).
-    if (!(fuente && (fuente.bala || fuente.zona)) && this.aura(s, 'evasion') && Math.random() < EVASION) {
+    if (!(fuente && (fuente.bala || fuente.zona || fuente.inesq)) && this.aura(s, 'evasion') && Math.random() < EVASION) {
       s.inv = ahora + 400;
       this.aDe(s, { t: 'ph', p: s.id, d: 0, esq: 1, from: fuente ? fuente.id : 0 });
       return;
@@ -3127,7 +3144,8 @@ export class MmoWorld {
     // casi nada); la escala del daño ya la pone golpeDuelo.
     if (duelo || pvp) {
       const sb = this.statsSinSkin(s);
-      real = Math.max(1, Math.round(bruto * (1 - sb.def / (sb.def + 120)) * (s.st.maxHp / Math.max(1, sb.maxHp))));
+      const dfs = sb.def * (1 - (fuente.ignora || 0));
+      real = Math.max(1, Math.round(bruto * (1 - dfs / (dfs + 120)) * (s.st.maxHp / Math.max(1, sb.maxHp))));
     }
     // Un monstruo comun nunca quita mas de un 30% de la vida de un golpe: en
     // una zona algo alta se sufre, pero ya no se muere en tres toques. Los
@@ -3196,7 +3214,7 @@ export class MmoWorld {
       if (s.espiral) c.espiralP = 1;   // se guarda: si cierra muerto, al volver igual revive sin perder XP y bendecido
     }
     // Lo que costara revivir (lo mismo que descuentan revivir y revivir3d).
-    const xpPerdida = c.nivel < 10 || s.espiral || (s.m3 && pvp) ? 0 : Math.min(c.xp || 0, Math.round(xpParaSubir(c.nivel) * 0.05));
+    const xpPerdida = c.nivel < 10 || s.espiral || pvp ? 0 : Math.min(c.xp || 0, Math.round(xpParaSubir(c.nivel) * 0.05));
     const gs = s.golpes || [], ult = gs[gs.length - 1];   // el ultimo golpe: a quien le quedaba vida
     this.enviar(s, { t: 'muerte', golpes: (s.golpes || []).map(x => ({ n: x.n, nv: x.nv, d: x.d })), pw: c.pw.pocion || 0, inst: !!(this.mundo[s.k] && this.mundo[s.k].inst), rep: costoReparacion(c.nivel), pvp: pvp ? 1 : undefined,
       xp: xpPerdida, novato: c.nivel < 10 ? 1 : undefined, espiral: s.espiral ? 1 : undefined, primera: primera ? 1 : undefined, vi: ult && ult.vi ? ult.vi : undefined, vn: ult && ult.vi ? ult.n : undefined });
@@ -3214,7 +3232,9 @@ export class MmoWorld {
     // Espiral de muertes o primera caida (ver morir): no se pierde XP y se revive bendecido.
     const espiral = !!s.espiral; s.espiral = false; delete c.espiralP;
     if (espiral) { c.bendT = Date.now() + 30 * 60000; s.muertesT = []; }
-    if (!novato && !espiral) c.xp = Math.max(0, c.xp - Math.round(xpParaSubir(c.nivel) * 0.05));
+    const pvp = !!c.muertoPvP; if (!s.m3) delete c.muertoPvP;   // caer ante la otra faccion no quita XP
+    s.pvpProt = Date.now() + PVP_PROTEGE_MS;
+    if (!novato && !espiral && !pvp) c.xp = Math.max(0, c.xp - Math.round(xpParaSubir(c.nivel) * 0.05));
     // En el nivel maximo (sin XP que perder) se paga la reparacion del equipo.
     const rep = Math.min(c.oro, costoReparacion(c.nivel));
     if (rep > 0) { c.oro -= rep; this.enviar(s, { t: 'toast', m: `🔧 Reparaste tu equipo: -${rep.toLocaleString('es', { useGrouping: 'always' })} oro.` }); }
@@ -3256,7 +3276,7 @@ export class MmoWorld {
       const golpes = [];
       for (const o of this.mundoDe(s).mons.values()) {
         if (o.muere || Math.abs(o.x - s.x) > 450) continue;
-        const dmg = Math.round(s.st.atk * (o.jefe ? 2 : 4));
+        const dmg = this.mitigar(s, o, Math.round(s.st.atk * (o.jefe ? 2 : 4)));
         golpes.push([o.id, dmg, 2]);
         this.danar(o, dmg, s);
       }
@@ -3374,6 +3394,8 @@ export class MmoWorld {
       if (typeof m.id !== 'string' || !Object.hasOwn(tabla, m.id)) return;
       const def = tabla[m.id];
       if (lista.includes(m.id)) return this.enviar(s, { t: 'toast', m: 'Ya lo tienes.' });
+      if (m.k === 'arma' && def.clase && def.clase !== c.clase) return this.enviar(s, { t: 'toast', m: `Esa arma es solo para ${CLASES[def.clase].nombre}.` });
+      if (m.k === 'arma' && def.nv && c.nivel < def.nv) return this.enviar(s, { t: 'toast', m: `Necesitas nivel ${def.nv} para esa arma.` });
       // Las premium no se venden por oro (precio null: c.oro -= null no restaba nada).
       if (typeof def.precio !== 'number') return this.enviar(s, { t: 'toast', m: 'Esta skin solo se consigue en la tienda premium (💎 PAQUETES).' });
       const precio = precioOro(m.k, m.id);
@@ -3393,7 +3415,13 @@ export class MmoWorld {
     if (typeof m.id !== 'string') return;
     // Sin cambio no se difunde nada (antes, repetirlo en bucle inundaba a todo el mundo 3D).
     if ((m.k === 'arma' && c.arma === m.id) || (m.k === 'skin' && c.skin === m.id)) return;
-    if (m.k === 'arma' && c.armas.includes(m.id) && Object.hasOwn(ARMAS, m.id)) c.arma = m.id;
+    if (m.k === 'arma' && c.armas.includes(m.id) && Object.hasOwn(ARMAS, m.id)) {
+      if (!armaPara(m.id, c.clase)) return this.enviar(s, { t: 'toast', m: `${ARMAS[m.id].nombre} es solo para ${CLASES[ARMAS[m.id].clase].nombre}.` });
+      c.arma = m.id; s.nGolpe = 0;
+      const pct = s.hp / s.st.maxHp;   // la defensa del arma cuenta
+      s.st = this.stats(c);
+      s.hp = Math.max(1, Math.round(s.st.maxHp * pct));
+    }
     else if (m.k === 'skin' && c.skins.includes(m.id) && Object.hasOwn(SKINS, m.id)) {
       c.skin = m.id;
       const pct = s.hp / s.st.maxHp;
@@ -3832,6 +3860,9 @@ export class MmoWorld {
     this.paso('grupos', () => this.tickGrupos(ahora));
     this.paso('herms', () => this.guardarHermsSucias(ahora));
     this.paso('duelos', () => this.tickDuelos(ahora));
+    this.paso('fiesta', () => this.tickFiesta(ahora));
+    this.paso('tratos', () => this.tickTratos(ahora));
+    this.paso('mecanicas', () => this.mecTick(ahora));
     const porClave = {}, en3d = [];
     for (const s of this.sesiones.values()) {
       if (!s.c) continue;
@@ -3861,8 +3892,9 @@ export class MmoWorld {
       // Mas jugadores en la zona, mas monstruos (hasta el doble), para que no
       // se queden esperando reapariciones peleandose por los mismos.
       const max = Math.min(mapa.max * 2, mapa.max + 4 * (jugadores.length - 1));
-      // Los invasores de un evento (o.ex) no cuentan: tienen su propio final.
-      const vivos = [...w.mons.values()].filter(m => !m.jefe && !m.ex).length;
+      // Los invasores de un evento (o.ex) no cuentan: tienen su propio final. Los de fiesta (ex.fi), si.
+      const comun = m => !m.ex || (m.ex.fi && !m.ex.raro);
+      const vivos = [...w.mons.values()].filter(m => !m.jefe && comun(m)).length;
       // Lo que piden las misiones de los presentes y no queda vivo en la zona:
       // sin esto, un bosque lleno de tipos que el novato no mata dejaba la
       // mision 1 sin goblins durante minutos (medido por el QA de jugador).
@@ -3870,13 +3902,15 @@ export class MmoWorld {
       if (faltan.length && vivos >= max) {
         const lejos = m => jugadores.every(s => Math.abs(s.x - m.x) > 350);
         // Se retiran los que hagan falta (hasta 3 por tick) para abrir hueco.
-        const sobran = [...w.mons.values()].filter(m => !m.jefe && !m.ex && !m.muere && !m.amen.size && !faltan.includes(m.k) && lejos(m)).slice(0, Math.min(3, vivos - max + 1));
+        const sobran = [...w.mons.values()].filter(m => !m.jefe && comun(m) && !m.muere && !m.amen.size && !faltan.includes(m.k) && lejos(m)).slice(0, Math.min(3, vivos - max + 1));
         for (const m of sobran) { w.mons.delete(m.id); this.aClave(clave, { t: 'md', id: m.id, pr: [], fuera: 1 }); }
         if (sobran.length) w.spawnEn = 0;
       }
-      const vivos2 = [...w.mons.values()].filter(m => !m.jefe && !m.ex).length;
+      const vivos2 = [...w.mons.values()].filter(m => !m.jefe && comun(m)).length;
       if (vivos2 < max && ahora >= w.spawnEn) {
-        this.crearMonstruo(clave, faltan.length ? faltan[Math.floor(Math.random() * faltan.length)] : this.tipoAReponer(w, mapa, jugadores, max));
+        const kf = faltan.length ? faltan[Math.floor(Math.random() * faltan.length)] : this.tipoAReponer(w, mapa, jugadores, max);
+        const fi = !faltan.length && this.fiestaEnemigo();   // enemigo de fiesta (calendario.js): algo mas duro, puede soltar el recuerdo
+        this.crearMonstruo(clave, kf, 0, fi ? { hpX: 1.4, xpX: 1.4, ex: { fi: fi.id, nom: MONSTRUOS[kf].nombre + ' ' + fi.fi, ti: fi.color } } : undefined);
         w.spawnEn = ahora + (vivos2 < max / 2 ? 700 : 2500);
       }
       // Zona llena de monstruos que nadie toca (p. ej. fantasmas que un
@@ -3884,7 +3918,7 @@ export class MmoWorld {
       // dejar sitio a otros.
       if (vivos >= max && ahora >= (w.retiroEn || 0)) {
         w.retiroEn = ahora + 20000;
-        const viejo = [...w.mons.values()].find(m => !m.jefe && !m.ex && !m.muere && !m.amen.size && ahora - (m.tocadoT || m.nacio || 0) > 180000);
+        const viejo = [...w.mons.values()].find(m => !m.jefe && comun(m) && !m.muere && !m.amen.size && ahora - (m.tocadoT || m.nacio || 0) > 180000);
         if (viejo) { w.mons.delete(viejo.id); this.aClave(clave, { t: 'md', id: viejo.id, pr: [], fuera: 1 }); }
       }
       if (mapa.jefe && w.jefeEn && ahora >= w.jefeEn && ![...w.mons.values()].some(m => m.jefe)) {
@@ -3913,7 +3947,7 @@ export class MmoWorld {
       const golpes = [];
       for (const o of w.mons.values()) {
         if (o.muere || Math.abs(o.x - s.x) > 75 || Math.abs((o.y - o.h / 2) - (s.y - 30)) > 80) continue;
-        const dmg = Math.max(1, Math.round(s.st.atk * 0.3));
+        const dmg = this.mitigar(s, o, Math.round(s.st.atk * 0.3));
         golpes.push([o.id, dmg, 3]);
         this.danar(o, dmg, s);
       }
@@ -4069,6 +4103,7 @@ export class MmoWorld {
   }
 
   pensar(o, jugadores, ahora, dt, mapa) {
+    if (this.mecMon(o, ahora)) return;   // mecanicas.js
     const def = MONSTRUOS[o.k];
     const aturdido = this.auraMon(o, 'aturdido');
     const oveja = this.auraMon(o, 'oveja');
@@ -4214,6 +4249,8 @@ export class MmoWorld {
 
 // Combate al estilo WoW (clases, habilidades, amenaza, auras): functions/mmo/combate.js
 Object.assign(MmoWorld.prototype, Combate);
+// Arsenal de clase, enemigos con mecanica, tratos entre jugadores y Bloques de la Suerte (2-dic-2026)
+Object.assign(MmoWorld.prototype, Armas, Mecanicas, Tratos, Suerte, Calendario);
 // Raros, invasiones y cofres del mundo 3D: functions/mmo/eventos3d.js
 Object.assign(MmoWorld.prototype, Eventos3D);
 // Equilibrio de facciones y Temporada del Abismo: functions/mmo/temporada.js

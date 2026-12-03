@@ -5,6 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
+import { FIESTAS } from './calendario.js?v=408';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -32,6 +33,7 @@ export const HOJAS = {
   lagarto:           { fw: 64, fh: 32, ideal: 17, mov: [0, 0, 6], golpe: [1, 0, 3], muerte: [3, 1] },
   goblin_centurion:  { fw: 32, fh: 64, ideal: 38, mov: [0, 1, 6], golpe: [1, 1, 2], muerte: [6, 2] },
   goblin_battlelord: { fw: 32, fh: 64, ideal: 35, mov: [0, 1, 6], golpe: [1, 1, 2], muerte: [6, 2] },
+  // Con mecanica propia (`mec`, functions/mmo/mecanicas.js; 2-dic-2026).
   serpiente:         { fw: 27, fh: 20, ideal: 18, mov: [0, 0, 4], golpe: [1, 0, 3], muerte: [3, 1] },
   ghoul_ardiente:    { fw: 57, fh: 60, ideal: 47, mov: [0, 0, 7], golpe: [1, 0, 2], muerte: [2, 1] },
   hechicero:         { fw: 81, fh: 66, ideal: 53, mov: [0, 0, 5], golpe: [1, 0, 3], muerte: [3, 1] },
@@ -81,6 +83,12 @@ export const MONSTRUOS = {
   hechicero:         { nombre: 'Hechicero',         hoja: 'hechicero',         nivel: 5, dispara: true },
   goblin_peasant:    { nombre: 'Goblin Campesino',  hoja: 'goblin_peasant',    nivel: 7 },
   goblin_guard:      { nombre: 'Goblin Guardia',    hoja: 'goblin_guard',      nivel: 8 },
+  // Enemigos con mecanica propia (functions/mmo/mecanicas.js)
+  escudero:          { nombre: 'Goblin Escudero',   hoja: 'goblin_guard',      nivel: 18, tinte: '#38bdf8', mec: 'escudo' },
+  chaman_goblin:     { nombre: 'Chamán Goblin',     hoja: 'goblin_mage',       nivel: 23, tinte: '#22c55e', dispara: true, mec: 'cura' },
+  goblin_bomba:      { nombre: 'Goblin Bomba',      hoja: 'goblin_peasant',    nivel: 30, tinte: '#f97316', vel: 1.35, mec: 'bomba' },
+  nigromante_osario: { nombre: 'Nigromante del Osario', hoja: 'hechicero',     nivel: 45, tinte: '#a855f7', dispara: true, mec: 'invoca' },
+  cangrejo_espinas:  { nombre: 'Cangrejo Espinoso', hoja: 'cangrejo',          nivel: 50, tinte: '#84cc16', alto: 60, mec: 'espinas' },
   pajaro:            { nombre: 'Pájaro Hueso',      hoja: 'pajaro',            nivel: 9, vuela: true },
   goblin_knight:     { nombre: 'Goblin Caballero',  hoja: 'goblin_knight',     nivel: 11 },
   hongo:             { nombre: 'Hongo Gigante',     hoja: 'hongo',             nivel: 13, vel: .7, debil: 'fuego' },
@@ -100,6 +108,7 @@ export const MONSTRUOS = {
   caballero_negro:   { nombre: 'Caballero Negro',   hoja: 'goblin_knight',     nivel: 35, tinte: '#6b21a8', vel: 1.2 },
   esqueleto_real:    { nombre: 'Esqueleto Real',    hoja: 'esqueleto',         nivel: 36, tinte: '#ffd84a' },
   hechicero_corte:   { nombre: 'Hechicero de la Corte', hoja: 'hechicero',     nivel: 38, tinte: '#00eeff', dispara: true },
+  berserker_goblin:  { nombre: 'Goblin Frenético',  hoja: 'goblin_battlelord', nivel: 39, tinte: '#ef4444', mec: 'furia' },
   // Cumbres del Ocaso (Nv 40-45)
   murcielago:        { nombre: 'Murciélago Vampiro', hoja: 'murcielago',     nivel: 41, vuela: true, alto: 58, debil: 'luz' },
   arana:             { nombre: 'Araña de Ceniza',    hoja: 'arana',          nivel: 42, vel: 1.25, alto: 40, debil: 'hielo' },
@@ -121,6 +130,7 @@ export const MONSTRUOS = {
   aguila:            { nombre: 'Águila de Tormenta', hoja: 'aguila',         nivel: 57, vuela: true, alto: 56 },
   fantasma_halo:     { nombre: 'Alma Errante',       hoja: 'fantasma_halo',  nivel: 58, vuela: true, dispara: true },
   paladin_goblin:    { nombre: 'Paladín Goblin',     hoja: 'goblin_lord',    nivel: 59, tinte: '#00eeff', debil: 'sombra' },
+  acechador:         { nombre: 'Acechador del Éter', hoja: 'goblin_assassin',  nivel: 60, tinte: '#22d3ee', vel: 1.2, mec: 'parpadeo' },
   // Jefes: uno por zona, reaparecen solos cada cierto tiempo.
   jefe_sabueso:  { nombre: 'Sabueso Infernal',       hoja: 'hellhound',         nivel: 8,  jefe: true, alto: 110, hpX: 9, atkX: 1.4, w: 150, h: 70 },
   jefe_caballero:{ nombre: 'Rey Goblin Caballero',   hoja: 'goblin_knight',     nivel: 14, jefe: true, alto: 130, hpX: 16, atkX: 1.4, w: 70, h: 120, tinte: '#ff6444' },
@@ -296,13 +306,17 @@ export const MONSTRUOS = {
 export function statsMonstruo(key, nivel) {
   const m = MONSTRUOS[key];
   const L = nivel || m.nivel;
-  const hp = Math.round((30 + 15 * L) * (m.hpX || 1));
+  // 2-dic-2026 (dueño): un Nv 33 mataba de un golpe a un Nv 52. Desde el Nv 5 la vida sube hasta
+  // casi el doble en el Nv 25 (jefes, +30%) y la XP baja hasta el 60% en el Nv 20. La defensa y la
+  // diferencia de nivel las aplica el servidor (mitigaMon / topeGolpeMon).
+  const a = Math.min(1, Math.max(0, (L - 5) / 20)), ax = Math.min(1, Math.max(0, (L - 5) / 15));
+  const hp = Math.round((30 + 15 * L) * (m.hpX || 1) * (1 + (m.jefe ? 0.3 : 0.9) * a));
   // 6+4L mataba a un nivel 1 en 6 golpes de un Nv3. Con 4+3L seguia siendo
   // facil morir: el ataque crecia mas rapido que la vida del jugador y desde
   // Nv 20 un monstruo de tu nivel te tumbaba en ~10 golpes. Con 4+2,4L (y la
   // vida a +30/nivel) uno de tu nivel necesita ~20 golpes en todo el juego.
   const atk = Math.round((4 + 2.4 * L) * (m.atkX || 1));
-  const xp = Math.round((5 + 4 * L) * (m.jefe ? 12 : 1));
+  const xp = Math.round((5 + 4 * L) * (m.jefe ? 12 : 1) * (1 - 0.4 * ax));
   const oro = Math.round((2 + 2 * L) * (m.jefe ? 25 : 1));
   return {
     hp, atk, xp, oro,
@@ -310,6 +324,24 @@ export function statsMonstruo(key, nivel) {
     w: m.w || (m.vuela ? 40 : 38), h: m.h || (m.vuela ? 40 : 56),
     alto: m.alto || 62,
   };
+}
+
+// ── DEFENSA DE LOS MONSTRUOS ── (solo la usa el servidor; el cliente puede mostrarla)
+// Defensa: hasta un 38% menos de daño en Nv 53+. Nivel: cada nivel que el monstruo te saca por
+// encima de 2 resta un 9% (minimo, el 12% de tu daño). ignora: parte de la defensa que se salta el arma.
+export function mitigaMon(nvMon, nvJug, ignora) {
+  const def = Math.min(0.38, Math.max(0, (nvMon - 5) * 0.008)) * (1 - (ignora || 0));
+  const dif = nvMon - nvJug;
+  return (1 - def) * (dif > 2 ? Math.max(0.12, Math.pow(0.91, dif - 2)) : 1);
+}
+// Lo maximo que un solo golpe le quita a un monstruo comun (fraccion de su vida). Nunca se borra de un toque
+// a uno de tu nivel o mas. Los novatos (monstruos de menos de Nv 10) siguen igual.
+export const topeGolpeMon = (nvMon, nvJug) => nvMon < 10 ? 1 : nvMon - nvJug >= 5 ? 0.2 : nvMon - nvJug >= -3 ? 0.4 : 1;
+// XP segun la diferencia: uno muy superior no paga mas que uno de tu nivel +5; los muy inferiores, menos.
+export function xpPorNivel(nvMon, nvJug) {
+  const dif = nvMon - nvJug;
+  if (dif > 5) return (5 + 4 * (nvJug + 5)) / (5 + 4 * nvMon);
+  return dif < -10 ? Math.max(0.2, 1 - 0.08 * (-dif - 10)) : 1;
 }
 
 // ── PROGRESION DEL JUGADOR ──
@@ -335,7 +367,7 @@ export function descansoGanado(nivel, msFuera) {
   const horas = msFuera / 3600000;
   return horas < 1 ? 0 : Math.round(xpParaSubir(nivel) * DESCANSO_POR_HORA * horas);
 }
-export function statsJugador(nivel, skin, eq, clase, espec, tal, runas) {
+export function statsJugador(nivel, skin, eq, clase, espec, tal, runas, arma) {
   const b = (SKINS[skin] && SKINS[skin].buffs) || {};
   const ru = bonoRunas(runas);
   const e = bonoEquipo(eq);
@@ -347,7 +379,7 @@ export function statsJugador(nivel, skin, eq, clase, espec, tal, runas) {
   return {
     maxHp: Math.round((100 + 30 * (nivel - 1) + (b.bonusHp || 0) * Math.max(1, Math.floor(nivel / 5)) + e.hp) * m.hp * (sp.hp || 1) * (1 + talento(t, 'vida')) * (1 + cj.hp) * (1 + ru.hp)),
     atk: Math.round((10 + 3 * (nivel - 1) + e.atk) * (b.atkMult || 1) * m.atk * (sp.atk || 1) * (1 + talento(t, 'fuerza')) * (1 + cj.atk) * (1 + ru.atk)),
-    def: Math.floor((Math.floor(nivel * 1.5) + e.def) * m.def * (sp.def || 1) * (1 + talento(t, 'defensa')) * (1 + cj.def) * (1 + ru.def) * (b.defMult || 1)),
+    def: Math.floor((Math.floor(nivel * 1.5) + e.def + armaDe({ arma, clase }).def) * m.def * (sp.def || 1) * (1 + talento(t, 'defensa')) * (1 + cj.def) * (1 + ru.def) * (b.defMult || 1)),
     crit: 0.12 + e.crit + m.crit + (sp.crit || 0) + talento(t, 'critico') + cj.crit + (b.critBonus || 0),
     recMax: recursoMax(clase, nivel),
   };
@@ -516,7 +548,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 407;
+export const VERSION = 408;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -535,6 +567,16 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 161, fecha: '2 dic 2026', items: [
+    '🗡️ 16 armas nuevas, 4 por clase, cada una con su propia habilidad pasiva. Se ven en la mano en CLASSIC (2D) y en ORIGINS (3D).',
+    '⚖️ Combate más justo: todos tienen más vida y defensa, y un nivel bajo ya no tumba de un golpe a uno alto. Subir de nivel cuesta más.',
+    '👹 Enemigos nuevos con mecánicas propias: mira sus avisos antes de que golpeen.',
+    '🔥 Luz contra Sombra: desde Nv 10 eliges facción. Las aldeas son seguras; fuera, se pelea libre entre facciones distintas. Con los tuyos, solo duelos.',
+    '🤝 Tratos entre jugadores (tecla B): los dos confirman y el cambio se hace completo o no se hace.',
+    '🍀 Bloques de la Suerte: se abren con Fragmentos que sueltan los monstruos y oro del juego, nunca con dinero. Las probabilidades están a la vista.',
+    '🎄 El mundo celebra las fiestas del Perú con su decoración, vecinos con traje, misiones, enemigos y un jefe. Ahora: Navidad.',
+    '💎 El Duende Rubí ya está en la tienda (US$15). Cambian los precios de las skins: míralos en la tienda. Las que ya tenías siguen siendo tuyas.',
+  ] },
   { n: 160, fecha: '2 dic 2026', items: [
     '⚔️ Duende Esmeralda, Sombrío, Solar y Cósmico estrenan armadura propia, con escudo y espada, en CLASSIC (2D) y en ORIGINS (3D).',
     '🎬 En CLASSIC caminan, atacan y caen con sus propios dibujos: ya no son el duende de siempre de otro color.',
@@ -1620,11 +1662,13 @@ export const habsDe = clase => HABS.filter(h => h.clase === clase && h.barra !==
 export const habPorId = id => HABS.find(h => h.id === id);
 // Costo real de una habilidad (el mana va en % del maximo; algunas
 // especializaciones abaratan habilidades concretas).
-export function costoHab(h, recMax, espec) {
+export function costoHab(h, recMax, espec, arma) {
   const cl = CLASES[h.clase];
   const sp = especDe(h.clase, espec);
   const base = sp && sp.costo && sp.costo[h.id] !== undefined ? sp.costo[h.id] : h.costo;
-  return cl && cl.recurso === 'mana' ? Math.round(base / 100 * recMax) : base;
+  // Pagina viva (Grimorio Encadenado): -20% de mana.
+  const k = cl && cl.recurso === 'mana' && armaDe({ arma, clase: h.clase }).pas === 'pagina' ? 0.8 : 1;
+  return cl && cl.recurso === 'mana' ? Math.round(base / 100 * recMax * k) : base;
 }
 // Ataque basico de vara (magos y sacerdotes): dispara al objetivo.
 export const VARA = { rango: 430, cdMs: 700, mult: 1.1 };
@@ -1647,6 +1691,9 @@ export const AURAS = {
   bloque:      { nombre: 'Ataúd de Escarcha', icono: 'S_Ice07' },
   sigilo:      { nombre: 'Sigilo', icono: 'S_Buff06' },
   grito:       { nombre: 'Grito de Batalla', icono: 'S_Buff08' },
+  reposicion:  { nombre: 'Reposicionar', icono: 'S_Wind05' },
+  sostener:    { nombre: 'Sostener', icono: 'S_Holy01' },
+  toxina:      { nombre: 'Toxina', icono: 'S_Shadow11', mala: true },
   raiz:        { nombre: 'Congelado', icono: 'S_Ice02', mala: true },
   aturdido:    { nombre: 'Aturdido', icono: 'S_Dagger03', mala: true },
   oveja:       { nombre: 'Hechizo de Llamita', icono: 'S_Magic01', mala: true },
@@ -1851,6 +1898,8 @@ export const LOGROS = [
   { id: 'maestrodes', titulo: 'Maestro de Desafíos', desc: 'Gana el ranking semanal de Desafíos (desde el +5)', oro: 10000, cond: c => (c.maestroDes || 0) >= 1 },
   { id: 'calabaza50',  titulo: 'Cazacalabazas',      desc: 'Junta 50 calabazas en la Noche de Duendes',  oro: 3000,  cond: c => (c.calabazas || 0) >= 50 },
   { id: 'calabaza200', titulo: 'Rey de las Calabazas', desc: 'Junta 200 calabazas en la Noche de Duendes', oro: 12000, cond: c => (c.calabazas || 0) >= 200 },
+  { id: 'palma50',     titulo: 'Caminante',          desc: 'Junta 50 palmas en Semana Santa',  oro: 3000,  cond: c => (c.palmas || 0) >= 50 },
+  { id: 'palma200',    titulo: 'Guardián de las Palmas', desc: 'Junta 200 palmas en Semana Santa', oro: 12000, cond: c => (c.palmas || 0) >= 200 },
   { id: 'tanta50',     titulo: 'Panadero Duende',    desc: "Junta 50 t'anta wawas en la Semana de la T'anta Wawa",  oro: 3000,  cond: c => (c.tantas || 0) >= 50 },
   { id: 'tanta200',    titulo: "Guardián de la T'anta Wawa", desc: "Junta 200 t'anta wawas en la Semana de la T'anta Wawa", oro: 12000, cond: c => (c.tantas || 0) >= 200 },
   { id: 'mazorca50',   titulo: 'Cosechador',         desc: 'Junta 50 mazorcas en la Cosecha del Maíz Morado',  oro: 3000,  cond: c => (c.mazorcas || 0) >= 50 },
@@ -1922,25 +1971,25 @@ export const SKINS = {
   // usd: tambien se venden con dinero (SOL o $DUENDE en la web, Stars en
   // Telegram); el pago va a la wallet de El Duende y, confirmado el pago
   // exacto, lo entrega el dueño a mano (/entregar o Modo Dios; desde el 27-oct-2026 no hay entrega automática).
-  tactico:    { nombre: 'Táctico',     img: 'skin_tactico',        precio: 3000,   usd: 2,  color: '#00ff88', buffs: { oroMult: 1.1, critBonus: .03 }, desc: '+10% oro · +3% crítico' },
-  necro:      { nombre: 'Nigromante', img: 'skin_necromancer',    precio: 9000,   usd: 4,  color: '#b44cff', buffs: { oroMult: 1.2, robo: .05, xpMult: 1.05 }, desc: '+20% oro · roba 5% de vida · +5% experiencia' },
-  king:       { nombre: 'Rey',        img: 'skin_king',           precio: 20000,  usd: 7,  color: '#ffd84a', buffs: { oroMult: 1.3, bonusHp: 20, defMult: 1.1 }, desc: '+30% oro · +HP extra · +10% defensa' },
-  berserker:  { nombre: 'Berserker',   img: 'skin_berserker',      precio: 45000,  usd: 12, color: '#ff3344', buffs: { oroMult: 1.4, atkMult: 1.3, critBonus: .03 }, desc: '+40% oro · +30% ataque · +3% crítico' },
-  legendaria: { nombre: 'Legendaria',  img: 'skin_legendariafull', precio: 100000, usd: 20, color: '#ff3cf0', buffs: { oroMult: 1.5, bonusHp: 50, aura: true, atkMult: 1.1, xpMult: 1.1 }, desc: '+50% oro · +HP · +10% ataque · +10% experiencia · aura que quema' },
-  // Disfraces de la mascota $DUENDE (imagenes y videos del dueño, 30-oct-2026): solo con oro del juego.
-  bruja:        { nombre: 'Duende Bruja',     img: 'skin_bruja',        precio: 6000,  color: '#f07a1a', buffs: { oroMult: 1.12, xpMult: 1.04 }, desc: '+12% oro · +4% experiencia' },
-  momia:        { nombre: 'Duende Momia',     img: 'skin_momia',        precio: 8000,  color: '#e8e0c8', buffs: { oroMult: 1.1, bonusHp: 12, defMult: 1.06 }, desc: '+10% oro · +HP · +6% defensa' },
-  frankenstein: { nombre: 'Duende Frankenstein', img: 'skin_frankenstein', precio: 12000, color: '#9aa3ad', buffs: { oroMult: 1.15, bonusHp: 25, defMult: 1.05 }, desc: '+15% oro · +HP extra · +5% defensa' },
-  vampiro:      { nombre: 'Duende Vampiro',   img: 'skin_vampiro',      precio: 12000, color: '#c0262d', buffs: { oroMult: 1.15, robo: .05 }, desc: '+15% oro · roba 5% de vida' },
-  esqueleto:    { nombre: 'Duende Esqueleto', img: 'skin_esqueleto',    precio: 15000, color: '#efe6cf', buffs: { oroMult: 1.18, critBonus: .04 }, desc: '+18% oro · +4% crítico' },
-  lobo:         { nombre: 'Duende Lobo',      img: 'skin_lobo',         precio: 15000, color: '#7a4a26', buffs: { oroMult: 1.18, atkMult: 1.1 }, desc: '+18% oro · +10% ataque' },
-  pirata:       { nombre: 'Duende Pirata',    img: 'skin_pirata',       precio: 18000, color: '#c9a227', buffs: { oroMult: 1.3, critBonus: .02 }, desc: '+30% oro · +2% crítico' },
-  esmeralda:  { nombre: 'Duende Esmeralda', img: 'skin_esmeralda', hoja: 'anim_esmeralda', anim: true, precio: null, premium: true, usd: 5,  color: '#34d399', buffs: { oroMult: 1.15, atkMult: 1.06, robo: .02 }, desc: '+15% oro · +6% ataque · roba 2% de vida' },
-  // Rubi: sin `usd` a proposito (el precio lo decide el dueño). Sin el no sale en las tiendas; el dueño la entrega con el Modo Dios.
-  rubi:       { nombre: 'Duende Rubí',      img: 'skin_rubi', hoja: 'anim_rubi', anim: true, precio: null, premium: true, color: '#ff5a4a', buffs: { oroMult: 1.28, atkMult: 1.12, robo: .03, bonusHp: 15 }, desc: '+28% oro · +12% ataque · roba 3% · +HP' },
-  sombra:     { nombre: 'Duende Sombrío',   img: 'skin_sombra', hoja: 'anim_sombra', anim: true, precio: null, premium: true, usd: 10, color: '#a78bfa', buffs: { oroMult: 1.25, atkMult: 1.1, robo: .03, bonusHp: 10 }, desc: '+25% oro · +10% ataque · roba 3% · +HP' },
-  solar:      { nombre: 'Duende Solar',     img: 'skin_solar', hoja: 'anim_solar', anim: true, precio: null, premium: true, usd: 25, color: '#fbbf24', buffs: { oroMult: 1.3, atkMult: 1.14, bonusHp: 25, aura: true }, desc: '+30% oro · +14% ataque · +HP · aura que quema' },
-  cosmico:    { nombre: 'Duende Cósmico',   img: 'skin_cosmico', hoja: 'anim_cosmico', anim: true, precio: null, premium: true, usd: 50, color: '#38bdf8', buffs: { oroMult: 1.35, atkMult: 1.18, bonusHp: 35, robo: .04, aura: true }, desc: '+35% oro · +18% ataque · +HP · roba 4% · aura' },
+  tactico:    { nombre: 'Táctico',     img: 'skin_tactico',        precio: 600000, usd: 10,  color: '#00ff88', buffs: { oroMult: 1.1, critBonus: .03 }, desc: '+10% oro · +3% crítico' },
+  necro:      { nombre: 'Nigromante', img: 'skin_necromancer',    precio: 750000, usd: 15,  color: '#b44cff', buffs: { oroMult: 1.2, robo: .05, xpMult: 1.05 }, desc: '+20% oro · roba 5% de vida · +5% experiencia' },
+  king:       { nombre: 'Rey',        img: 'skin_king',           precio: 1000000, usd: 25,  color: '#ffd84a', buffs: { oroMult: 1.3, bonusHp: 20, defMult: 1.1 }, desc: '+30% oro · +HP extra · +10% defensa' },
+  berserker:  { nombre: 'Berserker',   img: 'skin_berserker',      precio: 1500000, usd: 50, color: '#ff3344', buffs: { oroMult: 1.4, atkMult: 1.3, critBonus: .03 }, desc: '+40% oro · +30% ataque · +3% crítico' },
+  legendaria: { nombre: 'Legendaria',  img: 'skin_legendariafull', precio: null, premium: true, usd: 100, color: '#ff3cf0', buffs: { oroMult: 1.5, bonusHp: 50, aura: true, atkMult: 1.1, xpMult: 1.1 }, desc: '+50% oro · +HP · +10% ataque · +10% experiencia · aura que quema' },
+  // Disfraces de la mascota $DUENDE (imagenes y videos del dueño, 30-oct-2026): con oro del juego o con dinero.
+  bruja:        { nombre: 'Duende Bruja',     img: 'skin_bruja',        precio: 600000, usd: 10,  color: '#f07a1a', buffs: { oroMult: 1.12, xpMult: 1.04 }, desc: '+12% oro · +4% experiencia' },
+  momia:        { nombre: 'Duende Momia',     img: 'skin_momia',        precio: 650000, usd: 10,  color: '#e8e0c8', buffs: { oroMult: 1.1, bonusHp: 12, defMult: 1.06 }, desc: '+10% oro · +HP · +6% defensa' },
+  frankenstein: { nombre: 'Duende Frankenstein', img: 'skin_frankenstein', precio: 700000, usd: 12, color: '#9aa3ad', buffs: { oroMult: 1.15, bonusHp: 25, defMult: 1.05 }, desc: '+15% oro · +HP extra · +5% defensa' },
+  vampiro:      { nombre: 'Duende Vampiro',   img: 'skin_vampiro',      precio: 700000, usd: 12, color: '#c0262d', buffs: { oroMult: 1.15, robo: .05 }, desc: '+15% oro · roba 5% de vida' },
+  esqueleto:    { nombre: 'Duende Esqueleto', img: 'skin_esqueleto',    precio: 800000, usd: 15, color: '#efe6cf', buffs: { oroMult: 1.18, critBonus: .04 }, desc: '+18% oro · +4% crítico' },
+  lobo:         { nombre: 'Duende Lobo',      img: 'skin_lobo',         precio: 800000, usd: 15, color: '#7a4a26', buffs: { oroMult: 1.18, atkMult: 1.1 }, desc: '+18% oro · +10% ataque' },
+  pirata:       { nombre: 'Duende Pirata',    img: 'skin_pirata',       precio: 900000, usd: 18, color: '#c9a227', buffs: { oroMult: 1.3, critBonus: .02 }, desc: '+30% oro · +2% crítico' },
+  esmeralda:  { nombre: 'Duende Esmeralda', img: 'skin_esmeralda', hoja: 'anim_esmeralda', anim: true, precio: null, premium: true, usd: 15,  color: '#34d399', buffs: { oroMult: 1.15, atkMult: 1.06, robo: .02 }, desc: '+15% oro · +6% ataque · roba 2% de vida' },
+  // Los cinco duendes exclusivos (Esmeralda, Rubi, Sombrio, Solar y Cosmico) cuestan lo mismo: US$ 15 (dueño, 2-dic-2026).
+  rubi:       { nombre: 'Duende Rubí',      img: 'skin_rubi', hoja: 'anim_rubi', anim: true, precio: null, premium: true, usd: 15, color: '#ff5a4a', buffs: { oroMult: 1.28, atkMult: 1.12, robo: .03, bonusHp: 15 }, desc: '+28% oro · +12% ataque · roba 3% · +HP' },
+  sombra:     { nombre: 'Duende Sombrío',   img: 'skin_sombra', hoja: 'anim_sombra', anim: true, precio: null, premium: true, usd: 15, color: '#a78bfa', buffs: { oroMult: 1.25, atkMult: 1.1, robo: .03, bonusHp: 10 }, desc: '+25% oro · +10% ataque · roba 3% · +HP' },
+  solar:      { nombre: 'Duende Solar',     img: 'skin_solar', hoja: 'anim_solar', anim: true, precio: null, premium: true, usd: 15, color: '#fbbf24', buffs: { oroMult: 1.3, atkMult: 1.14, bonusHp: 25, aura: true }, desc: '+30% oro · +14% ataque · +HP · aura que quema' },
+  cosmico:    { nombre: 'Duende Cósmico',   img: 'skin_cosmico', hoja: 'anim_cosmico', anim: true, precio: null, premium: true, usd: 15, color: '#38bdf8', buffs: { oroMult: 1.35, atkMult: 1.18, bonusHp: 35, robo: .04, aura: true }, desc: '+35% oro · +18% ataque · +HP · roba 4% · aura' },
 };
 // Una exclusiva sin precio todavia (sin `usd`) solo la ve quien ya la tiene.
 export const skinVisible = (id, mias) => !(SKINS[id].premium && !SKINS[id].usd) || (mias || []).includes(id);
@@ -1966,6 +2015,70 @@ export const ARMAS = {
   odachi: { nombre: 'Odachi', precio: 2000, alcance: 1.5, cd: 1.4, dano: 1.7, color: '#ffffff', icono: 'katana_comun', desc: 'Lenta, alcance enorme' },
   chispa: { nombre: 'Chispa', precio: 5000, alcance: 1,   cd: 1,   dano: 1.05, color: '#00eeff', icono: 'katana_spark', desc: 'El rayo salta a otro enemigo' },
 };
+// ── ARSENAL DE CLASE (dueño, 2-dic-2026): 16 armas, data-driven ──
+// Cada fila es la ficha del dueño: clase que la puede equipar, tipo, rareza y estadisticas. De ellas
+// salen solos los numeros que usa el combate (dano, cd, alcance, hab, cura, def). La pasiva (`pas`) la
+// aplica SOLO el servidor en functions/mmo/armas.js con los valores de PASIVAS.
+// rz: 0 comun, 1 poco comun, 2 rara. Se compran con oro (nivel `nv`), salen en los Bloques de la Suerte
+// y los jefes a veces las sueltan. img: assets/armas/<id>.webp.
+export const RZ_ARMA = [{ nombre: 'Común', color: '#cbd5e1', nv: 5, precio: 4000 }, { nombre: 'Poco común', color: '#4ade80', nv: 12, precio: 18000 }, { nombre: 'Rara', color: '#60a5fa', nv: 20, precio: 60000 }];
+export const PASIVAS = {
+  partir:     { nombre: 'Partir',        k: 0.2,  desc: '+20% de daño contra enemigos con escudo' },
+  muerto:     { nombre: 'Peso muerto',   k: 0.1,  desc: 'No se puede esquivar e ignora el 10% de la defensa' },
+  conmocion:  { nombre: 'Conmoción',     p: 0.08, ms: 1000, inmune: 5000, desc: '8% de probabilidad de aturdir 1 s' },
+  alcance:    { nombre: 'Alcance',       desc: 'Golpea a 2 casillas de distancia' },
+  concentra:  { nombre: 'Concentración', k: 0.15, ms: 600, desc: '+15% de daño de hechizos si estás inmóvil' },
+  pagina:     { nombre: 'Página viva',   k: 0.2,  desc: '−20% de coste de maná' },
+  trazado:    { nombre: 'Trazado',       k: 0.5,  px: 190, desc: 'Tus proyectiles rebotan 1 vez a otro enemigo (50% de daño)' },
+  orbita:     { nombre: 'Órbita',        cd: 6000, desc: 'Bloquea 1 proyectil cada 6 s' },
+  punzar:     { nombre: 'Punzar',        k: 0.35, desc: '+35% de daño por la espalda' },
+  reposicion: { nombre: 'Reposicionar',  k: 0.25, ms: 1500, desc: '+25% de velocidad durante 1,5 s tras disparar' },
+  toxina:     { nombre: 'Toxina',        k: 0.12, ms: 4000, cada: 1000, desc: 'Envenena 4 s (daño cada segundo)' },
+  doble:      { nombre: 'Doble filo',    cada: 3, desc: 'Cada 3.er ataque golpea dos veces' },
+  sostener:   { nombre: 'Sostener',      k: 0.2,  ms: 2000, desc: 'Tu curación sigue curando 2 s más' },
+  bendicion:  { nombre: 'Bendición',     k: 0.1,  desc: '+10% de curación recibida para todo tu grupo' },
+  humo:       { nombre: 'Humo',          k: 0.01, m: 2, desc: 'Aura de 2 m que cura el 1% de la vida por segundo' },
+  infusion:   { nombre: 'Infusión',      k: 0.08, cargas: 3, recarga: 20000, desc: 'Botón: cura al instante el 8% de tu vida (3 cargas, 1 cada 20 s)' },
+};
+const ARSENAL = [
+  // id, nombre, clase, tipo, rareza, { atk | mag | san, vel, def }, pasiva, color, alcance
+  ['w101', 'Hachazo Doble',      'guerrero',  'Hacha',           1, { atk: 112, def: 8 },  'partir',     '#dc2626', 1.05],
+  ['w102', 'Espadón de Trono',   'guerrero',  'Mandoble',        2, { atk: 138, def: 4 },  'muerto',     '#cbd5e1', 1.35],
+  ['w103', 'Maza de Púas',       'guerrero',  'Maza',            0, { atk: 96,  def: 10 }, 'conmocion',  '#94a3b8', 1],
+  ['w104', 'Justa',              'guerrero',  'Lanza',           1, { atk: 104, def: 6 },  'alcance',    '#b91c1c', 2],
+  ['w201', 'Báculo de Cristal',  'mago',      'Báculo',          2, { mag: 126, vel: 58 }, 'concentra',  '#6366f1', 1],
+  ['w202', 'Grimorio Encadenado','mago',      'Foco',            2, { mag: 118, vel: 52 }, 'pagina',     '#4338ca', 1],
+  ['w203', 'Varita Rúnica',      'mago',      'Varita',          1, { mag: 88,  vel: 74 }, 'trazado',    '#818cf8', 1],
+  ['w204', 'Orbe Flotante',      'mago',      'Orbe',            2, { mag: 121, vel: 66 }, 'orbita',     '#3b82f6', 1],
+  ['w301', 'Estilete',           'picaro',    'Daga',            0, { atk: 68,  vel: 124 },'punzar',     '#16a34a', 0.85],
+  ['w302', 'Arco Corto Recurvo', 'picaro',    'Arco',            1, { atk: 82,  vel: 108 },'reposicion', '#15803d', 4],
+  ['w303', 'Cerbatana',          'picaro',    'Cerbatana',       1, { atk: 61,  vel: 116 },'toxina',     '#65a30d', 3.5],
+  ['w304', 'Dagas Cruzadas',     'picaro',    'Dagas gemelas',   2, { atk: 92,  vel: 132 },'doble',      '#22c55e', 0.85],
+  ['w401', 'Báculo de la Mano',  'sacerdote', 'Báculo',          2, { san: 134, def: 12 }, 'sostener',   '#fde68a', 1],
+  ['w402', 'Cetro Bendito',      'sacerdote', 'Cetro',           2, { san: 121, def: 14 }, 'bendicion',  '#fbbf24', 1],
+  ['w403', 'Incensario',         'sacerdote', 'Foco',            1, { san: 98,  def: 18 }, 'humo',       '#a3e635', 1],
+  ['w404', 'Frasco de Hierbas',  'sacerdote', 'Consumible-arma', 0, { san: 76,  def: 8 },  'infusion',   '#34d399', 1],
+];
+for (const [id, nombre, clase, tipo, rz, st, pas, color, alcance] of ARSENAL) {
+  const pot = st.atk || st.mag || st.san, red = n => Math.round(n * 1000) / 1000;
+  ARMAS[id] = {
+    nombre, clase, tipo, rz, st, pas, color, alcance, nv: RZ_ARMA[rz].nv, precio: RZ_ARMA[rz].precio,
+    img: '/assets/armas/' + id + '.webp', icono: 'katana_comun', desc: PASIVAS[pas].nombre + ': ' + PASIVAS[pas].desc,
+    // Golpe basico: 68 -> 0,92 · 138 -> 1,31. Cadencia: con 100 de velocidad, la de la katana (varas: con 70).
+    dano: red(0.55 + 0.55 * pot / 100),
+    cd: red(st.vel ? Math.sqrt((st.mag ? 70 : 100) / st.vel) : tipo === 'Mandoble' ? 1.12 : 1),
+    hab: red(1 + (st.atk ? (pot - 60) / 500 : st.mag ? (pot - 60) / 400 : 0)),
+    cura: red(1 + (st.san ? (pot - 60) / 300 : 0)), def: st.def || 0,
+    lejos: tipo === 'Arco' || tipo === 'Cerbatana',
+  };
+}
+for (const id of ['katana', 'dagas', 'odachi', 'chispa']) Object.assign(ARMAS[id], { hab: 1, cura: 1, def: 0 });
+// Las estadisticas en texto: «ATQ 112 · DEF 8».
+export const textoArma = a => a.st ? [['atk', 'ATQ'], ['mag', 'MAG'], ['san', 'SAN'], ['vel', 'VEL'], ['def', 'DEF']].filter(([k]) => a.st[k]).map(([k, n]) => n + ' ' + a.st[k]).join(' · ') : '';
+// ¿La puede llevar esa clase? Las cuatro de siempre, todas; las del arsenal, solo la suya.
+export const armaPara = (id, clase) => Object.hasOwn(ARMAS, id) && (!ARMAS[id].clase || ARMAS[id].clase === clase);
+// El arma que de verdad cuenta: si no es de tu clase, la katana.
+export const armaDe = c => { const id = (c && c.arma) || 'katana'; return armaPara(id, c && c.clase) ? ARMAS[id] : ARMAS.katana; };
 // Forja: cada arma sube de +0 a +10 pagando oro, +7% de daño por nivel.
 // Siempre sale bien (nada de azar ni de perder el arma): es una meta de oro
 // a largo plazo, no una apuesta.
@@ -1983,6 +2096,30 @@ export const PODERES = [
   { id: 'rayo',   nombre: 'Rayo',   plural: 'Rayos',  icono: 'item_skill',  precio: 350, cd: 15000, tecla: 'G', desc: 'Fulmina a todo lo que esté cerca' },
   { id: 'fuego',  nombre: 'Fuego',  plural: 'Fuegos',  icono: 'skill_fire',  precio: 200, cd: 20000, tecla: 'T', desc: 'Golpes de fuego (+50%) por 8 s' },
 ];
+
+// ── BLOQUES DE LA SUERTE ──
+// Se abren con Fragmentos de la Suerte (los sueltan los monstruos; no se venden ni se cambian) y oro, que
+// se destruye: el oro que devuelven de media es MENOS del que cuestan (economia deflacionaria, lo mide el
+// arnes). Nunca con dinero, $DUENDE ni Stars, y sin premios de mTON. El azar lo tira el servidor con
+// crypto.getRandomValues (functions/mmo/suerte.js) y las probabilidades (por 10.000) se publican aqui y en la ventana.
+export const FRAG = { prob: 0.06, jefe: 4, max: 9999, difMax: 10 };   // difMax: los monstruos muy inferiores no sueltan
+export const BLOQUES_DIA = 10;
+export const BLOQUES = {
+  barro:  { nombre: 'Bloque de Barro',  nv: 5,  frag: 5,  oro: 1500,  color: '#b45309', tabla: [
+    [6000, { oro: 400 }, 'Migajas: 400 de oro'], [2500, { pw: ['pocion', 4] }, '4 pociones'], [900, { pw: ['escudo', 2] }, '2 escudos'],
+    [450, { item: 1 }, 'Objeto raro'], [120, { item: 2 }, 'Objeto épico'], [28, { arma: 0 }, 'Arma común de tu clase'], [2, { oro: 50000 }, 'Premio gordo: 50.000 de oro']] },
+  jade:   { nombre: 'Bloque de Jade',   nv: 15, frag: 12, oro: 8000,  color: '#10b981', tabla: [
+    [6200, { oro: 2000 }, '2.000 de oro'], [2200, { pw: ['rayo', 3] }, '3 rayos'], [1100, { item: 1 }, 'Objeto raro'],
+    [380, { item: 2 }, 'Objeto épico'], [90, { arma: 1 }, 'Arma poco común de tu clase'], [28, { item: 3 }, 'Objeto legendario'], [2, { oro: 200000 }, 'Premio gordo: 200.000 de oro']] },
+  eter:   { nombre: 'Bloque de Éter',   nv: 30, frag: 30, oro: 30000, color: '#a78bfa', tabla: [
+    [6300, { oro: 7000 }, '7.000 de oro'], [2000, { item: 1 }, 'Objeto raro'], [1300, { item: 2 }, 'Objeto épico'],
+    [250, { arma: 2 }, 'Arma rara de tu clase'], [140, { item: 3 }, 'Objeto legendario'], [9, { oro: 500000 }, 'Premio gordo: 500.000 de oro'], [1, { skin: 'tactico' }, 'Skin Táctico']] },
+};
+// ── TRATOS ENTRE JUGADORES ── (functions/mmo/tratos.js)
+export const TRATO = { nv: 10, items: 6, armas: 2, oroMax: 5000000, px: 220, m: 12, esperaMs: 3000 };
+// ── FACCIONES EN EL MUNDO ABIERTO ── Desde este nivel se elige Luz o Sombra; quien no tiene faccion no entra al PvP.
+export const FACCION_NV = 10;
+export const PVP_PROTEGE_MS = 10000;   // al revivir o entrar a una zona (se pierde si atacas tu)
 
 // ── MISIONES ──
 // Una cadena que recorre el mundo en orden: cada zona pide cazar a sus
@@ -2232,6 +2369,9 @@ export const TEMPORADAS = [
   // La Vendimia de Ica (marzo).
   { id: 'vendimia2027', nombre: 'Vendimia Duende', ini: Date.UTC(2027, 2, 4), fin: Date.UTC(2027, 2, 22), hasta: '21 de marzo',
     emoji: '🍇', deco: '🍇', cosas: 'uvas', campo: 'uvas', color: '#a78bfa', titulos: ['Pisador de Uvas', 'Señor de la Vendimia'] },
+  // Semana Santa (Pascua: 28 de marzo de 2027), pegada a la Vendimia.
+  { id: 'santa2027', nombre: 'Semana Santa Duende', ini: Date.UTC(2027, 2, 22), fin: Date.UTC(2027, 2, 29), hasta: '28 de marzo',
+    emoji: '🌿', deco: '🕯️', cosas: 'palmas', campo: 'palmas', color: '#c4b5fd', titulos: ['Caminante', 'Guardián de las Palmas'] },
   // Las Liridas (lluvia de estrellas de abril).
   { id: 'estrellas2027', nombre: 'Lluvia de Estrellas', ini: Date.UTC(2027, 3, 15), fin: Date.UTC(2027, 4, 3), hasta: '2 de mayo',
     emoji: '🌠', deco: '✨', cosas: 'estrellas fugaces', campo: 'estrellas', color: '#fde047', titulos: ['Cazaestrellas', 'Guardián del Cielo'] },
@@ -2274,6 +2414,7 @@ const TIENDA_TEMP_NOM = {   // campo: [titulo exclusivo, color de nombre]
   conchas: ['Tablista Duende', 'Azul Mar'], mascaras: ['Alma del Carnaval', 'Rosa Carnaval'], uvas: ['Catador de Ica', 'Vino de Ica'],
   estrellas: ['Viajero de las Estrellas', 'Polvo de Estrella'], cometas: ['Dueño del Viento', 'Celeste Viento'],
   soles: ['Guardián del Inti Raymi', 'Oro del Inti'], fuegos: ['Corazón Rojo y Blanco', 'Rojo Patrio'],
+  palmas: ['Alfombra de Flores', 'Violeta Procesión'],
   semillas: ['Hijo de la Pachamama', 'Verde Chacra'], flores: ['Flor de Amancae', 'Rosa Primavera'],
 };
 for (const t of TEMPORADAS) {
@@ -2288,6 +2429,8 @@ for (const t of TEMPORADAS) {
     { id: 'saco', nombre: 'Saco de oro (50 × tu nivel)', emoji: '💰', costo: 10, premio: { oroNivel: 50 } },
   ];
 }
+// Recuerdos de las fiestas del Peru (calendario.js): titulo que solo sueltan sus enemigos tematicos.
+for (const f of FIESTAS) if (f.recuerdo) LOGROS.push({ id: 'rec_' + f.id, titulo: f.recuerdo, desc: `Recuerdo de ${f.nombre}: lo sueltan muy rara vez sus enemigos de fiesta (0,4 %) y su élite (2,5 %)`, oro: 0, tienda: true, cond: c => !!(c.recu && c.recu[f.id]) });
 export const temporadaDe = (t = Date.now()) => TEMPORADAS.find(x => t >= x.ini && t < x.fin) || null;
 export const temporadaActiva = (t = Date.now()) => !!temporadaDe(t);
 export const TEMP_PROB = 0.2, TEMP_JEFE = 5;
@@ -2558,7 +2701,7 @@ export const MAPAS = {
     paleta: { cielo: ['#001512', '#03251c'], suelo: '#06140f', linea: '#00ffcc' },
     plataformas: [[550, 280, 240], [1150, 230, 200], [1700, 290, 220], [2150, 250, 180]],
     portales: [{ x: 60, a: 'amanecer', ax: 2450, etiqueta: 'Colinas Rojas', nv: '6-12' }, { x: 2540, a: 'tormenta', ax: 150, etiqueta: 'Picos Tormenta', nv: '18-24' }],
-    monstruos: ['hongo', 'rana', 'goblin_centurion', 'goblin_battlelord'], max: 12,
+    monstruos: ['hongo', 'rana', 'goblin_centurion', 'goblin_battlelord', 'escudero'], max: 12,
     jefe: 'jefe_senor',
   },
   tormenta: {
@@ -2566,7 +2709,7 @@ export const MAPAS = {
     paleta: { cielo: ['#0a0a18', '#1c1430'], suelo: '#120a1f', linea: '#c084fc' },
     plataformas: [[480, 300, 180], [950, 240, 200], [1500, 280, 240], [2050, 230, 200]],
     portales: [{ x: 60, a: 'selva', ax: 2450, etiqueta: 'Selva Esmeralda', nv: '12-18' }, { x: 2540, a: 'desierto', ax: 150, etiqueta: 'Desierto Dorado', nv: '24-32' }],
-    monstruos: ['goblin_mage', 'esqueleto_arcano', 'ghoul_ardiente'], max: 12,
+    monstruos: ['goblin_mage', 'esqueleto_arcano', 'ghoul_ardiente', 'chaman_goblin'], max: 12,
     jefe: 'jefe_ghoul',
   },
   desierto: {
@@ -2574,7 +2717,7 @@ export const MAPAS = {
     paleta: { cielo: ['#181000', '#2e2004'], suelo: '#1a140a', linea: '#ffe600' },
     plataformas: [[520, 290, 220], [1100, 240, 200], [1650, 300, 200], [2150, 250, 200]],
     portales: [{ x: 60, a: 'tormenta', ax: 2450, etiqueta: 'Picos Tormenta', nv: '18-24' }, { x: 2540, a: 'castillo', ax: 150, etiqueta: 'Castillo del Rey', nv: '32-40' }],
-    monstruos: ['goblin_samurai', 'lagarto', 'serpiente', 'conejo'], max: 12,
+    monstruos: ['goblin_samurai', 'lagarto', 'serpiente', 'conejo', 'goblin_bomba'], max: 12,
     jefe: 'jefe_angel',
   },
   // Final de juego (Nv 32-40, hasta el tope): el rey goblin en su castillo.
@@ -2584,7 +2727,7 @@ export const MAPAS = {
     paleta: { cielo: ['#0d0a1a', '#241838'], suelo: '#1a1424', linea: '#ffd84a' },
     plataformas: [[450, 290, 220], [950, 230, 180], [1450, 290, 240], [2000, 240, 200], [2400, 300, 160]],
     portales: [{ x: 60, a: 'desierto', ax: 2450, etiqueta: 'Desierto Dorado', nv: '24-32' }, { x: 2740, a: 'cumbres', ax: 150, etiqueta: 'Cumbres del Ocaso', nv: '40-45' }],
-    monstruos: ['guardia_real', 'caballero_negro', 'esqueleto_real', 'hechicero_corte'], max: 12,
+    monstruos: ['guardia_real', 'caballero_negro', 'esqueleto_real', 'hechicero_corte', 'berserker_goblin'], max: 12,
 jefe: 'jefe_rey',
   },
   // ── Gran expansion: Nv 40-60 (fondos de ansimuz, ver CREDITOS.md) ──
@@ -2593,7 +2736,7 @@ jefe: 'jefe_rey',
     paleta: { cielo: ['#2a1630', '#7a4a6a'], suelo: '#1e1220', linea: '#ff9a7a' },
     plataformas: [[480, 290, 220], [1000, 235, 200], [1500, 290, 220], [2050, 245, 200], [2450, 300, 160]],
     portales: [{ x: 60, a: 'castillo', ax: 2650, etiqueta: 'Castillo del Rey', nv: '32-40' }, { x: 2740, a: 'cavernas', ax: 150, etiqueta: 'Cavernas Abisales', nv: '45-50' }],
-    monstruos: ['murcielago', 'arana', 'esqueleto_capa', 'hellgato'], max: 12,
+    monstruos: ['murcielago', 'arana', 'esqueleto_capa', 'hellgato', 'nigromante_osario'], max: 12,
     jefe: 'jefe_coloso',
   },
   cavernas: {
@@ -2601,7 +2744,7 @@ jefe: 'jefe_rey',
     paleta: { cielo: ['#12061f', '#3a1450'], suelo: '#1a0a26', linea: '#ff6ad5' },
     plataformas: [[450, 285, 200], [950, 240, 220], [1450, 290, 200], [1950, 235, 220], [2400, 290, 180]],
     portales: [{ x: 60, a: 'cumbres', ax: 2650, etiqueta: 'Cumbres del Ocaso', nv: '40-45' }, { x: 2740, a: 'abismo', ax: 150, etiqueta: 'Abismo Marino', nv: '50-55' }],
-    monstruos: ['cangrejo', 'saltador', 'pulpo', 'cosa'], max: 12,
+    monstruos: ['cangrejo', 'saltador', 'pulpo', 'cosa', 'cangrejo_espinas'], max: 12,
     jefe: 'jefe_cangrejo',
   },
   abismo: {
@@ -2617,7 +2760,7 @@ jefe: 'jefe_rey',
     paleta: { cielo: ['#3aa8c8', '#b8f0e0'], suelo: '#1f2a18', linea: '#9cff5a' },
     plataformas: [[450, 290, 220], [950, 230, 200], [1450, 285, 240], [2000, 235, 200], [2500, 290, 200]],
     portales: [{ x: 60, a: 'abismo', ax: 2650, etiqueta: 'Abismo Marino', nv: '50-55' }, { x: 2940, a: 'pueblo', ax: 950, etiqueta: 'Pueblo Duende' }],
-    monstruos: ['zarigueya', 'aguila', 'fantasma_halo', 'paladin_goblin'], max: 13,
+    monstruos: ['zarigueya', 'aguila', 'fantasma_halo', 'paladin_goblin', 'acechador'], max: 13,
     jefe: 'jefe_dragon',
   },
   // ── MAZMORRAS (instancias privadas para tu grupo o para ti solo) ──
@@ -2789,10 +2932,12 @@ export const PAQUETES = [
 // mas barato que comprarla directa.
 export const ORO_POR_USD = Math.max(...PAQUETES.filter(p => p.oro && !p.unaVez).map(p => p.oro / p.usd));
 export const usdDeOro = oro => Math.max(1, Math.ceil(oro / ORO_POR_USD));
-for (const sk of Object.values(SKINS)) if (sk.usd && typeof sk.precio === 'number' && sk.precio > 0) sk.usd = usdDeOro(sk.precio);
+// Desde el 2-dic-2026 el precio en dolares de cada skin es el de su ficha (lo fijo el dueño)
+// y su precio en oro es el ahorro de todo el camino Nv 1-60 (~640.000 de oro solo cazando):
+// comprar oro para comprar la skin siempre sale mas caro que pagarla directa (lo mira el arnes).
 // Precio en dolares de las skins que existen tambien en el arcade y la Mini
 // App (las 5 de siempre): lo usan las APIs de pago (functions/api/lib.js).
-export const PRECIOS_SKIN_USD = Object.fromEntries(Object.entries(SKINS).filter(([, s]) => s.usd && !s.premium).map(([k, s]) => [k, s.usd]));
+export const PRECIOS_SKIN_USD = Object.fromEntries(['tactico', 'necro', 'king', 'berserker', 'legendaria'].map(k => [k, SKINS[k].usd]));
 // Las skins con precio en dolares tambien son paquetes de la tienda premium
 // (id 'skin_<id>'); al entregarlas se añaden a tus skins.
 for (const [id, sk] of Object.entries(SKINS)) {
@@ -2809,7 +2954,7 @@ export const DUENDE_DECIMALES = 6;
 export const DUENDE_DESCUENTO = 0.9;
 // Stars por precio en dolares: tabla redonda unica (Mini App, factura del bot
 // y tienda del MMO leen esta misma); lo que no esta en la tabla, al cambio.
-export const STARS_DE_USD = { 1: 75, 1.99: 150, 2: 150, 3: 250, 4: 300, 5: 350, 7: 500, 8: 600, 10: 750, 15: 1000, 20: 1500, 25: 1900, 50: 3750 };
+export const STARS_DE_USD = { 1: 75, 1.99: 150, 2: 150, 3: 250, 4: 300, 5: 350, 7: 500, 8: 600, 10: 750, 12: 900, 15: 1150, 18: 1350, 20: 1500, 25: 1900, 50: 3750, 100: 7500 };
 export const estrellasDe = usd => Object.prototype.hasOwnProperty.call(STARS_DE_USD, usd) ? STARS_DE_USD[usd] : Math.ceil(usd / STAR_USD);
 // Lo que el jugador paga de verdad por las Stars: Telegram se las vende a
 // ~US$0,02 cada una (no a STAR_USD, que es lo que recibe el dueño).
@@ -2826,12 +2971,15 @@ export const solesDeStars = st => 'S/ ' + (Math.round(st * STAR_TIENDA_USD * PEN
 // entrega con /entregar. NADA se entrega solo. Mientras numero este vacio, el
 // metodo no sale en ningun lado (cliente) y el servidor lo rechaza.
 // qr: imagen opcional con el QR de Yape del dueño (p. ej. '/assets/pagos/yape.png').
-export const PAGO_LOCAL = { nombre: 'Yape / Plin', numero: '', titular: '', qr: '' };
-export const pagoLocalActivo = () => !!String(PAGO_LOCAL.numero || '').trim();
+// Sin numero publicado se cobra como el Pase de Chicha Wars (2-dic-2026): el jugador
+// escribe por WhatsApp con su codigo, El Duende le pasa el Yape y entrega a mano.
+export const PAGO_LOCAL = { nombre: 'Yape / Plin', numero: '', titular: '', qr: '', whatsapp: '51900877863' };
+export const pagoLocalActivo = () => !!String(PAGO_LOCAL.numero || PAGO_LOCAL.whatsapp || '').trim();
+export const waPedido = (codigo, nombre, monto) => 'https://wa.me/' + PAGO_LOCAL.whatsapp + '?text=' + encodeURIComponent(`Hola, quiero pagar por Yape mi pedido #${codigo} de Duende Quest: ${nombre} (S/ ${monto}). ¿A qué número yapeo?`);
 export const YAPE_VIGENCIA_MS = 24 * 3600000;   // 24 h para yapear y mandar la operación
 // Precio REDONDO en soles de cada paquete y skin (pq.pen): tabla para los de
 // siempre y, si no esta, el entero de arriba menos 10 céntimos (S/ X.90).
-export const PEN_DE_USD = { 1: 3.9, 1.99: 6.9, 3: 11.9, 5: 18.9, 20: 74.9 };
+export const PEN_DE_USD = { 1: 3.9, 1.99: 6.9, 3: 11.9, 5: 18.9, 10: 37.5, 15: 56, 20: 74.9, 100: 375 };
 export const penDe = usd => Object.prototype.hasOwnProperty.call(PEN_DE_USD, usd) ? PEN_DE_USD[usd] : Math.round((Math.ceil(usd * PEN_POR_USD) - 0.1) * 100) / 100;
 export const textoSoles = pen => 'S/ ' + Number(pen).toFixed(2);
 for (const pq of PAQUETES) pq.pen = penDe(pq.usd);   // cada paquete, skin y alas

@@ -23,7 +23,7 @@ const almacen = new Map();
 const state = {
   storage: {
     get: async k => (almacen.has(k) ? structuredClone(almacen.get(k)) : undefined),
-    put: async (k, v) => { almacen.set(k, structuredClone(v)); },
+    put: async (k, v) => { for (const [q, w] of k && typeof k === 'object' ? Object.entries(k) : [[k, v]]) almacen.set(q, structuredClone(w)); },
     delete: async k => almacen.delete(k),
     list: async (o = {}) => new Map([...almacen].filter(([k]) => (!o.prefix || k.startsWith(o.prefix)) && (o.start === undefined || k >= o.start) && (o.startAfter === undefined || k > o.startAfter) && (o.end === undefined || k < o.end)).sort((x, y) => (x[0] < y[0] ? -1 : 1)).slice(0, o.limit || Infinity).map(([k, v]) => [k, structuredClone(v)])),
   },
@@ -642,6 +642,7 @@ async function pruebas() {
   await pruebasAbismo3d();
   await pruebasPvP3d();
   await pruebasSinPvP();
+  await (await import('./arnes_408.mjs')).pruebas408({ mundo, entrar, entrar3d, dejar, ponerNivel, aMapa, monstruo, limpiarMapa, avanzar, tick, chequear });
   await pruebasVasos();
   await pruebasCaso();
   await pruebasRecetario();
@@ -1228,10 +1229,10 @@ async function pruebasAbismo3d() {
   const { PORTAL_PUEBLO, enCueva } = await import('../mmo/js/cueva3d.js');
   chequear(!enCueva(AB.ABISMO_X0) && W.zonaEn(AB.ABISMO_X0, -200) === 'eter', 'el Abismo no se confunde con la cueva');
   chequear(W.alturaEn(AB.ABISMO_X0, -200) > 25 && W.alturaEn(AB.ABISMO_X0 + 60, -200) === AB.VACIO, 'islas con altura y vacío entre ellas');
-  const a = await entrar3d('Abisal3D', '4j1'); ponerNivel(a, 12, 'guerrero');
+  const a = await entrar3d('Abisal3D', '4j1'); ponerNivel(a, 9, 'guerrero');
   a.p = { x: PORTAL_PUEBLO.x, z: PORTAL_PUEBLO.z }; a.combateT = 0;
   await a.mandar({ t: 'faccion', f: 'luz' });
-  chequear(!a.c.faccion, 'antes de nivel 20 no se elige facción');
+  chequear(!a.c.faccion, 'antes de nivel 10 no se elige facción');
   ponerNivel(a, 22, 'guerrero');
   await a.mandar({ t: 'abismo' });
   chequear(!AB.enAbismo(a.p.x), 'sin facción no se entra al Abismo');
@@ -3008,7 +3009,7 @@ async function pruebasSkinsDinero() {
     chequear(mundo.buscarPedido('STR002').estado === 'por_verificar' && !j.c.skins.includes('tactico'), 'un pago raro de Stars no se entrega solo');
     mundo.porUid.delete(j.c.uid); j.c.uid = uid0; mundo.avisarAdmin = avisoAdm; j.c.skins = skins0; j.c.skin = skin0;
     // Catalogo unico: comprar oro y luego la skin nunca sale mas barato que directa.
-    chequear(Object.values(D.SKINS).every(k => !(k.usd && k.precio > 0) || k.usd >= k.precio / D.ORO_POR_USD), 'comprar oro y luego la skin nunca es más barato que comprarla directa');
+    chequear(Object.values(D.SKINS).every(k => !(k.usd && k.precio > 0) || k.precio / D.ORO_POR_USD >= k.usd), 'comprar oro y luego la skin nunca es más barato que comprarla directa');
     const lib = await import('../functions/api/lib.js');
     chequear(Object.entries(lib.SKIN_PRICES_USD).every(([k, v]) => D.SKINS[k].usd === v), 'las APIs de pago usan los mismos precios que el juego');
   } finally { mundo.avisarJugador = avisoReal; }
@@ -5814,7 +5815,7 @@ async function pruebasSinPvP() {
   const AB = await import('../mmo/js/abismo3d.js');
   const a = await entrar3d('Pegon3D', '5a1'); ponerNivel(a, 25, 'guerrero');
   const b = await entrar3d('Vecino3D', '5a2'); ponerNivel(b, 25, 'picaro');
-  a.c.faccion = 'luz'; b.c.faccion = 'sombra';   // facciones enemigas: aun asi, fuera del Abismo nada
+  a.c.faccion = 'luz'; b.c.faccion = 'luz';   // misma faccion: fuera de un duelo, nada (las enemigas si: arnes_408.mjs)
   mundo.m3.mons.clear(); for (const k of mundo.m3.campos) { k.vivos.clear(); k.prox = Date.now() + 1e9; }
   const pv = W.MUNDO.pueblo;
   const sitios = [['el pueblo', { x: pv.x + 2, z: pv.z + 2 }], ['una zona normal', { x: pv.x + pv.radio + 60, z: pv.z }]];
@@ -5836,6 +5837,7 @@ async function pruebasSinPvP() {
     mundo.m3.mons.delete(o.id);
   }
   // En el Abismo (isla neutral), contra la otra faccion, si.
+  b.c.faccion = 'sombra';
   const is = AB.ABISMO.islas[3], x0 = AB.ABISMO_X0 + is.x;
   a.p = { x: x0, z: is.z }; b.p = { x: x0 + 0.8, z: is.z }; a.movBud = b.movBud = undefined;
   b.hp = b.st.maxHp; b.inv = 0; a.atkT = 0; avanzar(3000);

@@ -36,7 +36,7 @@ function persistir() {
 const state = {
   storage: {
     get: async k => (almacen.has(k) ? structuredClone(almacen.get(k)) : undefined),
-    put: async (k, v) => { almacen.set(k, structuredClone(v)); persistir(); },
+    put: async (k, v) => { for (const [q, w] of k && typeof k === 'object' ? Object.entries(k) : [[k, v]]) almacen.set(q, structuredClone(w)); persistir(); },
     delete: async k => { const r = almacen.delete(k); persistir(); return r; },
     list: async ({ prefix = '' } = {}) => new Map([...almacen].filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k, structuredClone(v)])),
   },

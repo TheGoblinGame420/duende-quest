@@ -19,6 +19,7 @@
 //  tirador:    dispara y se aparta de un salto si te le pegas.
 //  curandero:  cura a un compañero herido; se corta pegándole o interrumpiéndolo.
 export const ARQUETIPOS = {
+  chaman_goblin: 'curandero',
   goblin_knight: 'embestidor', lagarto: 'embestidor', caballero_negro: 'embestidor', hellgato: 'embestidor',
   saltador: 'embestidor', pez_dardo: 'embestidor', zarigueya: 'embestidor',
   goblin_centurion: 'barredor', goblin_battlelord: 'barredor', goblin_samurai: 'barredor', guardia_real: 'barredor',

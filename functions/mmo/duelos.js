@@ -12,7 +12,7 @@
 // empezar ni al acabar): si no, retarse servia de cura gratis contra jefes.
 // Hay que llevar 5 s fuera de combate para retar y para aceptar.
 // ═══════════════════════════════════════════════════════
-import { CLASES, costoHab, multForja, talento, hoyUTC } from '../../mmo/js/data.js';
+import { CLASES, costoHab, multForja, talento, hoyUTC, armaDe, PASIVAS } from '../../mmo/js/data.js';
 
 const RETO_MS = 30000, CUENTA_MS = 3000, DUELO_MS = 90000, LEJOS = 900, CALMA_MS = 5000, RETO_CD_MS = 10000;
 const mapaDuelo = k => !k.includes('#') && k !== 'coliseo';
@@ -177,13 +177,29 @@ export const Duelos = {
     }
   },
 
+  // 2D: el rival de duelo o un jugador de la otra faccion en zona abierta.
+  rival2d(s, id) {
+    const d = this.rivalDuelo(s);
+    if (d && d.id === id) return d;
+    const t = this.sesiones.get(id);
+    return t && t.c && !t.muerto && this.enemigoFaccion(s, t) ? t : null;
+  },
+  rivales2d(s) {
+    const d = this.rivalDuelo(s);
+    if (d) return [d];
+    if (!s.c.faccion) return [];
+    const l = [];
+    for (const t of this.sesiones.values()) if (t.c && t.k === s.k && !t.muerto && this.enemigoFaccion(s, t)) l.push(t);
+    return l.slice(0, 4);
+  },
+
   // ¿Puede s dañar a t? Duelo ya empezado entre los dos (mismo mapa) o PvP de
-  // facciones del Abismo 3D (enemigoFaccion: ambos en el Abismo y fuera de santuario).
+  // facciones (enemigoFaccion en mundo3d.js: Abismo o zona abierta, nunca en aldeas).
   puedeHerirJugador(s, t) {
     if (!s || !t || s === t || !s.c || !t.c || t.muerto) return false;
     const d = this.rivalDuelo(s);
     if (d && d.id === t.id) return true;
-    return !!(s.m3 && t.m3 && !s.i3 && !t.i3 && this.enemigoFaccion && this.enemigoFaccion(s, t));
+    return !!this.enemigoFaccion(s, t);
   },
 
   // Golpe de s a su rival de duelo. mult como en pegar().
@@ -200,6 +216,8 @@ export const Duelos = {
     // multiplica: el oro comprado no compra duelos ni el Abismo.
     const forja = multForja(Math.min(5, (s.c.forja || {})[s.c.arma] || 0));
     let dmg = sb.atk * mult * forja * rnd(0.9, 1.1) * (crit ? 1.8 : 1) * (this.aura(s, 'grito') ? 1.1 : 1) * (this.elixir(s, 'elixirF') ? 1.1 : 1) * (this.elixir(s, 'sudado') ? 1.05 : 1);
+    dmg *= this.armaMult(s, t, basico, true);
+    s.pvpProt = 0;   // quien ataca pierde su proteccion
     if (this.aura(s, 'sigilo')) { dmg *= 2; this.quitarAura(s, 'sigilo'); }
     // Duelo amistoso entre niveles distintos: cada golpe quita el mismo %
     // de vida que entre iguales (siguen contando equipo, clase y habilidad).
@@ -217,7 +235,9 @@ export const Duelos = {
     s.combateT = ahora;
     // Sin duelo entre ellos es combate de facciones (Abismo): ahi si se muere.
     const pvp = !(s.duelo && s.duelo.con === t.id);
-    this.herir(t, dmg, pvp ? { id: 0, pvp: s.id, bala: !basico } : { id: 0, duelo: s.id, bala: !basico });
+    const peso = armaDe(s.c).pas === 'muerto';   // Peso muerto: inesquivable e ignora parte de la defensa
+    this.herir(t, dmg, { id: 0, [pvp ? 'pvp' : 'duelo']: s.id, bala: !basico, proy: vara || (basico && armaDe(s.c).lejos) || undefined, inesq: peso || undefined, ignora: peso ? PASIVAS.muerto.k : 0 });
+    if (!t.muerto && t.hp > 1) this.armaTrasJug(s, t, basico);
     if (crit) this.aClave(s.k, { t: 'critDuelo', p: t.id });
     if (!pvp && t.hp <= 1 && s.duelo) this.terminarDuelo(s, s, '');
   },
@@ -228,7 +248,7 @@ export const Duelos = {
     if (!this.puedeHerirJugador(s, t)) return;   // ni aturdir ni interrumpir a quien no es rival
     const ahora = Date.now();
     const cl = CLASES[s.c.clase];
-    s.rec = Math.max(0, s.rec - costoHab(h, s.st.recMax, s.c.espec));
+    s.rec = Math.max(0, s.rec - costoHab(h, s.st.recMax, s.c.espec, s.c.arma));
     if (cl.recurso === 'mana' && h.costo) s.gastoT = ahora;
     const cdReal = h.cd ? Math.round(h.cd * (1 - talento(s.c, 'celeridad'))) : 0;
     if (cdReal) { s.cdHab[h.id] = ahora + cdReal; this.enviar(s, { t: 'cd', id: 'h_' + h.id, hasta: cdReal }); }

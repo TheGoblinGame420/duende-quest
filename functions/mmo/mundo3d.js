@@ -18,7 +18,7 @@
 // mundo grande no gasta CPU. Pasivos como en el 2D salvo los jefes.
 // ═══════════════════════════════════════════════════════
 import {
-  MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, talento, velMontura, xpParaSubir, costoReparacion,
+  armaDe, PASIVAS, FACCION_NV, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, talento, velMontura, xpParaSubir, costoReparacion,
   MATERIALES, NODO_CADA_MS, RECOLECTAR_MS, TALA, RARO_ZONA, raroDe, PESCA, hoyUTC, alaDe, MISIONES,
   habPorId, costoHab, GCD_MS, RECURSOS, MELEE, limpiarLook, MUNDIAL_CADA_MS, MUNDIAL_DURA_MS, proximoMundial, mundialDe, TIPO_HAB, DEBIL_EMO, premioBestiario,
 } from '../../mmo/js/data.js';
@@ -241,6 +241,9 @@ export const Mundo3D = {
       case 'casoSospecha': return this.marcarSospecha(s, m);
       case 'miNombre': return this.miNombre(s, m);   // dios.js: el invitado elige su nombre (1 vez)
       case 'faccion': return this.elegirFaccion(s, m);
+      case 'trato': return this.trato(s, m);   // tratos.js
+      case 'suerte': return this.suerte(s, m);   // suerte.js
+      case 'infusion': return this.infusion(s);   // armas.js
       case 'maquina': return this.dispararMaquina(s, m);
       case 'abismo': return this.entrarAbismo(s);
       case 'salirAbismo': return this.salirAbismo(s);
@@ -378,9 +381,10 @@ export const Mundo3D = {
     if ((s.vueloS || 0) > ala.vuelo + 2 && !s.alasAvisadas) { s.alasAvisadas = true; this.enviar(s, { t: 'alasAgotadas' }); }
     if (s.alasAvisadas && (s.vueloS || 0) < ala.vuelo * 0.5) s.alasAvisadas = false;
     const d = Math.hypot(nx - s.p.x, nz - s.p.z);
+    if (d > 0.05) s.quietoT = ahora;   // Concentracion (armas.js)
     if (!(s.dios && s.diosModo && s.diosModo.vel)) {
       const modo = a === 3 ? ala.vel + 0.05 : a === 4 && h0 > 0.3 && s.planeoVel ? 1.4 : velMontura(s.montado);   // planear desde el suelo no acelera
-      const vel = MUNDO.velocidad * modo * (1 + talento(s.c, 'agilidad')) * (1 + this.bonoMascota(s.c, 'vel'));   // Zorro Místico (el cliente usa yo.mv)
+      const vel = MUNDO.velocidad * modo * (1 + talento(s.c, 'agilidad')) * (1 + this.bonoMascota(s.c, 'vel')) * this.velArma(s, ahora);   // Zorro Místico (el cliente usa yo.mv)
       const tope = vel + 3;   // ~1 s de margen por huecos de red
       // La esquiva es un PRESTAMO: los +3 m se devuelven de la recarga siguiente (no sirve de speed hack).
       const rec = vel * 1.15 * dt / 1000, pago = Math.min(s.esqDeuda || 0, rec);
@@ -434,7 +438,7 @@ export const Mundo3D = {
     if (!o || o.muere || !mismo(o, s)) return;
     const ahora = Date.now();
     if (ahora < (s.atkT || 0) - JITTER_MS) { this.enviar(s, { t: 'atkNo', ms: Math.min(600, Math.round(s.atkT - ahora)) }); return; }
-    const arma = ARMAS[s.c.arma] || ARMAS.katana;
+    const arma = armaDe(s.c);
     const vara = !!(CLASES[s.c.clase] && CLASES[s.c.clase].basico === 'vara');
     const rango = vara ? RANGO_VARA : MELEE3D * (arma.alcance || 1) + (o.jefe ? 1.2 : 0.4);
     // Fuera de alcance: el cliente reintenta en 150 ms (no pierde el golpe).
@@ -452,8 +456,12 @@ export const Mundo3D = {
     const exp = !!(o.jefe && o.expuesto > Date.now());   // ¡CONTRA!: el cliente lo muestra (danar3d ya suma el +25 %)
     // pegar3d: critico, forja, fuego, Grito, elixires y el x2 del Sigilo.
     // La vara tambien escala con el arma (antes las dagas doblaban su DPS y la odachi lo bajaba).
-    const r = this.pegar3d(s, o, (vara ? VARA.mult : 3.6) * (arma.dano || 1) * multPaso, 1, vara ? null : TIPO_HAB[s.c.arma]);
+    const r = this.pegar3d(s, o, (vara ? VARA.mult : 3.6) * (arma.dano || 1) * multPaso, 1, vara ? null : TIPO_HAB[s.c.arma], true);
     if (!r) return;
+    this.trasDisparo(s);
+    if (this.golpeDoble(s) && !o.muere) { const r2 = this.pegar3d(s, o, 3.6 * (arma.dano || 1) * multPaso, 1, null, true); if (r2) this.aCerca3d(o, { t: 'at3', p: s.id, tg: o.id, d: r2[1], c: r2[2] === 1 ? 1 : 0 }); }
+    const reb = vara ? this.rebote(s, o) : null;
+    if (reb) { const r2 = this.pegar3d(s, reb, VARA.mult * (arma.dano || 1) * PASIVAS.trazado.k, 1, null, true); if (r2) this.aCerca3d(reb, { t: 'at3', p: s.id, tg: reb.id, d: r2[1], c: r2[2] === 1 ? 1 : 0, v: 1 }); }
     if (s.paso3 === 2 && s.c.clase === 'picaro' && this.sumarCombo) this.sumarCombo(s, 1);
     const real = r[1], crit = r[2] === 1;
     // Ira al pegar (en CLASSIC +3 por golpe del combo; aqui un golpe por segundo).
@@ -471,18 +479,21 @@ export const Mundo3D = {
     if (!t) return;
     const ahora = Date.now();
     if (ahora < (s.atkT || 0) - JITTER_MS) { this.enviar(s, { t: 'atkNo', ms: Math.min(600, Math.round(s.atkT - ahora)) }); return; }
-    const arma = ARMAS[s.c.arma] || ARMAS.katana;
+    const arma = armaDe(s.c);
     const vara = !!(CLASES[s.c.clase] && CLASES[s.c.clase].basico === 'vara');
     if (dist(s.p, t.p) > (vara ? RANGO_VARA : MELEE3D * (arma.alcance || 1) + 0.6) + 0.3) { this.enviar(s, { t: 'atkNo' }); return this.no(s, 'Fuera de alcance.'); }
     s.atkT = Math.max(ahora, s.atkT || 0) + (vara ? VARA.cdMs * arma.cd : 1000 * arma.cd);
     if (s.montado) this.desmontar(s);
     this.aCerca3d({ x: s.p.x, z: s.p.z, i3: s.i3 }, { t: 'atp3', p: s.id, tg: t.id, v: vara ? 1 : 0 });
-    this.golpeDuelo(s, t, (vara ? VARA.mult : 3.6) * (arma.dano || 1), true);
+    this.trasDisparo(s);
+    for (let i = this.golpeDoble(s) ? 2 : 1; i > 0; i--) this.golpeDuelo(s, t, (vara ? VARA.mult : 3.6) * (arma.dano || 1), true);
     if (CLASES[s.c.clase] && CLASES[s.c.clase].recurso === 'ira') s.rec = Math.min(100, (s.rec || 0) + 9);
   },
 
   danar3d(o, dmg, s, forzar) {
     if (o.muere) return 0;
+    const cap = this.auraMon(o, 'caparazon');   // Goblin Escudero
+    if (cap) dmg = Math.max(1, Math.round(dmg * (1 - (cap.reduce || 0.9))));
     if (o.vuelve && !o.persiste) return 0;
     if (o.asedio && !forzar && (o.dormido || !s || !this.puedeAsediar(s))) return 0;
     if (o.expuesto && Date.now() < o.expuesto) {
@@ -527,6 +538,7 @@ export const Mundo3D = {
       this.aClave(K3, this.estadoMundial3());
       return;
     }
+    this.mecMuere(o);
     const base = statsMonstruo(o.k, o.nv);
     if (o.premioX) { base.xp = Math.round(base.xp * o.premioX); base.oro = Math.round(base.oro * o.premioX); }
     const total = [...o.dano.values()].reduce((a, b) => a + b, 0) || 1;
@@ -644,7 +656,7 @@ export const Mundo3D = {
         if (o.muere || !mismo(o, s) || dist(o, s.p) > 14) continue;
         // En la cueva el Rayo no atraviesa la roca.
         if (s.i3 && !vistaCueva(s.p.x, s.p.z, o.x, o.z)) continue;
-        const d = this.danar3d(o, Math.round(s.st.atk * (o.jefe ? 2 : 4)), s);
+        const d = this.danar3d(o, this.mitigar(s, o, Math.round(s.st.atk * (o.jefe ? 2 : 4))), s);
         this.aCerca3d(o, { t: 'at3', p: s.id, tg: o.id, d, c: 0, rayo: 1 });
       }
     }
@@ -680,6 +692,7 @@ export const Mundo3D = {
     s.hp = s.st.maxHp;
     this.recursoInicial(s);
     s.inv = Date.now() + 2000;
+    s.pvpProt = Date.now() + PVP_PROTEGE_MS;
     const enAb = enAbismo(s.p.x) && c.faccion;
     s.p = enAb ? baseDe(c.faccion) : estabaCueva || enAbismo(s.p.x) || (m && m.pueblo) ? spawnPueblo() : this.puntoRevivir3d(s);   // pueblo: "revivir y comprar pociones"
     if (!enAb) c.p3 = { ...s.p };
@@ -823,6 +836,8 @@ export const Mundo3D = {
     }
     // Monstruo nocturno: de noche, 1 de cada 10 comunes del mundo abierto sale morado (+25 % de oro).
     o.noct = !o.jefe && !o.i3 && !o.ex3 && !enCueva(o.x) && !enAbismo(o.x) && esNoche(Date.now()) && Math.random() < 0.1 ? 1 : 0;
+    const fi = !o.noct && !o.jefe && !o.i3 && !enCueva(o.x) && !enAbismo(o.x) && this.fiestaEnemigo();   // enemigo de fiesta (calendario.js)
+    if (fi) { o.fi = fi.id; o.hp = o.max = Math.round(o.max * 1.4); }
     W.mons.set(o.id, o);
     c.vivos.add(o.id);
     if (o.jefe) { const avA = { t: 'aviso', m: `${def.nombre} ha aparecido en ORIGINS (${MAPAS[c.zona].nombre}).` }; if (jefeNovato(o)) this.aCerca3d(o, avA, 120); else this.a3d(avA); }
@@ -896,9 +911,19 @@ export const Mundo3D = {
     (a.cruceP || (a.cruceP = new Map())).set(b.id, ahora);
     (b.cruceP || (b.cruceP = new Map())).set(a.id, ahora);
   },
+  // PvP de facciones (2D y 3D, 2-dic-2026): Luz contra Sombra en el Abismo y en las zonas abiertas. Nunca en
+  // el pueblo, la cueva, mazmorras, Torre ni Coliseo; ni con quien esta en un duelo, en tu grupo o protegido
+  // (recien revivido o recien llegado). Los de la misma faccion y los que no tienen, solo con duelo aceptado.
+  zonaPvp(s) {
+    if (!s.m3) { const mp = MAPAS[s.c.mapa]; return !!(mp && mp.zona && !mp.instancia && !mp.coliseo && !mp.torre && !String(s.k).includes('#')); }
+    if (s.i3 || !s.p || enCueva(s.p.x)) return false;
+    return enAbismo(s.p.x) ? !santuario(s.p.x, s.p.z) : zonaEn(s.p.x, s.p.z) !== 'pueblo';
+  },
   enemigoFaccion(s, t) {
-    return !!(s.c.faccion && t.c.faccion && s.c.faccion !== t.c.faccion && enAbismo(s.p.x) && enAbismo(t.p.x)
-      && !santuario(s.p.x, s.p.z) && !santuario(t.p.x, t.p.z));
+    if (!s.c.faccion || !t.c.faccion || s.c.faccion === t.c.faccion || s === t || !!s.m3 !== !!t.m3) return false;
+    if (s.m3 ? enAbismo(s.p.x) !== enAbismo(t.p.x) : s.k !== t.k) return false;
+    if (s.duelo || t.duelo || (s.gid && s.gid === t.gid) || Date.now() < (t.pvpProt || 0)) return false;
+    return this.zonaPvp(s) && this.zonaPvp(t);
   },
   aAbismo(obj) { for (const x of this.sesiones3d()) if (enAbismo(x.p.x)) this.enviar(x, obj); },
   // Puntos del Abismo: suben el rango (aviso a todos al ascender).
@@ -921,6 +946,11 @@ export const Mundo3D = {
   // k abatio a v en el Abismo.
   muertePvP(k, v) {
     if (!k || !k.c || !v || !v.c || !k.c.faccion || !v.c.faccion) return;
+    const abierto = !k.m3 || !enAbismo(k.p.x);
+    if (abierto) {   // mundo abierto: se avisa a los de la zona y puntua un tercio, con el mismo tope por pareja
+      const av = { t: 'aviso', m: `⚔️ ${k.c.nombre} (${FACCIONES[k.c.faccion].nombre}) abatió a ${v.c.nombre} (${FACCIONES[v.c.faccion].nombre}).` };
+      if (k.m3) this.aCerca3d({ x: k.p.x, z: k.p.z, i3: 0 }, av, 120); else this.aClave(k.k, av);
+    } else
     this.aAbismo({ t: 'aviso', m: `⚔️ ${k.c.nombre} (${FACCIONES[k.c.faccion].nombre}) abatió a ${v.c.nombre} (${FACCIONES[v.c.faccion].nombre}).` });
     this.enviar(k, { t: 'pvpBaja', n: v.c.nombre });
     // Invitados y cuentas de prueba no puntuan; tampoco la misma victima mas de 4 veces al dia.
@@ -933,6 +963,7 @@ export const Mundo3D = {
     const rv = rangoDe(v.c.pa).i;
     let pts = 10 + rv * 5;
     if (v.c.nivel < k.c.nivel - 8) pts = Math.ceil(pts * 0.3);
+    if (abierto) { k.c.bajasPvP = (k.c.bajasPvP || 0) + 1; return this.sumarPA(k, Math.max(1, Math.round(pts / 3)), 'baja'); }
     // Se reparte con el grupo cercano de la misma faccion.
     const g = this.grupoDe ? this.grupoDe(k) : null;
     const quien = (g ? this.sesionesGrupo(g) : [k]).filter(x => x.c && x.m3 && x.c.faccion === k.c.faccion && enAbismo(x.p.x) && dist(x.p, k.p) < 45);
@@ -949,11 +980,12 @@ export const Mundo3D = {
     const c = s.c;
     if (c.faccion) return this.no(s, `Ya perteneces a la ${FACCIONES[c.faccion].nombre}.`);
     if (!Object.hasOwn(FACCIONES, m.f)) return;
-    if (c.nivel < ABISMO.nvMin) return this.no(s, `Podrás elegir facción a nivel ${ABISMO.nvMin}.`);
+    if (c.nivel < FACCION_NV) return this.no(s, `Podrás elegir facción a nivel ${FACCION_NV}.`);
     c.faccion = m.f;
     s.sucio = true;
+    s.pvpProt = Date.now() + PVP_PROTEGE_MS;
     this.unirseFaccion(s, m.f);
-    this.aClave(K3, { t: 'pa', ...this.infoApariencia(s) });
+    this.aClave(s.k, { t: 'pa', ...this.infoApariencia(s) });
     this.a3d({ t: 'aviso', m: `⚔️ ${c.nombre} se une a los ${FACCIONES[m.f].titulo}.` });
     this.enviar(s, this.infoTemp(c));
     this.actualizarYo(s);
@@ -1386,10 +1418,11 @@ export const Mundo3D = {
     if (dol && !o.vuelve && ahora >= dol.prox && ahora <= dol.hasta + 150) {
       dol.prox += 3000;
       const de = this.sesiones.get(dol.de);
-      const d = this.danar3d(o, dol.tick, de && de.m3 ? de : null);
+      const d = this.danar3d(o, de && de.c && de.m3 ? this.mitigar(de, o, dol.tick) : dol.tick, de && de.m3 ? de : null);
       this.aCerca3d(o, { t: 'at3', p: dol.de, tg: o.id, d, c: 0, dot: 1, ...(dol.w ? { w: 1 } : {}) });
       if (o.muere) return;
     }
+    if (this.armaTickMon(o, ahora) || this.mecMon(o, ahora)) return;
     for (const a in o.au) if (o.au[a].hasta < ahora) delete o.au[a];
     // Pisoton de jefe de zona: cae al llenarse el circulo aunque lo aturdan (el
     // aviso ya se vio); a quien siga dentro y en el suelo, un 20 % de su vida.
@@ -1741,7 +1774,7 @@ export const Mundo3D = {
     return 1;
   },
   metros(px, s) {
-    if (px === MELEE) { const arma = ARMAS[s.c.arma] || ARMAS.katana; return MELEE / 33 * (arma.alcance || 1) + 0.6; }
+    if (px === MELEE) { const arma = armaDe(s.c); return MELEE / 33 * Math.min(2, arma.lejos ? 1 : arma.alcance || 1) + 0.6; }
     return px / 17;
   },
   enemigo3d(s, tg, rango, min) {
@@ -1758,7 +1791,7 @@ export const Mundo3D = {
     if (d && d.id === a.id) return true;
     // Tampoco a quien esta en duelo con otro: un tercero no ayuda a un duelista.
     if (a !== s && this.rivalDuelo) { const da = this.rivalDuelo(a); if (da && da.id !== s.id) return true; }
-    return !!(s.c.faccion && a.c && a.c.faccion && s.c.faccion !== a.c.faccion && enAbismo(s.p.x) && enAbismo(a.p.x));
+    return !!(a.c && a !== s && (this.enemigoFaccion(s, a) || (s.c.faccion && a.c.faccion && s.c.faccion !== a.c.faccion && enAbismo(s.p.x) && enAbismo(a.p.x))));
   },
   aliado3d(s, tg, rango, muerto) {
     if (typeof tg !== 'number' || tg <= 0 || tg === s.id) {
@@ -1784,7 +1817,7 @@ export const Mundo3D = {
     if (s.cast) return this.no(s, 'Ya estás lanzando otro hechizo.');
     if (ahora < (s.cdHab[h.id] || 0)) return this.no(s, `${h.nombre} todavía no está lista.`);
     if (h.gcd !== false && ahora < (s.gcdHasta || 0) - JITTER_MS) return this.enviar(s, { t: 'habNo', id: h.id });
-    const costo = costoHab(h, s.st.recMax, s.c.espec);
+    const costo = costoHab(h, s.st.recMax, s.c.espec, s.c.arma);
     if (s.rec < costo) return this.no(s, `No tienes suficiente ${RECURSOS[CLASES[c.clase].recurso].nombre.toLowerCase()}.`);
     let obj = null;
     const tg = m.tg | 0;
@@ -1845,7 +1878,7 @@ export const Mundo3D = {
     if (ca.tk === 'd') {
       // Lanzamiento contra el rival de un duelo.
       const riv = this.rival3d(s, ca.tg);
-      const ok = riv && !s.muerto && dist(s.p, riv.p) <= this.metros(h.rango, s) + 3.5 && s.rec >= costoHab(h, s.st.recMax, s.c.espec);
+      const ok = riv && !s.muerto && dist(s.p, riv.p) <= this.metros(h.rango, s) + 3.5 && s.rec >= costoHab(h, s.st.recMax, s.c.espec, s.c.arma);
       this.aCerca3d({ x: s.p.x, z: s.p.z, i3: s.i3 }, { t: 'castFin', p: s.id, ok: !!ok });
       if (ok) this.habDuelo(s, h, riv); else if (!s.muerto) this.no(s, 'Tu rival ya no está al alcance.');
       return;
@@ -1860,7 +1893,7 @@ export const Mundo3D = {
       obj = a && a.c && a.m3 && !!a.muerto === (h.obj === 'muerto') && (a === s || (mismo(a, s) && !this.hostil3d(s, a) && dist(a.p, s.p) <= this.metros(h.rango, s) + 3.5)) ? a : null;
     }
     const necesita = h.obj === 'enemigo' || h.obj === 'aliado' || h.obj === 'muerto';
-    if (s.muerto || (necesita && !obj) || s.rec < costoHab(h, s.st.recMax, s.c.espec)) {
+    if (s.muerto || (necesita && !obj) || s.rec < costoHab(h, s.st.recMax, s.c.espec, s.c.arma)) {
       this.aCerca3d({ x: s.p.x, z: s.p.z, i3: s.i3 }, { t: 'castFin', p: s.id, ok: false });
       if (!s.muerto) this.no(s, necesita && !obj ? 'El objetivo ya no está al alcance.' : 'No tienes suficiente recurso.');
       return;
@@ -1888,12 +1921,12 @@ export const Mundo3D = {
     return true;
   },
 
-  pegar3d(s, o, mult, amen, tipo) {
+  pegar3d(s, o, mult, amen, tipo, basico) {
     if (!o || o.muere) return null;
     const ahora = Date.now();
-    let k = 1;
+    let k = this.armaMult(s, o, basico);
     const w = this.debil3d(s, o, tipo);
-    if (this.aura(s, 'sigilo')) { k = 2; this.quitarAura(s, 'sigilo'); if (s.c.clase === 'picaro') this.sumarCombo(s, 2); }
+    if (this.aura(s, 'sigilo')) { k *= 2; this.quitarAura(s, 'sigilo'); if (s.c.clase === 'picaro') this.sumarCombo(s, 2); }
     if (w) k *= 1.3;
     const critEsq = ahora < (s.esqCrit || 0);   // esquiva perfecta: el siguiente golpe es critico seguro
     if (critEsq) s.esqCrit = 0;
@@ -1901,7 +1934,8 @@ export const Mundo3D = {
     const forja = multForja((s.c.forja || {})[s.c.arma]);
     const dmg = Math.max(1, Math.round(s.st.atk * mult * forja * rnd(0.9, 1.1) * (crit ? 1.8 : 1)
       * (ahora < s.fuego ? 1.5 : 1) * (this.aura(s, 'grito') ? 1.1 : 1) * (this.elixir(s, 'elixirF') ? 1.1 : 1) * (this.elixir(s, 'sudado') ? 1.05 : 1) * k));
-    const real = this.danar3d(o, dmg, s);
+    const real = this.danar3d(o, this.mitigar(s, o, dmg), s);
+    this.armaTras(s, o, real, basico); this.mecEspinas(s, o, real);
     if (amen && amen !== 1) o.amen.set(s.id, (o.amen.get(s.id) || 0) + real * (amen - 1));
     return w ? [o.id, real, crit ? 1 : 4, 1] : [o.id, real, crit ? 1 : 4];
   },
@@ -1909,7 +1943,7 @@ export const Mundo3D = {
   aplicar3d(s, h, obj) {
     const ahora = Date.now();
     const c = s.c, cl = CLASES[c.clase];
-    s.rec = Math.max(0, s.rec - costoHab(h, s.st.recMax, s.c.espec));
+    s.rec = Math.max(0, s.rec - costoHab(h, s.st.recMax, s.c.espec, s.c.arma));
     if (cl.recurso === 'mana' && h.costo) s.gastoT = ahora;
     const cdReal = h.cd ? Math.round(h.cd * (1 - talento(c, 'celeridad'))) : 0;
     if (cdReal) s.cdHab[h.id] = ahora + cdReal;
@@ -1925,7 +1959,7 @@ export const Mundo3D = {
     const radio = h.radio ? h.radio / 17 : 0;
     switch (h.id) {
       // Golpe del Puma: cuesta Ira, asi que pega mas que el basico (3.6 x arma): 3 x 1.6 x arma.
-      case 'golpe_heroico': g(pegar(obj, h.mult * 1.6 * ((ARMAS[c.arma] || ARMAS.katana).dano || 1), h.amenaza)); break;
+      case 'golpe_heroico': g(pegar(obj, h.mult * 1.6 * (armaDe(c).dano || 1), h.amenaza)); break;
       case 'ejecutar': case 'castigo': case 'bola_fuego':
         g(pegar(obj, h.mult, h.amenaza)); break;
       case 'carga': {
@@ -2093,7 +2127,7 @@ export const Mundo3D = {
           const dm = dist(o, s.p);
           if (dm > VISTA_MON) continue;
           ve.add(o.id);
-          if (!s.vistos.has(o.id)) n.push({ id: o.id, k: o.k, nv: o.nv, x: r1(o.x), z: r1(o.z), hp: Math.ceil(o.hp), mx: o.max, j: o.jefe ? 1 : 0, mu: o.mundial3 || o.guardian ? 1 : undefined, ra: o.ex3 && o.ex3.nom ? o.ex3.nom : undefined, ti: o.ex3 && o.ex3.ti ? o.ex3.ti : undefined, af: o.ex3 && o.ex3.af ? o.ex3.af : undefined, iv: o.ex3 && o.ex3.ev ? 1 : undefined, la: o.ex3 && o.ex3.ladron ? 1 : undefined, aq: this.arq3d(o) || undefined, noct: o.noct && esNoche(ahora) ? 1 : undefined });
+          if (!s.vistos.has(o.id)) n.push({ id: o.id, k: o.k, nv: o.nv, x: r1(o.x), z: r1(o.z), hp: Math.ceil(o.hp), mx: o.max, j: o.jefe ? 1 : 0, mu: o.mundial3 || o.guardian ? 1 : undefined, ra: o.ex3 && o.ex3.nom ? o.ex3.nom : undefined, ti: o.ex3 && o.ex3.ti ? o.ex3.ti : undefined, af: o.ex3 && o.ex3.af ? o.ex3.af : undefined, fi: o.fi || (o.ex3 && o.ex3.fi) || undefined, iv: o.ex3 && o.ex3.ev ? 1 : undefined, la: o.ex3 && o.ex3.ladron ? 1 : undefined, aq: this.arq3d(o) || undefined, noct: o.noct && esNoche(ahora) ? 1 : undefined });
           else {
             // Lejanos tranquilos ya presentados: una foto si y otra no (repartidos por id).
             if (dm > 50 && o.obj !== s.id && !o.jefe && !o.muere && o.st !== 3 && ((o.id + par) & 1)) continue;

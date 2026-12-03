@@ -19,11 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=407';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=408';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=407';
+import { SKINS3D } from './skins3d.js?v=408';
+import { armaClase } from './armas3.js?v=408';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=407';
+import { crearBestias } from './bestias.js?v=408';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -63,6 +64,7 @@ const FABRICA = {
   cono: () => new THREE.ConeGeometry(1, 1, 7).translate(0, 0.5, 0),        // base en 0, punta en y = 1
   cono4: () => new THREE.ConeGeometry(1, 1, 4).translate(0, 0.5, 0),       // pua / piramide
   icos: () => new THREE.IcosahedronGeometry(1, 0),
+  octa: () => new THREE.OctahedronGeometry(1, 0),                         // cristal
   toro: () => new THREE.TorusGeometry(1, 0.13, 5, 18).rotateX(PI / 2),    // aro horizontal
   anillo: () => new THREE.RingGeometry(0.72, 1, 28).rotateX(-PI / 2),     // aura del suelo
   corona: geoCorona,
@@ -1015,6 +1017,37 @@ const ACC = {
     M(g, 'cono', c, [0, 0.42 * H, 0], [0.55 * H, 0.24 * H, 0.55 * H]);
     return g;
   },
+  // Tocados de fiesta (fiesta3.js TRAJE): Papá Noel, chullo andino, penacho inca y gorro de carnaval.
+  noel(r) {
+    r.tocado = true;
+    const H = r.H, g = fuera(G(r.cabeza));
+    M(g, 'toro', '#ffffff', [0, 0.3 * H, 0], [0.3 * H, 0.9 * H, 0.3 * H]);
+    M(g, 'cono', '#d32f2f', [0, 0.3 * H, 0], [0.29 * H, 0.46 * H, 0.28 * H], [-0.28, 0, 0]);
+    M(g, 'esfera', '#ffffff', [0, 0.76 * H, -0.12 * H], [0.08 * H, 0.08 * H, 0.08 * H]);
+    return g;
+  },
+  chullo(r) {
+    r.tocado = true;
+    const H = r.H, g = fuera(G(r.cabeza));
+    M(g, 'semi', '#c62828', [0, 0.26 * H, 0], [0.32 * H, 0.34 * H, 0.31 * H]);
+    M(g, 'toro', '#fdd835', [0, 0.3 * H, 0], [0.32 * H, 0.25 * H, 0.32 * H]);
+    for (const x of [-1, 1]) M(g, 'caja', '#1e88e5', [x * 0.31 * H, 0.1 * H, 0], [0.04 * H, 0.24 * H, 0.14 * H]);
+    M(g, 'esfera', '#ffffff', [0, 0.64 * H, 0], [0.08 * H, 0.08 * H, 0.08 * H]);
+    return g;
+  },
+  penacho(r) {
+    r.tocado = true;
+    const H = r.H, g = fuera(G(r.cabeza));
+    M(g, 'toro', '#f5c84c', [0, 0.32 * H, 0], [0.32 * H, 0.8 * H, 0.32 * H]);
+    ['#e53935', '#fdd835', '#ffffff', '#43a047', '#1e88e5'].forEach((k, i) => M(g, 'caja', k, [(i - 2) * 0.11 * H, (0.62 - Math.abs(i - 2) * 0.05) * H, 0.12 * H], [0.08 * H, 0.4 * H, 0.03 * H], [0, 0, -(i - 2) * 0.16]));
+    return g;
+  },
+  arlequin(r) {
+    r.tocado = true;
+    const H = r.H, g = fuera(G(r.cabeza));
+    [[-1, '#ec407a'], [1, '#42a5f5']].forEach(([x, k]) => { M(g, 'cono', k, [x * 0.14 * H, 0.28 * H, 0], [0.2 * H, 0.42 * H, 0.26 * H], [0, 0, -x * 0.6]); M(g, 'esfera', '#fdd835', [x * 0.38 * H, 0.66 * H, 0], [0.07 * H, 0.07 * H, 0.07 * H]); });
+    return g;
+  },
   gorra(r, c) {
     r.tocado = true;
     const H = r.H, g = fuera(G(r.cabeza));
@@ -1529,7 +1562,10 @@ export function crearDuende(o = {}) {
   formaDuende(r, R0, lk, colorPelo, oh.L);
   // Arma: los de vara (mago, sacerdote) llevan baston.
   const G2 = gr ? { gr, cg } : {};
-  if (cl && CLASES[cl].basico === 'vara') {
+  const ga = ARMAS[arma] && ARMAS[arma].clase && ARMAS[arma].clase === cl ? armaClase(arma, r, K) : null;
+  if (ga) {
+    if (gr) M(ga, 'cil', mat(cg, { e: gr >= 3 ? 0.9 : gr >= 2 ? 0.7 : 0.4 }), [0, 0, 0.1], [0.05, 0.03, 0.05], [PI / 2, 0, 0]).userData.sinFlash = true;   // anillo de grado junto a la mano
+  } else if (cl && CLASES[cl].basico === 'vara') {
     const gb = baston(r, r.manoD, cl === 'sacerdote' ? '#fff3b0' : cc);
     if (gr) M(gb, 'cil', mat(cg, { e: gr >= 3 ? 0.9 : gr >= 2 ? 0.7 : 0.4 }), [0, 0.92, 0], gr >= 3 ? [0.14, 0.09, 0.14] : [0.09, 0.09, 0.09]).userData.sinFlash = true;   // anillo de grado bajo la punta
   } else if (arma === 'dagas') {

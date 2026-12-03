@@ -13,7 +13,7 @@
 import {
   MAPAS, CLASES, RECURSOS, habPorId, costoHab, costoCambioClase, GCD_MS, VARA, HOGAR_MS, HOGAR_CD_MS,
   ARMAS, SKINS, ATAQUE_CD_MS, ALCANCE_BASE, COMBO_MULT, multForja, FIS, FJ, FM,
-  ESPECS, ESPEC_NIVEL, especDe, MONTURAS, MONTAR_MS, talento, hoyUTC,
+  armaDe, armaPara, PASIVAS, ESPECS, ESPEC_NIVEL, especDe, MONTURAS, MONTAR_MS, talento, hoyUTC,
 } from '../../mmo/js/data.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -44,6 +44,8 @@ export const Combate = {
     this.cancelarCast(s);
     this.limpiarAuras(s);
     s.combo = 0;
+    const armaNo = c.arma;
+    if (this.revisarArma(c)) this.enviar(s, { t: 'toast', m: `${ARMAS[armaNo] ? ARMAS[armaNo].nombre : 'Tu arma'} no es de tu nueva clase: queda guardada y vuelves a la Katana.` });
     const pct = s.hp / s.st.maxHp;
     s.st = this.stats(c);
     s.hp = Math.max(1, Math.round(s.st.maxHp * pct));
@@ -150,7 +152,8 @@ export const Combate = {
     return this.distJug(s, a) <= rango ? a : null;
   },
   // Quien esta en un duelo no recibe curas, escudos ni ayudas de terceros.
-  enDueloAjeno(s, a) { return a !== s && !!a.duelo; },
+  // Ni el enemigo de la otra faccion en zona de PvP.
+  enDueloAjeno(s, a) { return a !== s && (!!a.duelo || this.enemigoFaccion(s, a)); },
   caidoCercano(s, rango) {
     let mejor = null, md = rango;
     for (const a of this.sesiones.values()) {
@@ -212,9 +215,9 @@ export const Combate = {
   pegar(s, o, mult, amen, basico) {
     if (!o || o.muere) return null;
     const ahora = Date.now();
-    let k = 1;
+    let k = this.armaMult(s, o, basico);
     if (this.aura(s, 'sigilo')) {
-      k = 2;
+      k *= 2;
       this.quitarAura(s, 'sigilo');
       if (s.c.clase === 'picaro') this.sumarCombo(s, 2);
     }
@@ -223,7 +226,8 @@ export const Combate = {
     const dmg = Math.max(1, Math.round(s.st.atk * mult * forja * rnd(0.9, 1.1) * (crit ? 1.8 : 1)
       * (ahora < s.fuego ? 1.5 : 1) * (this.aura(s, 'grito') ? 1.1 : 1) * (this.elixir(s, 'elixirF') ? 1.1 : 1) * (this.elixir(s, 'sudado') ? 1.05 : 1) * k));
     const hpAntes = Math.max(0, o.hp);
-    const real = this.danar(o, dmg, s, amen);
+    const real = this.danar(o, this.mitigar(s, o, dmg), s, amen);
+    this.armaTras(s, o, real, basico); this.mecEspinas(s, o, real);
     const g = [o.id, real || dmg, crit ? 1 : basico ? 0 : 4];
     // Daño efectivo (sin lo que sobra al matar) para el robo de vida; no viaja al cliente.
     g.ef = Math.min(real, hpAntes);
@@ -235,10 +239,12 @@ export const Combate = {
     const sp = s && s.c ? this.especDe(s) : null;
     if (sp && sp.cura) cant *= sp.cura;
     if (s && s.c) cant *= 1 + talento(s.c, 'sanacion');
+    cant *= this.curaMult(s, a);
     const crit = Math.random() < ((s && s.st) ? s.st.crit : 0.1);
     const n = Math.max(1, Math.round(cant * rnd(0.92, 1.08) * (crit ? 1.5 : 1)));
     const real = Math.min(n, Math.max(0, a.st.maxHp - a.hp));
     a.hp += real;
+    this.tras_cura(s, a, n);
     this.aDe(a, { t: 'cu', p: a.id, n, c: crit ? 1 : 0 });
     if (real > 0 && s) this.amenazaCura(s, a, real);
     return real;
@@ -273,7 +279,7 @@ export const Combate = {
     this.desmontar(s);
     if (cl && cl.basico === 'vara') return this.disparoVara(s, m);
     const ahora = Date.now();
-    const arma = ARMAS[s.c.arma] || ARMAS.katana;
+    const arma = armaDe(s.c);
     const cd = ATAQUE_CD_MS * arma.cd;
     if (s.cast) this.cancelarCast(s);
     // Recarga y paso del combo los lleva el servidor (no se fia de m.s).
@@ -283,11 +289,13 @@ export const Combate = {
     const paso = s.pasoAtk;
     const alcance = ALCANCE_BASE[paso] * arma.alcance;
     const alto = 72 * (s.c.arma === 'odachi' ? 1.4 : 1);
+    this.trasDisparo(s);
+    const doble = this.golpeDoble(s);
     const x0 = s.f > 0 ? s.x - 8 : s.x - 8 - alcance;
     const x1 = s.f > 0 ? s.x + 8 + alcance : s.x + 8;
     const y0 = s.y - alto, y1 = s.y + 8;
     const w = this.mundoDe(s);
-    const maxObjetivos = s.c.arma === 'odachi' ? 6 : 4;
+    const maxObjetivos = s.c.arma === 'odachi' ? 6 : arma.lejos ? 1 : 4;   // arco y cerbatana: un solo blanco
     const lista = [...w.mons.values()]
       .filter(o => !o.muere && o.x + o.w / 2 > x0 && o.x - o.w / 2 < x1 && o.y > y0 && o.y - o.h < y1)
       .sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))
@@ -298,6 +306,7 @@ export const Combate = {
       const g = this.pegar(s, o, arma.dano * COMBO_MULT[paso], 1, true);
       if (!g) continue;
       golpes.push(g); curado += g.ef; if (g[2] === 1) crit = true;
+      if (doble && !o.muere) { const g2 = this.pegar(s, o, arma.dano * COMBO_MULT[paso], 1, true); if (g2) { golpes.push(g2); curado += g2.ef; } }
     }
     // CHISPA: el rayo salta al enemigo mas cercano del primero golpeado.
     if (s.c.arma === 'chispa' && lista.length) {
@@ -314,9 +323,14 @@ export const Combate = {
       }
     }
     // Duelo: el rival tambien recibe el golpe si esta en la caja.
-    const riv = this.rivalDuelo(s);
-    const pegoRiv = !!riv && riv.x + FIS.jugW / 2 > x0 && riv.x - FIS.jugW / 2 < x1 && riv.y > y0 && riv.y - FIS.jugH < y1;
-    if (pegoRiv) this.golpeDuelo(s, riv, arma.dano * COMBO_MULT[paso], true);
+    // (o un jugador de la otra faccion en zona abierta: rivales2d).
+    let pegoRiv = false;
+    for (const riv of this.rivales2d(s)) {
+      if (!(riv.x + FIS.jugW / 2 > x0 && riv.x - FIS.jugW / 2 < x1 && riv.y > y0 && riv.y - FIS.jugH < y1)) continue;
+      pegoRiv = true;
+      for (let i = doble ? 2 : 1; i > 0; i--) this.golpeDuelo(s, riv, arma.dano * COMBO_MULT[paso], true);
+      if (arma.lejos) break;
+    }
     // El guerrero gana Ira con cada golpe que conecta.
     if ((golpes.length || pegoRiv) && cl && cl.recurso === 'ira') s.rec = Math.min(100, s.rec + 3 + (crit ? 2 : 0));
     this.robarVida(s, curado);
@@ -326,11 +340,11 @@ export const Combate = {
   // Magos y sacerdotes: un proyectil de su vara al objetivo.
   disparoVara(s, m) {
     const ahora = Date.now();
-    const arma = ARMAS[s.c.arma] || ARMAS.katana;
+    const arma = armaDe(s.c);
     if (s.cast || ahora - s.atkT < VARA.cdMs * arma.cd * 0.8) return;
     if (m.tk === 'p') {
-      const riv = this.rivalDuelo(s);
-      if (!riv || riv.id !== m.tg || this.distJug(s, riv) > VARA.rango) return;
+      const riv = this.rival2d(s, m.tg);
+      if (!riv || this.distJug(s, riv) > VARA.rango) return;
       s.atkT = ahora;
       s.f = riv.x >= s.x ? 1 : -1;
       this.golpeDuelo(s, riv, VARA.mult * arma.dano, true);
@@ -343,7 +357,8 @@ export const Combate = {
     s.f = o.x >= s.x ? 1 : -1;
     const g = this.pegar(s, o, VARA.mult * arma.dano, 1, true);
     if (g) this.robarVida(s, g.ef);
-    this.aClave(s.k, { t: 'at', p: s.id, s: 0, f: s.f, h: g ? [g] : [], vara: o.id });
+    const reb = this.rebote(s, o), g2 = reb ? this.pegar(s, reb, VARA.mult * arma.dano * PASIVAS.trazado.k, 1, true) : null;
+    this.aClave(s.k, { t: 'at', p: s.id, s: 0, f: s.f, h: g ? [g, ...(g2 ? [g2] : [])] : [], vara: o.id });
   },
 
   // ── HABILIDADES ──
@@ -360,12 +375,12 @@ export const Combate = {
     // 80 ms de margen: el cliente cuenta su GCD desde que envia y la
     // respuesta del anterior puede llegar con algo de retraso.
     if (h.gcd !== false && ahora < (s.gcdHasta || 0) - 80) return;
-    const costo = costoHab(h, s.st.recMax, s.c.espec);
+    const costo = costoHab(h, s.st.recMax, s.c.espec, s.c.arma);
     if (s.rec < costo) return this.no(s, `No tienes suficiente ${RECURSOS[CLASES[c.clase].recurso].nombre.toLowerCase()}.`);
     // Duelo: la habilidad va contra el rival.
     if (h.obj === 'enemigo' && m.tk === 'p') {
-      const riv = this.rivalDuelo(s);
-      if (!riv || riv.id !== m.tg) return this.no(s, 'Ese jugador no es tu rival de duelo.');
+      const riv = this.rival2d(s, m.tg);
+      if (!riv) return this.no(s, 'No puedes atacar a ese jugador (misma facción, zona segura o sin facción).');
       if (this.distJug(s, riv) > h.rango + 20) return this.no(s, 'Fuera de alcance.');
       if (h.id === 'eviscerar' && !(s.combo > 0)) return this.no(s, 'Necesitas puntos de combo (usa Puñalada Rápida).');
       if (h.bajo && riv.hp / riv.st.maxHp > h.bajo) return this.no(s, 'Solo funciona con enemigos casi muertos.');
@@ -445,8 +460,8 @@ export const Combate = {
     }
     const h = habPorId(ca.h);
     if (ca.tk === 'p') {
-      const riv = this.rivalDuelo(s);
-      const ok = riv && riv.id === ca.tg && this.distJug(s, riv) <= h.rango + 60 && s.rec >= costoHab(h, s.st.recMax, s.c.espec) && !s.muerto;
+      const riv = this.rival2d(s, ca.tg);
+      const ok = riv && this.distJug(s, riv) <= h.rango + 60 && s.rec >= costoHab(h, s.st.recMax, s.c.espec, s.c.arma) && !s.muerto;
       this.aDe(s, { t: 'castFin', p: s.id, ok: !!ok });
       if (ok) this.habDuelo(s, h, riv);
       return;
@@ -460,7 +475,7 @@ export const Combate = {
       obj = a && a.c && a.k === s.k && !!a.muerto === (h.obj === 'muerto') && !this.enDueloAjeno(s, a) && (a === s || this.distJug(s, a) <= h.rango + 60) ? a : null;
     }
     const necesita = h.obj === 'enemigo' || h.obj === 'aliado' || h.obj === 'muerto';
-    if (s.muerto || (necesita && !obj) || s.rec < costoHab(h, s.st.recMax, s.c.espec)) {
+    if (s.muerto || (necesita && !obj) || s.rec < costoHab(h, s.st.recMax, s.c.espec, s.c.arma)) {
       this.aDe(s, { t: 'castFin', p: s.id, ok: false });
       if (!s.muerto) this.no(s, necesita && !obj ? 'El objetivo ya no está al alcance.' : 'No tienes suficiente recurso.');
       return;
@@ -480,7 +495,7 @@ export const Combate = {
     const ahora = Date.now();
     const c = s.c;
     const cl = CLASES[c.clase];
-    s.rec = Math.max(0, s.rec - costoHab(h, s.st.recMax, s.c.espec));
+    s.rec = Math.max(0, s.rec - costoHab(h, s.st.recMax, s.c.espec, s.c.arma));
     if (cl.recurso === 'mana' && h.costo) s.gastoT = ahora;
     // Celeridad (talento) acorta las recargas.
     const cdReal = h.cd ? Math.round(h.cd * (1 - talento(c, 'celeridad'))) : 0;
@@ -681,6 +696,7 @@ export const Combate = {
       const de = this.sesiones.get(r.de);
       this.curar(de && de.c ? de : null, s, r.cura);
     }
+    this.armaTickJug(s, ahora);
     if (s.au) for (const a in s.au) if (s.au[a].hasta < ahora) delete s.au[a];
   },
 
@@ -690,9 +706,11 @@ export const Combate = {
       d.prox += 3000;
       const s = this.sesiones.get(d.de);
       const quien = s && s.c && s.k === o.cl ? s : null;
-      this.aClave(o.cl, { t: 'at', p: d.de, s: -3, f: 1, h: [[o.id, d.tick, 5]] });
-      this.danar(o, d.tick, quien, 1);
+      const dt = quien ? this.mitigar(quien, o, d.tick) : d.tick;
+      this.aClave(o.cl, { t: 'at', p: d.de, s: -3, f: 1, h: [[o.id, dt, 5]] });
+      this.danar(o, dt, quien, 1);
     }
+    this.armaTickMon(o, ahora);
     for (const a in o.au) if (o.au[a].hasta < ahora) delete o.au[a];
   },
 };

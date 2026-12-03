@@ -4,7 +4,7 @@
 <!-- El sitio viejo de Netlify ya no se actualiza: quien llegue ahi pasa al de Cloudflare -->
 <script>/* Enlace de un solo uso de Telegram (?ott=): sale de la barra antes de que ningún otro script lea la dirección (js/llave.js lo canjea). */(function(){try{var m=/[?&]ott=([^&#]*)/.exec(location.search);if(!m)return;var i=/[?&]ir=(mundo|mmo)(&|$)/.exec(location.search);sessionStorage.setItem('dq_ott',m[1]);if(i)sessionStorage.setItem('dq_ott_ir',i[1]);var q=location.search.replace(/([?&])(ott|ir)=[^&#]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&+/,'?').replace(/&&+/g,'&');history.replaceState(history.state,'',location.pathname+(q.length>1?q:'')+location.hash);}catch(e){}})();</script>
 <script>if(/netlify\.app$/.test(location.hostname))location.replace("https://duendequest.com"+location.pathname+location.search+location.hash)</script>
-<script src="/js/origen.js?v=407"></script>
+<script src="/js/origen.js?v=408"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Duende Quest CLASSIC · MMORPG 2D gratis en el navegador</title>
@@ -72,14 +72,14 @@
 })();
 </script>
 <!-- defer se ejecuta en orden y todo antes del modulo client.js -->
-<script src="/js/pwa.js?v=407" defer></script>
+<script src="/js/pwa.js?v=408" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>
-<script src="/js/config.js?v=407" defer></script>
+<script src="/js/config.js?v=408" defer></script>
 <style>
 /* ── Tokens (guia de diseno, oct 2026). Las variables viejas (--verde, --amarillo,
    --rosa, --cian, --rojo) siguen existiendo porque client.js las usa, pero ahora
    apuntan a tonos sobrios. ── */
-@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=407) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
+@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=408) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
 :root{
   --bg:#070c0b;--panel:#0d1614;--panel2:#13201c;--borde:#213832;
   --txt:#ecf7f1;--txt2:#a9bdb3;--txt3:#7f958a;
@@ -765,7 +765,7 @@ body:not(.tactil) .pw .k.lejos{color:#f87171;}   /* tecla en rojo: objetivo fuer
           <div class="barra castm" id="ocast"><i style="transform:scaleX(0)"></i><span id="o-cast"></span></div>
           <div class="auras" id="au-obj"></div>
         </div>
-        <div class="oacc" id="o-acc"><button class="bt" id="o-invitar">Grupo</button><button class="bt" id="o-herm" title="Invitar a tu hermandad">Herm.</button><button class="bt" id="o-susurrar" title="Susurrar">Mensaje</button><button class="bt" id="o-duelo" title="Retar a un duelo">Duelo</button><button class="bt" id="o-amigo" title="Añadir a tu lista de amigos">Amigo</button><button class="bt" id="o-insp" title="Inspeccionar su equipo">Ver</button></div>
+        <div class="oacc" id="o-acc"><button class="bt" id="o-invitar">Grupo</button><button class="bt" id="o-herm" title="Invitar a tu hermandad">Herm.</button><button class="bt" id="o-susurrar" title="Susurrar">Mensaje</button><button class="bt" id="o-trato" title="Intercambiar objetos, armas u oro">Trato</button><button class="bt" id="o-duelo" title="Retar a un duelo">Duelo</button><button class="bt" id="o-amigo" title="Añadir a tu lista de amigos">Amigo</button><button class="bt" id="o-insp" title="Inspeccionar su equipo">Ver</button></div>
       </div>
       <div class="caja" id="grupo"></div>
       <div class="caja" id="invitacion"><span id="inv-txt"></span><button class="btn" id="inv-si">Aceptar</button><button class="btn sec" id="inv-no">Rechazar</button></div>
@@ -779,6 +779,7 @@ body:not(.tactil) .pw .k.lejos{color:#f87171;}   /* tecla en rojo: objetivo fuer
         <button class="bt extra" id="b-regreso" title="Piedra de Hogar: volver al pueblo (R)" aria-label="Piedra de Hogar"><img class="ico-bt" src="/assets/items/equipo/I_Crystal02.png" alt=""></button>
         <button class="bt" id="b-inv" title="Inventario (I)" aria-label="Inventario"><img class="ico-bt" src="/assets/items/equipo/I_Chest02.png" alt=""></button>
         <button class="bt" id="b-cri" title="Criaturas (U)" aria-label="Criaturas">🐾</button>
+        <button class="bt" id="b-com" title="Suerte, facción y tratos (B)" aria-label="Suerte y facción"><img class="ico-bt" src="/assets/items/equipo/I_GoldCoin.png" alt=""></button>
         <button class="bt" id="b-mm" title="Mascotas místicas y Huevo Místico (N)" aria-label="Mascotas místicas"></button>
         <button class="bt" id="b-tienda" title="Tienda: skins, alas y packs" aria-label="Tienda">💎<span class="bt-txt">TIENDA</span></button>
         <button class="bt" id="b-wallet" title="mTON y retiros" aria-label="mTON"><img class="ico-bt" src="/assets/items/equipo/I_Sapphire.png" alt=""></button>
@@ -922,6 +923,14 @@ body:not(.tactil) .pw .k.lejos{color:#f87171;}   /* tecla en rojo: objetivo fuer
     <button class="bt cerrar" data-cerrar>✕</button>
     <h2>MASCOTAS MÍSTICAS</h2>
     <div id="mm-cuerpo"></div>
+  </div>
+</div>
+
+<div class="modal" id="m-com">
+  <div class="ventana" style="width:min(700px,100%)">
+    <button class="bt cerrar" data-cerrar>✕</button>
+    <h2>SUERTE, FACCIÓN Y TRATOS</h2>
+    <div id="com-cuerpo"></div>
   </div>
 </div>
 
@@ -1198,7 +1207,7 @@ body:not(.tactil) .pw .k.lejos{color:#f87171;}   /* tecla en rojo: objetivo fuer
 <!-- ?v= y el mismo numero en el import de data.js (client.js): subirlos
      juntos en cada cambio del cliente, asi un HTML nuevo nunca se queda con
      un JS o unos datos viejos de la cache. -->
-<script type="module" src="/mmo/js/client.js?v=407"></script>
+<script type="module" src="/mmo/js/client.js?v=408"></script>
 <div id="nuevo3d" role="dialog" aria-label="Nuevo mundo 3D">
   <video src="/assets/video/promo3d.mp4" muted loop playsinline preload="none"></video>
   <div class="t">🌌 NUEVO: Duende Quest Origins, el mundo abierto en 3D</div>
