@@ -49,6 +49,7 @@ const NOMBRE_FUNCION = { bienvenida: 'Bienvenida', novedades: 'Novedades', hitos
 export const HITOS_POR_DIA = 4;
 export const AGRUPAR_HITOS_MS = 5 * 60000;     // se espera esto por si llegan mas hitos
 export const BIENVENIDA_VENTANA_MS = 2 * 60000;
+export const CADUCA_H = 24;                     // v414: los mensajes del bot en el grupo se borran a las 24 h
 export const AVISO_SPAM_BORRAR_MS = 45000;     // el aviso al autor se borra solo
 const AVISO_SPAM_CADA_MS = 24 * 3600000;       // un aviso por autor al dia; el resto se borra en silencio
 const ADMINS_CACHE_MS = 10 * 60000;
@@ -343,6 +344,8 @@ const nuevoEstado = () => ({
   ent: {},            // quien entro hace poco (new_chat_members y chat_member llegan los dos)
   spam: {},           // id de Telegram -> cuando se le aviso
   borrar: [],         // avisos que se borran solos: { m, t }
+  cad: [],            // v414: mensajes del bot que caducan: { c: chat, m, p: publicado, t: borrar }
+  cadH: CADUCA_H,     // horas hasta borrarlos (0 = no se borran)
   canal: null,        // { id, titulo, user, on, hora, dia, msg } post diario en el canal (v414)
   secN: {},           // cuántos duendes encontraron cada secreto (para el post del canal)
 });
@@ -350,10 +353,14 @@ function normalizar(x) {
   const g = { ...nuevoEstado(), ...(x && typeof x === 'object' ? x : {}) };
   g.on = { ...nuevoEstado().on, ...(g.on || {}) };
   g.res = { ...resVacio(), ...(g.res || {}) };
-  for (const k of ['cola', 'borrar', 'dom']) if (!Array.isArray(g[k])) g[k] = [];
+  for (const k of ['cola', 'borrar', 'dom', 'cad']) if (!Array.isArray(g[k])) g[k] = [];
   for (const k of ['txt', 'ent', 'spam', 'secN']) if (!g[k] || typeof g[k] !== 'object') g[k] = {};
+  if (!(g.cadH >= 0 && g.cadH <= 48)) g.cadH = CADUCA_H;
   return g;
 }
+// Telegram solo deja borrar mensajes de menos de 48 h: «48» se borra a las 46 h. Lo borra la alarma de cada hora
+// (no se adelanta: un borrado no tiene prisa), así que como mucho sale a las 47 h.
+export const caducaMs = h => Math.min(h, 46) * 3600000;
 
 export const Grupo = {
   async grupoCargar() {
@@ -381,6 +388,8 @@ export const Grupo = {
     const g = await this.grupoCargar();
     if (!g.chat || !texto) return { ok: false };
     const r = await this.grupoTg('sendMessage', { chat_id: g.chat, text: texto, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, disable_notification: false, ...(botones ? { reply_markup: { inline_keyboard: botones } } : {}) });
+    // v414: lo que publica el bot se borra solo pasadas g.cadH horas (el grupo no se llena).
+    if (r && r.ok && r.result && g.cadH > 0) { const p = Date.now(); g.cad.push({ c: g.chat, m: r.result.message_id, p, t: p + caducaMs(g.cadH) }); g.cad = g.cad.slice(-80); this._grupoSucio = true; }
     // Al bot lo sacaron del grupo (o el grupo ya no existe): se suelta y se avisa al dueño.
     if (r && !r.ok && (r.error_code === 403 || /chat not found|bot was kicked|not a member/i.test(String(r.description || '')))) {
       const titulo = g.titulo; g.chat = null; await this.grupoGuardar();
@@ -451,6 +460,17 @@ export const Grupo = {
       await this.grupoAlDueno(`${g.on[sub] ? '✅' : '⏸'} ${NOMBRE_FUNCION[sub]}: ${g.on[sub] ? 'encendido' : 'apagado'}.`, this.grupoBotones(g));
       return { ok: true };
     }
+    if (sub === 'borrar' || sub === 'caduca' || sub === 'limpiar') {
+      const v = (a1 || '').toLowerCase().replace(/h$/, '');
+      const h = v === 'off' || v === 'no' || v === '0' ? 0 : parseInt(v, 10);
+      if (!(h === 0 || (h >= 1 && h <= 48))) { await this.grupoAlDueno('Uso: /grupo borrar 24  ·  /grupo borrar 48  ·  /grupo borrar off\n(Telegram no deja a los bots borrar mensajes de más de 48 horas.)'); return { ok: true }; }
+      g.cadH = h;
+      // Los ya publicados toman el plazo nuevo, contado desde que salieron.
+      if (!h) g.cad = []; else for (const x of g.cad) x.t = (x.p || Date.now()) + caducaMs(h);
+      await this.grupoGuardar();
+      await this.grupoAlDueno(h ? `🧹 Listo: lo que yo publique en el grupo se borra solo a las ${h} h.` : '🧹 Listo: mis mensajes del grupo ya no se borran solos.');
+      return { ok: true };
+    }
     if (sub === 'canal') { await this.grupoCanalCmd(g, (a1 || '').trim(), resto); return { ok: true }; }
     if ((sub === 'ver' || sub === 'previa') && (a1 || '').toLowerCase() === 'canal') { if (g.canal) await this.grupoCanal(g, Date.now(), 'previa'); else await this.grupoAlDueno(this.grupoCanalTxt(g)); return { ok: true }; }
     if (sub === 'ver' || sub === 'previa') { await this.grupoVistaPrevia((a1 || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')); return { ok: true }; }
@@ -495,6 +515,7 @@ export const Grupo = {
       FUNCIONES.map(f => `${g.on[f] ? '✅' : '⏸'} ${NOMBRE_FUNCION[f]}`).join('\n') +
       `\n\nHoy: ${g.hitosHoy}/${HITOS_POR_DIA} mensajes de hitos · ${g.spamHoy || 0} mensajes borrados por el antiespam.` +
       `\nNovedades anunciadas hasta la #${g.novN || 0} (versión ${g.ver || 0}).` +
+      `\n🧹 ${g.cadH ? `Mis mensajes se borran solos a las ${g.cadH} h (cambiar: /grupo borrar 24|48|off).` : 'Mis mensajes no se borran solos (actívalo: /grupo borrar 24).'}` +
       (g.dom.length ? `\nEnlaces permitidos: ${esc(g.dom.join(', '))}.` : '') +
       canal + '\n\nToca un interruptor para apagar o encender, o 👁 para ver el mensaje (te llega solo a ti). Más: /grupo ayuda';
   },
@@ -627,6 +648,14 @@ export const Grupo = {
     g.borrar = g.borrar.filter(x => x.t > ahora);
     this._grupoSucio = true;
     if (g.chat) for (const x of toca) await this.grupoTg('deleteMessage', { chat_id: g.chat, message_id: x.m });
+  },
+  async grupoCaducar(g, ahora = Date.now()) {
+    const toca = g.cad.filter(x => x.t <= ahora);
+    if (!toca.length) return 0;
+    g.cad = g.cad.filter(x => x.t > ahora);
+    this._grupoSucio = true;
+    for (const x of toca) await this.grupoTg('deleteMessage', { chat_id: x.c, message_id: x.m });
+    return toca.length;
   },
 
   // ── Hitos (los llaman los ganchos de instalarGrupo) ──
@@ -763,6 +792,7 @@ export const Grupo = {
     const g = await this.grupoCargar();
     const ahora = Date.now();
     await this.grupoLimpiarAvisos(g, ahora);
+    await this.grupoCaducar(g, ahora);
     try { await this.grupoCanal(g, ahora); } catch (e) { console.error('[Canal]', e); }
     if (g.chat) {
       await this.grupoNovedades(g, ahora);
@@ -850,6 +880,7 @@ const AYUDA_CANAL = '📣 <b>Canal</b>\n/grupo canal @usuario — vincula tu can
 const AYUDA = '⚙️ <b>/grupo</b> (solo tú)\n' +
   '/grupo aqui — dentro del grupo: lo vincula como grupo oficial\n' +
   '/grupo off — lo suelta (no se publica nada)\n' +
+  '/grupo borrar 24|48|off — mis mensajes del grupo se borran solos a las 24 o 48 h\n' +
   '/grupo estado — interruptores y vistas previas\n' +
   '/grupo bienvenida|novedades|hitos|manana|noche|antiespam on|off\n' +
   '/grupo ver bienvenida|novedades|hitos|manana|noche|antiespam — te lo mando solo a ti\n' +

@@ -459,6 +459,34 @@ console.log('Canal: post diario');
   mundo.tgEnviar = base;
 }
 
+// v414: lo que publica el bot en el grupo se borra solo (24 h por defecto; 48 h o nunca con /grupo borrar)
+console.log('Grupo: mensajes que caducan');
+{
+  const cmd = txt => interno({ tipo: 'cmd', de: DUENO, chat: { id: DUENO, type: 'private' }, txt });
+  reloj = Date.UTC(2026, 11, 10, 15, 0);   // 10:00 Lima
+  await interno({ tipo: 'cmd', de: DUENO, chat: chatG, txt: 'aqui', msgId: 7001 });
+  limpiar();
+  const r = await mundo.grupoPublicar('hola grupo', null);
+  const id = r.result.message_id, e = estado().cad.find(x => x.m === id);
+  chequear(e && e.c === GRUPO && e.t - reloj === 24 * 3600000, 'cada mensaje del bot queda apuntado para borrarse a las 24 h');
+  reloj += 23 * 3600000; limpiar(); await mundo.grupoAlarma();
+  chequear(!de('deleteMessage').some(x => x.message_id === id), 'a las 23 h todavía sigue');
+  reloj += 3600000 + 60000; limpiar(); await mundo.grupoAlarma();
+  chequear(de('deleteMessage').some(x => x.message_id === id && x.chat_id === GRUPO) && !estado().cad.some(x => x.m === id), 'a las 24 h se borra solo');
+  limpiar(); await cmd('borrar 48');
+  const r2 = await mundo.grupoPublicar('otro', null);
+  const e2 = estado().cad.find(x => x.m === r2.result.message_id);
+  chequear(estado().cadH === 48 && e2.t - reloj === 46 * 3600000, '«48 h» se borra a las 46 h (Telegram no deja pasar de 48)');
+  chequear(/48 h/.test(mundo.grupoEstadoTxt(estado())), '/grupo muestra el plazo de borrado');
+  await cmd('borrar 99');
+  chequear(estado().cadH === 48 && /Uso: \/grupo borrar/.test(alDueno().pop().text), 'un plazo imposible no se acepta');
+  await cmd('borrar off');
+  await mundo.grupoPublicar('se queda', null);
+  chequear(estado().cadH === 0 && !estado().cad.length, 'borrar off: los mensajes se quedan');
+  await cmd('borrar 24');
+  await cmd('off');
+}
+
 console.log(`\n${ok} bien, ${mal} mal`);
 Date.now = dateNowReal;
 process.exit(mal ? 1 : 0);

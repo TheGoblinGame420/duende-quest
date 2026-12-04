@@ -54,3 +54,7 @@ assets/chicha-wars/originales
 # Kit del trailer (scripts/record-clips.mjs y render-trailer.mjs): material y videos, no se publican
 _promo_kit
 scripts
+
+# Páginas de prueba (V11): no se publican ni las indexa Google
+prueba_kenney.html
+prueba_modelo.html
