@@ -1,4 +1,5 @@
 // ═══════════════════════════════════════════════════════
+import fs from 'node:fs';
 // Pruebas del bot en el grupo oficial de Telegram (functions/mmo/grupo.js y
 // functions/api/grupo.js). Sin red: Telegram es un doble que apunta lo que
 // se le pide, y el reloj se mueve a mano.
@@ -12,7 +13,7 @@ import { VERSION, NOVEDADES, NIVEL_MAX } from '../mmo/js/data.js';
 import {
   horaLima, enSilencio, clasificarEnlace, motivoSpam, textoNovedades, lineaNovedadOk, armarHitos, hitoNivel,
   textoBienvenida, textoManana, textoNoche, textoAvisoSpam, nombrePublico, nombreVisitante, telOficial,
-  HITOS_POR_DIA, AGRUPAR_HITOS_MS, AVISO_SPAM_BORRAR_MS, pistaDelDia, PISTAS_GRUPO, JUGAR_GRUPO_URL,
+  HITOS_POR_DIA, AGRUPAR_HITOS_MS, AVISO_SPAM_BORRAR_MS, pistaDelDia, PISTAS_GRUPO, JUGAR_GRUPO_URL, CANAL_TEMAS, CANAL_URL, textoCanal, temaCanal,
 } from '../functions/mmo/grupo.js';
 import { grupoWebhook } from '../functions/api/grupo.js';
 
@@ -412,6 +413,45 @@ chequear(PISTAS_GRUPO.every(p => !/\bSOL\b|\$DUENDE|\bTON\b|precio|pago/i.test(p
   m.grupoSecreto({ uid: 'web:s1', nombre: 'Kusi', nivel: 12 }, 'cuy', 'El Cuy Dorado');
   m.grupoSecreto({ uid: 'web:s1', nombre: 'Kusi', nivel: 12 }, 'runas');
   chequear(g0.cola.length === 2 && /Kusi<\/b> descubrió un secreto: El Cuy Dorado/.test(g0.cola[0].txt) && /las 10 runas/.test(g0.cola[1].txt) && g0.cola[0].k !== g0.cola[1].k, 'hallazgo de secreto y de las 10 runas como hitos del grupo');
+}
+
+// v414: post diario en el canal (uno al dia; al salir el nuevo se borra el anterior)
+console.log('Canal: post diario');
+{
+  const CANAL = -1009999, base = mundo.tgEnviar;
+  mundo.tgEnviar = async (metodo, b) => {
+    if (metodo === 'getChat') { tg.push({ metodo, ...b }); return b.chat_id === '@mi_canal' ? { ok: true, result: { id: CANAL, type: 'channel', title: 'Duende Noticias', username: 'mi_canal' } } : { ok: false, description: 'Bad Request: chat not found' }; }
+    if (metodo === 'getChatMember' && b.chat_id === CANAL) { tg.push({ metodo, ...b }); return { ok: true, result: { status: 'administrator', can_post_messages: true, can_delete_messages: true } }; }
+    if (metodo === 'sendPhoto') { tg.push({ metodo, ...b }); return { ok: true, result: { message_id: ++sigMsg } }; }
+    return base(metodo, b);
+  };
+  const fotos = () => tg.filter(x => x.metodo === 'sendPhoto' && x.chat_id === CANAL);
+  const cmd = txt => interno({ tipo: 'cmd', de: DUENO, chat: { id: DUENO, type: 'private' }, txt });
+  for (const k of CANAL_TEMAS) {
+    const x = textoCanal(k, { on: 4, tot: 300, top: { n: 'Kusi', lv: 30 }, cuy: 2 }, Date.UTC(2026, 11, 4, 0, 5));
+    chequear(x.length < 1024 && !/\bSOL\b|\$DUENDE|\bTON\b|mTON|precio|pago|S\/ ?\d|últimos? cupos|solo hoy/i.test(x), 'texto del canal sin cripto, precios ni urgencia inventada: ' + k);
+    chequear(fs.existsSync('assets/canal/' + k + '.jpg'), 'imagen del tema ' + k);
+  }
+  chequear(new Set([0, 1, 2, 3, 4, 5, 6].map(d => temaCanal(Date.UTC(2026, 11, 3 + d, 15)))).size === 7, 'una semana: 7 temas distintos');
+  limpiar(); reloj = Date.UTC(2026, 11, 3, 15, 0);   // 10:00 Lima
+  await cmd('canal @otro_canal');
+  chequear(!estado().canal && /No encontré/.test(alDueno().pop().text), 'canal que no existe: no se vincula');
+  limpiar(); await cmd('canal @mi_canal');
+  chequear(estado().canal && estado().canal.id === CANAL && estado().canal.on && !fotos().length && tg.some(x => x.metodo === 'sendPhoto' && String(x.chat_id) === String(DUENO)), 'vincular: queda encendido y la vista previa va solo al dueño');
+  limpiar(); await mundo.grupoAlarma();
+  chequear(!fotos().length, 'antes de las 19:00 no publica');
+  reloj = Date.UTC(2026, 11, 4, 0, 2); limpiar(); await mundo.grupoAlarma();   // 19:02 Lima
+  const p1 = fotos()[0];
+  chequear(fotos().length === 1 && /assets\/canal\/\w+\.jpg/.test(p1.photo) && p1.reply_markup.inline_keyboard[0][0].url === CANAL_URL, 'a las 19:00 publica una foto con el boton Jugar');
+  limpiar(); await mundo.grupoAlarma(); reloj += 3600000; await mundo.grupoAlarma();
+  chequear(!fotos().length, 'una sola vez al dia');
+  reloj = Date.UTC(2026, 11, 5, 0, 1); limpiar(); await mundo.grupoAlarma();
+  chequear(fotos().length === 1 && de('deleteMessage').some(x => x.chat_id === CANAL && x.message_id === estado().canal.msg - 1) && fotos()[0].photo !== p1.photo, 'al dia siguiente: post nuevo (otro tema) y borra el de ayer');
+  limpiar(); await cmd('canal off'); reloj = Date.UTC(2026, 11, 6, 0, 1); await mundo.grupoAlarma();
+  chequear(!fotos().length && !estado().canal.on, 'apagado: no publica');
+  await cmd('canal soltar');
+  chequear(!estado().canal, 'soltar el canal');
+  mundo.tgEnviar = base;
 }
 
 console.log(`\n${ok} bien, ${mal} mal`);

@@ -26,7 +26,7 @@
 // El webhook (functions/api/grupo.js) entra por /interno/grupo.
 // ═══════════════════════════════════════════════════════
 
-import { VERSION, NOVEDADES, NIVEL_MAX, MONSTRUOS, DIARIA, TORRE, HORA_FELIZ, diaJuego, temporadaDe, TEMP_DIAS, diaFiesta, SECRETOS, RUNA_ZONAS } from '../../mmo/js/data.js';
+import { VERSION, NOVEDADES, NIVEL_MAX, MONSTRUOS, DIARIA, TORRE, HORA_FELIZ, diaJuego, temporadaDe, TEMP_DIAS, diaFiesta, SECRETOS, RUNA_ZONAS, CLASES } from '../../mmo/js/data.js';
 import { riesgoEstafa, riesgoContacto, telefonoDisfrazado } from './social.js';
 import { SITIO, HOSTS_OFICIALES } from '../api/dominio.js';
 import { internoAutorizado } from '../api/lib.js';
@@ -253,6 +253,52 @@ export function pistaDelDia(t = Date.now()) {
   const d = Math.floor(Date.parse(diaJuego(t)) / 86400000), n = PISTAS_GRUPO.length;
   return PISTAS_GRUPO[((d % n) + n) % n];
 }
+// ═══════════════ CANAL: un post al día con imagen (v414, 3-dic-2026) ═══════════════
+// El dueño: «una vez al día en el canal donde es admin, con imágenes del juego que inviten
+// a jugar», y «que se borre al pasar el día»: al publicar el nuevo se borra el del día anterior.
+// Urgencia SOLO con datos reales (publicidad honesta): la Hora Feliz de hoy (20:00 Lima), los
+// días que de verdad le quedan a la fiesta, cuántos encontraron un secreto, quién va primero.
+// Nada de cripto, precios ni escasez inventada. Imágenes: assets/canal/<tema>.jpg (tools/canal/tarjetas.py).
+export const CANAL_HORA = 19;   // 19:00 Lima: una hora antes de la Hora Feliz
+export const CANAL_URL = 'https://t.me/duendequest_bot?startapp=ad_canal';
+export const CANAL_TEMAS = ['secretos', 'jefe', 'navidad', 'rey', 'vuela', 'trucos', 'estilo'];
+export function temasCanal(t = Date.now()) { return CANAL_TEMAS.filter(k => k !== 'navidad' || !!temporadaDe(t)); }
+export function temaCanal(t = Date.now()) {
+  const l = temasCanal(t), d = Math.floor(Date.parse(diaJuego(t)) / 86400000);
+  return l[((d % l.length) + l.length) % l.length];
+}
+// d = { on: en línea ahora, tot: duendes en el ranking, top: { n, lv } | null, cuy: cuántos atraparon al Cuy }
+export function textoCanal(tema, d = {}, t = Date.now()) {
+  const l = [];
+  if (tema === 'secretos') {
+    l.push(`<b>🔮 Hay ${Object.keys(SECRETOS).length} secretos y ${RUNA_ZONAS.length} runas escondidos en Duende Quest.</b>`);
+    l.push(d.cuy > 0 ? `Solo ${d.cuy} ${d.cuy === 1 ? 'duende ha atrapado' : 'duendes han atrapado'} al Cuy Dorado.` : 'Nadie ha atrapado todavía al Cuy Dorado. ¿Serás el primero?');
+    l.push('Cada secreto da un título que muy pocos tienen.', `🔎 Pista: ${esc(pistaDelDia(t))}`);
+  } else if (tema === 'jefe') {
+    l.push('<b>🐉 Cada media hora aparece un jefe mundial.</b>', 'Todos los que estén en línea pelean juntos y todos se llevan premio, sin importar el nivel.');
+  } else if (tema === 'navidad') {
+    const tp = temporadaDe(t);
+    if (tp) {
+      const n = Math.max(1, Math.ceil((tp.fin - t) / 86400000));
+      l.push(`<b>${tp.emoji || '🎉'} ${esc(tp.nombre)}: solo hasta el ${esc(tp.hasta)}.</b>`);
+      l.push(`Los monstruos sueltan ${esc(tp.cosas)} y hay títulos de recuerdo de la fiesta${tp.titulos && tp.titulos.length ? ` (${tp.titulos.map(esc).join(', ')})` : ''}. ${n === 1 ? 'Queda 1 día.' : `Quedan ${n} días.`}`);
+    } else return textoCanal('jefe', d, t);
+  } else if (tema === 'rey') {
+    l.push('<b>👑 ¿Aguantas al Rey Goblin?</b>', 'Jefes con mecánicas, mazmorras en grupo y 10 zonas hasta el nivel 60.');
+    if (d.top && d.top.n) l.push(`El duende más fuerte: <b>${esc(d.top.n)}</b>, Nv ${d.top.lv | 0}. ¿Lo alcanzas?`);
+  } else if (tema === 'vuela') {
+    l.push('<b>🦇 Un mundo abierto en 3D que recorres volando.</b>', 'Bosques, montañas, ruinas y una cueva de goblins. Tu mismo personaje juega en 2D y en 3D, sin descargar nada.');
+  } else if (tema === 'trucos') {
+    l.push('<b>👁 Desde el nivel 15 los monstruos vigilan.</b>', 'Si te ven, te atacan. Hay enemigos con escudos, curas, bombas y furia: aquí no basta con apretar botones.');
+  } else {
+    l.push(`<b>⚔️ ${Object.keys(CLASES).length} clases y armaduras animadas.</b>`, `${Object.values(CLASES).map(c => esc(c.nombre)).join(', ')}: elige bien, porque desde el nivel 10 tu clase es para siempre.`);
+  }
+  const extra = [];
+  if (horaLima(t) < 20) extra.push('⏰ Hoy a las 20:00 (hora de Perú) empieza la Hora Feliz: +50 % de experiencia durante una hora.');
+  if (d.on >= 3) extra.push(`🟢 ${d.on} duendes jugando ahora mismo.`);
+  else if (d.tot >= 50) extra.push(`🧌 Ya somos ${d.tot} duendes.`);
+  return [...l, '', ...extra, '', '🎮 Gratis, en Telegram y en el navegador.'].join('\n').replace(/\n{3,}/g, '\n\n');
+}
 export function textoManana(t = Date.now(), saludo) {
   return [
     saludo ? esc(saludo) : '☀️ <b>¡Buenos días, duendes!</b>',
@@ -297,13 +343,15 @@ const nuevoEstado = () => ({
   ent: {},            // quien entro hace poco (new_chat_members y chat_member llegan los dos)
   spam: {},           // id de Telegram -> cuando se le aviso
   borrar: [],         // avisos que se borran solos: { m, t }
+  canal: null,        // { id, titulo, user, on, hora, dia, msg } post diario en el canal (v414)
+  secN: {},           // cuántos duendes encontraron cada secreto (para el post del canal)
 });
 function normalizar(x) {
   const g = { ...nuevoEstado(), ...(x && typeof x === 'object' ? x : {}) };
   g.on = { ...nuevoEstado().on, ...(g.on || {}) };
   g.res = { ...resVacio(), ...(g.res || {}) };
   for (const k of ['cola', 'borrar', 'dom']) if (!Array.isArray(g[k])) g[k] = [];
-  for (const k of ['txt', 'ent', 'spam']) if (!g[k] || typeof g[k] !== 'object') g[k] = {};
+  for (const k of ['txt', 'ent', 'spam', 'secN']) if (!g[k] || typeof g[k] !== 'object') g[k] = {};
   return g;
 }
 
@@ -403,6 +451,8 @@ export const Grupo = {
       await this.grupoAlDueno(`${g.on[sub] ? '✅' : '⏸'} ${NOMBRE_FUNCION[sub]}: ${g.on[sub] ? 'encendido' : 'apagado'}.`, this.grupoBotones(g));
       return { ok: true };
     }
+    if (sub === 'canal') { await this.grupoCanalCmd(g, (a1 || '').trim(), resto); return { ok: true }; }
+    if ((sub === 'ver' || sub === 'previa') && (a1 || '').toLowerCase() === 'canal') { await this.grupoCanal(g, Date.now(), 'previa'); return { ok: true }; }
     if (sub === 'ver' || sub === 'previa') { await this.grupoVistaPrevia((a1 || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')); return { ok: true }; }
     if (sub === 'texto') {
       const cual = (a1 || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
@@ -634,6 +684,7 @@ export const Grupo = {
   // v412: «X descubrió un secreto: El Cuy Dorado» / «X encontró las 10 runas». Una vez por jugador y secreto.
   grupoSecreto(c, id, nombre) {
     if (!c || (this.esPrueba && this.esPrueba(c))) return;
+    this.grupoCargar().then(g => { g.secN[id] = (g.secN[id] | 0) + 1; this._grupoSucio = true; }).catch(() => {});
     this.grupoCon(g => {
       const n = nombrePublico(c);
       if (n === 'Un duende') return;
@@ -711,12 +762,77 @@ export const Grupo = {
     const g = await this.grupoCargar();
     const ahora = Date.now();
     await this.grupoLimpiarAvisos(g, ahora);
+    try { await this.grupoCanal(g, ahora); } catch (e) { console.error('[Canal]', e); }
     if (g.chat) {
       await this.grupoNovedades(g, ahora);
       await this.grupoRitual(g, ahora);
       await this.grupoSoltarHitos(g, ahora);
     }
     if (this._grupoSucio) await this.grupoGuardar();
+  },
+  // ── CANAL ── /grupo canal @usuario | on | off | hora 19 | ya ; /grupo ver canal
+  async grupoCanalCmd(g, a1, resto) {
+    const v = a1.toLowerCase();
+    if (!v || v === 'estado') { await this.grupoAlDueno(this.grupoCanalTxt(g)); return; }
+    if (v === 'on' || v === 'off') {
+      if (!g.canal) { await this.grupoAlDueno('Primero vincula el canal: /grupo canal @usuario_del_canal'); return; }
+      g.canal.on = v === 'on'; await this.grupoGuardar(); await this.grupoAlDueno(this.grupoCanalTxt(g)); return;
+    }
+    if (v === 'hora') {
+      const h = parseInt(resto[0], 10);
+      if (!g.canal || !(h >= SILENCIO_HASTA && h < SILENCIO_DESDE)) { await this.grupoAlDueno(`Uso: /grupo canal hora 19 (de ${SILENCIO_HASTA} a ${SILENCIO_DESDE - 1}, hora de Perú).`); return; }
+      g.canal.hora = h; await this.grupoGuardar(); await this.grupoAlDueno(this.grupoCanalTxt(g)); return;
+    }
+    if (v === 'ya') { if (!g.canal) { await this.grupoAlDueno('Primero vincula el canal: /grupo canal @usuario_del_canal'); return; } await this.grupoCanal(g, Date.now(), 'ya'); return; }
+    if (v === 'soltar' || v === 'quitar') { g.canal = null; await this.grupoGuardar(); await this.grupoAlDueno('Canal soltado: ya no publico ahí.'); return; }
+    // Vincular: @usuario o el id numérico (-100…) de un canal privado.
+    const ref = /^-?\d{6,}$/.test(v) ? v : /^@?[a-z0-9_]{4,32}$/i.test(a1) ? '@' + a1.replace(/^@/, '') : '';
+    if (!ref) { await this.grupoAlDueno(AYUDA_CANAL); return; }
+    const ch = await this.grupoTg('getChat', { chat_id: ref });
+    if (!ch.ok || !ch.result || ch.result.type !== 'channel') { await this.grupoAlDueno(`No encontré ese canal (${esc((ch && ch.description) || 'no es un canal')}). Escribe su @usuario, por ejemplo: /grupo canal @mi_canal`); return; }
+    const yoBot = String((this.env && this.env.TELEGRAM_BOT_TOKEN) || '').split(':')[0];
+    const mb = yoBot ? await this.grupoTg('getChatMember', { chat_id: ch.result.id, user_id: Number(yoBot) }) : { ok: false };
+    const adm = mb.ok && mb.result && (mb.result.status === 'administrator' || mb.result.status === 'creator');
+    if (!adm || mb.result.can_post_messages === false) { await this.grupoAlDueno(`No soy administrador de «${esc(ch.result.title)}» con permiso para publicar. Añádeme como administrador (publicar y borrar mensajes) y vuelve a escribir esto.`); return; }
+    g.canal = { id: ch.result.id, titulo: String(ch.result.title || '').slice(0, 80), user: String(ch.result.username || ''), on: true, hora: CANAL_HORA, dia: '', msg: 0, borra: mb.result.can_delete_messages !== false };
+    await this.grupoGuardar();
+    await this.grupoAlDueno(`✅ Canal vinculado: «${esc(g.canal.titulo)}».\n` + this.grupoCanalTxt(g) + '\n\nTe mando cómo se verá el de hoy (solo a ti):');
+    await this.grupoCanal(g, Date.now(), 'previa');
+  },
+  grupoCanalTxt(g) {
+    const c = g.canal;
+    if (!c) return 'Canal: ninguno. Vincúlalo con /grupo canal @usuario_del_canal (yo debo ser administrador ahí).\n\n' + AYUDA_CANAL;
+    return `📣 Canal «${esc(c.titulo)}»: ${c.on ? 'encendido' : 'apagado'} · un post al día a las ${c.hora}:00 (Perú) · el del día anterior se borra al salir el nuevo${c.borra ? '' : ' (⚠️ no tengo permiso para borrar: dámelo)'}.\nHoy toca: ${temaCanal()}.\n\n` + AYUDA_CANAL;
+  },
+  async grupoCanalDatos() {
+    const d = { on: 0, tot: 0, top: null, cuy: 0 };
+    try { d.on = this.contarOnline ? this.contarOnline() : 0; } catch (e) {}
+    try { if (this.rkTop) { const r = await this.rkTop(1); d.tot = r.tot | 0; d.top = r.l[0] || null; } } catch (e) {}
+    try { d.cuy = ((await this.grupoCargar()).secN.cuy) | 0; } catch (e) {}
+    return d;
+  },
+  // modo: undefined (la alarma, a su hora), 'ya' (el dueño lo pide ahora), 'previa' (solo al dueño).
+  async grupoCanal(g, ahora = Date.now(), modo) {
+    const c = g.canal;
+    if (!c) return;
+    const hoy = diaJuego(ahora), h = horaLima(ahora);
+    if (!modo && (!c.on || c.dia === hoy || h < c.hora || h >= Math.min(c.hora + 3, SILENCIO_DESDE))) return;
+    const tema = temaCanal(ahora);
+    const cuerpo = { photo: `${SITIO}/assets/canal/${tema}.jpg?v=${VERSION}`, caption: textoCanal(tema, await this.grupoCanalDatos(), ahora), parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '🎮 Jugar gratis', url: CANAL_URL }]] } };
+    if (modo === 'previa') { await this.grupoTg('sendPhoto', { chat_id: this.grupoDueno(), ...cuerpo }); return; }
+    if (!modo) { c.dia = hoy; await this.grupoGuardar(); }   // aunque falle, no se reintenta en bucle
+    const r = await this.grupoTg('sendPhoto', { chat_id: c.id, ...cuerpo, disable_notification: false });
+    if (!r.ok) {
+      if (r.error_code === 403 || /chat not found|not enough rights|kicked|not a member/i.test(String(r.description || ''))) { c.on = false; await this.grupoGuardar(); }
+      await this.grupoAlDueno(`⚠️ No pude publicar en el canal «${esc(c.titulo)}»: ${esc(r.description || 'error')}.${c.on ? '' : ' Lo apagué: revisa que siga siendo administrador y escribe /grupo canal on.'}`);
+      return;
+    }
+    // El del día anterior se borra al salir el nuevo: en el canal solo queda uno.
+    const viejo = c.msg;
+    c.msg = r.result && r.result.message_id || 0; c.dia = hoy;
+    await this.grupoGuardar();
+    if (viejo && viejo !== c.msg) await this.grupoTg('deleteMessage', { chat_id: c.id, message_id: viejo });
+    if (modo === 'ya') await this.grupoAlDueno(`✅ Publicado en «${esc(c.titulo)}»${viejo ? ' (borré el anterior)' : ''}.`);
   },
   // Cuando necesita despertar antes de la hora en punto (0 = no hace falta).
   grupoProximo() {
@@ -729,6 +845,7 @@ export const Grupo = {
   },
 };
 
+const AYUDA_CANAL = '📣 <b>Canal</b>\n/grupo canal @usuario — vincula tu canal (yo debo ser administrador)\n/grupo canal on|off — enciende o apaga el post diario\n/grupo canal hora 19 — hora del post (Perú)\n/grupo canal ya — publica ahora el de hoy (reemplaza al anterior)\n/grupo ver canal — te lo mando solo a ti\n/grupo canal soltar — deja de publicar ahí';
 const AYUDA = '⚙️ <b>/grupo</b> (solo tú)\n' +
   '/grupo aqui — dentro del grupo: lo vincula como grupo oficial\n' +
   '/grupo off — lo suelta (no se publica nada)\n' +
