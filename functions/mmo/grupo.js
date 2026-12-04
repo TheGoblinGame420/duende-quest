@@ -38,7 +38,7 @@ export const JUGAR_URL = SITIO + '/jugar/';
 // v412: desde el grupo se entra por el chat del bot (bienvenida sin cripto y el botón de la Mini App):
 // así juega con su cuenta de Telegram y no como invitado del navegador; /mmostats lo cuenta como «grupo».
 // Cuando la Mini App principal esté en BotFather (TG_STARTAPP_OK en mundo.js) puede pasar a ?startapp=grupo.
-export const JUGAR_GRUPO_URL = 'https://t.me/duendequest_bot?start=ad_grupo';
+export const JUGAR_GRUPO_URL = 'https://t.me/duendequest_bot?startapp=ad_grupo';   // Main App activa (3-dic-2026): abre el juego de un toque
 const SEGURIDAD_URL = SITIO + '/seguridad.html';
 // t.me del proyecto (en minusculas): el bot, el creador, el canal y el grupo publico.
 export const TME_OFICIALES = ['duendequest_bot', 'elduendeoficial', 'elduende420peru', 'duendesolana420'];

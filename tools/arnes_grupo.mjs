@@ -403,7 +403,7 @@ await mundo.alarm();
 chequear(!alGrupo().length && !de('deleteMessage').length, 'soltado: ni bienvenida, ni antiespam, ni buenos dias');
 
 // v412: boton por el chat del bot, pista del dia y hallazgos de secretos
-chequear(/^https:\/\/t\.me\/duendequest_bot\?start=ad_[a-z0-9_]+$/.test(JUGAR_GRUPO_URL), 'el boton Jugar del grupo abre el chat del bot (start=ad_grupo)');
+chequear(/^https:\/\/t\.me\/duendequest_bot\?startapp=ad_[a-z0-9_]+$/.test(JUGAR_GRUPO_URL), 'el boton Jugar del grupo abre la Main App (startapp=ad_grupo)');
 chequear(/Pista del día/.test(textoManana(Date.UTC(2026, 11, 4, 13))) && new Set([0, 1, 2, 3, 4].map(d => pistaDelDia(Date.UTC(2026, 11, 4 + d, 14)))).size === PISTAS_GRUPO.length, 'buenos dias: una pista distinta cada dia, todas en 5 dias');
 chequear(PISTAS_GRUPO.every(p => !/\bSOL\b|\$DUENDE|\bTON\b|precio|pago/i.test(p)), 'las pistas no hablan de cripto ni precios');
 {
