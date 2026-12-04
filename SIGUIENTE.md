@@ -5,6 +5,10 @@ medido o probado, no son ideas sueltas.
 
 ---
 
+## v411 (3-dic-2026): monstruos más peligrosos
+
+- Ataque en `statsMonstruo` (`data.js`): ×(1 + 0,30·ad), jefes 0,15, `ad` de 0 (Nv 5) a 1 (Nv 15). Si se queja de que es muy difícil: bajar 0,30 a 0,2. Si sigue fácil: subir a 0,4 o el suelo de daño (0,25 en `herir`).
+
 ## v410 (3-dic-2026): moderador por cuenta
 
 - **Josemiguel ACHE**: skins y rol `'mod'` ligados a su uid (`regaloMod` en `armas.js`, `MOD_NOMBRE`/`MOD_NV`; `calcularDios` mira `this.modUid`). Al entrar le salen dos avisos (moderador y regalo). Si él dice que sigue sin nada, mirar los registros del Worker: `[MMO regalo]`.

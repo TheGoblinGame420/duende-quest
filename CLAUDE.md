@@ -341,6 +341,7 @@ Para saber el estado real, el dueño puede ejecutar `sql/00-diagnostico.sql` (es
   - Bloques: Fragmentos + oro que se quema, 10 al día, `crypto.getRandomValues`, se cobra antes de tirar. Nunca con dinero real.
   - PvP: zona abierta entre facciones distintas, protección de 10 s, máx. 30 % de vida por golpe, sin pérdida de XP.
   - **Rubí ya tiene precio** (`usd: 15`): deja sin efecto lo dicho en la v407.
+- **v411 (3-dic-2026): monstruos más peligrosos.** `statsMonstruo`: ataque hasta +30 % en el Nv 15 (jefes +15 %), igual por debajo del Nv 5. Guerrero sin equipo ~18 golpes contra uno de su nivel, mago ~10.
 - **v410 (3-dic-2026): moderador por cuenta.** `regaloMod` (`armas.js`) da los cinco duendes y el rol `'mod'` a la cuenta registrada llamada `MOD_NOMBRE` con Nv ≥ `MOD_NV`; su uid queda en `regalo:mod408` y `calcularDios` lo respeta. Los demás moderadores siguen por `MMO_ADMINS`.
 - **v409 (3-dic-2026): duende 2D claro, dash con esquiva y tráileres 9:16.**
   - Skins de solo contorno: `solido` en `MARIONETAS` (`marioneta.js`, `rellenarInterior`); hoy la Legendaria.
