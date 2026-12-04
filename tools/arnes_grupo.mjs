@@ -434,6 +434,11 @@ console.log('Canal: post diario');
   }
   chequear(new Set([0, 1, 2, 3, 4, 5, 6].map(d => temaCanal(Date.UTC(2026, 11, 3 + d, 15)))).size === 7, 'una semana: 7 temas distintos');
   limpiar(); reloj = Date.UTC(2026, 11, 3, 15, 0);   // 10:00 Lima
+  await cmd('ver canal');
+  chequear(/\/grupo canal @/.test((alDueno().pop() || {}).text || ''), 'ver canal sin canal: explica como vincularlo (no se queda callado)');
+  limpiar(); await cmd('estado');
+  chequear(/Canal:<\/b> ninguno/.test((alDueno().pop() || {}).text || ''), '/grupo muestra tambien el estado del canal');
+  limpiar();
   await cmd('canal @otro_canal');
   chequear(!estado().canal && /No encontré/.test(alDueno().pop().text), 'canal que no existe: no se vincula');
   limpiar(); await cmd('canal @mi_canal');

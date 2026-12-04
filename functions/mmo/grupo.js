@@ -452,7 +452,7 @@ export const Grupo = {
       return { ok: true };
     }
     if (sub === 'canal') { await this.grupoCanalCmd(g, (a1 || '').trim(), resto); return { ok: true }; }
-    if ((sub === 'ver' || sub === 'previa') && (a1 || '').toLowerCase() === 'canal') { await this.grupoCanal(g, Date.now(), 'previa'); return { ok: true }; }
+    if ((sub === 'ver' || sub === 'previa') && (a1 || '').toLowerCase() === 'canal') { if (g.canal) await this.grupoCanal(g, Date.now(), 'previa'); else await this.grupoAlDueno(this.grupoCanalTxt(g)); return { ok: true }; }
     if (sub === 'ver' || sub === 'previa') { await this.grupoVistaPrevia((a1 || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')); return { ok: true }; }
     if (sub === 'texto') {
       const cual = (a1 || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
@@ -488,14 +488,15 @@ export const Grupo = {
     return m.can_delete_messages ? '🛡 Permiso para borrar mensajes: sí.' : '⚠️ Soy administrador pero SIN permiso para «Eliminar mensajes»: actívalo para que funcione el antiespam.';
   },
   grupoEstadoTxt(g) {
-    if (!g.chat) return '⚙️ <b>Grupo oficial:</b> ninguno vinculado.\nNo se publica nada. Para vincular: añade el bot como administrador y escribe /grupo aqui dentro del grupo.';
+    const canal = '\n\n' + (g.canal ? `📣 <b>Canal:</b> «${esc(g.canal.titulo)}», post diario ${g.canal.on ? 'encendido' : 'apagado'} a las ${g.canal.hora}:00. Más: /grupo canal` : '📣 <b>Canal:</b> ninguno. Para el post diario: /grupo canal @usuario_del_canal');
+    if (!g.chat) return '⚙️ <b>Grupo oficial:</b> ninguno vinculado.\nNo se publica nada. Para vincular: añade el bot como administrador y escribe /grupo aqui dentro del grupo.' + canal;
     this.grupoDia(g);
     return `⚙️ <b>Grupo oficial:</b> «${esc(g.titulo)}»\n` +
       FUNCIONES.map(f => `${g.on[f] ? '✅' : '⏸'} ${NOMBRE_FUNCION[f]}`).join('\n') +
       `\n\nHoy: ${g.hitosHoy}/${HITOS_POR_DIA} mensajes de hitos · ${g.spamHoy || 0} mensajes borrados por el antiespam.` +
       `\nNovedades anunciadas hasta la #${g.novN || 0} (versión ${g.ver || 0}).` +
       (g.dom.length ? `\nEnlaces permitidos: ${esc(g.dom.join(', '))}.` : '') +
-      '\n\nToca un interruptor para apagar o encender, o 👁 para ver el mensaje (te llega solo a ti). Más: /grupo ayuda';
+      canal + '\n\nToca un interruptor para apagar o encender, o 👁 para ver el mensaje (te llega solo a ti). Más: /grupo ayuda';
   },
   grupoBotones(g) {
     return [...FUNCIONES.map(f => [{ text: `${g.on[f] ? '✅' : '⏸'} ${NOMBRE_FUNCION[f]}`, callback_data: 'grp:t:' + f }, { text: '👁 Ver', callback_data: 'grp:v:' + f }])];
