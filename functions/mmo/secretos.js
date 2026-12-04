@@ -63,12 +63,14 @@ export const Secretos = {
     if (sec[id]) return;
     sec[id] = 1;
     c.nSec = Object.keys(SECRETOS).filter(k => sec[k]).length;
+    try { if (this.grupoSecreto) this.grupoSecreto(c, id, SECRETOS[id].nombre); } catch (e) {}
     this.alDescubrir(s, { t: 'secOk', id, n: c.nSec, tot: Object.keys(SECRETOS).length, nom: SECRETOS[id].nombre });
   },
   darRuna(s, i) {
     const c = s.c, sec = this.secretosDe(c);
     sec.r = (sec.r | 0) | (1 << i);
     c.nRunas = contarRunas(sec.r);
+    if (c.nRunas === RUNA_ZONAS.length) try { if (this.grupoSecreto) this.grupoSecreto(c, 'runas'); } catch (e) {}
     this.alDescubrir(s, { t: 'secOk', id: 'runa', z: RUNA_ZONAS[i], n: c.nRunas, tot: RUNA_ZONAS.length, nom: 'Runa de ' + ((MAPAS[RUNA_ZONAS[i]] || {}).nombre || RUNA_ZONAS[i]) });
   },
   alDescubrir(s, msg) {

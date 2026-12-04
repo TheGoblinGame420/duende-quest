@@ -26,7 +26,7 @@
 // El webhook (functions/api/grupo.js) entra por /interno/grupo.
 // ═══════════════════════════════════════════════════════
 
-import { VERSION, NOVEDADES, NIVEL_MAX, MONSTRUOS, DIARIA, TORRE, HORA_FELIZ, diaJuego, temporadaDe, TEMP_DIAS, diaFiesta } from '../../mmo/js/data.js';
+import { VERSION, NOVEDADES, NIVEL_MAX, MONSTRUOS, DIARIA, TORRE, HORA_FELIZ, diaJuego, temporadaDe, TEMP_DIAS, diaFiesta, SECRETOS, RUNA_ZONAS } from '../../mmo/js/data.js';
 import { riesgoEstafa, riesgoContacto, telefonoDisfrazado } from './social.js';
 import { SITIO, HOSTS_OFICIALES } from '../api/dominio.js';
 import { internoAutorizado } from '../api/lib.js';
@@ -35,6 +35,10 @@ import { internoAutorizado } from '../api/lib.js';
 // Dominio en functions/api/dominio.js: duendequest.com y el viejo workers.dev son oficiales.
 export const HOST_OFICIAL = HOSTS_OFICIALES[0];
 export const JUGAR_URL = SITIO + '/jugar/';
+// v412: desde el grupo se entra por el chat del bot (bienvenida sin cripto y el botón de la Mini App):
+// así juega con su cuenta de Telegram y no como invitado del navegador; /mmostats lo cuenta como «grupo».
+// Cuando la Mini App principal esté en BotFather (TG_STARTAPP_OK en mundo.js) puede pasar a ?startapp=grupo.
+export const JUGAR_GRUPO_URL = 'https://t.me/duendequest_bot?start=ad_grupo';
 const SEGURIDAD_URL = SITIO + '/seguridad.html';
 // t.me del proyecto (en minusculas): el bot, el creador, el canal y el grupo publico.
 export const TME_OFICIALES = ['duendequest_bot', 'elduendeoficial', 'elduende420peru', 'duendesolana420'];
@@ -187,8 +191,8 @@ export function textoAvisoSpam(nombre, motivo) {
 }
 
 // ═══════════════ TEXTOS (funciones puras) ═══════════════
-const BOTON_JUGAR = [[{ text: '🎮 Jugar', url: JUGAR_URL }]];
-const BOTONES_BIENVENIDA = [[{ text: '🎮 Jugar gratis', url: JUGAR_URL }], [{ text: '🔒 Seguridad', url: SEGURIDAD_URL }]];
+const BOTON_JUGAR = [[{ text: '🎮 Jugar', url: JUGAR_GRUPO_URL }]];
+const BOTONES_BIENVENIDA = [[{ text: '🎮 Jugar gratis', url: JUGAR_GRUPO_URL }], [{ text: '🔒 Seguridad', url: SEGURIDAD_URL }]];
 
 export function textoBienvenida(nombres, titulo) {
   const n = (nombres || []).filter(Boolean);
@@ -243,6 +247,12 @@ const lineasEvento = (t, etiqueta) => {
   return l;
 };
 
+// v412: una pista de secreto distinta cada día (las de SECRETOS y una de las runas), sin el sitio exacto.
+export const PISTAS_GRUPO = [...Object.values(SECRETOS).map(s => s.pista), `Hay ${RUNA_ZONAS.length} runas escondidas, una en cada zona. Las que brillan suelen estar en lo alto.`];
+export function pistaDelDia(t = Date.now()) {
+  const d = Math.floor(Date.parse(diaJuego(t)) / 86400000), n = PISTAS_GRUPO.length;
+  return PISTAS_GRUPO[((d % n) + n) % n];
+}
 export function textoManana(t = Date.now(), saludo) {
   return [
     saludo ? esc(saludo) : '☀️ <b>¡Buenos días, duendes!</b>',
@@ -250,6 +260,7 @@ export function textoManana(t = Date.now(), saludo) {
     `🎯 <b>${esc(DIARIA.nombre)}:</b> ${DIARIA.n} monstruos de tu nivel y cobras experiencia, oro y 3 pociones.`,
     ...lineasEvento(t, 'de hoy'),
     '🐉 Jefe mundial cada media hora: todos los niveles reciben premio.',
+    `🔮 <b>Pista del día:</b> ${esc(pistaDelDia(t))}`,
   ].join('\n');
 }
 
@@ -618,6 +629,16 @@ export const Grupo = {
       const nom = nombrePublico(c);
       if (nom === 'Un duende' || (g.res.racha && g.res.racha.n >= n)) return;
       g.res.racha = { n, nombre: nom }; this._grupoSucio = true;
+    });
+  },
+  // v412: «X descubrió un secreto: El Cuy Dorado» / «X encontró las 10 runas». Una vez por jugador y secreto.
+  grupoSecreto(c, id, nombre) {
+    if (!c || (this.esPrueba && this.esPrueba(c))) return;
+    this.grupoCon(g => {
+      const n = nombrePublico(c);
+      if (n === 'Un duende') return;
+      const txt = id === 'runas' ? `🔮 <b>${esc(n)}</b> encontró las ${RUNA_ZONAS.length} runas escondidas.` : `🔮 <b>${esc(n)}</b> descubrió un secreto: ${esc(nombre)}.`;
+      this.grupoHito(g, { tipo: 'sec', k: 'sec:' + id + ':' + c.uid, pri: id === 'runas' ? 7 : 6, txt });
     });
   },
   grupoRecord(c, k, txt) {

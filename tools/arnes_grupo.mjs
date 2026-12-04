@@ -12,7 +12,7 @@ import { VERSION, NOVEDADES, NIVEL_MAX } from '../mmo/js/data.js';
 import {
   horaLima, enSilencio, clasificarEnlace, motivoSpam, textoNovedades, lineaNovedadOk, armarHitos, hitoNivel,
   textoBienvenida, textoManana, textoNoche, textoAvisoSpam, nombrePublico, nombreVisitante, telOficial,
-  HITOS_POR_DIA, AGRUPAR_HITOS_MS, AVISO_SPAM_BORRAR_MS,
+  HITOS_POR_DIA, AGRUPAR_HITOS_MS, AVISO_SPAM_BORRAR_MS, pistaDelDia, PISTAS_GRUPO, JUGAR_GRUPO_URL,
 } from '../functions/mmo/grupo.js';
 import { grupoWebhook } from '../functions/api/grupo.js';
 
@@ -178,7 +178,7 @@ console.log('Grupo: bienvenida');
 limpiar();
 await webhook({ message: { message_id: 10, chat: chatG, from: { id: 41 }, new_chat_members: [{ id: 41, first_name: 'Ana' }, { id: 42, first_name: 'RoboBot', is_bot: true }] } });
 chequear(alGrupo().length === 1 && /Ana/.test(alGrupo()[0].text) && !/Robo/.test(alGrupo()[0].text), 'saluda a quien entra (a los bots no)');
-chequear(alGrupo()[0].reply_markup.inline_keyboard[0][0].url.endsWith('/jugar/') && !JSON.stringify(alGrupo()[0].reply_markup).includes('web_app'), 'boton Jugar con enlace (en grupos no hay web_app)');
+chequear(alGrupo()[0].reply_markup.inline_keyboard[0][0].url === JUGAR_GRUPO_URL && !JSON.stringify(alGrupo()[0].reply_markup).includes('web_app'), 'boton Jugar con enlace (en grupos no hay web_app)');
 const saludo1 = sigMsg;
 reloj += 30000;
 await webhook({ chat_member: { chat: chatG, from: { id: 41 }, old_chat_member: { status: 'left' }, new_chat_member: { status: 'member', user: { id: 41, first_name: 'Ana' } } } });
@@ -288,7 +288,7 @@ console.log('Grupo: buenos dias y buenas noches');
 aLima(13, 8, 0);
 await mundo.alarm();
 chequear(alGrupo().length === 1 && /Buenos días/.test(alGrupo()[0].text) && /Mientras dormían/.test(alGrupo()[0].text) && /Nocturno/.test(alGrupo()[0].text), '8:00: buenos dias, con los hitos que esperaron');
-chequear(alGrupo()[0].reply_markup.inline_keyboard[0][0].url.endsWith('/jugar/'), 'con boton Jugar');
+chequear(alGrupo()[0].reply_markup.inline_keyboard[0][0].url === JUGAR_GRUPO_URL, 'con boton Jugar');
 aLima(13, 9, 0);
 await mundo.alarm();
 chequear(alGrupo().length === 1, 'solo uno por dia');
@@ -401,6 +401,18 @@ await webhook(msgG(71, 'https://otro.com'));
 aLima(17, 8, 0);
 await mundo.alarm();
 chequear(!alGrupo().length && !de('deleteMessage').length, 'soltado: ni bienvenida, ni antiespam, ni buenos dias');
+
+// v412: boton por el chat del bot, pista del dia y hallazgos de secretos
+chequear(/^https:\/\/t\.me\/duendequest_bot\?start=ad_[a-z0-9_]+$/.test(JUGAR_GRUPO_URL), 'el boton Jugar del grupo abre el chat del bot (start=ad_grupo)');
+chequear(/Pista del día/.test(textoManana(Date.UTC(2026, 11, 4, 13))) && new Set([0, 1, 2, 3, 4].map(d => pistaDelDia(Date.UTC(2026, 11, 4 + d, 14)))).size === PISTAS_GRUPO.length, 'buenos dias: una pista distinta cada dia, todas en 5 dias');
+chequear(PISTAS_GRUPO.every(p => !/\bSOL\b|\$DUENDE|\bTON\b|precio|pago/i.test(p)), 'las pistas no hablan de cripto ni precios');
+{
+  const g0 = { on: { hitos: true }, cola: [] }, m = Object.create(mundo);
+  m.grupoCon = f => f(g0); m.grupoHito = (g, h) => g.cola.push(h);
+  m.grupoSecreto({ uid: 'web:s1', nombre: 'Kusi', nivel: 12 }, 'cuy', 'El Cuy Dorado');
+  m.grupoSecreto({ uid: 'web:s1', nombre: 'Kusi', nivel: 12 }, 'runas');
+  chequear(g0.cola.length === 2 && /Kusi<\/b> descubrió un secreto: El Cuy Dorado/.test(g0.cola[0].txt) && /las 10 runas/.test(g0.cola[1].txt) && g0.cola[0].k !== g0.cola[1].k, 'hallazgo de secreto y de las 10 runas como hitos del grupo');
+}
 
 console.log(`\n${ok} bien, ${mal} mal`);
 Date.now = dateNowReal;
