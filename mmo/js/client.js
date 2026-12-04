@@ -18,22 +18,22 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA,
-} from './data.js?v=410';
-import { iniciarRegalo } from './regalo.js?v=410';
-import * as vivo from '/js/vivo.js?v=410';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino } from './vecinos2d.js?v=410';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=410';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=410';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=410';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=410';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=410';
-import { franjaInstalar } from '/js/instalar.js?v=410';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=411';
+import { iniciarRegalo } from './regalo.js?v=411';
+import * as vivo from '/js/vivo.js?v=411';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino } from './vecinos2d.js?v=411';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=411';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=411';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=411';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=411';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=411';
+import { franjaInstalar } from '/js/instalar.js?v=411';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=410';
-import { ambienteDe } from './calendario.js?v=410';
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=410';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=410';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=410';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=411';
+import { ambienteDe } from './calendario.js?v=411';
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=411';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=411';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=411';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -7041,5 +7041,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=410').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=411').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

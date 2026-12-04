@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=410';
+import { FIESTAS } from './calendario.js?v=411';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -315,7 +315,11 @@ export function statsMonstruo(key, nivel) {
   // facil morir: el ataque crecia mas rapido que la vida del jugador y desde
   // Nv 20 un monstruo de tu nivel te tumbaba en ~10 golpes. Con 4+2,4L (y la
   // vida a +30/nivel) uno de tu nivel necesita ~20 golpes en todo el juego.
-  const atk = Math.round((4 + 2.4 * L) * (m.atkX || 1));
+  // 3-dic-2026 (dueño: «no hacen mucho daño, más difícil pero no tanto»): con 4+2,4L un guerrero aguantaba
+  // ~27 golpes de uno de su nivel y un mago ~14 (sin equipo). Desde el Nv 5 el ataque sube hasta +30% en
+  // el Nv 15 (jefes +15%: ya tienen embestida y mecánicas): ~20 y ~11 golpes. Los novatos (Nv < 5), igual.
+  const ad = Math.min(1, Math.max(0, (L - 5) / 10));
+  const atk = Math.round((4 + 2.4 * L) * (m.atkX || 1) * (1 + (m.jefe ? 0.15 : 0.3) * ad));
   const xp = Math.round((5 + 4 * L) * (m.jefe ? 12 : 1) * (1 - 0.4 * ax));
   const oro = Math.round((2 + 2 * L) * (m.jefe ? 25 : 1));
   return {
@@ -548,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 410;
+export const VERSION = 411;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -567,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 163, fecha: '3 dic 2026', items: [
+    '⚔️ Los monstruos pegan más fuerte desde el Nv 5 (hasta +30 % en el Nv 15; los jefes +15 %): ahora sí hay que cuidarse, usar el dash y las pociones. Los primeros niveles siguen igual.',
+  ] },
   { n: 162, fecha: '3 dic 2026', items: [
     '✨ La skin Legendaria en CLASSIC (2D) ya no se ve como un fantasma: su armadura de neón ahora tiene cuerpo sólido.',
     '💨 En CLASSIC (2D) el dash ahora esquiva: durante ese instante los golpes de monstruo y las balas no te tocan (sale «¡Esquivado!»).',
