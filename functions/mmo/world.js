@@ -36,12 +36,13 @@ import { Vecinos2D } from './vecinos2d.js';
 import { Eventos3D } from './eventos3d.js';
 import { Temporada } from './temporada.js';
 import { Copias } from './copias.js';
-import { VERSION as VERSION_JUEGO, ENTREGA, VASO } from '../../mmo/js/data.js';   // va en 'bienvenido': el cliente viejo se recarga solo
+import { VERSION as VERSION_JUEGO, ENTREGA, VASO, claseElegida, DENSIDAD_2D, VIGIA } from '../../mmo/js/data.js';   // va en 'bienvenido': el cliente viejo se recarga solo
 import { Vincular } from './vincular.js';
 import { Llave, cookieSesion } from './llave.js';   // «Jugar en Chrome»: la cuenta de Telegram fuera de Telegram
 import { rangoDe, enAbismo, islaEn } from '../../mmo/js/abismo3d.js';
 import { Combate } from './combate.js';
 import { Armas } from './armas.js';
+import { Secretos } from './secretos.js';
 import { Mecanicas } from './mecanicas.js';
 import { Tratos } from './tratos.js';
 import { Suerte } from './suerte.js';
@@ -523,6 +524,7 @@ export class MmoWorld {
       case 'contactos': return this.enviarContactos(s);
       case 'inspeccionar': return this.inspeccionar(s, m);
       case 'gesto': return this.gesto(s, m);
+      case 'secreto': return this.secretoAvisar(s, m);   // secretos.js
       case 'pase': return this.cobrarPase(s, m);
       case 'cambiarTarea': return this.cambiarTarea(s, m);
       case 'boveda': return this.elegirBoveda(s, m);
@@ -981,6 +983,7 @@ export class MmoWorld {
     this.enviar(s, { t: 'bienvenido', id: s.id, yo: this.datosPropios(s), nuevo, heredado, regaladas, on: this.contarOnline(), ver: VERSION_JUEGO });
     this.enviar(s, this.fiestaMsg());   // calendario.js: que fiesta es hoy en el Peru
     this.regaloMod(s).catch(e => console.error('[MMO regalo]', e));   // armas.js
+    this.enviar(s, this.infoSecretos(c));   // secretos.js: qué runas y secretos ya tiene (2D y 3D)
     // Criaturas (Fase 2): una vez al entrar y luego solo cuando cambian (no en cada 'yo': actualizarYo se llama en 100 sitios).
     if (!s.m3) this.enviar(s, this.infoCriaturas(c));
     if (!s.m3) this.enviar(s, this.infoVecinos(c));
@@ -2281,6 +2284,7 @@ export class MmoWorld {
       transparencia: this.transparencia(),
       puedeBienvenida: (c.uid.startsWith('inv:') || this.puedeBienvenida(c.uid, c)) ? 1 : 0,
       dios: s.dios ? 1 : 0, diosNv: s.dios || undefined, diosModo: s.dios ? s.diosModo || {} : undefined,
+      claseOk: claseElegida(c) ? 1 : 0, nSec: c.nSec || 0, nRunas: c.nRunas || 0,   // v412: botón «Elige tu clase» y contadores de secretos
     };
   }
   actualizarYo(s) { s.yoPend = null; s.yoT = Date.now(); this.enviar(s, { t: 'yo', yo: this.datosPropios(s) }); }
@@ -3899,7 +3903,8 @@ export class MmoWorld {
       // Reponer monstruos poco a poco (no todos de golpe).
       // Mas jugadores en la zona, mas monstruos (hasta el doble), para que no
       // se queden esperando reapariciones peleandose por los mismos.
-      const max = Math.min(mapa.max * 2, mapa.max + 4 * (jugadores.length - 1));
+      const base = Math.round(mapa.max * DENSIDAD_2D);   // v412: zonas menos vacías
+      const max = Math.min(base * 2, base + 4 * (jugadores.length - 1));
       // Los invasores de un evento (o.ex) no cuentan: tienen su propio final. Los de fiesta (ex.fi), si.
       const comun = m => !m.ex || (m.ex.fi && !m.ex.raro);
       const vivos = [...w.mons.values()].filter(m => !m.jefe && comun(m)).length;
@@ -4112,6 +4117,7 @@ export class MmoWorld {
 
   pensar(o, jugadores, ahora, dt, mapa) {
     if (this.mecMon(o, ahora)) return;   // mecanicas.js
+    if (o.ex && o.ex.cuy) return this.huirCuy2d(o, jugadores, ahora, dt, mapa);   // secretos.js: el Cuy Dorado solo huye
     const def = MONSTRUOS[o.k];
     const aturdido = this.auraMon(o, 'aturdido');
     const oveja = this.auraMon(o, 'oveja');
@@ -4138,21 +4144,25 @@ export class MmoWorld {
       }
       if (!obj) o.amen.clear();
     }
-    if (!obj && (o.jefe || o.agresivo) && !oveja && !aturdido) {
+    // v412: desde el Nv 15 los del mundo abierto vigilan: si te ven (de frente, o pegado a su espalda) te atacan.
+    const vigia = !o.jefe && !o.agresivo && !o.mazmorra && !o.ex && mapa.zona && !mapa.instancia && (o.nv || def.nivel || 0) >= VIGIA.nv;
+    if (!obj && (o.jefe || o.agresivo || vigia) && !oveja && !aturdido) {
       const territorio = o.jefe && !o.mazmorra;
-      let md = territorio ? 520 : (o.radioAgro || 230);
+      let md = territorio ? 520 : vigia ? VIGIA.px : (o.radioAgro || 230);
       // El jefe de zona no va a por quien esta 3+ niveles por debajo (salvo
       // que le pegue: entonces entra por la amenaza, arriba).
       const nvJefe = territorio ? (o.nv || MONSTRUOS[o.k].nivel || 0) : 0;
       for (const s of jugadores) {
         if (s.muerto || this.aura(s, 'sigilo') || Math.abs(s.y - o.y) > 220) continue;
         if (territorio && s.c.nivel <= nvJefe - 3) continue;
+        if (vigia && Math.sign(s.x - o.x) !== (o.f || 1) && Math.abs(s.x - o.x) > VIGIA.espalda) continue;   // a su espalda no te ve
         const d = Math.abs(s.x - (territorio ? o.casaX : o.x));
         if (d < md) { md = d; obj = s; }
       }
       if (obj) {
         o.amen.set(obj.id, 1);
         if (this.alAgro) this.alAgro(o, obj, ahora);
+        if (vigia) this.enviar(obj, { t: 'vigia', id: o.id });   // el cliente pinta ❗ sobre el monstruo
       }
     }
     o.obj = obj ? obj.id : 0;
@@ -4261,6 +4271,8 @@ Object.assign(MmoWorld.prototype, Combate);
 Object.assign(MmoWorld.prototype, Armas, Mecanicas, Tratos, Suerte, Calendario);
 // Raros, invasiones y cofres del mundo 3D: functions/mmo/eventos3d.js
 Object.assign(MmoWorld.prototype, Eventos3D);
+// Secretos, runas y el Cuy Dorado (v412): functions/mmo/secretos.js
+Object.assign(MmoWorld.prototype, Secretos);
 // Equilibrio de facciones y Temporada del Abismo: functions/mmo/temporada.js
 Object.assign(MmoWorld.prototype, Temporada);
 // Copias de seguridad diarias (fuera de Cloudflare) y restauracion: functions/mmo/copias.js

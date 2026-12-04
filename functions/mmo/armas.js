@@ -20,6 +20,7 @@ export const Armas = {
     const nv = o.nv || def.nivel, nj = s.c.nivel || 1;
     let d = dmg * mitigaMon(nv, nj, this.pasiva(s) === 'muerto' ? PASIVAS.muerto.k : 0);
     if (!o.jefe) d = Math.min(d, o.max * topeGolpeMon(nv, nj));
+    if (o.ex && o.ex.cuy) d = Math.min(d, Math.ceil(o.max / 6));   // Cuy Dorado (secretos.js): nadie lo tumba de un golpe
     return Math.max(1, Math.round(d));
   },
 

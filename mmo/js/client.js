@@ -18,22 +18,23 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA,
-} from './data.js?v=411';
-import { iniciarRegalo } from './regalo.js?v=411';
-import * as vivo from '/js/vivo.js?v=411';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino } from './vecinos2d.js?v=411';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=411';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=411';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=411';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=411';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=411';
-import { franjaInstalar } from '/js/instalar.js?v=411';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=412';
+import { iniciarRegalo } from './regalo.js?v=412';
+import * as vivo from '/js/vivo.js?v=412';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino } from './vecinos2d.js?v=412';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=412';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=412';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=412';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=412';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=412';
+import { franjaInstalar } from '/js/instalar.js?v=412';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=411';
-import { ambienteDe } from './calendario.js?v=411';
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=411';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=411';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=411';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=412';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=412';
+import { ambienteDe } from './calendario.js?v=412';
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=412';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=412';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=412';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -735,8 +736,8 @@ function recibir(m) {
       // El nuevo entra ya como Guerrero (la recomendada): un paso menos antes de jugar.
       // El que vuelve sin clase (personaje antiguo) la elige como siempre.
       if (!yo.clase && m.nuevo) {
-        mandar({ t: 'clase', id: 'guerrero' });
-        setTimeout(() => aviso('⚔ Empiezas como Guerrero, la clase recomendada. Puedes cambiarla gratis hasta Nv 9 en el libro de hechizos.', 'ok'), 5000);
+        mandar({ t: 'clase', id: 'guerrero', auto: 1 });
+        setTimeout(() => aviso('⚔ Empiezas como Guerrero, la clase recomendada. Si quieres otra, toca «Elige tu clase» (gratis hasta el Nv 9).', 'ok'), 5000);
         setTimeout(() => { if (yo && !yo.clase) abrirClases(true); }, 4000);   // si el servidor no la pone, la ventana de siempre
       } else if (!yo.clase) setTimeout(() => abrirClases(true), 300);
       mandar({ t: 'contactos' });
@@ -1050,6 +1051,10 @@ function recibir(m) {
     case 'muros': muros = m.muros || []; if (instancia) instancia.hechos = m.hechos; pintarHud(); break;
     case 'mmx': { const o = mons.get(m.id); if (o) { o.mx = m.mx; o.hp = m.hp; } break; }
     case 'emote': emote(m.m); break;
+    case 'vigia': { const o = mons.get(m.id); if (o) { flotante(o.x, o.y - (o.alto || 40) - 26, '!', '#ff3b3b', 18); if (m.p === undefined || m.p === miId) sfx('boton', .2); } break; }
+    case 'secr': misSec = { s: new Set(m.s || []), r: m.r | 0 }; break;
+    case 'secOk': secretoDescubierto(m); break;
+    case 'chancay': chancayDice = { txt: m.m, hasta: performance.now() + 8000 }; break;
     case 'completada': completada(m); break;
     case 'ev': case 'cofres': case 'cofreA': recibirMundoAbierto(m); break;
     case 'quien': quienLista = m.r || []; pintarSocial(); break;
@@ -1057,7 +1062,7 @@ function recibir(m) {
     case 'inspeccion': pintarInspeccion(m); break;
     case 'tiendaTemp': ttemp = m.tp ? m : null; if ($('m-mision').classList.contains('on')) pintarMision(); break;   // tienda de la fiesta
     case 'pase': if (yo) { yo.pase = m.pase; if ($('m-mision').classList.contains('on')) pintarMision(); } break;
-    case 'gesto': if (GESTOS[m.id]) { gestos.set(m.p, { id: m.id, t: performance.now() }); if (m.p === miId) sfx('boton', .25); } break;
+    case 'gesto': if (GESTOS[m.id]) { gestos.set(m.p, { id: m.id, t: performance.now() }); if (GESTOS[m.id].frase) burbujas.set(m.p, { txt: GESTOS[m.id].frase, hasta: performance.now() + 2600 }); if (m.p === miId) sfx('boton', .25); } break;
     case 'on': online = m.n; if (m.h) jugaronHoy = m.h; pintarSubMapa(); break;
     // Año Nuevo en vivo (hora de Lima): el saludo llega como 'toast'; aqui solo la vibracion de fiesta.
     case 'anoNuevo': vibrar('success'); break;
@@ -1579,7 +1584,7 @@ function cercano() {
   if (yo && yo.clase === 'sacerdote' && yo.nivel >= habPorId('resurreccion').nv) {
     for (const q of otros.values()) if (q.muerto && distJug(q) < habPorId('resurreccion').rango) return { tipo: 'res', q };
   }
-  for (let i = 0; i < mp.portales.length; i++) if (Math.abs(P.x - mp.portales[i].x) < 70) return { tipo: 'portal', i, p: mp.portales[i] };
+  for (let i = 0; i < mp.portales.length; i++) if (!mp.portales[i].oculto && Math.abs(P.x - mp.portales[i].x) < 70) return { tipo: 'portal', i, p: mp.portales[i] };
   for (const n of (mp.npcs || [])) if (Math.abs(P.x - n.x) < 90) return { tipo: 'npc', n };
   if (!instancia) for (const v of vecinosDe(mapaId)) if (Math.abs(P.x - v.x) < 90) return { tipo: 'vecino', v };
   if (tienePiedra(mapaId) && !instancia && Math.abs(P.x - PIEDRA_X) < 60) return { tipo: 'piedra' };
@@ -1865,6 +1870,97 @@ function retratoHoja(k) {
   return (_retHoja[k] = c.toDataURL());
 }
 // Los vecinos se dibujan como los NPC del pueblo, con un icono de estado encima.
+// ── v412: SECRETOS ── runa por zona (en una cornisa), el Duende de Chancay y la Huaca Olvidada.
+// El cliente solo dibuja y avisa «estoy aquí»; el servidor comprueba la posición y da el secreto.
+let misSec = { s: new Set(), r: 0 }, chancayDice = null, secPide = 0, huacaDesde = 0;
+function secretoDescubierto(m) {
+  const runa = m.id === 'runa';
+  aviso((runa ? '✨ ¡Runa encontrada! ' : '🔮 ¡Secreto descubierto! ') + m.nom + ' (' + m.n + '/' + m.tot + ')', 'ok', 4500);
+  for (let i = 0; i < 26; i++) particula(P.x + (Math.random() - .5) * 30, P.y - 30 - Math.random() * 30, i % 3 ? '#ffd54a' : '#c084fc', 3.5);
+  flotante(P.x, P.y - 96, runa ? '¡RUNA!' : '¡SECRETO!', '#ffd54a', 13);
+  tono('captura'); sacudir = Math.max(sacudir || 0, 4);
+  if (!runa && m.n >= m.tot) setTimeout(() => aviso('🏆 ¡Encontraste los ' + m.tot + ' secretos del Duende!', 'ok', 5000), 1500);
+}
+function avisarSecreto(id, z) {
+  const ahora = performance.now();
+  if (ahora - secPide < 1200 || P.muerto) return;
+  secPide = ahora;
+  mandar(z ? { t: 'secreto', id, z } : { t: 'secreto', id });
+}
+function dibujarSecretos() {
+  if (instancia) return;
+  const ahora = performance.now();
+  // Runa: piedra con un glifo que brilla más cuanto más cerca estás.
+  const ru = RUNAS2D[mapaId], iz = RUNA_ZONAS.indexOf(mapaId);
+  if (ru && iz >= 0 && !(misSec.r & (1 << iz))) {
+    const x = ru.x - camX, d = Math.hypot(P.x - ru.x, P.y - ru.y);
+    if (x > -60 && x < VW + 60) {
+      const br = Math.max(.3, Math.min(1, 1.25 - d / 520)), fl = Math.sin(ahora / 260) * 2, y = ru.y - 16 + fl;
+      g.save();
+      const gr = g.createRadialGradient(x, y, 2, x, y, 30);
+      gr.addColorStop(0, 'rgba(192,132,252,' + (.55 * br) + ')'); gr.addColorStop(1, 'rgba(192,132,252,0)');
+      g.fillStyle = gr; g.fillRect(x - 30, y - 30, 60, 60);
+      g.fillStyle = '#3b2a5c'; g.beginPath(); g.moveTo(x, y - 12); g.lineTo(x + 8, y); g.lineTo(x, y + 12); g.lineTo(x - 8, y); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(233,213,255,' + br + ')'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x, y + 7); g.moveTo(x - 4, y - 2); g.lineTo(x + 4, y + 3); g.stroke();
+      g.restore();
+      if (frame % 9 === 0 && br > .5) particula(ru.x + (Math.random() - .5) * 14, ru.y - 16, '#e9d5ff', .8);
+    }
+    if (Math.abs(P.x - ru.x) < 50 && Math.abs(P.y - ru.y) < 60) avisarSecreto('runa', mapaId);
+  }
+  // El Duende de Chancay, sentado en lo alto de los Acantilados mirando el puerto.
+  if (mapaId === CHANCAY2D.mapa) {
+    const x = CHANCAY2D.x - camX, y = CHANCAY2D.y;
+    if (x > -80 && x < VW + 80 && ANIM && IMG.anim && IMG.anim.naturalWidth) {
+      const [cw, ch] = ANIM.celda, alto = 50, ancho = alto * (cw / ch);
+      sombra(x, y, 14);
+      g.save(); g.translate(x, y + Math.sin(ahora / 500)); if (P.x < CHANCAY2D.x) g.scale(-1, 1);
+      g.filter = 'hue-rotate(150deg) saturate(1.3)';
+      g.drawImage(IMG.anim, ANIM_IDX.reposo[Math.floor(frame / 14) % 3] * cw, 0, cw, ch, -ancho / 2, -alto, ancho, alto);
+      g.restore();
+      const cerca = Math.abs(P.x - CHANCAY2D.x) < 60 && Math.abs(P.y - y) < 70;
+      etiqueta(x, y - 62, 'Duende de Chancay', cerca ? '#ffe600' : '#fde68a', 7);
+      if (!misSec.s.has('chancay')) emoji('❔', 14, x, y - 80 + Math.sin(ahora / 200) * 2);
+      if (chancayDice && ahora < chancayDice.hasta) burbuja(x, y - 74, chancayDice.txt);
+      else if (cerca && misSec.s.has('chancay')) burbuja(x, y - 74, '¡Ya kche ya, causa!');
+    }
+    if (Math.abs(P.x - CHANCAY2D.x) < 55 && Math.abs(P.y - CHANCAY2D.y) < 65 && !misSec.s.has('chancay')) avisarSecreto('chancay');
+  }
+  // Grieta de las Cavernas: quieto encima 3 s y se abre el pasaje a la Huaca.
+  if (mapaId === HUACA2D.mapa) {
+    const x = HUACA2D.x - camX, i = MAPAS[mapaId].portales.findIndex(p => p.oculto);
+    if (x > -60 && x < VW + 60) {
+      g.save(); g.strokeStyle = 'rgba(253,224,71,' + (.35 + Math.sin(ahora / 400) * .2) + ')'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x - 18, SUELO - 1); g.lineTo(x - 6, SUELO - 5); g.lineTo(x + 2, SUELO - 1); g.lineTo(x + 10, SUELO - 6); g.lineTo(x + 20, SUELO - 1); g.stroke(); g.restore();
+    }
+    const encima = i >= 0 && Math.abs(P.x - HUACA2D.x) < 30 && P.suelo && Math.abs(P.vx || 0) < .5 && !P.muerto;
+    if (!encima) huacaDesde = 0;
+    else {
+      if (!huacaDesde) huacaDesde = ahora;
+      const k = (ahora - huacaDesde) / HUACA2D.quieto;
+      g.save(); g.strokeStyle = '#fde047'; g.lineWidth = 3; g.beginPath(); g.arc(x, SUELO - 82, 9, -Math.PI / 2, -Math.PI / 2 + Math.min(1, k) * Math.PI * 2); g.stroke(); g.restore();
+      if (frame % 4 === 0) particula(HUACA2D.x + (Math.random() - .5) * 30, SUELO - 4, '#fde047', 1.5);
+      if (k >= 1) { huacaDesde = ahora + 4000; sacudir = Math.max(sacudir || 0, 8); tono('captura'); mandar({ t: 'portal', i }); }
+    }
+  }
+  // Dentro de la Huaca: mural del Duende y el altar.
+  if (mapaId === 'huaca') {
+    const x = 500 - camX;
+    g.save();
+    g.fillStyle = '#5b3a1e'; g.fillRect(x - 70, 300, 140, 8);
+    g.fillStyle = '#8a5a2b'; g.fillRect(x - 22, 300 - 30, 44, 30);
+    const gr = g.createRadialGradient(x, 258, 2, x, 258, 34); gr.addColorStop(0, 'rgba(253,224,71,.7)'); gr.addColorStop(1, 'rgba(253,224,71,0)');
+    g.fillStyle = gr; g.fillRect(x - 34, 224, 68, 68);
+    g.fillStyle = '#fde047'; g.beginPath(); g.arc(x, 258 + Math.sin(ahora / 300) * 2, 6, 0, Math.PI * 2); g.fill();
+    // Mural: el duende con los brazos abiertos, en ocre.
+    const mx = 760 - camX; g.strokeStyle = 'rgba(234,179,8,.55)'; g.lineWidth = 3;
+    g.strokeRect(mx - 60, 150, 120, 150);
+    g.beginPath(); g.arc(mx, 195, 14, 0, Math.PI * 2); g.moveTo(mx, 209); g.lineTo(mx, 255); g.moveTo(mx - 34, 215); g.lineTo(mx + 34, 215); g.moveTo(mx, 255); g.lineTo(mx - 18, 285); g.moveTo(mx, 255); g.lineTo(mx + 18, 285); g.moveTo(mx - 10, 181); g.lineTo(mx, 166); g.lineTo(mx + 10, 181); g.stroke();
+    g.restore();
+    etiqueta(mx, 140, '«Ya kche ya» — el Duende', '#fde68a', 6);
+    if (!misSec.s.has('huaca')) avisarSecreto('huaca');
+  }
+}
 function dibujarVecinos() {
   if (instancia) return;
   const L = vecinosDe(mapaId);
@@ -1971,6 +2067,7 @@ $('cri-lista').addEventListener('click', e => {
   }
 });
 $('b-cri').onclick = abrirCriaturas;
+$('b-elige').onclick = () => abrirClases(false);
 
 // ── MASCOTAS MÍSTICAS Y HUEVO MÍSTICO ──
 // La ventana la pinta js/mascotas-ui.js (compartida con ORIGINS). Equipar usa el
@@ -3486,11 +3583,13 @@ function pintarEvento() {
 function abrirClases(obligatorio) {
   if (!yo) return;
   const cont = $('clases');
-  const costo = yo.clase ? costoCambioClase(yo.nivel) : 0;
+  const fija = claseFija(yo, yo.dios), alNv = (yo.nivel || 1) >= CLASE_FIJA_NV;
   $('clase-cerrar').style.display = obligatorio ? 'none' : '';
-  $('clase-txt').textContent = yo.clase
-    ? (costo ? 'Cambiar de clase a tu nivel cuesta ' + costo.toLocaleString('es', { useGrouping: 'always' }) + ' oro.' : 'Hasta Nv 9 cambiar de clase es gratis.')
-    : 'Cada clase juega distinto y cumple un papel en el grupo: el tanque aguanta, el sanador cura y los demás hacen daño. Hasta Nv 9 puedes cambiarla gratis.';
+  $('clase-txt').textContent = fija ? 'Tu clase es permanente desde el Nv ' + CLASE_FIJA_NV + '. Solo un moderador puede cambiarla.'
+    : yo.dios && yo.clase ? 'Eres moderador: puedes cambiar de clase cuando quieras.'
+    : yo.clase && !yo.claseOk ? 'Empezaste como ' + ((CLASES[yo.clase] || {}).nombre || yo.clase) + ' por defecto. Elige tu clase gratis' + (alNv ? ': desde ahora quedará para siempre.' : '; desde el Nv ' + CLASE_FIJA_NV + ' queda para siempre.')
+    : yo.clase ? 'Cambiar de clase es gratis hasta el Nv ' + (CLASE_FIJA_NV - 1) + '. Desde el Nv ' + CLASE_FIJA_NV + ' tu clase queda para siempre.'
+    : 'Cada clase juega distinto y cumple un papel en el grupo: el tanque aguanta, el sanador cura y los demás hacen daño. Puedes cambiarla gratis hasta el Nv ' + (CLASE_FIJA_NV - 1) + '; desde el Nv ' + CLASE_FIJA_NV + ' queda para siempre.';
   cont.innerHTML = Object.entries(CLASES).map(([id, cl]) => {
     const habs = habsDe(id).map(h => `<img src="${A}items/equipo/${h.icono}.png" title="${esc(h.nombre)} (Nv ${h.nv})">`).join('');
     return `<div class="clase ${yo.clase === id ? 'sel' : ''}" data-clase="${id}" style="--c:${cl.color}">
@@ -3501,7 +3600,8 @@ function abrirClases(obligatorio) {
   cont.querySelectorAll('[data-clase]').forEach(b => b.onclick = () => {
     const id = b.dataset.clase;
     if (id === yo.clase) { cerrarModales(); return; }
-    if (yo.clase && costo && !confirm('¿Cambiar a ' + CLASES[id].nombre + ' por ' + costo.toLocaleString('es', { useGrouping: 'always' }) + ' oro?')) return;
+    if (fija) { aviso('Tu clase ya es permanente. Solo un moderador puede cambiarla.', 'error'); return; }
+    if (alNv && !yo.dios && !confirm('Desde el Nv ' + CLASE_FIJA_NV + ' la clase es para siempre. ¿Elegir ' + CLASES[id].nombre + '?')) return;
     sfx('explosion', .35);
     mandar({ t: 'clase', id });
     cerrarModales();
@@ -3551,8 +3651,8 @@ function pintarLibro() {
   // Reinicio gratis (una vez) por el cambio del tope de 5 a 8 rangos (yo.talGratis8).
   if (Object.keys(tal).length) h += yo.talGratis8 ? '<button class="btn" id="b-tal-reset" style="width:100%;margin-top:6px">🌟 Reiniciar talentos GRATIS (cambio a 8 rangos)</button>'
     : `<button class="btn sec" id="b-tal-reset" style="width:100%;margin-top:6px" ${yo.oro < costoReinicioTalentos(yo.nivel) ? 'disabled' : ''}>Reiniciar talentos (${costoReinicioTalentos(yo.nivel).toLocaleString('es', { useGrouping: 'always' })} oro)</button>`;
-  const costoC = costoCambioClase(yo.nivel);
-  h += `<button class="btn sec" id="b-cambiar-clase" style="width:100%;margin-top:8px">Cambiar de clase${costoC ? ' (' + costoC.toLocaleString('es', { useGrouping: 'always' }) + ' oro)' : ' (gratis hasta Nv 9)'}</button>`;
+  const fijaC = claseFija(yo, yo.dios);
+  h += `<button class="btn sec" id="b-cambiar-clase" style="width:100%;margin-top:8px">${fijaC ? 'Clase permanente (desde Nv ' + CLASE_FIJA_NV + ')' : yo.dios ? 'Cambiar de clase (moderador)' : !yo.claseOk ? 'Elige tu clase (gratis)' : 'Cambiar de clase (gratis hasta Nv ' + (CLASE_FIJA_NV - 1) + ')'}</button>`;
   $('libro-lista').innerHTML = h;
   $('b-cambiar-clase').onclick = () => abrirClases(false);
   $('libro-lista').querySelectorAll('[data-tal]').forEach(b => b.onclick = () => { sfx('boton', .3); mandar({ t: 'talento', id: b.dataset.tal }); });
@@ -3575,7 +3675,7 @@ function portalHacia(destino) {
     const m = cola.shift();
     if (m === destino) break;
     MAPAS[m].portales.forEach((p, i) => {
-      if (!p.a || p.fin || !MAPAS[p.a] || MAPAS[p.a].instancia || p.a in prev) return;
+      if (!p.a || p.fin || p.oculto || !MAPAS[p.a] || MAPAS[p.a].instancia || p.a in prev) return;
       prev[p.a] = { de: m, i };
       cola.push(p.a);
     });
@@ -3716,7 +3816,7 @@ function viajePorBorde(izq, der) {
   if (bordeSoltar || instancia || mp.instancia || castYo || P.muerto || performance.now() - bordeT < 1200) return;
   const enBorde = (izq && P.x <= 16) || (der && P.x >= mp.ancho - 16);
   if (!enBorde) return;
-  const i = mp.portales.findIndex(p => p.a && !p.buscador && !p.fin && Math.abs(p.x - P.x) < 85);
+  const i = mp.portales.findIndex(p => p.a && !p.buscador && !p.fin && !p.oculto && Math.abs(p.x - P.x) < 85);
   if (i < 0) return;
   bordeT = performance.now();
   const dest = MAPAS[mp.portales[i].a];
@@ -4839,6 +4939,7 @@ function dibujarTemporada(mp) {
 function dibujarPortales(mp) {
   const cerca = cercano();
   mp.portales.forEach((p, i) => {
+    if (p.oculto) return;
     const x = p.x - camX, y = SUELO - 48;
     if (x < -80 || x > VW + 80) return;
     g.save();
@@ -5293,6 +5394,19 @@ function accesorioClase(clase, x, top, f) {
   g.restore();
 }
 // + estira (subiendo), - aplasta (al aterrizar). Pequeño a propósito: se nota sin deformar el pixel art.
+// v412: el cuerpo acompaña al gesto (baila, salta con el puño, se menea, abre los brazos, firme).
+function poseGesto(id) {
+  const ge = gestos.get(id);
+  if (!ge || MENOS_MOV_C) return;
+  const k = (performance.now() - ge.t) / 2500;
+  if (k < 0 || k >= 1) return;
+  const fin = Math.min(1, (1 - k) * 6);   // vuelve suave a la postura normal
+  if (ge.id === 'bailar') { g.translate(0, -Math.abs(Math.sin(k * 18)) * 6 * fin); g.rotate(Math.sin(k * 12) * .16 * fin); }
+  else if (ge.id === 'victoria') { g.translate(0, -Math.abs(Math.sin(k * Math.PI * 3)) * 20 * fin); g.scale(1 - .05 * fin, 1 + .06 * fin); }
+  else if (ge.id === 'pelas') { g.rotate(Math.sin(k * 34) * .13 * fin); g.translate(Math.sin(k * 34) * 2 * fin, 0); }
+  else if (ge.id === 'yakche') { const a = Math.min(1, k * 5) * fin; g.scale(1 + .16 * a, 1 - .05 * a); }
+  else if (ge.id === 'militar') { g.scale(1 - .03 * fin, 1 + .04 * fin); }
+}
 function estiramiento() {
   if (MENOS_MOV_C) return 0;
   if (P.aplasta > 0) return -P.aplasta;
@@ -5373,6 +5487,7 @@ function dibujarDuende(q, esYo) {
     g.translate(x, pies);
     if (f < 0) g.scale(-1, 1);
     if (esYo && !mo && !muerto) { const e = estiramiento(); if (e) g.scale(1 - e * .55, 1 + e); }
+    if (!muerto) poseGesto(esYo ? miId : q.id);
     g.drawImage(hojaSkin, idx * cw, 0, cw, ch, -ancho / 2, -alto, ancho, alto);
   } else {
     // Skins de pago: una sola imagen, animada por codigo (respira, rebota al
@@ -5385,6 +5500,7 @@ function dibujarDuende(q, esYo) {
       g.translate(x, pies);
       if (f < 0) g.scale(-1, 1);
       if (esYo && !mo && !muerto) { const e = estiramiento(); if (e) g.scale(1 - e * .55, 1 + e); }
+      if (!muerto) poseGesto(esYo ? miId : q.id);
       dibujarMarioneta(g, mar, q, 66, frame, anda && !mo, enAire && !mo, atk > 0 ? Math.min(1, atk / 14) : 0, herido, muerto);
     } else if (img && img.naturalWidth) {
       const h = 66, w = Math.min(h * img.naturalWidth / img.naturalHeight, 110);
@@ -5393,6 +5509,7 @@ function dibujarDuende(q, esYo) {
       g.translate(x, pies - rebote);
       if (f < 0) g.scale(-1, 1);
       g.rotate(incl);
+      if (!muerto) poseGesto(esYo ? miId : q.id);
       const sq = enAire ? .06 : 0;
       g.drawImage(img, -w / 2, -h * (1 + sq), w, h * (1 + sq));
     }
@@ -5621,6 +5738,7 @@ function dibujar() {
   dibujarPiedra();
   dibujarNPCs(mp);
   dibujarVecinos();
+  dibujarSecretos();
   dibujarCofres();
   dibujarNodos();
   dibujarPesquero();
@@ -5667,6 +5785,7 @@ function dibujar() {
 
 // ── HUD ──
 function pintarHud() {
+  { const be = $('b-elige'); if (be) be.style.display = yo && yo.clase && !yo.claseOk && (yo.nivel || 1) < CLASE_FIJA_NV ? '' : 'none'; }
   if (!yo) return;
   P.maxHp = yo.maxHp; P.hp = yo.hp; P.muerto = yo.muerto;
   if (yo.recMax !== undefined) { P.recMax = yo.recMax; P.rec = yo.rec; P.combo = yo.combo || 0; }
@@ -5983,7 +6102,7 @@ function dibujarMinimapa() {
   mg.clearRect(0, 0, W, H);
   mg.fillStyle = 'rgba(255,255,255,.12)'; mg.fillRect(4, y - 1, W - 8, 2);
   mg.strokeStyle = 'rgba(255,255,255,.3)'; mg.lineWidth = 1; mg.strokeRect(4 + camX * k + .5, 2.5, Math.min(W - 8, VW * k), H - 5);
-  for (const p of mp.portales) { mg.fillStyle = '#c084fc'; mg.fillRect(4 + p.x * k - 2, y - 5, 4, 10); }
+  for (const p of mp.portales) { if (p.oculto) continue; mg.fillStyle = '#c084fc'; mg.fillRect(4 + p.x * k - 2, y - 5, 4, 10); }
   for (const mx of muros) { mg.fillStyle = '#e9d5ff'; mg.fillRect(4 + mx * k - 1, 2, 2, H - 4); }
   for (const n of (mp.npcs || [])) { mg.fillStyle = '#00ff88'; mg.fillRect(4 + n.x * k - 1.5, y - 2, 3, 4); }
   if (!instancia) for (const v of vecinosDe(mapaId)) { const e = estadoVecino(v); mg.fillStyle = e === 'listo' ? '#facc15' : e === 'nuevo' ? '#fde68a' : '#00ff88'; mg.fillRect(4 + v.x * k - 1.5, y - 3, 3, 6); }
@@ -7041,5 +7160,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=411').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=412').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

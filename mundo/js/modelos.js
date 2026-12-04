@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=411';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=412';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=411';
-import { armaClase } from './armas3.js?v=411';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=412';
+import { armaClase } from './armas3.js?v=412';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=411';
+import { crearBestias } from './bestias.js?v=412';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -591,6 +591,30 @@ function animarRig(m, est, te, t) {
             if (cb) cb.rotation.x -= 0.25 * am;
             if (bI) { bI.rotation.x -= 0.5 * am; bD.rotation.x -= 0.5 * am; bI.rotation.z -= 0.2 * am; bD.rotation.z += 0.2 * am; }
             b.position.y += Math.abs(Math.sin(kg * 15)) * 0.015 * A * am;
+          } else if (g === 'militar') {
+            // v412: firme, mano derecha a la frente.
+            if (bD) { bD.rotation.z -= 2.0 * am; bD.rotation.x -= 0.9 * am; }
+            if (bI) bI.rotation.z -= 0.08 * am;
+            if (cb) cb.rotation.x -= 0.08 * am;
+          } else if (g === 'victoria') {
+            // v412: salta con el puño arriba.
+            b.position.y += Math.abs(Math.sin(kg * Math.PI * 2)) * 0.28 * A * am;
+            if (bD) { bD.rotation.z -= 2.8 * am; bD.rotation.x -= 0.15 * am; }
+            if (bI) bI.rotation.z += 0.35 * am;
+            if (pI) { pI.rotation.x -= 0.4 * am; pD.rotation.x -= 0.15 * am; }
+          } else if (g === 'pelas') {
+            // v412: manos a la cintura y meneo burlón.
+            const sc = Math.sin(kg * 20);
+            b.rotation.y += sc * 0.22 * am;
+            if (cu) cu.rotation.z += sc * 0.14 * am;
+            if (bI) { bI.rotation.z += 0.55 * am; bI.rotation.x += 0.45 * am; bD.rotation.z -= 0.55 * am; bD.rotation.x += 0.45 * am; }
+            if (cb) cb.rotation.z -= sc * 0.18 * am;
+          } else if (g === 'yakche') {
+            // v412: abre los brazos de par en par, cabeza arriba.
+            if (bI) { bI.rotation.z += 1.5 * am; bD.rotation.z -= 1.5 * am; bI.rotation.x -= 0.2 * am; bD.rotation.x -= 0.2 * am; }
+            if (cb) cb.rotation.x -= 0.22 * am;
+            if (cu) cu.rotation.x -= 0.1 * am;
+            b.position.y += Math.abs(Math.sin(kg * 6)) * 0.02 * A * am;
           } else {
             // 'saludar' (y, mas suave, el resto): brazo derecho arriba que se sacude.
             const k2 = g === 'saludar' ? am : am * 0.6;

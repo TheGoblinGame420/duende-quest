@@ -11,7 +11,7 @@
 // objetivo" y aqui se valida alcance, recurso, tiempos y objetivo.
 // ═══════════════════════════════════════════════════════
 import {
-  MAPAS, CLASES, RECURSOS, habPorId, costoHab, costoCambioClase, GCD_MS, VARA, HOGAR_MS, HOGAR_CD_MS,
+  MAPAS, CLASES, RECURSOS, habPorId, costoHab, CLASE_FIJA_NV, claseElegida, GCD_MS, VARA, HOGAR_MS, HOGAR_CD_MS,
   ARMAS, SKINS, ATAQUE_CD_MS, ALCANCE_BASE, COMBO_MULT, multForja, FIS, FJ, FM,
   armaDe, armaPara, PASIVAS, ESPECS, ESPEC_NIVEL, especDe, MONTURAS, MONTAR_MS, talento, hoyUTC,
 } from '../../mmo/js/data.js';
@@ -32,11 +32,14 @@ export const Combate = {
     const c = s.c;
     if (s.muerto || typeof m.id !== 'string' || !Object.hasOwn(CLASES, m.id) || c.clase === m.id) return;
     if (c.clase && (Date.now() - (s.combateT || 0) < 5000 || s.cast)) return this.no(s, 'No puedes cambiar de clase en pleno combate.');
+    // v412 (dueño): desde el Nv 10 la clase elegida es permanente; solo un moderador (Modo Dios) la cambia.
+    if (c.clase && claseElegida(c) && (c.nivel || 1) >= CLASE_FIJA_NV && !s.dios) return this.no(s, 'Tu clase ya es permanente (desde el Nv 10). Solo un moderador puede cambiarla.');
     const ahoraC = Date.now();
     if (ahoraC - (s.claseT || 0) < 3000) return this.no(s, 'Espera un momento antes de volver a cambiar de clase.');
-    const costo = c.clase ? costoCambioClase(c.nivel) : 0;
-    if (c.oro < costo) return this.enviar(s, { t: 'toast', m: `Cambiar de clase a tu nivel cuesta ${costo.toLocaleString('es', { useGrouping: 'always' })} oro.` });
+    const costo = 0;   // antes del Nv 10 (o la primera elección, o un moderador) siempre es gratis
     s.claseT = ahoraC;
+    if (!m.auto) c.claseOk = 1;   // el Guerrero que el 3D pone solo al novato (auto) no cuenta como elección
+    else if (c.claseOk === undefined) c.claseOk = 0;
     if (!c.clase && this.hitoEmbudo) this.hitoEmbudo(c, 'cl');   // embudo: ya tiene clase (el nuevo entra como Guerrero)
     c.oro -= costo;
     c.clase = m.id;

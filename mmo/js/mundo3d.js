@@ -210,7 +210,7 @@ export function campamentos(MAPAS, MONSTRUOS) {
     const jefe = mp.jefe && puntos.length ? puntos.pop() : null;
     puntos.forEach((p, i) => {
       const k = tipos[Math.min(tipos.length - 1, Math.floor(i / puntos.length * tipos.length))];
-      const cp = { id: l.length, zona: id, x: p.x, z: p.z, k, n: 2 + (i % 2), jefe: false };
+      const cp = { id: l.length, zona: id, x: p.x, z: p.z, k, n: (mp.nv && mp.nv[0] >= 15 ? 3 : 2) + (i % 2), jefe: false };   // v412: uno más por campamento desde la Tormenta (las 3 primeras zonas, igual: novatos)
       // Campamento mixto: uno de cada tres suma un tirador de la zona (el de
       // nivel mas parecido) que dispara desde atras mientras los otros cargan.
       const mb = MONSTRUOS[k] || {};
@@ -456,3 +456,30 @@ export function corrienteEnMundo(x, z, MAPAS, MONSTRUOS) {
   return i < 0 ? -1 : CORRIENTE_MUNDO_BASE + i;
 }
 
+
+// ── SECRETOS 3D (v412) ── Puntos fijos sacados del terreno, iguales en el cliente y el servidor (una vez).
+// Runas: en cada zona, el sitio caminable más lejano de su centro (obliga a recorrerla hasta el borde).
+// Mirador del Cántaro: la cima más alta de las Cumbres. Duende de Chancay: la orilla más lejana de los Acantilados.
+const RUNA_ZONAS3 = ['noche', 'amanecer', 'selva', 'tormenta', 'desierto', 'castillo', 'cumbres', 'cavernas', 'abismo', 'acantilados'];
+let _sec3 = null;
+export function secretos3d() {
+  if (_sec3) return _sec3;
+  const lim = MUNDO.limite - 25;
+  const pisa = (x, z) => Math.abs(x) < lim && Math.abs(z) < lim && alturaEn(x, z) > MUNDO.agua + 0.8 && pendienteEn(x, z) < 0.55;
+  const buscar = (id, vale, nota) => {
+    const c = ZONAS3D[id]; let mejor = null, mv = -Infinity;
+    if (!c) return null;
+    for (let a = 0; a < 72; a++) for (let r = 20; r <= 230; r += 6) {
+      const x = Math.round(c.x + Math.cos(a / 72 * Math.PI * 2) * r), z = Math.round(c.z + Math.sin(a / 72 * Math.PI * 2) * r);
+      if (zonaEn(x, z) !== id || !vale(x, z)) continue;
+      const v = nota(x, z, r);
+      if (v > mv) { mv = v; mejor = { x, z }; }
+    }
+    return mejor;
+  };
+  const runas = {};
+  for (const id of RUNA_ZONAS3) { const p = buscar(id, pisa, (x, z, r) => r); if (p) runas[id] = p; }
+  const mirador = buscar('cumbres', pisa, (x, z) => alturaEn(x, z));
+  const chancay = buscar('acantilados', (x, z) => pisa(x, z) && alturaEn(x, z) < MUNDO.agua + 3, (x, z, r) => r);
+  return (_sec3 = { runas, mirador, chancay });
+}

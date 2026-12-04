@@ -400,7 +400,11 @@ async function pruebas() {
   e1.c.oro = 10000;
   avanzar(3500);   // espera entre cambios de clase/especializacion
   await e1.mandar({ t: 'clase', id: 'mago' });
-  chequear(!e1.c.espec, 'cambiar de clase quita la especialización');
+  chequear(e1.c.clase !== 'mago', 'v412: desde el Nv 10 un jugador normal no cambia de clase');
+  e1.dios = 'mod'; avanzar(3500);
+  await e1.mandar({ t: 'clase', id: 'mago' });
+  chequear(e1.c.clase === 'mago' && !e1.c.espec, 'un moderador sí la cambia, y cambiar de clase quita la especialización');
+  e1.dios = false;
   await e1.mandar({ t: 'montar' });
   chequear(!e1.montado && e1.ultimos('no').some(x => /montura/.test(x.m)), 'sin montura no se monta');
   await aMapa(e1, 'pueblo', 950);
@@ -644,6 +648,7 @@ async function pruebas() {
   await pruebasSinPvP();
   await (await import('./arnes_408.mjs')).pruebas408({ mundo, entrar, entrar3d, dejar, ponerNivel, aMapa, monstruo, limpiarMapa, avanzar, tick, chequear });
   await (await import('./arnes_409.mjs')).pruebas409({ mundo, entrar, entrarTg, dejar, ponerNivel, aMapa, chequear });
+  await (await import('./arnes_412.mjs')).pruebas412({ mundo, entrar, entrar3d, dejar, ponerNivel, aMapa, monstruo, limpiarMapa, avanzar, tick, chequear });
   await pruebasVasos();
   await pruebasCaso();
   await pruebasRecetario();
@@ -1993,6 +1998,7 @@ async function pruebasMundoAbierto() {
   chequear(cfs.some(c => c.y < SUELO), 'hay cofres encima de las plataformas');
   h3.limpiar();
   await aMapa(h3, 'selva', 800);
+  limpiarMapa(h3); h3.combateT = 0; h3.muerto = false; h3.hp = h3.st.maxHp;   // v412: los de Nv 15+ ven y atacan (y pudieron tumbarlo antes); aquí solo se prueban los cofres
   const lista = h3.ultimos('cofres').pop();
   chequear(lista && lista.l.length === cfs.length && lista.l.every(x => x[4] === 0), 'al entrar a la zona llegan sus cofres, todos cerrados');
   const cf = cfs.find(c => c.y < SUELO);
@@ -2216,7 +2222,7 @@ async function pruebasNovato() {
   const cuenta = {};
   for (const o of w.mons.values()) if (!o.jefe) cuenta[o.k] = (cuenta[o.k] || 0) + 1;
   const maxTipo = Math.max(...Object.values(cuenta));
-  chequear(maxTipo <= Math.ceil(12 / 5) + 1, 'ningún tipo acapara la zona (' + JSON.stringify(cuenta) + ')');
+  chequear(maxTipo <= Math.ceil(Math.round(12 * 1.35) / 5) + 1, 'ningún tipo acapara la zona (' + JSON.stringify(cuenta) + ')');
   // Mision sin presa: si falta su tipo, sale aunque la zona este llena
   w.mons.clear();
   n.c.mis = { i: 0, p: 0 };   // mision 1: goblin_normal

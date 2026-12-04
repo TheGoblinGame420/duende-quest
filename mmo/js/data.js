@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=411';
+import { FIESTAS } from './calendario.js?v=412';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 411;
+export const VERSION = 412;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,13 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 164, fecha: '3 dic 2026', items: [
+    '🔮 Hay 4 secretos y 10 runas escondidas en los dos mundos. Una runa en cada zona (busca en lo alto), un duende muy chancayano mirando el mar, una piedra rajada en las Cavernas que se abre si te quedas quieto… y un Cuy Dorado que aparece de vez en cuando. Cada uno da un título.',
+    '🕺 Gestos nuevos: saludo militar, salto con el puño arriba, «¡Me la pelas!» y «¡Ya kche ya!». Y el baile ahora mueve todo el cuerpo.',
+    '👁️ Desde el Nv 15 los monstruos son vigías: si te ven (sale un ❗ rojo), te atacan. Por la espalda no te ven.',
+    '🐾 Más monstruos en los mapas, sin que haya que hacer cola para cazar.',
+    '⚔️ Tu clase queda para siempre desde el Nv 10. Si todavía no la elegiste, busca el botón «Elige tu clase» (es gratis).',
+  ] },
   { n: 163, fecha: '3 dic 2026', items: [
     '⚔️ Los monstruos pegan más fuerte desde el Nv 5 (hasta +30 % en el Nv 15; los jefes +15 %): ahora sí hay que cuidarse, usar el dash y las pociones. Los primeros niveles siguen igual.',
   ] },
@@ -1590,6 +1597,17 @@ export const velMontura = id => (MONTURAS[id] ? MONTURAS[id].vel : 1);
 // Cambiar de clase: gratis hasta Nv 9, luego cuesta oro (asi se puede
 // probar sin miedo, pero no se cambia por capricho a nivel alto).
 export const costoCambioClase = nivel => (nivel < 10 ? 0 : 200 * nivel);
+// v412 (dueño): desde este nivel la clase queda fija para los jugadores; solo un moderador (Modo Dios) la cambia, gratis.
+// Quien llega sin haberla elegido nunca (c.claseOk) aún puede hacer su primera elección.
+export const CLASE_FIJA_NV = 10;
+// ¿Ya eligió su clase? Los de antes de v412 que pasaron el Nv 10 cuentan como que sí (tuvieron su oportunidad).
+export const claseElegida = c => (c.claseOk === undefined ? (c.nivel || 1) >= CLASE_FIJA_NV : !!c.claseOk);
+// Más monstruos (v412, dueño: «no lo dejes tan vacío»): 2D ×1,35 el tope de cada zona; 3D un monstruo más por campamento.
+export const DENSIDAD_2D = 1.35;
+// Visión (v412): desde el Nv 15 los monstruos del mundo abierto te atacan si te ven (de frente o muy cerca).
+// 2D en px; 3D en metros (cono: coseno mínimo del ángulo con su mirada).
+export const VIGIA = { nv: 15, px: 260, espalda: 70, m3: 12, cerca3: 4, cono: 0.35 };
+export const claseFija = (y, dios) => !!(y && y.clase && y.claseOk && (y.nivel || 1) >= CLASE_FIJA_NV && !dios);
 // Reparar el equipo al revivir en el nivel maximo: alli ya no hay XP que
 // perder y morir salia gratis. Un gasto de oro pequeño que se repite (2-3
 // presas de Nv 60); nunca deja el oro en negativo.
@@ -1952,6 +1970,13 @@ export const LOGROS = [
   { id: 'tempGana',  titulo: 'Vencedor del Éter',   desc: 'Gana una Temporada del Abismo con tu facción', oro: 5000, cond: c => (c.tempGanadas || 0) >= 1 },
   { id: 'tempTop',   titulo: 'Campeón del Éter',    desc: 'Termina primero en una Temporada del Abismo', oro: 20000, cond: c => (c.tempCampeon || 0) >= 1 },
   { id: 'abismo',    titulo: 'Jinete del Abismo',   desc: 'Gana el Murciélago del Abismo (vence al Titán en 3 semanas distintas)', oro: 20000, cond: c => (c.monturas || []).includes('abismo') },
+  // Secretos (v412): solo título, sin oro (dueño: «título y cosmético»). Ver SECRETOS al final de este archivo.
+  { id: 'sec_cuy',     titulo: 'Cazador del Cuy Dorado', desc: 'Secreto: atrapa al Cuy Dorado antes de que se escape', oro: 0, cond: c => !!(c.secr && c.secr.cuy) },
+  { id: 'sec_chancay', titulo: 'Amigo del Duende',       desc: 'Secreto: encuentra al Duende de Chancay y conversa con él', oro: 0, cond: c => !!(c.secr && c.secr.chancay) },
+  { id: 'sec_huaca',   titulo: 'Guardián de la Huaca',   desc: 'Secreto (CLASSIC): encuentra la Huaca Olvidada', oro: 0, cond: c => !!(c.secr && c.secr.huaca) },
+  { id: 'sec_mirador', titulo: 'Vigía de la Noche',      desc: 'Secreto (ORIGINS): llega de noche al Mirador del Cántaro', oro: 0, cond: c => !!(c.secr && c.secr.mirador) },
+  { id: 'sec_runas',   titulo: 'Explorador del Duende',  desc: 'Encuentra las 10 runas escondidas, una en cada zona (valen las del 2D y las del 3D)', oro: 0, cond: c => (c.nRunas || 0) >= 10 },
+  { id: 'sec_todos',   titulo: 'Guardián de los Secretos', desc: 'Descubre los 4 secretos y las 10 runas', oro: 0, cond: c => (c.nSec || 0) >= 4 && (c.nRunas || 0) >= 10 },
 ];
 
 // ── JEFE MUNDIAL ──
@@ -3042,6 +3067,11 @@ export const GESTOS = {
   si:       { e: '👍', txt: 'dice que sí' },
   enojo:    { e: '😡', txt: 'se enfada' },
   llorar:   { e: '😭', txt: 'llora' },
+  // v412: con pose propia en el 2D y el 3D; 'frase' sale en un globo sobre el duende.
+  militar:  { e: '🫡', txt: 'saluda como militar' },
+  victoria: { e: '✊', txt: 'salta con el puño arriba' },
+  pelas:    { e: '😜', txt: 'dice ¡Me la pelas!', frase: '¡Me la pelas!' },
+  yakche:   { e: '🙌', txt: 'dice ¡Ya kche ya!', frase: '¡Ya kche ya!' },
 };
 
 // ── HORA FELIZ ──
@@ -3185,6 +3215,7 @@ const PROG_LOGRO = {
   duelista: ['duelosG', 10], mazmorra1: ['mazmorras', 1], desafio5: ['desafioMax', 5], desafio10: ['desafioMax', 10], desafio20: ['desafioMax', 20],
   pesca50: ['peces', 50], pesca500: ['peces', 500], torre10: ['torreMax', 10], torre25: ['torreMax', 25], exped25: ['expediciones', 25],
   amigo1: ['amigos', 1], amigo5: ['amigos', 5], zonas10: ['nVisitadas', 10], especies: ['nEspecies', 11], dorados25: ['dorados', 25], exped8: ['exped8', 10],
+  sec_runas: ['nRunas', 10], sec_todos: ['nSec', 4],
 };
 export function progresoLogro(id, c) {
   let p = PROG_LOGRO[id];
@@ -3319,3 +3350,36 @@ export const PROTECTOR_COMPRA_MAX = 5;    // protectores comprados que se pueden
 export const metaHuevo = n => (n < HUEVO.metas.length ? HUEVO.metas[Math.max(0, n | 0)] : HUEVO.metas[HUEVO.metas.length - 1] + HUEVO.extra * (n - HUEVO.metas.length + 1));
 // Solo las mascotas de siempre salen de expedicion: una mistica o el huevo se quedan contigo (va el duendecillo explorador).
 export const mascotaViaja = id => !!(id && Object.hasOwn(MASCOTAS, id) && !MASCOTAS[id].mistica && !MASCOTAS[id].huevo);
+
+// ── SECRETOS Y RUNAS (v412, 3-dic-2026) ──
+// Dueño: «easter eggs que motiven a explorar todo el mapa». Todo lo valida el servidor
+// (functions/mmo/secretos.js): el cliente solo avisa «estoy aquí» y el servidor mira tu posición.
+// Se guarda en c.secr = { cuy, chancay, huaca, mirador, r: bits de RUNA_ZONAS } (c.sec ya es el progreso de las misiones); c.nSec y c.nRunas
+// son los contadores (logros sec_*). Premio: solo títulos (LOGROS) y un destello.
+export const SECRETOS = {
+  cuy:     { nombre: 'El Cuy Dorado',          pista: 'Dicen que un cuy de oro corretea por las zonas… y que no se deja atrapar fácil.' },
+  chancay: { nombre: 'El Duende de Chancay',    pista: 'Un duende viejo mira el mar desde lo alto de los Acantilados.' },
+  huaca:   { nombre: 'La Huaca Olvidada',       pista: 'En las Cavernas hay una piedra rajada que brilla. Quédate quieto encima…', solo: '2d' },
+  mirador: { nombre: 'El Mirador del Cántaro',  pista: 'En la cima más alta de las Cumbres, de noche, brilla un cántaro.', solo: '3d' },
+};
+export const RUNA_ZONAS = ['noche', 'amanecer', 'selva', 'tormenta', 'desierto', 'castillo', 'cumbres', 'cavernas', 'abismo', 'acantilados'];
+export const contarRunas = r => { let n = 0; for (let i = 0; i < RUNA_ZONAS.length; i++) if ((r | 0) & (1 << i)) n++; return n; };
+// 2D: la runa de cada zona va en su última cornisa (doble salto); el Duende de Chancay, en la primera de los Acantilados.
+// En el borde de la cornisa (lado -1 izquierdo, 1 derecho): el centro es de los cofres (eventos.js cofresDe).
+const _cornisa = (id, i, lado) => { const m = MAPAS[id], c = m && m.cornisas ? m.plataformas.slice(-m.cornisas) : []; const p = c[i < 0 ? c.length + i : i]; return p ? { x: Math.round(lado > 0 ? p[0] + p[2] - 16 : p[0] + 16), y: p[1] } : { x: Math.round(m.ancho * 0.8), y: SUELO }; };
+export const RUNAS2D = Object.fromEntries(RUNA_ZONAS.map((id, i) => [id, _cornisa(id, i % 2 ? -1 : 0, -1)]));
+export const CHANCAY2D = { mapa: 'acantilados', ..._cornisa('acantilados', 0, 1) };
+export const HUACA2D = { mapa: 'cavernas', x: 1700, quieto: 3000 };   // piedra rajada: 3 s quieto encima abre el pasaje
+export const SECRETO_DIST = { x: 60, y: 70, m3: 4.5 };   // cercanía que pide el servidor (px en 2D, metros en 3D)
+// Cuy Dorado: un conejo dorado que huye, sin daño. Una tirada por zona y minuto con gente.
+export const CUY = { prob: 0.025, vidaMs: 60000, enfriaMs: 15 * 60000, tinte: '#ffd54a', nombre: 'Cuy Dorado', k: 'conejo' };
+// La Huaca Olvidada: sala escondida del 2D, sin monstruos (se entra por el portal oculto de las Cavernas).
+MAPAS.huaca = {
+  nombre: 'Huaca Olvidada', fondo: 'cavernas', ancho: 1000, secreto: true, nv: [1, 60],
+  paleta: { cielo: ['#1a0f05', '#4a2a0c'], suelo: '#2a1606', linea: '#f5c542' },
+  plataformas: [[420, 300, 160]],
+  portales: [{ x: 80, a: 'cavernas', ax: HUACA2D.x, etiqueta: 'Volver a las Cavernas', nv: '' }],
+  monstruos: [], max: 0,
+};
+MAPAS.cavernas.portales.push({ x: HUACA2D.x, a: 'huaca', ax: 160, etiqueta: '', oculto: 1 });
+

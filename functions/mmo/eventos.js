@@ -133,7 +133,7 @@ export const Eventos = {
       if (zonas.length) this.empezarEvento(azar(zonas), ahora);
       else this.proxEvento = ahora + EVENTO_REINTENTO_MS;
     }
-    for (const k in porClave) if (esZonaAbierta(k)) this.tickRaro(k, ahora);
+    for (const k in porClave) if (esZonaAbierta(k)) { this.tickRaro(k, ahora); this.tickCuy2d(k, ahora); }
   },
 
   // ── INVASIONES ──
@@ -320,6 +320,7 @@ export const Eventos = {
   // ── MUERTE DE UN MONSTRUO ESPECIAL (llamado desde matar()) ──
   alMorirEspecial(o) {
     const ex = o.ex;
+    if (ex.cuy) return this.premioCuy(o);   // secretos.js
     if (ex.raro) return this.premioRaro(o);
     const ev = this.evento;
     if (!ev || ex.ev !== ev.id) return;

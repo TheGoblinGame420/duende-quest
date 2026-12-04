@@ -15,7 +15,7 @@ import {
   RANURAS, RAREZAS, BOLSA_MAX, mascotaViaja, NIVEL_MAX, nombreItem, iconoItem, precioVenta, costoReforja, textoBonos,
   CONJUNTOS, piezasConjunto, textoConjunto,
   TALENTOS, TALENTO_MAX, TALENTO_NIVEL, puntosTalento, costoReinicioTalentos, talentosSugeridos,
-  HABS, habsDe, costoHab, CLASES, RECURSOS, ESPECS, ESPEC_NIVEL, costoCambioClase,
+  HABS, habsDe, costoHab, CLASES, RECURSOS, ESPECS, ESPEC_NIVEL, costoCambioClase, CLASE_FIJA_NV, claseFija,
   ARMAS, SKINS, precioOro, PODERES, MONTURAS, TINTES, MASCOTAS, HOJAS, FORJA_MAX, costoForja, multForja,
   BANDA_MONTURA, TORRE, ambulanteActivo, ambulanteOferta,
   EXPEDICION, premioExpedicion, MATERIALES, RECETAS,
@@ -25,9 +25,9 @@ import {
   temporadaDe, TEMPORADAS, TEMP_DIAS, premioDiaFiesta, esNochebuena, diaFiesta, diasFiesta,
   ESPECIES, MAPAS, MONSTRUOS, BESTIARIO_HITOS, premioBestiario, DEBIL_EMO,
   skinVisible,
-} from '/mmo/js/data.js?v=411';
-import { LORE_MONSTRUOS } from './lore.js?v=411';
-import * as vivo from '/js/vivo.js?v=411';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+} from '/mmo/js/data.js?v=412';
+import { LORE_MONSTRUOS } from './lore.js?v=412';
+import * as vivo from '/js/vivo.js?v=412';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
 
 const A = '/assets/';
 const TACTIL = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -609,16 +609,18 @@ function htmlEspec(y) {
       <div class="cab"><img src="${A}items/equipo/${e.icono}.png" alt=""><div><b>${esc(e.nombre)}${sel ? ' ✓' : ''}</b><small>${esc(e.rol)}${sel ? ' · activa' : ''}</small></div></div><p>${esc(e.desc)}</p></button>`;
   }
   h += '</div>';
-  const costoC = costoCambioClase(y.nivel);
+  const fijaC = claseFija(y, y.dios);
   h += `<div class="vv-sec">Clase</div>`;
-  h += btn(`Cambiar de clase${costoC ? ` (${MON}${fmt(costoC)})` : ' (gratis hasta Nv 9)'}`, 'ver-clases', {}, 'sec vv-full');
+  h += btn(fijaC ? `Clase permanente (desde Nv ${CLASE_FIJA_NV})` : y.dios ? 'Cambiar de clase (moderador)' : !y.claseOk ? 'Elige tu clase (gratis)' : `Cambiar de clase (gratis hasta Nv ${CLASE_FIJA_NV - 1})`, 'ver-clases', {}, 'sec vv-full');
   return h;
 }
 function htmlClases(y) {
-  const costo = y.clase ? costoCambioClase(y.nivel) : 0;
-  let h = `<p class="vv-p" style="text-align:center;margin-bottom:10px">${y.clase
-    ? (costo ? `Cambiar de clase a tu nivel cuesta ${MON}<b>${fmt(costo)}</b> oro. Tus talentos y tu equipo se quedan; la especialización se elige de nuevo.` : 'Hasta Nv 9 cambiar de clase es gratis.')
-    : 'Cada clase juega distinto y cumple un papel en el grupo: el tanque aguanta, el sanador cura y los demás hacen daño. Hasta Nv 9 puedes cambiarla gratis.'}</p><div class="vv-cajas">`;
+  const fija = claseFija(y, y.dios), alNv = (y.nivel || 1) >= CLASE_FIJA_NV, F = CLASE_FIJA_NV;
+  let h = `<p class="vv-p" style="text-align:center;margin-bottom:10px">${fija ? `Tu clase es permanente desde el Nv ${F}. Solo un moderador puede cambiarla.`
+    : y.dios && y.clase ? 'Eres moderador: puedes cambiar de clase cuando quieras.'
+    : y.clase && !y.claseOk ? `Empezaste como ${esc((CLASES[y.clase] || {}).nombre || y.clase)} por defecto. Elige tu clase gratis${alNv ? ': desde ahora quedará para siempre.' : `; desde el Nv ${F} queda para siempre.`}`
+    : y.clase ? `Cambiar de clase es gratis hasta el Nv ${F - 1}. Desde el Nv ${F} tu clase queda para siempre. Tus talentos y tu equipo se quedan.`
+    : `Cada clase juega distinto y cumple un papel en el grupo: el tanque aguanta, el sanador cura y los demás hacen daño. Gratis hasta el Nv ${F - 1}; desde el Nv ${F} queda para siempre.`}</p><div class="vv-cajas">`;
   for (const [id, cl] of Object.entries(CLASES)) {
     const habs = habsDe(id).map(hb => `<img src="${A}items/equipo/${hb.icono}.png" title="${esc(hb.nombre)} (Nv ${hb.nv})" alt="">`).join('');
     const k = 'clase:' + id;
@@ -1412,9 +1414,8 @@ const ACC = {
     const y = H.yo(); if (!y) return;
     const id = b.dataset.id;
     if (id === y.clase) { est.clases = false; pintarLibro(); return; }
-    const costo = y.clase ? costoCambioClase(y.nivel) : 0;
-    if (costo && y.oro < costo) { H.aviso('No te alcanza el oro para cambiar de clase.', 'err'); return; }
-    if (costo && !confirmar('clase:' + id)) { pintarLibro(); return; }
+    if (claseFija(y, y.dios)) { H.aviso('Tu clase ya es permanente. Solo un moderador puede cambiarla.', 'err'); return; }
+    if ((y.nivel || 1) >= CLASE_FIJA_NV && !y.dios && !confirmar('clase:' + id)) { H.aviso('Desde el Nv ' + CLASE_FIJA_NV + ' la clase es para siempre. Toca otra vez para confirmar.', 'ok'); pintarLibro(); return; }
     H.sfx('explosion', 0.35); H.mandar({ t: 'clase', id });
     est.clases = false;
   },
@@ -1475,10 +1476,10 @@ function abrirInventario(tab) {
   if (typeof tab === 'string') est.inv = tab;
   pintarInventario(); abrirV(IDS.inv);
 }
-function abrirLibro(tab) {
+function abrirLibro(tab, clases) {
   if (!H || !H.yo()) return;
   if (typeof tab === 'string') est.libro = tab;
-  est.clases = false;
+  est.clases = !!clases;   // v412: el botón «Elige tu clase» abre directo la lista de clases
   pintarLibro(); abrirV(IDS.libro);
 }
 function abrirTienda(tab, foco, via) {

@@ -18,7 +18,7 @@
 // mundo grande no gasta CPU. Pasivos como en el 2D salvo los jefes.
 // ═══════════════════════════════════════════════════════
 import {
-  armaDe, PASIVAS, FACCION_NV, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, talento, velMontura, xpParaSubir, costoReparacion,
+  armaDe, PASIVAS, FACCION_NV, VIGIA, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, talento, velMontura, xpParaSubir, costoReparacion,
   MATERIALES, NODO_CADA_MS, RECOLECTAR_MS, TALA, RARO_ZONA, raroDe, PESCA, hoyUTC, alaDe, MISIONES,
   habPorId, costoHab, GCD_MS, RECURSOS, MELEE, limpiarLook, MUNDIAL_CADA_MS, MUNDIAL_DURA_MS, proximoMundial, mundialDe, TIPO_HAB, DEBIL_EMO, premioBestiario,
 } from '../../mmo/js/data.js';
@@ -224,6 +224,7 @@ export const Mundo3D = {
       case 'comprar': return this.comprar(s, m);   // cercaDelMercader() sabe del 3D
       case 'ignorar': return this.ignorar(s, m);
       case 'reportar': return this.reportar(s, m);
+      case 'secreto': return this.secretoAvisar(s, m);   // secretos.js
       case 'gesto': return this.gesto(s, m);   // social.js: tu grupo y los que están a menos de 60 m (espera 1,5 s)
       case 'marca': return this.marca(s, m);   // social.js: 📍 pilar de luz para tu grupo y los cercanos (espera 3 s)
       case 'chat':
@@ -1516,13 +1517,17 @@ export const Mundo3D = {
     if (s && !obj0) manada(s.id);
     // Solo se reinicia cuando ya no queda nadie en su lista.
     if (!s && teniaObj && !o.amen.size && !o.vuelve) o.vuelve = true;
-    if (!s && (o.jefe || o.cueva || o.agresivo) && !o.vuelve) {
-      const cerca = vivos.find(x => dist(x.p, o) < (o.agresivo ? 20 : o.jefe ? 16 : 11) && !this.aura(x, 'sigilo') && !(x.h > 8) && ve(x.p.x, x.p.z) && enSuIsla(x) && (o.cueva || enAbismo(o.x) || zonaEn(x.p.x, x.p.z) !== 'pueblo'));
+    // v412: desde el Nv 15 los del mundo abierto vigilan: te atacan si te ven (cono de su mirada) o si pasas pegado.
+    const vigia = !o.jefe && !o.cueva && !o.agresivo && !o.ex3 && !o.i3 && (o.nv || 0) >= VIGIA.nv;
+    const meVe = x => { const dx = x.p.x - o.x, dz = x.p.z - o.z, d = Math.hypot(dx, dz) || 1; return d < VIGIA.cerca3 || (dx * Math.sin(o.ry || 0) + dz * Math.cos(o.ry || 0)) / d > VIGIA.cono; };
+    if (!s && (o.jefe || o.cueva || o.agresivo || vigia) && !o.vuelve) {
+      const cerca = vivos.find(x => dist(x.p, o) < (o.agresivo ? 20 : o.jefe ? 16 : vigia ? VIGIA.m3 : 11) && (!vigia || meVe(x)) && !this.aura(x, 'sigilo') && !(x.h > 8) && ve(x.p.x, x.p.z) && enSuIsla(x) && (o.cueva || enAbismo(o.x) || zonaEn(x.p.x, x.p.z) !== 'pueblo'));
       if (cerca) {
         o.obj = cerca.id; s = cerca;
         // En la cueva acude el grupo entero de esa sala.
         if (o.cueva) { for (const x of this.iniciar3d().mons.values()) if (x.i3 === o.i3 && !x.obj && !x.muere && dist(x, o) < 10) x.obj = cerca.id; }
         else manada(cerca.id);
+        if (vigia) this.enviar(cerca, { t: 'vigia', id: o.id });   // ❗ sobre el monstruo
       }
     }
     const velC = 4.2 * (o.vel || 1);

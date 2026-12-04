@@ -77,6 +77,7 @@ export const Eventos3D = {
     }
     // Duende Ladron (antes de las caducidades: el suyo vence aunque le esten pegando).
     this.tickLadron3d(W, ahora, porZona);
+    this.tickCuy3d(W, ahora, porZona);   // secretos.js: el Cuy Dorado (usa la huida del ladrón)
     // Monstruos especiales que caducan sin pelear (un raro que nadie encontro).
     // Si el raro huye con daño encima: consuelo de bronce a quien hizo al menos el 5 %.
     for (const o of W.mons.values()) if (o.expira && ahora > o.expira && !o.muere && !o.obj) { W.mons.delete(o.id); this.aClave(K3, { t: 'md3', id: o.id, huye: 1 }); if (o.ex3 && o.ex3.raro) { (W.raros || (W.raros = {}))[o.mapa] = { id: 0, prox: ahora + RARO3D_REAPARECE_MS }; if (o.dano && o.dano.size) this.bronceRaro3d(o); } }
@@ -225,7 +226,7 @@ export const Eventos3D = {
       if (o.muere) { if (!o.ex3.pagado) { o.ex3.pagado = 1; this.premioLadron3d(o); } continue; }
       if (ahora > o.expira) {
         W.mons.delete(o.id); this.aClave(K3, { t: 'md3', id: o.id, huye: 1 });
-        this.avisoZona3d(o.mapa, { t: 'aviso', m: `💨 El Duende Ladrón escapó… se fue con su oro de ${(MAPAS[o.mapa] || {}).nombre || o.mapa}.` });
+        this.avisoZona3d(o.mapa, { t: 'aviso', m: o.ex3.cuy ? '💨 El Cuy Dorado se escapó…' : `💨 El Duende Ladrón escapó… se fue con su oro de ${(MAPAS[o.mapa] || {}).nombre || o.mapa}.` });
         continue;
       }
       this.huirLadron3d(o, porZona[o.mapa] || []);
@@ -276,6 +277,7 @@ export const Eventos3D = {
   golpeLadron3d(o, s) {
     if (!s || !s.c || !o.ex3 || !o.ex3.ladron) return;
     o.tropiezo = Date.now() + 400;
+    if (o.ex3.cuy) return;   // el Cuy Dorado no suelta oro (secretos.js)
     // Muy por encima de la zona (mas de 8 niveles sobre su tope): el golpe frena al ladron pero no suelta oro.
     const mp = MAPAS[o.mapa];
     if (mp && mp.nv && (s.c.nivel || 1) > mp.nv[1] + 8) return;
@@ -290,6 +292,7 @@ export const Eventos3D = {
   },
   // Al caer: a quien hizo al menos el 10 % del daño, oro (nivel x 20), 2 pociones y una tirada de objeto raro.
   premioLadron3d(o) {
+    if (o.ex3 && o.ex3.cuy) return this.premioCuy(o, true);   // secretos.js: solo el secreto, sin oro
     const total = [...o.dano.values()].reduce((a, b) => a + b, 0) || 1, nombres = [];
     for (const [sid, v] of o.dano) {
       const s = this.sesiones.get(sid);
