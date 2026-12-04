@@ -13,6 +13,12 @@ medido o probado, no son ideas sueltas.
 
 - **Josemiguel ACHE**: skins y rol `'mod'` ligados a su uid (`regaloMod` en `armas.js`, `MOD_NOMBRE`/`MOD_NV`; `calcularDios` mira `this.modUid`). Al entrar le salen dos avisos (moderador y regalo). Si él dice que sigue sin nada, mirar los registros del Worker: `[MMO regalo]`.
 
+## v412 (3-dic-2026): secretos, runas, vigías, gestos y clase permanente
+
+- **Secretos**: `functions/mmo/secretos.js` + `SECRETOS`, `RUNAS2D`, `CHANCAY2D`, `HUACA2D`, `CUY` al final de `data.js`; 3D en `secretos3d()` (`mmo/js/mundo3d.js`). Las runas 2D van en el BORDE de una cornisa porque el centro es de los cofres. Para añadir un secreto: entrada en `SECRETOS`, rama en `secretoAvisar`, título en `LOGROS` y su dibujo en los clientes.
+- **Pendiente**: un fallo suelto del arnés (1 de cada ~8 corridas) que no se pudo reproducir; parece venir de algo al azar (cuy o vigías). Si vuelve, mirar la línea «✗».
+- **Clase permanente**: el moderador (`s.dios`) sí puede cambiarla siempre.
+
 ## v409 (3-dic-2026): duende 2D claro, dash con esquiva y tráileres 9:16
 
 - **«Duende transparente»**: era la Legendaria (solo contorno); arreglado con `rellenarInterior`. Otra skin de solo contorno: añadir `solido: '#color'` en su mapa de `MARIONETAS`. En un pícaro también puede ser Sigilo; en un mago, el Ataúd de Escarcha. Para medir: `node tools/sondeo_duende2d.mjs` (`MOVIL=1` para celular) con `mmo_local`.

@@ -342,6 +342,11 @@ Para saber el estado real, el dueño puede ejecutar `sql/00-diagnostico.sql` (es
   - PvP: zona abierta entre facciones distintas, protección de 10 s, máx. 30 % de vida por golpe, sin pérdida de XP.
   - **Rubí ya tiene precio** (`usd: 15`): deja sin efecto lo dicho en la v407.
 - **v411 (3-dic-2026): monstruos más peligrosos.** `statsMonstruo`: ataque hasta +30 % en el Nv 15 (jefes +15 %), igual por debajo del Nv 5. Guerrero sin equipo ~18 golpes contra uno de su nivel, mago ~10.
+- **v412 (3-dic-2026): secretos y runas, vigías, más monstruos, gestos y clase permanente.**
+  - Secretos: `functions/mmo/secretos.js` (`{ t: 'secreto', id, z }` solo dice «estoy aquí»; el servidor mira la posición). Guardado en `c.secr` (`c.sec` es de las misiones). Mensajes al cliente: `secr`, `secOk`, `chancay`. Cuy Dorado: `tickCuy2d`/`tickCuy3d`. Huaca: mapa `huaca` y portal `oculto` (los clientes no lo dibujan ni lo usan en rutas).
+  - Vigías desde el Nv 15 (`VIGIA`, aviso `vigia`; `visto` ya era otra cosa). `DENSIDAD_2D` sube el máximo de monstruos.
+  - Clase permanente desde el Nv 10 (`claseFija`, `c.claseOk`), salvo moderadores. Botón `b-elige` en 2D y 3D.
+  - Gestos `militar`, `victoria`, `pelas`, `yakche` (con `frase`).
 - **v410 (3-dic-2026): moderador por cuenta.** `regaloMod` (`armas.js`) da los cinco duendes y el rol `'mod'` a la cuenta registrada llamada `MOD_NOMBRE` con Nv ≥ `MOD_NV`; su uid queda en `regalo:mod408` y `calcularDios` lo respeta. Los demás moderadores siguen por `MMO_ADMINS`.
 - **v409 (3-dic-2026): duende 2D claro, dash con esquiva y tráileres 9:16.**
   - Skins de solo contorno: `solido` en `MARIONETAS` (`marioneta.js`, `rellenarInterior`); hoy la Legendaria.
