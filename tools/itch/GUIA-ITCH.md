@@ -105,3 +105,11 @@ En la página ya guardada: **Edit theme** (arriba).
 3. **Revenue sharing**: itch se queda con un 10 % por defecto. Puedes bajarlo hasta 0 %, aunque dejarle algo ayuda a que itch promocione tu juego.
 4. Para que salga la ventanita de «Support the developer», la página tiene que tener un archivo descargable o jugable. Con solo enlaces externos no aparece; para eso hay que subir el «lanzador» (pídeselo a Claude).
 5. Honestidad: la donación es solo para apoyar. No prometas premios dentro del juego a cambio, salvo que de verdad los entregues.
+
+## Lanzador: botón «Run game» en itch.io
+Archivo: `tools/itch/kit/lanzador-duende-quest.zip` (para rehacerlo: `tools/itch/lanzador/` y volver a comprimir los 4 archivos, sin carpeta).
+1. Tu página → **Edit game**.
+2. **Kind of project**: `HTML`.
+3. **Uploads → Upload files**: sube el .zip y marca **«This file will be played in the browser»**.
+4. **Embed options**: `Embed in page` · tamaño **960 × 600** · marca **Mobile friendly** (orientación *Default*) y **Fullscreen button**.
+5. **Save**. Arriba de la descripción sale el botón **Run game**; los botones del lanzador abren el juego en una pestaña nueva (`utm_campaign=lanzador`).
