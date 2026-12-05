@@ -635,6 +635,7 @@ async function pruebas() {
   await pruebasCombate3d();
   await pruebasMundial3d();
   await pruebasDanoJefes();
+  await pruebasDios416();
   await pruebasGrupo3d();
   await pruebasPrimeraHora3d();
   await pruebasAmbiente3d();
@@ -1555,6 +1556,53 @@ async function pruebasPrimeraHora3d() {
 }
 
 // ── GRUPO EN EL 3D ──
+async function pruebasDios416() {
+  console.log('Panel de admin v416: Ir en 3D, hardening, amigo y saludo del dueño');
+  const { SALUDO, SALUDO_DUENO } = await import('../functions/mmo/dios.js');
+  const antes = mundo.env.ADMIN_TG_ID, esp = SALUDO.espera;
+  mundo.env.ADMIN_TG_ID = '41600'; SALUDO.espera = 0;
+  const jefe = await entrarTg('Jefe416', 41600, { modo: '3d' });
+  const reg = await entrarTg('Fan416', 41601, { modo: '3d' });
+  const inv = await entrar3d('Inv416', '416i');
+  chequear(jefe.dios === 'dueno' && jefe.m3 && reg.m3, 'el dueño y un registrado entran al 3D');
+  chequear((reg.c.contactos || []).some(x => x.u === 'tg:41600'), 'el dueño queda en los amigos del registrado');
+  chequear(reg.ws.rec.some(x => x.t === 'aviso' && x.m === SALUDO_DUENO), 'el registrado recibe el saludo del dueño al entrar');
+  chequear(!(inv.c.contactos || []).some(x => x.u === 'tg:41600') && !inv.ws.rec.some(x => x.m === SALUDO_DUENO), 'un invitado no recibe ni el amigo ni el saludo');
+  chequear(!jefe.ws.rec.some(x => x.m === SALUDO_DUENO), 'al dueño no le llega su propio saludo');
+  reg.ws.rec.length = 0; mundo.saludoDueno(reg);
+  chequear(!reg.ws.rec.some(x => x.m === SALUDO_DUENO), 'el saludo sale una sola vez al día');
+  reg.c.contactos = reg.c.contactos.filter(x => x.u !== 'tg:41600'); mundo.saludoDueno(reg);
+  chequear(!reg.c.contactos.some(x => x.u === 'tg:41600'), 'si lo quita de amigos no vuelve solo');
+  reg.p = { x: jefe.p.x + 300, z: jefe.p.z + 300 };
+  jefe.ws.rec.length = 0;
+  await jefe.mandar({ t: 'dios', a: 'irA', p: reg.id });
+  chequear(Math.hypot(jefe.p.x - reg.p.x, jefe.p.z - reg.p.z) < 3 && jefe.ws.rec.some(x => x.t === 'tp3'), 'el admin aparece junto a un jugador en el 3D');
+  reg.p = { x: jefe.p.x - 200, z: jefe.p.z }; reg.ws.rec.length = 0;
+  await jefe.mandar({ t: 'dios', a: 'traer', p: reg.id });
+  chequear(Math.hypot(jefe.p.x - reg.p.x, jefe.p.z - reg.p.z) < 3 && reg.ws.rec.some(x => x.t === 'tp3'), 'el admin trae a un jugador a su lado en el 3D');
+  reg.ws.rec.length = 0;
+  await reg.mandar({ t: 'dios', a: 'irA', p: jefe.id });
+  await reg.mandar({ t: 'dios', a: 'traer', p: jefe.id });
+  chequear(!reg.ws.rec.some(x => x.t === 'tp3'), 'un jugador normal no puede usar Ir ni Traer');
+  jefe.ws.rec.length = 0; jefe.anuncioT = 0;
+  await jefe.mandar({ t: 'dios', a: 'anuncio', m: 'uno' });
+  await jefe.mandar({ t: 'dios', a: 'anuncio', m: 'dos' });
+  chequear(jefe.ws.rec.some(x => x.t === 'no' && /entre anuncios/.test(x.m)), 'dos anuncios seguidos: el segundo espera');
+  jefe.diosT = []; jefe.ws.rec.length = 0;
+  for (let i = 0; i < 14; i++) await jefe.mandar({ t: 'dios', a: 'curar' });
+  chequear(jefe.ws.rec.some(x => x.t === 'no' && /muy rápido/.test(x.m)), 'el panel frena las ráfagas');
+  jefe.diosT = []; jefe.ws.rec.length = 0;
+  await jefe.mandar({ t: 'dios', a: 'restaurarPj', id: 'nada', quien: 'x' });
+  chequear(jefe.ws.rec.some(x => x.t === 'no' && /confirmar/.test(x.m)), 'restaurar pide confirmar dos veces');
+  jefe.diosT = [];
+  mundo.env.ADMIN_TG_ID = '1';
+  jefe.ws.rec.length = 0;
+  await jefe.mandar({ t: 'dios', a: 'oro', p: reg.id, n: 5 });
+  chequear(jefe.dios !== 'dueno' && jefe.ws.rec.some(x => x.t === 'no'), 'si el dueño cambia en los secretos, la sesión vieja pierde los poderes de dueño');
+  mundo.env.ADMIN_TG_ID = antes; SALUDO.espera = esp;
+  for (const x of [jefe, reg, inv]) await dejar(x);
+}
+
 async function pruebasDanoJefes() {
   console.log('Daño de jefes y enemigos fuertes (v415)');
   const D = await import('../mmo/js/data.js');

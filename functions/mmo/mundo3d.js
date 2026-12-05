@@ -303,8 +303,8 @@ export const Mundo3D = {
         return this.enviar(s, { t: 'pong', ts: m.ts });
       case 'visto': return this.buzonVisto(s, m);   // buzon "Mientras no estabas" (world.js)
       case 'dios':
-        // En el 3D no hay viajes de mapa 2D: el resto del panel funciona igual.
-        if (['tp', 'irA', 'traer'].includes(m.a)) return this.no(s, 'En el mundo 3D usa el mapa para moverte.');
+        // En el 3D no hay viajes de mapa 2D; ir junto a un jugador o traerlo si (v416, dios.js irA3d).
+        if (m.a === 'tp') return this.no(s, 'En el mundo 3D usa el mapa para moverte.');
         return this.dios(s, m);
     }
   },

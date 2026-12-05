@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=415';
+import { FIESTAS } from './calendario.js?v=416';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 415;
+export const VERSION = 416;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 167, fecha: '5 dic 2026', items: [
+    '⭐ El Duende, creador del juego, ya está en tu lista de amigos: verás cuándo se conecta. Si prefieres, puedes quitarlo.',
+  ] },
   { n: 166, fecha: '5 dic 2026', items: [
     '🐉 Los jefes y los enemigos de más nivel ahora pegan de verdad: la armadura ya no los vuelve inofensivos. Un jefe muy por encima de tu nivel pide grupo (alguien que aguante y alguien que cure) o subir antes.',
     '✨ Los poderes se ven mejor: bolas mágicas con brillo, ondas de área más suaves y chispas del color del poder donde pegas.',

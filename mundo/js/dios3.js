@@ -4,7 +4,7 @@
 // Quien es dios lo decide SOLO el servidor (functions/mmo/dios.js: ADMIN_TG_ID,
 // cuentas vinculadas y MMO_ADMINS); aqui solo se pinta el panel si yo.dios y se
 // mandan los mismos mensajes { t: 'dios', a } que en CLASSIC. En el 3D no hay
-// viajes de mapa (tp, irA, traer): el servidor los rechaza (mundo3d.js).
+// viajes de mapa 2D (tp); desde la v416 si «Ir» junto a un jugador del 3D y «Traer» (dios.js irA3d).
 // ═══════════════════════════════════════════════════════
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -47,8 +47,8 @@ export function iniciarDios3(H) {
       h += X.jugadores.map(j => {
         const libre = dueno || !j.gm;
         return `<div ${FILA}><b>${j.dn ? '👑 ' : j.gm ? '🛡 ' : ''}${esc(j.n)}</b>
-          <span style="font-size:12px;opacity:.8">Nv ${j.lv} · ${j.tipo === 'inv' ? 'invitado' : j.tipo === 'tg' ? 'Telegram' : 'web'} · ${(j.oro || 0).toLocaleString('es')} oro${j.mute ? ' · 🔇' : ''}</span>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${dueno ? `<button ${BT} data-j="oro" data-p="${j.p}">Oro</button>` : ''}${libre ? `<button ${BT} data-j="renombrar" data-p="${j.p}">Renombrar</button><button ${BT} data-j="silenciar" data-p="${j.p}">${j.mute ? 'Quitar silencio' : 'Silenciar'}</button><button ${BT} data-j="expulsar" data-p="${j.p}">Expulsar</button>` : ''}${(dueno ? j.dn : j.gm) ? '' : `<button class="btn" style="padding:6px 9px;font-size:12px;background:#b91c1c;border-color:#b91c1c" data-j="banear" data-p="${j.p}">Banear</button>`}</div></div>`;
+          <span style="font-size:12px;opacity:.8">Nv ${j.lv} · ${j.m3 ? '3D' : '2D'} · ${j.tipo === 'inv' ? 'invitado' : j.tipo === 'tg' ? 'Telegram' : 'web'} · ${(j.oro || 0).toLocaleString('es')} oro${j.mute ? ' · 🔇' : ''}</span>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${j.m3 && !j.yo ? `<button class="btn" style="padding:6px 9px;font-size:12px" data-j="irA" data-p="${j.p}">📍 Ir</button>${libre ? `<button ${BT} data-j="traer" data-p="${j.p}">Traer</button>` : ''}` : ''}${dueno ? `<button ${BT} data-j="oro" data-p="${j.p}">Oro</button>` : ''}${libre ? `<button ${BT} data-j="renombrar" data-p="${j.p}">Renombrar</button><button ${BT} data-j="silenciar" data-p="${j.p}">${j.mute ? 'Quitar silencio' : 'Silenciar'}</button><button ${BT} data-j="expulsar" data-p="${j.p}">Expulsar</button>` : ''}${(dueno ? j.dn : j.gm) ? '' : `<button class="btn" style="padding:6px 9px;font-size:12px;background:#b91c1c;border-color:#b91c1c" data-j="banear" data-p="${j.p}">Banear</button>`}</div></div>`;
       }).join('');
     } else if (tab === 'pedidos') {
       const est = { pagado: '💰 Pagado', por_verificar: '🔎 Por revisar', esperando_pago: '⏳ Esperando pago' };
@@ -82,6 +82,8 @@ export function iniciarDios3(H) {
     if (b.dataset.j) {
       const a = b.dataset.j, p = +b.dataset.p, j = X.jugadores.find(x => x.p === p);
       if (!j) return;
+      if (a === 'irA') { d({ a, p }); H.cerrar('v-dios'); return; }
+      if (a === 'traer') { if (confirm('¿Traer a ' + j.n + ' a tu lado?')) d({ a, p }); return; }
       if (a === 'oro') {
         const n = prompt('Oro para ' + j.n + ' (negativo para quitar):', '10000'); if (!n) return;
         const v = n.replace(/[.\s]/g, '');

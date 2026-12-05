@@ -1050,6 +1050,7 @@ export class MmoWorld {
     else this.entrarMapa(s, c.mapa, s.x, true);
     this.reengancharGrupo(s);
     this.avisarContactos(s, salidaAntes);
+    this.saludoDueno(s);   // v416 (dios.js): el dueño en tus amigos y su saludo del dia
     if (nuevo && c.invitadoPor) this.alLlegarInvitado(s).catch(e => console.error('[MMO invitado]', e));
     // Ya era Nv 10 de invitado (o confirmo su correo despues): el premio de amigo se paga al entrar con su cuenta.
     else if (c.invitadoPor && !c.refPagado) this.revisarAmigo(s).catch(e => console.error('[MMO amigo]', e));

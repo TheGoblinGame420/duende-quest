@@ -62,6 +62,15 @@ const MODOS = ['inv', 'golpe', 'vel'];
 const SOLO_DUENO = new Set(['oro', 'skin', 'mundial3', 'copias', 'copiaYa', 'restaurarPj', 'restaurarMundo', 'subirCopia', 'entregar', 'anular']);
 // Acciones sobre otro jugador: un mod no las usa contra un admin.
 const SOBRE_OTRO = new Set(['traer', 'oro', 'skin', 'renombrar', 'expulsar', 'silenciar', 'banear']);
+// v416 (hardening): tope de acciones del panel, espera entre anuncios y doble confirmacion en el
+// servidor para lo que no tiene vuelta atras (restaurar). Lo que no es 'estado' queda en el registro.
+const DIOS_VENTANA_MS = 3000, DIOS_MAX = 12, ANUNCIO_CD_MS = 15000, CONFIRMA_MS = 30000;
+const CONFIRMAR = new Set(['restaurarMundo', 'restaurarPj']);
+const sinControl = (v, n) => String(v || '').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n);
+// Saludo del dueño: 1 vez al dia (Lima) al entrar, solo a cuentas registradas. Llega como anuncio, no queda fijo.
+export const SALUDO_DUENO = '📢 El Duende (dueño): ¡HOLA, SOY EL DUENDE! Recuerda que hay PREMIOS REALES que puedes reclamar con nosotros, como la CHICHA. Para más premios, juega y deja tu feedback: 900 877 863';
+export const SALUDO = { espera: 6000 };
+const diaLima = () => new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
 
 export const Dios = {
   // ── QUIEN ES DIOS ──
@@ -234,7 +243,27 @@ export const Dios = {
   // ── PANEL ──
   async dios(s, m) {
     if (!this.esDios(s)) return;   // el cliente no decide: si no lo es, silencio
-    const a = String(m.a || '');
+    if (!m || typeof m !== 'object') return;
+    const a = String(m.a || '').slice(0, 20);
+    const ahoraD = Date.now();
+    // Tope: una sesion robada o un clic en bucle no puede vaciar el panel en rafaga.
+    s.diosT = (s.diosT || []).filter(t => ahoraD - t < DIOS_VENTANA_MS);
+    if (s.diosT.length >= DIOS_MAX) return this.no(s, 'Vas muy rápido con el panel: espera unos segundos.');
+    s.diosT.push(ahoraD);
+    // Lo del dueño (economia, copias, pagos) se vuelve a comprobar con los secretos de AHORA, no los del inicio de sesion.
+    if (SOLO_DUENO.has(a) || (a === 'modo' && m.k === 'golpe')) {
+      const rol = this.calcularDios(s, s.extraAuth);
+      if (rol !== s.dios) { s.dios = rol; if (!rol) { s.diosModo = {}; return this.no(s, 'Ya no tienes permisos de admin.'); } }
+    }
+    if (CONFIRMAR.has(a)) {
+      const clave = a + ':' + String(m.id || '') + ':' + String(m.quien || '');
+      if (!s.diosConf || s.diosConf.k !== clave || ahoraD - s.diosConf.t > CONFIRMA_MS) {
+        s.diosConf = { k: clave, t: ahoraD };
+        return this.no(s, '⚠️ Esto no tiene vuelta atrás. Vuelve a pulsar en los próximos 30 s para confirmar.');
+      }
+      s.diosConf = null;
+    }
+    if (['modo', 'curar', 'tp', 'irA', 'traer', 'mundial3'].includes(a)) this.registrarMod(s, 'panel: ' + a + (m.p ? ' → ' + ((this.sesiones.get(m.p | 0) || {}).c || {}).nombre : '') + (m.mapa ? ' → ' + sinControl(m.mapa, 20) : '') + (a === 'modo' ? ' ' + sinControl(m.k, 8) + '=' + (m.v ? 'sí' : 'no') : ''));
     const ok = t => this.enviar(s, { t: 'toast', m: t, ok: true });
     const t = this.sesiones.get(m.p | 0);
     const objetivo = t && t.c ? t : null;
@@ -264,12 +293,14 @@ export const Dios = {
       }
       case 'irA': {
         if (!objetivo || objetivo === s) return;
+        if (s.m3 || objetivo.m3) return this.irA3d(s, objetivo, ok);
         if (objetivo.k.includes('#')) return this.no(s, `${objetivo.c.nombre} está en una mazmorra (instancia privada).`);
         this.entrarMapa(s, objetivo.c.mapa, objetivo.x);
         return ok('🌀 Estás junto a ' + objetivo.c.nombre + '.');
       }
       case 'traer': {
         if (!objetivo || objetivo === s) return;
+        if (s.m3 && objetivo.m3) return this.irA3d(objetivo, s, ok, true);
         if (s.k.includes('#') || objetivo.k.includes('#') || objetivo.duelo || objetivo.m3) return this.no(s, 'No se puede traer a nadie desde o hacia una mazmorra, un duelo o el mundo 3D.');
         this.entrarMapa(objetivo, s.c.mapa, s.x);
         this.enviar(objetivo, { t: 'toast', m: '🌀 Un moderador te trajo a su lado.' });
@@ -284,10 +315,12 @@ export const Dios = {
         return ok('👹 Invocaste a ' + MONSTRUOS[k].nombre + ' en el mundo 3D.');
       }
       case 'anuncio': {
-        const txt = String(m.m || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 200);
+        const txt = sinControl(m.m, 200);
         if (!txt) return;
+        if (ahoraD - (s.anuncioT || 0) < ANUNCIO_CD_MS) return this.no(s, 'Espera unos segundos entre anuncios.');
         // Un moderador firma con su nombre y pasa el filtro antiestafa: nadie anuncia una cartera «del equipo».
         if (!dueno && (riesgoEstafa(txt) || riesgoContacto(txt))) return this.no(s, '🛡 Los anuncios de moderador no pueden llevar carteras, enlaces, cobros, teléfonos ni frases semilla.');
+        s.anuncioT = ahoraD;
         this.aTodos({ t: 'aviso', m: dueno ? '📢 ' + txt : '📢 [Mod ' + s.c.nombre + '] ' + txt });
         this.registrarMod(s, 'anuncio: ' + txt);
         return;
@@ -321,11 +354,12 @@ export const Dios = {
       case 'renombrar': {
         if (!objetivo) return;
         const antes = objetivo.c.nombre;
-        const n = await this.nombreLibre(m.n, objetivo.c.uid, this.esDueno(objetivo));
+        if (typeof m.n !== 'string' || !m.n.trim()) return;
+        const n = await this.nombreLibre(m.n.slice(0, 16), objetivo.c.uid, this.esDueno(objetivo));
         objetivo.c.nombre = n;
         await this.reservarNombre(objetivo.c, antes);
-        this.aClave(objetivo.k, { t: 'pl', id: objetivo.id }, objetivo);
-        this.aClave(objetivo.k, { t: 'pj', p: this.infoJugador(objetivo) }, objetivo);
+        if (objetivo.k === '~3d' && this.info3d) this.aClave(objetivo.k, { t: 'pj3', p: this.info3d(objetivo) }, objetivo);
+        else { this.aClave(objetivo.k, { t: 'pl', id: objetivo.id }, objetivo); this.aClave(objetivo.k, { t: 'pj', p: this.infoJugador(objetivo) }, objetivo); }
         this.actualizarYo(objetivo); await this.guardar(objetivo);
         this.enviar(objetivo, { t: 'toast', m: `Un moderador cambió tu nombre a «${n}».` });
         this.registrarMod(s, `renombró ${antes} → ${n}`);
@@ -334,7 +368,7 @@ export const Dios = {
       case 'expulsar': {
         if (!objetivo || objetivo === s) return;
         this.registrarMod(s, `expulsó a ${objetivo.c.nombre}`);
-        this.expulsar(objetivo, 'Un moderador te desconectó' + (m.motivo ? ': ' + String(m.motivo).slice(0, 80) : '.'));
+        this.expulsar(objetivo, 'Un moderador te desconectó' + (sinControl(m.motivo, 80) ? ': ' + sinControl(m.motivo, 80) : '.'));
         return ok('👢 Expulsado.');
       }
       case 'silenciar': {
@@ -358,7 +392,7 @@ export const Dios = {
         if (!objetivo || objetivo === s || this.esDueno(objetivo)) return;
         const horas = Math.max(0, Math.min(24 * 365, Number(m.horas) || 0));
         const mod = await this.cargarMod();
-        mod.ban[objetivo.c.uid] = { n: objetivo.c.nombre, hasta: horas ? Date.now() + horas * 3600000 : 0, motivo: String(m.motivo || '').slice(0, 80), t: Date.now(), d: dueno ? 1 : 0 };
+        mod.ban[objetivo.c.uid] = { n: objetivo.c.nombre, hasta: horas ? Date.now() + horas * 3600000 : 0, motivo: sinControl(m.motivo, 80), t: Date.now(), d: dueno ? 1 : 0 };
         // A un INVITADO se le banea tambien el dispositivo (huella 'dev') y, en IPv6,
         // su /64, como mucho 24 h: si no, borraba su token y volvia al momento. La
         // IPv4 no (CGNAT). Solo afecta a invitados (world.js, hola).
@@ -371,7 +405,7 @@ export const Dios = {
         }
         this.guardarMod();
         this.registrarMod(s, `baneó a ${objetivo.c.nombre} (${horas ? horas + ' h' : 'permanente'})`);
-        this.expulsar(objetivo, 'Fuiste baneado' + (horas ? ` por ${horas} h` : '') + (m.motivo ? ': ' + String(m.motivo).slice(0, 80) : '.'));
+        this.expulsar(objetivo, 'Fuiste baneado' + (horas ? ` por ${horas} h` : '') + (sinControl(m.motivo, 80) ? ': ' + sinControl(m.motivo, 80) : '.'));
         return ok('⛔ Baneado.');
       }
       case 'desbanear': {
@@ -426,13 +460,51 @@ export const Dios = {
         return this.enviarPanelDios(s);
       }
       case 'anular': {
-        const r = await this.anularPedido({ codigo: m.codigo, motivo: m.motivo });
+        const r = await this.anularPedido({ codigo: m.codigo, motivo: sinControl(m.motivo, 120) });
         if (!r.ok) return this.no(s, r.error);
         this.registrarMod(s, `anuló pedido ${r.pedido.codigo}`);
         ok(`❌ Pedido #${r.pedido.codigo} anulado.${r.reembolso || ''}`);
         return this.enviarPanelDios(s);
       }
     }
+  },
+
+  // v416: el admin aparece junto a un jugador del 3D (o lo trae a su lado). quien = el que se mueve.
+  irA3d(quien, junto, ok, traer) {
+    const yo = traer ? junto : quien, otro = traer ? quien : junto;
+    if (!quien.m3 || !junto.m3) return this.no(yo, `${otro.c.nombre} está en ${otro.m3 ? 'ORIGINS (3D)' : 'CLASSIC (2D)'}: entra allí para ir a su lado.`);
+    if (!junto.p || !quien.p) return;
+    if (quien.duelo || junto.duelo || ((quien.i3 || junto.i3) && quien.i3 !== junto.i3)) return this.no(yo, `${otro.c.nombre} está en un duelo o en otra cueva.`);
+    if (quien.montado && this.desmontar) this.desmontar(quien);
+    const ang = Math.random() * Math.PI * 2;
+    quien.p = { x: Math.round((junto.p.x + Math.cos(ang) * 2) * 10) / 10, z: Math.round((junto.p.z + Math.sin(ang) * 2) * 10) / 10 };
+    quien.h = 0; quien.movBud = undefined; quien.cast = null;
+    quien.c.p3 = { x: quien.p.x, z: quien.p.z };
+    this.enviar(quien, { t: 'tp3', x: quien.p.x, z: quien.p.z });
+    if (this.aDe && this.info3d) this.aDe(quien, { t: 'pj3', p: this.info3d(quien) });
+    if (traer) this.enviar(quien, { t: 'toast', m: '🌀 Un moderador te trajo a su lado.' });
+    return ok(traer ? '🌀 Trajiste a ' + quien.c.nombre + '.' : '🌀 Estás junto a ' + junto.c.nombre + '.');
+  },
+
+  // v416: al entrar con cuenta registrada: el dueño queda en tus amigos (una vez; si lo quitas no vuelve)
+  // y el primer ingreso del dia (hora de Lima) recibe el saludo del dueño como anuncio.
+  saludoDueno(s) {
+    const c = s && s.c;
+    if (!c || !c.uid || c.uid.startsWith('inv:')) return;
+    const env = getEnv({ env: this.env });
+    const du = env.ADMIN_TG_ID ? 'tg:' + env.ADMIN_TG_ID : '';
+    if (!du || c.uid === du || s.dios === 'dueno') return;
+    if (!c.amigoDueno) {
+      const l = c.contactos || (c.contactos = []);
+      if (!l.some(x => x.u === du)) l.unshift({ u: du, n: 'El Duende' });
+      c.amigoDueno = 1; s.sucio = true;
+      if (this.enviarContactos) this.enviarContactos(s);
+    }
+    const dia = diaLima();
+    if (c.saludoD === dia) return;
+    c.saludoD = dia; s.sucio = true;
+    const mandar = () => { if (!s.cerrado && s.c === c) this.enviar(s, { t: 'aviso', m: SALUDO_DUENO, dueno: 1 }); };
+    if (SALUDO.espera > 0) setTimeout(mandar, SALUDO.espera); else mandar();
   },
 
   registrarMod(s, txt) {
@@ -454,7 +526,7 @@ export const Dios = {
     const ahora = Date.now();
     const jugadores = [...this.sesiones.values()].filter(x => x.c).map(x => ({
       p: x.id, n: x.c.nombre, lv: x.c.nivel, mapa: x.c.mapa, inst: x.k.includes('#') ? 1 : 0,
-      tipo: x.c.uid.split(':')[0], skins: x.c.skins, oro: x.c.oro, mute: this.silenciado(x) > ahora ? 1 : 0, gm: x.dios ? 1 : 0, dn: x.dios === 'dueno' ? 1 : 0,
+      tipo: x.c.uid.split(':')[0], skins: x.c.skins, oro: x.c.oro, mute: this.silenciado(x) > ahora ? 1 : 0, gm: x.dios ? 1 : 0, dn: x.dios === 'dueno' ? 1 : 0, m3: x.m3 ? 1 : 0, yo: x === s ? 1 : 0,
     }));
     const dueno = this.esDueno(s);
     // Los pedidos (pagos) solo los ve el dueño.
