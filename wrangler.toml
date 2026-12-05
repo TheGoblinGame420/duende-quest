@@ -40,6 +40,7 @@ run_worker_first = [
   "/token/", "/token/index.html", "/game", "/game.html", "/guia", "/guia.html",
   "/novedades", "/novedades.html", "/seguridad", "/seguridad.html", "/terminos", "/terminos.html",
   "/privacidad", "/privacidad.html", "/reembolsos", "/reembolsos.html", "/mundo/galeria", "/mundo/galeria.html",
+  "/cazador", "/cazador/", "/cazador/index.html",
   "/favicon.ico", "/security.txt", "/.well-known/security.txt"
 ]
 # (/api/medir, el ID del pixel de Meta para js/medir.js, ya entra por /api/*.)

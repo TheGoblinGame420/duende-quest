@@ -1,0 +1,52 @@
+"""Empaqueta Duende Cazador para YouTube Playables.
+
+    python tools/cazador_zip.py
+
+Sale promo/youtube/duende-cazador.zip (index.html en la raiz + juego.js + assets/
+con solo las imagenes que usa el juego). /promo no se publica ni se sube a git.
+
+Diferencias con la version web (cazador/):
+- index.html carga el SDK oficial (https://www.youtube.com/game_api/v1) antes del juego.
+- Sin favicon ni ?v= (YouTube sirve sus propios archivos).
+- El juego detecta ytgame.IN_PLAYABLES_ENV y usa la nube de YouTube, su idioma,
+  su silencio y su pausa; quita el boton de sonido propio y el enlace al MMO.
+"""
+import os
+import re
+import zipfile
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SALIDA = os.path.join(RAIZ, 'promo', 'youtube', 'duende-cazador.zip')
+
+HOJAS = ['goblin_normal', 'hongo', 'rana', 'pajaro', 'conejo', 'baba', 'zarigueya', 'aguila', 'serpiente', 'goblin_lord']
+ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres']
+ASSETS = ['skins/duende_anim.png'] + [f'enemigos/sheets/{h}.png' for h in HOJAS] \
+    + [f'fondos/{e}_{k}.png' for e in ESCENAS for k in ('lejos', 'cerca')]
+
+
+def main():
+    html = open(os.path.join(RAIZ, 'cazador', 'index.html'), encoding='utf-8').read()
+    html = html.replace('<!--YT_SDK-->', '<script src="https://www.youtube.com/game_api/v1"></script>')
+    html = re.sub(r'\s*<link rel="icon"[^>]*>', '', html)
+    html = re.sub(r'juego\.js\?v=\d+', 'juego.js', html).replace('<html lang="es">', '<html lang="en">')
+    html = html.replace('<title>Duende Cazador · Duende Quest</title>', '<title>Duende Catcher</title>')
+    juego = open(os.path.join(RAIZ, 'cazador', 'juego.js'), encoding='utf-8').read()
+    # Fuera de localhost el gancho de pruebas no existe, pero en el paquete ni se envia.
+    juego = re.sub(r"\n  if \(location\.hostname === 'localhost'.*?\n  \}\n", '\n', juego, flags=re.S)
+    assert '__caz' not in juego, 'no se pudo quitar el gancho de pruebas'
+    os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
+    total = 0
+    with zipfile.ZipFile(SALIDA, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('index.html', html)
+        z.writestr('juego.js', juego)
+        total += len(html) + len(juego)
+        for a in ASSETS:
+            ruta = os.path.join(RAIZ, 'assets', a)
+            z.write(ruta, 'assets/' + a)
+            total += os.path.getsize(ruta)
+    print(f'OK {SALIDA}  ({len(ASSETS) + 2} archivos, {total / 1024:.0f} KB sin comprimir, '
+          f'{os.path.getsize(SALIDA) / 1024:.0f} KB el zip)')
+
+
+if __name__ == '__main__':
+    main()
