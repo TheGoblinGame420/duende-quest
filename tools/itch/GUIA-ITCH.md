@@ -23,7 +23,7 @@ Rellena el formulario de arriba a abajo:
 | **Classification** | `Games` |
 | **Kind of project** | `HTML` → luego en «Uploads» NO subas archivo (ver paso 3) |
 | **Release status** | `In development` (en desarrollo: es honesto, el juego se actualiza cada semana) |
-| **Pricing** | `No payments` |
+| **Pricing** | `$0 or donate` (gratis, con donación voluntaria). Precio sugerido: `$2`. Ver «Donaciones» al final. |
 
 > Si «HTML» te pide un archivo obligatorio, elige en su lugar **Kind of project: `Downloadable`** y no subas nada: el botón de jugar va en la descripción (paso 4).
 
@@ -96,3 +96,12 @@ En la página ya guardada: **Edit theme** (arriba).
 - No pongas precios, token ni cripto en la página de itch.io: la gente de ahí busca juegos, y los moderadores de itch ocultan las páginas que parecen promoción de cripto.
 - Nada de reseñas inventadas ni de «últimos cupos».
 - Solo capturas reales del juego (las del kit lo son).
+
+## Donaciones en itch.io
+1. **Pricing → `$0 or donate`**: el juego sigue gratis; itch ofrece donar al que quiera.
+2. Configura cómo cobras: tu nombre (arriba a la derecha) → **Settings → Payouts**.
+   - **Payment mode**: «Collected by itch.io, paid later». Itch cobra con tarjeta o PayPal y te paga a tu **PayPal**. Primero llena el formulario de impuestos (*tax interview*): eres persona de fuera de EE. UU., así que es el formulario **W-8BEN**, y tu número de identificación es tu DNI.
+   - Itch tarda unos 30 días en liberar cada donación.
+3. **Revenue sharing**: itch se queda con un 10 % por defecto. Puedes bajarlo hasta 0 %, aunque dejarle algo ayuda a que itch promocione tu juego.
+4. Para que salga la ventanita de «Support the developer», la página tiene que tener un archivo descargable o jugable. Con solo enlaces externos no aparece; para eso hay que subir el «lanzador» (pídeselo a Claude).
+5. Honestidad: la donación es solo para apoyar. No prometas premios dentro del juego a cambio, salvo que de verdad los entregues.
