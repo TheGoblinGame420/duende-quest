@@ -9,9 +9,21 @@ Estructura: A (0-6,4) B (6,4-12,8) A' (12,8-19,2) B' (19,2-25,6) y cierre
 (25,6-30) con acordes largos y un golpe final para la tarjeta.
 No usa audio/bg_music.ogg (licencia desconocida).
 """
+import os
 import sys
 import wave
 import numpy as np
+
+# Variante (DQ_MUSICA=0..4, dic-2026): cada corto suena distinto con el mismo tempo (los cortes caen en el beat).
+# (semitonos, giro de la progresion, orden de las melodias, ritmo de bateria, patron del arpegio)
+VARIANTES = [
+    (0, 0, 'AB', 'rock', [0, 1, 2, 1]),
+    (3, 1, 'BA', 'medio', [0, 2, 1, 2]),
+    (-2, 2, 'AB', 'disco', [2, 1, 0, 1]),
+    (5, 3, 'BA', 'rock', [0, 1, 2, 2]),
+    (-4, 1, 'AB', 'disco', [0, 2, 2, 1]),
+]
+TR, GIRO, ORDEN, RITMO, PATRON = VARIANTES[int(os.environ.get('DQ_MUSICA', '0')) % len(VARIANTES)]
 
 SR = 44100
 BPM = 150
@@ -22,7 +34,7 @@ N = int(SR * DUR)
 
 
 def hz(m):
-    return 440.0 * 2 ** ((m - 69) / 12)
+    return 440.0 * 2 ** ((m + TR - 69) / 12)
 
 
 def nota(m):
@@ -76,6 +88,8 @@ def poner(nombre, ini, sen, vol):
 # ── Armonia: Am F C G (i VI III VII), un acorde por compas ──
 ACORDES = [['A3', 'C4', 'E4'], ['F3', 'A3', 'C4'], ['C4', 'E4', 'G4'], ['G3', 'B3', 'D4']]
 BAJOS = ['A2', 'F2', 'C2', 'G2']
+ACORDES = ACORDES[GIRO:] + ACORDES[:GIRO]
+BAJOS = BAJOS[GIRO:] + BAJOS[:GIRO]
 
 # ── Melodias (corcheas; '.' = silencio, '-' = sostener la anterior) ──
 MEL_A = [
@@ -150,18 +164,19 @@ for b in range(TOTAL_COMPASES):
         poner('bajo', t0 + k * C8, triangulo(hz(m), n) * env(n, d=0.05, s=0.8, r=0.01), 0.42)
     # Arpegio: semicorcheas sobre el acorde, una octava arriba.
     notas = [nota(x) + 12 for x in ac]
-    patron = [0, 1, 2, 1] * 4
+    patron = PATRON * 4
     for k in range(16):
         n = int(C8 / 2 * 0.85 * SR)
         s = pulso(hz(notas[patron[k]]), n, 0.125) * env(n, d=0.04, s=0.4, r=0.01)
         poner('arp', t0 + k * C8 / 2, s, 0.085 if b >= 1 else 0.06)
     # Bateria: bombo en 1 y 3 (+ empuje), caja en 2 y 4, hi-hat en corcheas.
     for k in range(4):
-        if k in (0, 2):
+        if RITMO == 'disco' or (RITMO == 'rock' and k in (0, 2)) or (RITMO == 'medio' and k == 0):
             kick(t0 + k * T)
-        else:
+        if (RITMO != 'medio' and k in (1, 3)) or (RITMO == 'medio' and k == 2):
             snare(t0 + k * T)
-    kick(t0 + 3.5 * T, 0.6)
+    if RITMO != 'disco':
+        kick(t0 + 3.5 * T, 0.6)
     for k in range(8):
         hat(t0 + k * C8, 0.15 if k % 2 else 0.1, abierto=(k == 7 and b % 2 == 1))
     # Redoble al final de cada frase de 4 compases.
@@ -169,12 +184,13 @@ for b in range(TOTAL_COMPASES):
         for k in range(4):
             snare(t0 + 3 * T + k * T / 4, 0.25 + 0.06 * k)
 
-tocar_melodia(MEL_A, 0)
-tocar_melodia(MEL_B, 4)
-tocar_melodia(MEL_A, 8, octava=0, vol=0.2)
-tocar_melodia(MEL_A, 8, octava=1, vol=0.08, duty=0.125)   # doblada arriba
-tocar_melodia(MEL_B, 12, vol=0.22)
-tocar_melodia(MEL_B, 12, octava=-1, vol=0.07, duty=0.5)
+M1, M2 = (MEL_A, MEL_B) if ORDEN == 'AB' else (MEL_B, MEL_A)
+tocar_melodia(M1, 0)
+tocar_melodia(M2, 4)
+tocar_melodia(M1, 8, octava=0, vol=0.2)
+tocar_melodia(M1, 8, octava=1, vol=0.08, duty=0.125)   # doblada arriba
+tocar_melodia(M2, 12, vol=0.22)
+tocar_melodia(M2, 12, octava=-1, vol=0.07, duty=0.5)
 
 # ── Cierre (25,6-30 s): acordes largos C - G - Am y golpe final ──
 fin0 = TOTAL_COMPASES * 4 * T
