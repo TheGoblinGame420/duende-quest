@@ -12,6 +12,8 @@
 // ═══════════════════════════════════════════════════════
 import { MAPAS, PIEDRA_X, PIEDRA_DIST, costoViaje, tienePiedra } from '../../mmo/js/data.js';
 import { pub } from './social.js';
+import { enCueva } from '../../mmo/js/cueva3d.js';
+import { enAbismo } from '../../mmo/js/abismo3d.js';
 
 const VIAJE_CD_MS = 8000;
 const COMBATE_MS = 8000;
@@ -64,6 +66,34 @@ export const Viajes = {
     const peligro = nv && s.c.nivel < nv[0] - 3;
     this.enviar(s, { t: 'toast', ok: true, m: `👥 Fuiste con ${t.c.nombre} a ${MAPAS[id].nombre}.` + (peligro ? ` Ojo: la zona es de nivel ${nv[0]}.` : '') });
     this.avisarGrupo(g, `👥 ${s.c.nombre} llegó a ${MAPAS[id].nombre}.`, s);
+    this.guardarSuave(s);
+  },
+
+  // v414: lo mismo en ORIGINS (3D): aparece al lado del compañero. Solo dentro del grupo (él aceptó la
+  // invitación), fuera de combate, duelos, la cueva y el Abismo; con la misma espera de un minuto.
+  irConGrupo3d(s, m) {
+    const g = this.grupoDe(s);
+    const uid = g && typeof m.uid === 'string' && g.uids.find(u => pub(u) === m.uid);
+    const t = uid && this.porUid.get(uid);
+    if (!t || !t.c || t === s || t.cerrado) return this.no(s, 'Ese compañero no está conectado.');
+    if (!t.m3 || !t.p) return this.no(s, `${t.c.nombre} está en CLASSIC (2D): entra en CLASSIC para ir a su lado.`);
+    if (s.muerto || s.duelo || !s.p) return;
+    if (s.i3 || enCueva(s.p.x) || enAbismo(s.p.x)) return this.no(s, 'Sal primero de la cueva o del Abismo.');
+    if (t.i3 || enCueva(t.p.x) || enAbismo(t.p.x) || t.duelo) return this.no(s, `${t.c.nombre} está en la cueva, en el Abismo o en un duelo: espera a que salga.`);
+    const ahora = Date.now();
+    if (ahora - (s.combateT || 0) < COMBATE_MS) return this.no(s, 'No puedes viajar en combate.');
+    if (ahora < (s.irGrupoT || 0)) return this.no(s, `Espera ${Math.ceil((s.irGrupoT - ahora) / 1000)} s para volver a ir con tu grupo.`);
+    if (Math.hypot(t.p.x - s.p.x, t.p.z - s.p.z) < 15) return this.no(s, `Ya estás junto a ${t.c.nombre}.`);
+    s.irGrupoT = ahora + IR_GRUPO_CD_MS;
+    if (s.montado) this.desmontar(s);
+    const a = Math.random() * Math.PI * 2;
+    s.p = { x: Math.round((t.p.x + Math.cos(a) * 2) * 10) / 10, z: Math.round((t.p.z + Math.sin(a) * 2) * 10) / 10 };
+    s.h = 0; s.movBud = undefined; s.cast = null;
+    s.c.p3 = { x: s.p.x, z: s.p.z };
+    this.enviar(s, { t: 'tp3', x: s.p.x, z: s.p.z });
+    this.enviar(s, { t: 'toast', ok: true, m: `👥 Fuiste con ${t.c.nombre}.` });
+    this.avisarGrupo(g, `👥 ${s.c.nombre} llegó a tu lado.`, s);
+    if (this.aDe && this.info3d) this.aDe(s, { t: 'pj3', p: this.info3d(s) });
     this.guardarSuave(s);
   },
 };

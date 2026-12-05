@@ -1575,6 +1575,27 @@ async function pruebasGrupo3d() {
   a.atkT = 0; await a.mandar({ t: 'atk3', tg: o.id });
   chequear(o.muere, 'el líder mata al monstruo');
   chequear(b.ultimos('gana').some(x => !x.coop) && (b.c.xp > xp0 || b.c.nivel > nv0), 'el compañero cercano cobra la caza como suya');
+  // v414: «📍 Ir» con un compañero del grupo en el 3D
+  const uidA = (await import('../functions/mmo/social.js')).pub(a.c.uid);
+  const lejos = () => { b.p = { x: a.p.x + 180, z: a.p.z + 40 }; b.movBud = undefined; b.combateT = 0; b.irGrupoT = 0; b.limpiar(); };
+  lejos(); b.combateT = Date.now();
+  await b.mandar({ t: 'irGrupo', uid: uidA });
+  chequear(Math.hypot(b.p.x - a.p.x, b.p.z - a.p.z) > 100, 'ir con el grupo: en combate no se puede');
+  lejos();
+  await b.mandar({ t: 'irGrupo', uid: uidA });
+  chequear(Math.hypot(b.p.x - a.p.x, b.p.z - a.p.z) < 3 && b.ultimos('tp3').length === 1, 'ir con el grupo: aparece a su lado en el 3D');
+  b.p = { x: a.p.x + 180, z: a.p.z }; b.combateT = 0;
+  await b.mandar({ t: 'irGrupo', uid: uidA });
+  chequear(Math.hypot(b.p.x - a.p.x, b.p.z - a.p.z) > 100, 'ir con el grupo: una vez por minuto');
+  lejos(); a.i3 = 99;
+  await b.mandar({ t: 'irGrupo', uid: uidA });
+  chequear(Math.hypot(b.p.x - a.p.x, b.p.z - a.p.z) > 100, 'ir con el grupo: no se entra a la cueva de otro');
+  a.i3 = 0;
+  const c3 = await entrar3d('Extrano3D', '4d3'); ponerNivel(c3, 5, 'mago');
+  c3.p = { x: a.p.x + 200, z: a.p.z }; c3.combateT = 0; c3.irGrupoT = 0;
+  await c3.mandar({ t: 'irGrupo', uid: uidA });
+  chequear(Math.hypot(c3.p.x - a.p.x, c3.p.z - a.p.z) > 100, 'ir con el grupo: alguien de fuera del grupo no puede aparecer a tu lado');
+  await dejar(c3);
   await b.mandar({ t: 'salirGrupo' });
   chequear(!a.gid && !b.gid, 'salir del grupo lo disuelve');
   for (const s of [a, b]) await dejar(s);

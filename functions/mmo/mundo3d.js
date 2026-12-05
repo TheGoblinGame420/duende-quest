@@ -277,6 +277,7 @@ export const Mundo3D = {
       }
       case 'grupoResp': return this.respuestaGrupo(s, m);
       case 'salirGrupo': return this.salirGrupo(s);
+      case 'irGrupo': return this.irConGrupo3d(s, m);   // viajes.js (v414)
       case 'expulsarGrupo': return this.expulsarGrupo(s, m);
       case 'liderGrupo': return this.liderGrupo(s, m);
       case 'banda': return this.bandaGrupo(s, m);

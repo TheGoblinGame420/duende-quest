@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=413';
+import { FIESTAS } from './calendario.js?v=414';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 413;
+export const VERSION = 414;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 165, fecha: '5 dic 2026', items: [
+    '📍 En ORIGINS (3D) ya puedes ir con tu grupo: pulsa «Ir» junto al nombre de tu compañero y apareces a su lado. Gratis, una vez por minuto y fuera de combate.',
+  ] },
   { n: 164, fecha: '3 dic 2026', items: [
     '🔮 Hay 4 secretos y 10 runas escondidas en los dos mundos. Una runa en cada zona (busca en lo alto), un duende muy chancayano mirando el mar, una piedra rajada en las Cavernas que se abre si te quedas quieto… y un Cuy Dorado que aparece de vez en cuando. Cada uno da un título.',
     '🕺 Gestos nuevos: saludo militar, salto con el puño arriba, «¡Me la pelas!» y «¡Ya kche ya!». Y el baile ahora mueve todo el cuerpo.',
