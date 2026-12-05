@@ -71,8 +71,27 @@ const HOJAS = {
   aguila:        { fw: 36, fh: 39, ideal: 39, mov: [0, 0, 4], izq: 1 },
   serpiente:     { fw: 27, fh: 20, ideal: 18, mov: [0, 0, 4] },
   goblin_lord:   { fw: 32, fh: 64, ideal: 35, mov: [0, 1, 6] },
+  // Tanda 2 (todas CC0 y acreditadas en CREDITOS.md). `ideal` = alto real del dibujo (bbox medido con PIL).
+  esqueleto:       { fw: 32, fh: 64, ideal: 45, mov: [0, 0, 6] },
+  goblin_assassin: { fw: 32, fh: 64, ideal: 33, mov: [0, 1, 6] },
+  lagarto:         { fw: 64, fh: 32, ideal: 12, mov: [0, 0, 6] },
+  goblin_samurai:  { fw: 32, fh: 64, ideal: 34, mov: [0, 1, 6] },
+  arana:           { fw: 29, fh: 19, ideal: 19, mov: [0, 0, 4] },
+  fantasma:        { fw: 64, fh: 64, ideal: 36, mov: [0, 0, 6] },
+  goblin_mage:     { fw: 32, fh: 64, ideal: 36, mov: [0, 1, 6] },
+  cosa:            { fw: 24, fh: 38, ideal: 38, mov: [0, 0, 4], izq: 1 },
+  murcielago:      { fw: 117, fh: 128, ideal: 128, mov: [0, 0, 3], izq: 1 },
+  espectro:        { fw: 27, fh: 44, ideal: 44, mov: [0, 0, 4], izq: 1 },
+  goblin_knight:   { fw: 32, fh: 64, ideal: 38, mov: [0, 1, 6] },
+  hellhound:       { fw: 67, fh: 39, ideal: 29, mov: [0, 0, 5], izq: 1 },
+  hellgato:        { fw: 85, fh: 36, ideal: 35, mov: [0, 0, 4], izq: 1 },
+  // Copias translucidas (se generan al cargar; las usan los que se desvanecen).
+  fantasma_t:      { fw: 64, fh: 64, ideal: 36, mov: [0, 0, 6], de: 'fantasma', alfa: 0.35 },
+  espectro_t:      { fw: 27, fh: 44, ideal: 44, mov: [0, 0, 4], izq: 1, de: 'espectro', alfa: 0.35 },
 };
 // desde = oleada en que aparece; pts = premio por captura.
+// rar: 'rara' (sale menos y brilla) o 'mistica' (mascotas del MMO, ver MISTICAS). an: ancho extra de la caja.
+// desv: se vuelve semitransparente a ratos (solo se ve; se le puede pegar igual).
 const TIPOS = {
   goblin:    { hoja: 'goblin_normal', alto: 44, hp: 3, vel: 52, desde: 1, pts: 150, en: 'Goblin', es: 'Goblin' },
   hongo:     { hoja: 'hongo', alto: 34, hp: 3, vel: 34, desde: 1, pts: 150, en: 'Mushroom', es: 'Hongo' },
@@ -82,9 +101,56 @@ const TIPOS = {
   conejo:    { hoja: 'conejo', alto: 40, hp: 3, vel: 110, desde: 5, pts: 300, salta: 1, en: 'Wild Rabbit', es: 'Conejo Salvaje' },
   baba:      { hoja: 'baba', alto: 46, hp: 5, vel: 32, desde: 6, pts: 350, en: 'Slime', es: 'Babosa' },
   zarigueya: { hoja: 'zarigueya', alto: 34, hp: 3, vel: 125, desde: 7, pts: 400, en: 'Opossum', es: 'Zarigüeya' },
-  aguila:    { hoja: 'aguila', alto: 40, hp: 3, vel: 95, desde: 8, pts: 450, vuela: 1, en: 'Storm Eagle', es: 'Águila' },
+  aguila:    { hoja: 'aguila', alto: 40, hp: 3, vel: 95, desde: 8, pts: 450, vuela: 1, rar: 'rara', en: 'Storm Eagle', es: 'Águila' },
+  esqueleto: { hoja: 'esqueleto', alto: 46, hp: 3, vel: 46, desde: 2, pts: 200, en: 'Skeleton', es: 'Esqueleto' },
+  asesino:   { hoja: 'goblin_assassin', alto: 44, hp: 2, vel: 120, desde: 3, pts: 250, en: 'Goblin Assassin', es: 'Goblin Asesino' },
+  lagarto:   { hoja: 'lagarto', alto: 22, hp: 2, vel: 105, desde: 4, pts: 250, an: 1.7, en: 'Canyon Lizard', es: 'Lagartija' },
+  samurai:   { hoja: 'goblin_samurai', alto: 45, hp: 4, vel: 60, desde: 6, pts: 350, en: 'Goblin Samurai', es: 'Goblin Samurái' },
+  arana:     { hoja: 'arana', alto: 26, hp: 3, vel: 80, desde: 7, pts: 350, salta: 1, an: 1.3, en: 'Cave Spider', es: 'Araña' },
+  fantasma:  { hoja: 'fantasma', alto: 38, hp: 3, vel: 75, desde: 9, pts: 500, vuela: 1, desv: 1, rar: 'rara', en: 'Ghost', es: 'Fantasma' },
+  mago:      { hoja: 'goblin_mage', alto: 46, hp: 4, vel: 55, desde: 10, pts: 450, salta: 1, en: 'Goblin Mage', es: 'Goblin Mago' },
+  cosa:      { hoja: 'cosa', alto: 46, hp: 6, vel: 30, desde: 11, pts: 500, en: 'Swamp Thing', es: 'Cosa del Pantano' },
+  murcielago:{ hoja: 'murcielago', alto: 40, hp: 3, vel: 105, desde: 12, pts: 550, vuela: 1, rar: 'rara', en: 'Giant Bat', es: 'Murciélago Gigante' },
+  espectro:  { hoja: 'espectro', alto: 46, hp: 4, vel: 70, desde: 13, pts: 600, vuela: 1, desv: 1, rar: 'rara', en: 'Wraith', es: 'Espectro' },
+  caballero: { hoja: 'goblin_knight', alto: 48, hp: 7, vel: 50, desde: 14, pts: 650, en: 'Goblin Knight', es: 'Goblin Caballero' },
+  sabueso:   { hoja: 'hellhound', alto: 34, hp: 4, vel: 135, desde: 16, pts: 750, salta: 1, an: 1.5, rar: 'rara', en: 'Hellhound', es: 'Sabueso Infernal' },
+  gato:      { hoja: 'hellgato', alto: 36, hp: 5, vel: 125, desde: 18, pts: 850, an: 1.5, rar: 'rara', en: 'Hell Cat', es: 'Gato Infernal' },
 };
-const ORDEN_TIPOS = Object.keys(TIPOS);
+// Las mascotas misticas del MMO (mismos nombres que mmo/js/data.js MASCOTAS) como criaturas
+// RARAS: imagen fija (assets/mascotas/<id>_s.webp, 96x96) animada por codigo en dibujarMistica.
+// r = rareza de la mascota en el MMO (color del aura, puntos y lo seguido que sale).
+const RAREZA_M = {
+  comun:      { color: '#a9bdb3', pts: 1000, peso: 3 },
+  rara:       { color: '#60a5fa', pts: 1200, peso: 2.5 },
+  epica:      { color: '#c084fc', pts: 1500, peso: 2 },
+  legendaria: { color: '#f5c84c', pts: 2000, peso: 1.2 },
+  mitica:     { color: '#ff7ab6', pts: 3000, peso: 0.6 },
+};
+const MISTICAS = {
+  gato_duende:      { r: 'comun', alto: 34, hp: 4, vel: 70, anda: 'camina', en: 'Mischief Duende Cat', es: 'Gato Duende Travieso' },
+  hongo_brillante:  { r: 'comun', alto: 34, hp: 4, vel: 45, anda: 'rebota', salta: 1, en: 'Glowing Mushroom Spirit', es: 'Espíritu Hongo Brillante' },
+  zorro_mistico:    { r: 'rara', alto: 36, hp: 4, vel: 125, anda: 'corre', en: 'Mystic Forest Fox', es: 'Zorro Místico del Bosque' },
+  escarabajo_aureo: { r: 'rara', alto: 30, hp: 5, vel: 60, anda: 'flota', mira: -1, en: 'Golden Scarab', es: 'Escarabajo Áureo' },
+  sapo_rey:         { r: 'epica', alto: 36, hp: 5, vel: 60, anda: 'salta', salta: 1, en: 'Emerald Frog King', es: 'Sapo Rey Esmeralda' },
+  buho_runas:       { r: 'epica', alto: 36, hp: 4, vel: 85, anda: 'vuela', vuela: 1, en: 'Wise Rune Owl', es: 'Búho Sabio de Runas' },
+  golem_cristal:    { r: 'epica', alto: 40, hp: 6, vel: 50, anda: 'vuela', vuela: 1, en: 'Crystal & Gold Golem', es: 'Gólem de Cristal y Oro' },
+  dragon_jade:      { r: 'legendaria', alto: 40, hp: 5, vel: 95, anda: 'vuela', vuela: 1, en: 'Baby Jade Dragon', es: 'Dragón Bebé de Jade' },
+  lobo_sombrio:     { r: 'legendaria', alto: 38, hp: 5, vel: 140, anda: 'corre', mira: -1, en: 'Shadow Wolf Pup', es: 'Cachorro Lobo Sombrío' },
+  fenix_esmeralda:  { r: 'mitica', alto: 42, hp: 6, vel: 115, anda: 'vuela', vuela: 1, mira: -1, en: 'Emerald & Gold Phoenix', es: 'Fénix Esmeralda y Oro' },
+};
+for (const k in MISTICAS) {
+  const d = MISTICAS[k];
+  TIPOS[k] = Object.assign({ mascota: k, rar: 'mistica', desde: 3, pts: RAREZA_M[d.r].pts }, d);
+}
+const MISTICA_VIDA = 12, MISTICA_MAREO = 3.2;   // segundos antes de irse / que dura mareada
+const COLOR_RAR = { comun: '#ffffff', rara: '#7cc4ff', mistica: '#ffd86b' };
+// Textos propios de las criaturas (aparte de T para no pisar otros cambios).
+const TC = {
+  en: { mistica: 'A mystic creature appeared!', sefue: 'It got away!', misticas: 'Mystic', pag: 'Page', rara: 'Rare', comun: 'Common' },
+  es: { mistica: '¡Apareció una criatura mística!', sefue: '¡Se fue!', misticas: 'Místicas', pag: 'Página', rara: 'Rara', comun: 'Común' },
+};
+const tc = k => (L === T.es ? TC.es : TC.en)[k];
+const ORDEN_TIPOS = Object.keys(TIPOS);   // primero los normales, al final las misticas
 const ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres'];
 
 // ── Imagenes ──
@@ -94,7 +160,17 @@ function cargar(k, src) {
   return new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = () => res(); i.src = src; });
 }
 const cargas = [cargar('duende', A + 'skins/duende_anim.png')];
-for (const k in HOJAS) cargas.push(cargar('sh_' + k, A + 'enemigos/sheets/' + k + '.png'));
+for (const k in HOJAS) if (!HOJAS[k].de) cargas.push(cargar('sh_' + k, A + 'enemigos/sheets/' + k + '.png'));
+for (const k in MISTICAS) cargas.push(cargar('ms_' + k, A + 'mascotas/' + k + '_s.webp'));
+// Hojas translucidas (fantasma/espectro que se desvanecen): copia de la original con menos alfa.
+cargas.push(Promise.all(cargas.slice()).then(() => {
+  for (const k in HOJAS) {
+    const h = HOJAS[k], img = h.de && IMG['sh_' + h.de];
+    if (!img) continue;
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d'); x.globalAlpha = h.alfa; x.drawImage(img, 0, 0); IMG['sh_' + k] = c;
+  }
+}));
 for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/' + e + '_lejos.png')); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
@@ -211,13 +287,25 @@ function empezar() {
 function siguienteOleada() {
   oleada++; danoOleada = false;
   const jefe = oleada % 5 === 0;
-  const disp = ORDEN_TIPOS.filter(k => TIPOS[k].desde <= oleada);
+  const disp = ORDEN_TIPOS.filter(k => TIPOS[k].desde <= oleada && TIPOS[k].rar !== 'mistica');
   const n = jefe ? 2 + Math.floor(oleada / 5) : Math.min(14, 3 + oleada);
   cola = [];
+  // Las raras salen menos (peso 0,4 frente a 1).
+  const pesoT = k => TIPOS[k].rar === 'rara' ? 0.4 : 1;
+  const alAzar = lista => { let s = 0; for (const k of lista) s += pesoT(k); let r = Math.random() * s; for (const k of lista) { r -= pesoT(k); if (r <= 0) return k; } return lista[lista.length - 1]; };
   for (let i = 0; i < n; i++) {
     // Los recien desbloqueados salen mas seguido para que se conozcan.
     const nuevo = disp.filter(k => TIPOS[k].desde >= oleada - 1);
-    cola.push(nuevo.length && Math.random() < 0.4 ? nuevo[Math.floor(Math.random() * nuevo.length)] : disp[Math.floor(Math.random() * disp.length)]);
+    cola.push(nuevo.length && Math.random() < 0.4 ? nuevo[Math.floor(Math.random() * nuevo.length)] : alAzar(disp));
+  }
+  // Criatura mistica: desde la oleada 3, en ~2 de cada 5 oleadas normales; prefiere las que no tienes.
+  if (!jefe && oleada >= 3 && Math.random() < 0.42) {
+    const ms = Object.keys(MISTICAS), faltan = ms.filter(k => !datos.cap[k]);
+    const lista = faltan.length && Math.random() < 0.6 ? faltan : ms;
+    let s = 0; for (const k of lista) s += RAREZA_M[MISTICAS[k].r].peso;
+    let r = Math.random() * s, elegida = lista[0];
+    for (const k of lista) { r -= RAREZA_M[MISTICAS[k].r].peso; if (r <= 0) { elegida = k; break; } }
+    cola.splice(1 + Math.floor(Math.random() * Math.max(1, cola.length - 1)), 0, elegida);
   }
   if (jefe) cola.unshift('JEFE');
   esperaSpawn = 1.2;
@@ -232,10 +320,21 @@ function crearMonstruo(k) {
   }
   const d = TIPOS[k];
   const lado = Math.random() < 0.5;
-  const m = { id: ++idM, k, hoja: d.hoja, alto: d.alto, w: Math.round(d.alto * 0.7), h: Math.round(d.alto * 0.85), vx: 0, vy: 0,
+  const m = { id: ++idM, k, hoja: d.hoja, alto: d.alto, w: Math.round(d.alto * 0.7 * (d.an || 1)), h: Math.round(Math.max(30, d.alto * 0.85)), vx: 0, vy: 0,
     f: lado ? 1 : -1, hp: d.hp, hpMax: d.hp, vel: d.vel * (1 + Math.min(0.5, oleada * 0.03)), flash: 0, mareo: 0, furioso: false, t: Math.random() * 10, saltoT: 1 + Math.random() };
   if (d.vuela) { m.vuela = true; m.x = lado ? -20 : W + 20; m.y = AH * (0.25 + Math.random() * 0.25); }
   else { m.x = W * (0.15 + Math.random() * 0.7); m.y = -20; }
+  if (d.rar) m.rar = d.rar;
+  if (d.mascota) {
+    // Mistica: se va sola a los MISTICA_VIDA s; aviso con destello al salir.
+    m.mistica = true; m.queda = MISTICA_VIDA;
+    if (d.vuela) m.x = W * (0.2 + Math.random() * 0.6);
+    texto(W / 2, AH * 0.3, tc('mistica'), RAREZA_M[d.r].color, vertical ? 15 : 18, 2.2);
+    const cy = d.vuela ? m.y : AH * 0.4;
+    for (let i = 0; i < 26; i++) chispas(m.x, cy, i % 2 ? RAREZA_M[d.r].color : '#ffffff', 1);
+    destello = 0.35;
+    [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => tono(f, 0.18, 'triangle', 0.045), i * 80));
+  }
   return m;
 }
 
@@ -543,6 +642,7 @@ function actualizar(dt) {
     // Toca al duende
     if (!quieto && !(m.nace > 0) && !P.muerto && Math.abs(m.x - P.x) < m.w / 2 + 9 && m.y - m.h < P.y - 6 && m.y > P.y - 46) danarJugador(m.x);
   }
+  tickCriaturas(dt);
   mons = mons.filter(m => !(m.muere !== undefined && m.muere <= 0) && !(m.capt !== undefined && m.capt <= 0));
 
   // Redes
@@ -567,6 +667,30 @@ function actualizar(dt) {
     if (!P.muerto && Math.hypot(b.x - P.x, b.y - (P.y - 20)) < 18) { b.vida = 0; danarJugador(b.x); }
   }
   balas = balas.filter(b => b.vida > 0);
+}
+
+// Comportamientos propios de las criaturas (desvanecerse, misticas que se van solas).
+let destello = 0;
+function tickCriaturas(dt) {
+  destello = Math.max(0, destello - dt);
+  for (const m of mons) {
+    if (m.muere || m.capt || m.jefe) continue;
+    const d = TIPOS[m.k];
+    if (d.desv) m.hoja = m.mareo <= 0 && Math.sin(m.t * 1.4 + m.id) > 0.3 ? d.hoja + '_t' : d.hoja;
+    if (!m.mistica) continue;
+    // Mas dificil: el mareo le dura menos.
+    if (m.mareo > 0) { if (!m.mareoCorto) { m.mareoCorto = true; m.mareo = Math.min(m.mareo, MISTICA_MAREO); } }
+    else m.mareoCorto = false;
+    if (Math.random() < dt * 6) parts.push({ x: m.x + (Math.random() - 0.5) * m.w, y: m.y - Math.random() * m.h, vx: 0, vy: -30, vida: 0.6, t: 0, color: RAREZA_M[d.r].color, tam: 2 });
+    if (m.nace > 0 || m.mareo > 0) continue;   // mareada no se escapa: es tu oportunidad
+    m.queda -= dt;
+    if (m.queda <= 0) {
+      m.muere = 0.5; m.huyo = true;
+      texto(m.x, m.y - m.h - 10, tc('sefue'), RAREZA_M[d.r].color, 13, 1.2);
+      for (let i = 0; i < 20; i++) chispas(m.x, m.y - m.h / 2, i % 2 ? RAREZA_M[d.r].color : '#ffffff', 1);
+      tono(1175, 0.25, 'triangle', 0.04, 600);
+    }
+  }
 }
 
 function terminar() {
@@ -606,6 +730,7 @@ function dibujarPlataformas() {
   }
 }
 function dibujarMonstruo(m) {
+  if (dibujarCriatura(m)) return;
   const hoja = HOJAS[m.hoja], img0 = IMG['sh_' + m.hoja];
   if (!img0) return;
   let img = img0;
@@ -648,6 +773,80 @@ function dibujarMonstruo(m) {
   // Barra de vida (jefe arriba de la pantalla; los demas, puntitos).
   if (!m.jefe && !m.muere && !m.capt && !quieto && m.hp < m.hpMax) {
     for (let i = 0; i < m.hpMax - 1; i++) { g.fillStyle = i < m.hp - 1 ? '#ff5566' : 'rgba(0,0,0,.4)'; g.fillRect(m.x - (m.hpMax - 1) * 4 + i * 8, m.y - m.h - 8, 6, 3); }
+  }
+}
+// Extras de las criaturas antes del dibujo normal. Devuelve true si ya la dibujo entera (misticas).
+function dibujarCriatura(m) {
+  if (destello > 0 && m.mistica) { g.fillStyle = 'rgba(255,250,220,' + (destello * 1.6).toFixed(3) + ')'; g.fillRect(-10, -10, W + 20, AH + 20); }
+  if (m.mistica) { dibujarMistica(m); return true; }
+  if (m.rar === 'rara' && !m.muere && !m.capt && !(m.nace > 0)) {
+    // Brillo suave detras de las raras, que late.
+    const cy = m.y - m.h / 2, r = m.alto * (0.75 + 0.08 * Math.sin(m.t * 4));
+    const rg = g.createRadialGradient(m.x, cy, 2, m.x, cy, r);
+    rg.addColorStop(0, 'rgba(124,196,255,.32)'); rg.addColorStop(1, 'rgba(124,196,255,0)');
+    g.fillStyle = rg; g.fillRect(m.x - r, cy - r, r * 2, r * 2);
+    if (Math.floor(m.t * 3 + m.id) % 4 === 0) estrella(m.x + Math.sin(m.t * 2.3 + m.id) * m.w * 0.6, cy - m.h * 0.4 + Math.cos(m.t * 1.7) * 6, 2.5, 'rgba(200,235,255,.9)');
+  }
+  return false;
+}
+// Mistica: imagen fija animada por codigo (rebote, respiracion, inclinacion, flotar) con aura.
+function dibujarMistica(m) {
+  const d = TIPOS[m.k], img0 = IMG['ms_' + m.k], col = RAREZA_M[d.r].color;
+  if (!img0) return;
+  let img = img0;
+  if (m.flash > 0) img = tenida('ms_' + m.k, '#ffffff', 0.85) || img0;
+  else if (m.furioso) img = tenida('ms_' + m.k, '#ff1133', 0.3) || img0;
+  const quieto = m.mareo > 0, movil = !quieto && !m.muere && !m.capt;
+  let sx = 1, sy = 1, alpha = 1, yOff = 0, rot = 0;
+  if (m.nace > 0) { const k = 1 - m.nace / 0.35; sx = sy = k; alpha = k; }
+  if (m.capt) { const k = m.capt / 0.45; sx = sy = k; yOff = (1 - k) * 18; alpha = k; }
+  if (m.muere) { const k = Math.max(0, m.muere / 0.5); alpha = k; if (m.huyo) { yOff = -(1 - k) * 30; sx = sy = 1 + (1 - k) * 0.3; } else sy = 0.6 + k * 0.4; }
+  // A punto de irse: parpadea.
+  if (movil && m.queda < 3 && Math.floor(m.t * 8) % 2) alpha *= 0.55;
+  const resp = 1 + Math.sin(m.t * 3.2) * 0.035;            // respiracion
+  sx *= 2 - resp; sy *= resp;
+  const anda = Math.abs(m.vx) > 15;
+  if (movil) {
+    if (m.vuela || d.anda === 'flota') { yOff += Math.sin(m.t * 3 + m.id) * 4 - (d.anda === 'flota' ? 6 : 0); rot = Math.max(-0.25, Math.min(0.25, m.vx / 500)); }
+    else if (anda && (d.anda === 'corre' || d.anda === 'camina')) {
+      const fase = m.t * (d.anda === 'corre' ? 16 : 11);
+      yOff -= Math.abs(Math.sin(fase)) * (d.anda === 'corre' ? 5 : 3);  // rebote al andar
+      rot = Math.sin(fase) * 0.07 + Math.sign(m.vx) * 0.05;
+    } else if (d.anda === 'rebota' && m.suelo) { const s = Math.abs(Math.sin(m.t * 6)); yOff -= s * 5; sy *= 0.92 + s * 0.12; sx *= 1.06 - s * 0.1; }
+    if (!m.vuela && !m.suelo) { sy *= 1.08; sx *= 0.94; }   // estirado en el aire
+  }
+  const tam = m.alto * 1.12;
+  // Sombra
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath();
+  const ys = m.vuela ? (plataformaDebajo(m.x, m.y) || SUELO()) : m.y;
+  g.ellipse(m.x, ys, m.w * 0.5 * Math.abs(sx), 4, 0, 0, Math.PI * 2); g.fill();
+  // Aura del color de su rareza
+  const cy = m.y + yOff - tam * 0.45, ra = tam * (0.85 + 0.1 * Math.sin(m.t * 4));
+  g.save(); g.globalAlpha = alpha;
+  const rg = g.createRadialGradient(m.x, cy, 3, m.x, cy, ra);
+  rg.addColorStop(0, col + '88'); rg.addColorStop(0.55, col + '30'); rg.addColorStop(1, col + '00');
+  g.fillStyle = rg; g.fillRect(m.x - ra, cy - ra, ra * 2, ra * 2);
+  // Anillo de runas girando
+  g.strokeStyle = col + 'aa'; g.lineWidth = 1.5; g.setLineDash([3, 5]); g.lineDashOffset = -m.t * 20;
+  g.beginPath(); g.ellipse(m.x, m.y - 2, m.w * 0.75, 5, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  const tiembla = quieto && m.mareo < 1 ? (Math.random() - 0.5) * 3 : 0;
+  g.translate(m.x + tiembla, m.y + yOff);
+  const mira = (d.mira || 1) * (m.f > 0 ? 1 : -1);
+  g.rotate(rot + (quieto ? Math.sin(m.t * 6) * 0.1 : 0));
+  g.scale(mira * sx, sy);
+  g.imageSmoothingEnabled = true;
+  g.drawImage(img, -tam / 2, -tam, tam, tam);
+  g.imageSmoothingEnabled = false;
+  g.restore();
+  // Estrellitas de mareo + anillo del tiempo que le queda (mareo corto).
+  if (quieto && !m.capt && !m.muere) {
+    const ey = m.y - m.h - 12;
+    for (let i = 0; i < 3; i++) { const a = m.t * 5 + i * 2.1; estrella(m.x + Math.cos(a) * 15, ey + Math.sin(a) * 4, 4, m.mareo < 1 && Math.floor(m.t * 8) % 2 ? '#ff8866' : '#ffe27a'); }
+    g.strokeStyle = 'rgba(125,255,168,.85)'; g.lineWidth = 2; g.beginPath();
+    g.arc(m.x, m.y - m.h / 2, m.w * 0.55 + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (m.mareo / MISTICA_MAREO)); g.stroke();
+  }
+  if (movil && m.hp < m.hpMax) {
+    for (let i = 0; i < m.hpMax - 1; i++) { g.fillStyle = i < m.hp - 1 ? col : 'rgba(0,0,0,.4)'; g.fillRect(m.x - (m.hpMax - 1) * 4 + i * 8, m.y - m.h - 10, 6, 3); }
   }
 }
 function plataformaDebajo(x, y) {
@@ -763,7 +962,14 @@ function armarBotones() {
     botonUI('menu', L.menu, cx, y0 + 54, bw, 36, irTitulo);
     if (!SDK.yt) botonUI('mmo', L.mmo + ' →', cx, y0 + 98, bw, 32, () => { location.href = '/?utm_source=cazador'; });
   } else if (pantalla === 'coleccion') {
-    botonUI('volver', L.volver, cx, H - 60, bw, 40, irTitulo, true);
+    const c = capaColeccion();
+    colPag = Math.min(colPag, c.pags - 1);
+    botonUI('volver', L.volver, cx, H - 60, Math.min(bw, W - 150), 40, irTitulo, true);
+    if (c.pags > 1) {
+      botonUI('ant', '◀', 38, H - 60, 56, 40, () => { colPag = (colPag + c.pags - 1) % c.pags; armarBotones(); });
+      botonUI('sig', '▶', W - 38, H - 60, 56, 40, () => { colPag = (colPag + 1) % c.pags; armarBotones(); });
+    }
+    botones.w0 = W; botones.h0 = H;
   } else if (pausado) {
     botonUI('seguir', L.seguir, cx, H * 0.48, bw, 44, () => { ponerPausa(false); botones = []; }, true);
     botonUI('menu', L.menu, cx, H * 0.48 + 54, bw, 36, () => { pausado = false; irTitulo(); });
@@ -772,6 +978,13 @@ function armarBotones() {
 function irTitulo() { pantalla = 'titulo'; pausado = false; musica(false); P = null; mons = []; balas = []; redes = []; oleada = 0; armarBotones(); }
 
 function retrato(k, cx, cy, alto, visto) {
+  if (TIPOS[k].mascota) {
+    const im = visto ? IMG['ms_' + k] : tenida('ms_' + k, '#1b2a22', 1), tam = alto * 1.15;
+    if (!im) return;
+    g.save(); g.imageSmoothingEnabled = true; g.drawImage(im, cx - tam / 2, cy - tam, tam, tam); g.restore();
+    g.imageSmoothingEnabled = false;
+    return;
+  }
   const d = TIPOS[k], hoja = HOJAS[d.hoja], img = visto ? IMG['sh_' + d.hoja] : tenida('sh_' + d.hoja, '#1b2a22', 1);
   if (!img) return;
   const e = alto / hoja.ideal, dw = hoja.fw * e, dh = hoja.fh * e;
@@ -803,21 +1016,60 @@ function dibujarTitulo() {
 function dibujarColeccion() {
   dibujarFondo();
   g.fillStyle = 'rgba(5,12,8,.7)'; g.fillRect(0, 0, W, H);
-  letra(L.coleccion, W / 2, 30, 24, '#ffe27a');
+  // Si giraron la pantalla, los botones se rehacen con las medidas nuevas.
+  if (botones.w0 !== W || botones.h0 !== H) armarBotones();
+  letra(L.coleccion, W / 2, 24, 22, '#ffe27a');
   const total = ORDEN_TIPOS.reduce((s, k) => s + (datos.cap[k] || 0), 0);
   const vistos = ORDEN_TIPOS.filter(k => datos.cap[k]).length;
-  letra(vistos + '/' + ORDEN_TIPOS.length + ' · ' + total + ' ' + L.atrapados, W / 2, 54, 12, '#d8ffe6');
-  const cols = vertical ? 3 : 5, cw = Math.min(110, (W - 20) / cols), ch = vertical ? 112 : 96;
-  const x0 = W / 2 - cols * cw / 2;
-  ORDEN_TIPOS.forEach((k, i) => {
-    const cx = x0 + (i % cols) * cw + cw / 2, cy = 74 + Math.floor(i / cols) * ch;
-    g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(cx - cw / 2 + 4, cy, cw - 8, ch - 8);
-    const n = datos.cap[k] || 0;
-    retrato(k, cx, cy + ch - 34, Math.min(46, TIPOS[k].alto), n > 0);
-    letra(n ? TIPOS[k][L === T.es ? 'es' : 'en'] : '???', cx, cy + ch - 24, 10, n ? '#ffffff' : '#7a8a80');
-    if (n) letra('x' + n, cx + cw / 2 - 18, cy + 12, 11, '#7dffa8');
+  const ms = ORDEN_TIPOS.filter(k => TIPOS[k].mascota), msV = ms.filter(k => datos.cap[k]).length;
+  letra(vistos + '/' + ORDEN_TIPOS.length + ' · ' + total + ' ' + L.atrapados + ' · ' + tc('misticas') + ' ' + msV + '/' + ms.length, W / 2, 46, 11, '#d8ffe6');
+  const c = capaColeccion(), x0 = W / 2 - c.cols * c.cw / 2;
+  ORDEN_TIPOS.slice(colPag * c.porPag, (colPag + 1) * c.porPag).forEach((k, i) => {
+    const d = TIPOS[k], cx = x0 + (i % c.cols) * c.cw + c.cw / 2, cy = c.y0 + Math.floor(i / c.cols) * c.ch;
+    const n = datos.cap[k] || 0, x = cx - c.cw / 2 + 3, w = c.cw - 6, h = c.ch - 6;
+    if (d.mascota) {
+      // Misticas: marco dorado y fondo del color de su rareza.
+      const rc = RAREZA_M[d.r].color;
+      const fg = g.createLinearGradient(0, cy, 0, cy + h); fg.addColorStop(0, rc + '40'); fg.addColorStop(1, 'rgba(255,216,107,.08)');
+      g.fillStyle = fg; g.fillRect(x, cy, w, h);
+      g.strokeStyle = n ? '#ffd86b' : 'rgba(255,216,107,.5)'; g.lineWidth = 2; g.strokeRect(x + 1, cy + 1, w - 2, h - 2);
+      estrella(x + 9, cy + 9, 4, n ? '#ffd86b' : 'rgba(255,216,107,.5)');
+    } else {
+      g.fillStyle = d.rar === 'rara' ? 'rgba(124,196,255,.13)' : 'rgba(255,255,255,.07)'; g.fillRect(x, cy, w, h);
+      if (d.rar === 'rara') { g.strokeStyle = 'rgba(124,196,255,.55)'; g.lineWidth = 1; g.strokeRect(x + 0.5, cy + 0.5, w - 1, h - 1); }
+    }
+    retrato(k, cx, cy + h - 18, Math.min(vertical ? 46 : 36, d.alto), n > 0);
+    nombreAjustado(n ? d[L === T.es ? 'es' : 'en'] : '???', cx, cy + h - 9, w - 4, n ? COLOR_RAR[d.rar || 'comun'] : '#7a8a80');
+    if (n) letra('x' + n, cx + c.cw / 2 - 16, cy + 10, 10, '#7dffa8');
   });
+  // Leyenda de rarezas + pagina.
+  const ly = H - 74;
+  letra('● ' + tc('comun'), W / 2 - 80, ly, 9, COLOR_RAR.comun);
+  letra('● ' + tc('rara'), W / 2, ly, 9, COLOR_RAR.rara);
+  letra('★ ' + tc('misticas'), W / 2 + 80, ly, 9, COLOR_RAR.mistica);
+  if (c.pags > 1) letra((colPag + 1) + '/' + c.pags, W / 2, H - 14, 10, 'rgba(255,255,255,.75)');
   pintarBotones();
+}
+let colPag = 0;
+function capaColeccion() {
+  const cols = vertical ? 3 : Math.max(4, Math.min(7, Math.floor((W - 16) / 96)));
+  const cw = Math.min(vertical ? 114 : 104, (W - 12) / cols), ch = vertical ? 92 : 72;
+  const y0 = 58, filas = Math.max(1, Math.floor((H - 82 - y0) / ch)), porPag = cols * filas;
+  return { cols, cw, ch, y0, filas, porPag, pags: Math.ceil(ORDEN_TIPOS.length / porPag) };
+}
+// Nombre que cabe en la casilla: achica la letra y, si hace falta, lo parte en dos lineas.
+function nombreAjustado(txt, x, y, maxW, color) {
+  const ancho = (t, s) => { g.font = '900 ' + s + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; return g.measureText(t).width + s / 2.5; };
+  for (let s = 10; s >= 9; s--) if (ancho(txt, s) <= maxW) return letra(txt, x, y, s, color);
+  const p = txt.split(' ');
+  let mejor = null;
+  for (let i = 1; i < p.length; i++) {
+    const a = p.slice(0, i).join(' '), b = p.slice(i).join(' '), m = Math.max(ancho(a, 9), ancho(b, 9));
+    if (!mejor || m < mejor.m) mejor = { a, b, m };
+  }
+  if (!mejor || mejor.m > maxW * 1.12) return letra(txt, x, y, 8, color);
+  const s = mejor.m <= maxW ? 9 : 8;
+  letra(mejor.a, x, y - s + 1, s, color); letra(mejor.b, x, y + 1, s, color);
 }
 function dibujarFin() {
   g.fillStyle = 'rgba(5,12,8,.72)'; g.fillRect(0, 0, W, H);

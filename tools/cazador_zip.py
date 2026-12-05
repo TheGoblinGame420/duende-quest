@@ -18,10 +18,15 @@ import zipfile
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, 'promo', 'youtube', 'duende-cazador.zip')
 
-HOJAS = ['goblin_normal', 'hongo', 'rana', 'pajaro', 'conejo', 'baba', 'zarigueya', 'aguila', 'serpiente', 'goblin_lord']
+HOJAS = ['goblin_normal', 'hongo', 'rana', 'pajaro', 'conejo', 'baba', 'zarigueya', 'aguila', 'serpiente', 'goblin_lord',
+         'esqueleto', 'goblin_assassin', 'lagarto', 'goblin_samurai', 'arana', 'fantasma', 'goblin_mage', 'cosa',
+         'murcielago', 'espectro', 'goblin_knight', 'hellhound', 'hellgato']
+# Mascotas misticas del MMO, version pequeña (96x96, ~6 KB cada una).
+MISTICAS = ['gato_duende', 'hongo_brillante', 'zorro_mistico', 'escarabajo_aureo', 'sapo_rey', 'buho_runas',
+            'golem_cristal', 'dragon_jade', 'lobo_sombrio', 'fenix_esmeralda']
 ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres']
 ASSETS = ['skins/duende_anim.png'] + [f'enemigos/sheets/{h}.png' for h in HOJAS] \
-    + [f'fondos/{e}_{k}.png' for e in ESCENAS for k in ('lejos', 'cerca')]
+    + [f'fondos/{e}_{k}.png' for e in ESCENAS for k in ('lejos', 'cerca')]     + [f'mascotas/{m}_s.webp' for m in MISTICAS]
 
 
 def main():
