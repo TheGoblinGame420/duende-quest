@@ -634,6 +634,7 @@ async function pruebas() {
   await pruebasHabs3d();
   await pruebasCombate3d();
   await pruebasMundial3d();
+  await pruebasDanoJefes();
   await pruebasGrupo3d();
   await pruebasPrimeraHora3d();
   await pruebasAmbiente3d();
@@ -1554,6 +1555,24 @@ async function pruebasPrimeraHora3d() {
 }
 
 // ── GRUPO EN EL 3D ──
+async function pruebasDanoJefes() {
+  console.log('Daño de jefes y enemigos fuertes (v415)');
+  const D = await import('../mmo/js/data.js');
+  const j = await entrar3d('Tanque415', '415a'); ponerNivel(j, 40, 'guerrero');
+  const st = D.statsMonstruo('jefe_dragon', 64);
+  const o = { id: 941500, k: 'jefe_dragon', nv: 64, x: j.p.x + 2, z: j.p.z, hp: st.hp, max: st.hp, atk: st.atk, jefe: true, dano: new Map(), amen: new Map(), au: {} };
+  mundo.m3.mons.set(o.id, o);
+  j.st.def = 500; j.hp = j.st.maxHp; j.inv = 0; j.escudo = 0; j.au = {};
+  mundo.herir(j, st.atk * 0.7, { id: o.id, jefe: true });
+  const q40 = (j.st.maxHp - j.hp) / j.st.maxHp;
+  chequear(q40 >= 0.2, 'el Dragón Nv 64 le quita a un Nv 40 bien armado al menos un 20 % por golpe (' + Math.round(q40 * 100) + ' %)');
+  ponerNivel(j, 64, 'guerrero'); j.st.def = 500; j.hp = j.st.maxHp; j.inv = 0;
+  mundo.herir(j, st.atk * 0.7, { id: o.id, jefe: true });
+  const q64 = (j.st.maxHp - j.hp) / j.st.maxHp;
+  chequear(q64 > 0.03 && q64 < q40, 'a su mismo nivel pega bastante menos (' + Math.round(q64 * 100) + ' %)');
+  mundo.m3.mons.delete(o.id);
+}
+
 async function pruebasGrupo3d() {
   console.log('Mundo 3D: grupo');
   const W = await import('../mmo/js/mundo3d.js');

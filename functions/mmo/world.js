@@ -3145,7 +3145,19 @@ export class MmoWorld {
     // La defensa resta, pero el golpe nunca baja del 25%: con las clases un
     // guerrero bien equipado llegaba a no recibir daño de nada.
     // (fuente.suelo: las presas de campamento de ORIGINS lo suben con el nivel, ver durezaPresa3d.)
-    let real = Math.max(1, Math.round(Math.max(bruto * ((fuente && fuente.suelo) || 0.25), bruto - s.st.def * 0.6)));
+    // v415 (dueño: «los jefes y enemigos fuertes no pegan nada»): el monstruo que te saca niveles pega mas y
+    // la armadura lo frena menos; los jefes quitan ademas un minimo de tu vida que sube con esa diferencia,
+    // asi un jefe muy superior pide grupo o mas nivel. Por debajo de tu nivel, igual que antes.
+    const mo = fuente && fuente.id ? (s.m3 ? this.iniciar3d().mons.get(fuente.id) : this.mundoDe(s).mons.get(fuente.id)) : null;
+    const gap = mo && !pct && !duelo && !pvp ? (mo.nv || MONSTRUOS[mo.k].nivel) - (s.c.nivel || 1) : 0;
+    const sube = Math.max(0, gap - 2);
+    const brutoN = bruto * Math.min(2, 1 + 0.05 * sube);
+    const suelo = Math.max((fuente && fuente.suelo) || 0.25, Math.min(0.6, (fuente && fuente.jefe ? 0.4 : 0.3) + 0.03 * sube));
+    let real = Math.max(1, Math.round(Math.max(brutoN * suelo, brutoN - s.st.def * 0.6)));
+    if (fuente && fuente.jefe && mo && !fuente.mundial) {
+      const minPct = gap >= 0 ? Math.min(0.25, 0.05 + 0.01 * gap) : Math.max(0.02, 0.05 + 0.006 * gap);
+      real = Math.max(real, Math.round(s.st.maxHp * minPct * (fuente.bala ? 0.8 : 1) * rnd(0.92, 1.08)));
+    }
     // Jefe mundial: un % de la vida de cada uno, asi todos los niveles
     // pueden pelear juntos (y ninguno muere de un toque).
     if (fuente && fuente.mundial) real = Math.round(s.st.maxHp * (fuente.embiste ? 0.15 : fuente.bala ? 0.06 : 0.04) * rnd(0.9, 1.1));
@@ -3182,7 +3194,6 @@ export class MmoWorld {
     if (duelo) real = Math.min(real, Math.max(0, Math.ceil(s.hp) - 1));
     s.hp -= real;
     // Los ultimos golpes, para explicar la muerte ("te mató...").
-    const mo = fuente && fuente.id ? (s.m3 ? this.iniciar3d().mons.get(fuente.id) : this.mundoDe(s).mons.get(fuente.id)) : null;
     s.golpes = (s.golpes || []).filter(x => ahora - x.t < 12000).slice(-4);
     const atacante = pvp ? this.sesiones.get(pvp) : null;
     s.golpes.push({ t: ahora, n: mo ? MONSTRUOS[mo.k].nombre : atacante && atacante.c ? atacante.c.nombre : 'Daño', nv: mo ? (mo.nv || MONSTRUOS[mo.k].nivel) : atacante && atacante.c ? atacante.c.nivel : 0, d: real, vi: mo && mo.max > 0 ? Math.max(1, Math.ceil(mo.hp / mo.max * 100)) : undefined });
