@@ -58,6 +58,57 @@ GUION = {
              partes=[('3d_jefe', 1.2, 4.0, None)], sfx=[(0.0, 'explosion', 0.9), (0.8, 'golpe', 0.6), (1.6, 'golpe', 0.6), (2.4, 'explosion', 0.6), (3.2, 'golpe', 0.6)]),
     ]),
 }
+
+# Dic-2026: cinco cortos más para publicar uno al día (mismas tomas reales, otro gancho).
+# python tools/promo/montar_t916.py peru gratis jefe dos vuela  ->  promo/corto_<id>.mp4
+GUION.update({
+    'peru': dict(salida='corto_peru.mp4', cta=('3d_vuelo', 2.0), escenas=[
+        dict(id='gancho', antetitulo='HECHO EN PERÚ', titulo=['LO HICE SOLO:', 'UN MMORPG'], sub='3D y 2D, gratis',
+             partes=[('3d_vuelo', 0.4, 2.8, None)], sfx=[(0.0, 'explosion', 0.8), (1.2, 'corte', 0.5)]),
+        dict(id='jefe', titulo=['JEFES'], sub='Solo o con otros jugadores',
+             partes=[('2d_jefe', 2.0, 2.8, None)], sfx=[(0.0, 'golpe', 0.6), (1.2, 'golpe', 0.6), (2.0, 'muerte', 0.6)]),
+        dict(id='3d', titulo=['MUNDO ABIERTO 3D'], sub=None,
+             partes=[('3d_jefe', 1.2, 2.8, None)], sfx=[(0.0, 'explosion', 0.7), (1.2, 'golpe', 0.6)]),
+        dict(id='2d', titulo=['Y TAMBIÉN EN 2D'], sub='El mismo duende en los dos',
+             partes=[('2d_mundo1', 0.6, 1.2, None), ('2d_mundo3', 0.6, 1.2, None)], sfx=[(0.0, 'corte', 0.6), (1.2, 'corte2', 0.55)]),
+    ]),
+    'gratis': dict(salida='corto_gratis.mp4', cta=('2d_jefe', 2.4), escenas=[
+        dict(id='gancho', antetitulo='DUENDE QUEST', titulo=['MMORPG GRATIS', 'SIN DESCARGAR'], sub='Celular, PC o Telegram',
+             partes=[('2d_gancho', 1.2, 2.8, None)], sfx=[(0.0, 'explosion', 0.9), (0.8, 'golpe', 0.6), (1.6, 'golpe', 0.6)]),
+        dict(id='mov', titulo=['SALTA Y ESQUIVA'], sub=None,
+             partes=[('2d_mov', 0.8, 2.4, None)], sfx=[(0.0, 'corte', 0.6), (0.4, 'salto', 0.6), (1.2, 'salto', 0.5)]),
+        dict(id='enemigos', titulo=['10 ZONAS', 'HASTA EL NIVEL 60'], sub=None,
+             partes=[('2d_enemigos', 1.0, 2.8, None)], sfx=[(0.0, 'explosion', 0.6), (0.8, 'golpe', 0.55), (2.0, 'moneda', 0.5)]),
+        dict(id='3d', titulo=['¿PREFIERES 3D?'], sub='También está',
+             partes=[('3d_enemigos', 1.0, 2.8, None)], sfx=[(0.0, 'corte2', 0.6), (0.8, 'golpe', 0.6), (2.0, 'explosion', 0.5)]),
+    ]),
+    'jefe': dict(salida='corto_jefe.mp4', cta=('3d_jefe', 4.0), escenas=[
+        dict(id='gancho', antetitulo='JEFE MUNDIAL', titulo=['CADA 30 MINUTOS', 'APARECE ESTO'], sub=None,
+             partes=[('3d_jefe', 0.4, 3.2, None)], sfx=[(0.0, 'explosion', 0.9), (0.8, 'golpe', 0.6), (2.0, 'golpe', 0.6)]),
+        dict(id='todos', titulo=['TODOS PELEAN', 'JUNTOS'], sub='Y todos se llevan premio',
+             partes=[('3d_enemigos', 1.0, 3.2, None)], sfx=[(0.0, 'corte', 0.6), (0.8, 'golpe', 0.6), (2.0, 'explosion', 0.6)]),
+        dict(id='2d', titulo=['EN 2D TAMBIÉN', 'HAY JEFES'], sub=None,
+             partes=[('2d_jefe', 2.0, 3.6, None)], sfx=[(0.0, 'explosion', 0.8), (1.2, 'golpe', 0.6), (2.6, 'muerte', 0.8), (2.9, 'moneda', 0.7)]),
+    ]),
+    'dos': dict(salida='corto_dos_mundos.mp4', cta=('3d_vuelo', 2.0), escenas=[
+        dict(id='gancho', antetitulo='DUENDE QUEST', titulo=['UN MISMO DUENDE', 'DOS MUNDOS'], sub=None,
+             partes=[('3d_skins', 0.4, 2.8, None)], sfx=[(0.0, 'explosion', 0.8), (1.2, 'corte', 0.5)]),
+        dict(id='3d', titulo=['3D: VUELA'], sub='Mundo abierto',
+             partes=[('3d_vuelo', 0.4, 2.8, None)], sfx=[(0.0, 'corte2', 0.6), (0.4, 'salto', 0.5)]),
+        dict(id='2d', titulo=['2D: PIXEL ART'], sub='Plataformas y combos',
+             partes=[('2d_skins', 0.4, 2.8, None)], sfx=[(0.0, 'corte', 0.6)] + [(0.4 * i, 'boton', 0.4) for i in range(1, 7)]),
+        dict(id='prog', titulo=['LO QUE SUBES EN UNO', 'LO TIENES EN EL OTRO'], sub=None,
+             partes=[('2d_mundo2', 0.6, 1.2, None), ('3d_enemigos', 1.0, 1.6, None)], sfx=[(0.0, 'corte', 0.6), (1.2, 'golpe', 0.6)]),
+    ]),
+    'vuela': dict(salida='corto_vuela.mp4', cta=('3d_vuelo', 2.0), escenas=[
+        dict(id='gancho', antetitulo='DUENDE QUEST · 3D', titulo=['¿UN MMORPG', 'DONDE VUELAS?'], sub=None,
+             partes=[('3d_vuelo', 0.4, 3.6, None)], sfx=[(0.0, 'explosion', 0.8), (0.8, 'salto', 0.5), (2.4, 'corte', 0.4)]),
+        dict(id='combate', titulo=['BAJA Y PELEA'], sub=None,
+             partes=[('3d_gancho', 1.0, 2.8, None)], sfx=[(0.0, 'golpe', 0.6), (0.8, 'golpe', 0.6), (1.6, 'explosion', 0.6)]),
+        dict(id='jefe', titulo=['JEFES MUNDIALES'], sub='Con todos los que estén en línea',
+             partes=[('3d_jefe', 1.2, 3.2, None)], sfx=[(0.0, 'explosion', 0.9), (1.2, 'golpe', 0.6), (2.4, 'golpe', 0.6)]),
+    ]),
+})
 CTA = 3.2
 
 # Las tomas ya vienen encuadradas: el 2D con el zoom del modo trailer (?trailer=1, sin HUD) y el 3D con
