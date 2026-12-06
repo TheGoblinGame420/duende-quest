@@ -150,6 +150,38 @@ const TC = {
   es: { mistica: '¡Apareció una criatura mística!', sefue: '¡Se fue!', misticas: 'Místicas', pag: 'Página', rara: 'Rara', comun: 'Común' },
 };
 const tc = k => (L === T.es ? TC.es : TC.en)[k];
+// Textos de la cuenta, el ranking, las insignias y compartir (solo en la web: en YouTube no hay cuenta).
+const TN = {
+  en: { ranking: 'RANKING', insignias: 'BADGES', semana: 'THIS WEEK', siempre: 'ALL TIME', cargando: 'Loading…', vacio: 'No scores yet. Be the first!',
+    sinRed: 'Offline: saved on this device only', guardado: 'Saved to your account', noConf: 'Not confirmed: saved on this device only',
+    puesto: 'Weekly rank', guardar: 'SAVE PROGRESS', compartir: 'SHARE', mmoC: 'MMO →', nuevaIns: 'NEW BADGE!', tuyo: 'you',
+    insSub: 'Badges are earned by playing. They are not sold.', bloq: 'Locked', invNota: 'Guest: create a free account to keep them',
+    olaC: 'wave', copiado: 'Image saved', comparteTxt: (p, o) => 'I scored ' + p + ' points (wave ' + o + ') in Duende Catcher. Can you beat me?' },
+  es: { ranking: 'RANKING', insignias: 'INSIGNIAS', semana: 'ESTA SEMANA', siempre: 'DE SIEMPRE', cargando: 'Cargando…', vacio: 'Aún no hay puntajes. ¡Sé el primero!',
+    sinRed: 'Sin conexión: guardado solo en este aparato', guardado: 'Guardado en tu cuenta', noConf: 'No se pudo confirmar: guardado solo aquí',
+    puesto: 'Puesto semanal', guardar: 'GUARDAR PROGRESO', compartir: 'COMPARTIR', mmoC: 'MMO →', nuevaIns: '¡NUEVA INSIGNIA!', tuyo: 'tú',
+    insSub: 'Las insignias se ganan jugando. No se venden.', bloq: 'Bloqueada', invNota: 'Invitado: crea tu cuenta gratis para no perderlas',
+    olaC: 'oleada', copiado: 'Imagen guardada', comparteTxt: (p, o) => 'Hice ' + p + ' puntos (oleada ' + o + ') en Duende Cazador. ¿Me ganas?' },
+};
+const tn = k => (L === T.es ? TN.es : TN.en)[k];
+// Insignias: mismas ids y condiciones que CZ_INSIGNIAS en functions/mmo/cazador.js (alli se deciden).
+// c = color del medallon, s = simbolo dibujado. Con imagen propia: poner la id en INS_CON_IMAGEN
+// (assets/insignias/<id>.webp, 256x256).
+const INSIGNIAS = [
+  { id: 'primera', c: '#7dffa8', s: 'red', es: ['Primera captura', 'Captura tu primer monstruo'], en: ['First Catch', 'Catch your first monster'] },
+  { id: 'cazador10', c: '#7dd3fc', s: '10', es: ['Cazador', 'Captura 10 especies distintas'], en: ['Hunter', 'Catch 10 different species'] },
+  { id: 'coleccion', c: '#ffd86b', s: 'libro', es: ['Colección completa', 'Captura las 22 especies'], en: ['Full Collection', 'Catch all 22 species'] },
+  { id: 'mistica', c: '#c084fc', s: 'estrella', es: ['Primera mística', 'Captura una criatura mística'], en: ['First Mystic', 'Catch a mystic creature'] },
+  { id: 'misticas5', c: '#f472b6', s: '5', es: ['5 místicas', 'Captura 5 místicas distintas'], en: ['5 Mystics', 'Catch 5 different mystics'] },
+  { id: 'misticas10', c: '#ff7ab6', s: 'corona', es: ['Maestro místico', 'Captura las 10 místicas'], en: ['Mystic Master', 'Catch all 10 mystics'] },
+  { id: 'jefe', c: '#ff6b6b', s: 'corona', es: ['Rey Goblin', 'Vence al jefe de la oleada 5'], en: ['Goblin King', 'Beat the wave 5 boss'] },
+  { id: 'ola10', c: '#60a5fa', s: '10', es: ['Oleada 10', 'Llega a la oleada 10'], en: ['Wave 10', 'Reach wave 10'] },
+  { id: 'ola20', c: '#a78bfa', s: '20', es: ['Oleada 20', 'Llega a la oleada 20'], en: ['Wave 20', 'Reach wave 20'] },
+  { id: 'combo5', c: '#fb923c', s: 'x5', es: ['Combo x5', 'Captura 5 seguidos sin rematar'], en: ['Combo x5', 'Catch 5 in a row'] },
+  { id: 'puntos50k', c: '#facc15', s: '50K', es: ['50 000 puntos', '50 000 en una partida'], en: ['50,000 points', '50,000 in one run'] },
+  { id: 'pionero', c: '#34d399', s: 'estrella', es: ['Pionero', 'Juega antes de feb. 2027'], en: ['Pioneer', 'Play before Feb 2027'] },
+];
+const INS_CON_IMAGEN = [];
 const ORDEN_TIPOS = Object.keys(TIPOS);   // primero los normales, al final las misticas
 const ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres'];
 
@@ -171,6 +203,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
     const x = c.getContext('2d'); x.globalAlpha = h.alfa; x.drawImage(img, 0, 0); IMG['sh_' + k] = c;
   }
 }));
+for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/' + e + '_lejos.png')); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
@@ -440,6 +473,27 @@ function pasoMusica(p, t, d16, jefeVivo) {
 let datos = { v: 1, mejor: 0, cap: {}, partidas: 0 };
 function guardarDatos() { SDK.guardar(JSON.stringify(datos)); }
 
+// ── Cuenta (solo web; cazador/nube.js). El servidor reparte la partida y decide las misticas;
+// al terminar confirma lo jugado y devuelve coleccion, insignias y puesto. Sin conexion, todo sigue local. ──
+const nube = () => (SDK.yt ? null : window.__cazNube || null);
+let cuenta = null;            // lo que dice el servidor: { cap, mejor, mejorOla, ins, nombre } o null
+let partida = null;           // { id, plan } de la partida en curso, 'pidiendo' o null (sin conexion)
+let misRun = [], resFin = null, rk = null, rkTab = 'sem', insNuevas = [], aviso = null;
+function cargarCuenta() {
+  const n = nube(); if (!n) return;
+  n.pedir('cargar').then(j => { if (j && j.ok) { cuenta = j.yo; if (pantalla === 'titulo') armarBotones(); } });
+}
+window.addEventListener('caz-nube', () => { if (pantalla !== 'carga') cargarCuenta(); });
+function capCuenta(k) { return Math.max(datos.cap[k] || 0, (cuenta && cuenta.cap[k]) || 0); }
+function vibrar(t) { const n = nube(); return !!(n && n.vibrar(t)); }
+function abrirCuenta() { const n = nube(); if (n) n.abrirCuenta(() => { cuenta = null; cargarCuenta(); }); }
+function abrirRanking() {
+  pantalla = 'ranking'; rk = null; armarBotones();
+  const n = nube(); if (!n) return;
+  n.pedir('ranking').then(j => { rk = j && j.ok ? j : { error: 1 }; });
+}
+function avisar(txt) { aviso = { txt, t: 2.2 }; }
+
 // ── Estado ──
 let pantalla = 'carga', pausado = false;
 let P = null, mons = [], balas = [], redes = [], parts = [], textos = [];
@@ -463,6 +517,13 @@ function empezar() {
   tuto = datos.tuto ? null : { paso: 1, t: 0 };
   retosDelDia();
   pantalla = 'juego'; pausado = false; botones = []; datos.partidas++;
+  // La partida se pide al servidor: decide las misticas (sin respuesta aun, no sale ninguna).
+  misRun = []; resFin = null; insNuevas = []; partida = null;
+  const n = nube();
+  if (n) {
+    const p = partida = 'pidiendo';
+    n.pedir('empezar').then(j => { if (partida !== p) return; partida = j && j.ok && Array.isArray(j.plan) ? { id: j.id, plan: j.plan } : null; });
+  }
   nuevaOleada();
   musica(true);
 }
@@ -491,7 +552,11 @@ function siguienteOleada() {
     cola.push(nuevo.length && Math.random() < 0.4 ? nuevo[Math.floor(Math.random() * nuevo.length)] : alAzar(disp));
   }
   // Criatura mistica: desde la oleada 3, en ~2 de cada 5 oleadas normales; prefiere las que no tienes.
-  if (!jefe && oleada >= 3 && Math.random() < 0.42) {
+  if (partida && partida !== 'pidiendo') {
+    // Con cuenta: la mistica de esta oleada la eligio el servidor.
+    const k = !jefe && oleada >= 3 ? partida.plan[oleada - 1] : 0;
+    if (k && MISTICAS[k]) cola.splice(1 + Math.floor(Math.random() * Math.max(1, cola.length - 1)), 0, k);
+  } else if (!partida && !jefe && oleada >= 3 && Math.random() < 0.42) {
     const ms = Object.keys(MISTICAS), faltan = ms.filter(k => !datos.cap[k]);
     const lista = faltan.length && Math.random() < 0.6 ? faltan : ms;
     let s = 0; for (const k of lista) s += RAREZA_M[MISTICAS[k].r].peso;
@@ -727,6 +792,8 @@ function capturar(m) {
   texto(m.x, m.y - m.h - 26, L.capturado + (cadena > 1 ? ' x' + cadena : ''), '#7dffa8', cadena > 2 ? 18 : 15, 1.1);
   datos.cap[m.k] = (datos.cap[m.k] || 0) + 1;
   nuevasCap[m.k] = (nuevasCap[m.k] || 0) + 1;
+  if (TIPOS[m.k].mascota) misRun.push(m.k);
+  vibrar(TIPOS[m.k].mascota || cadena >= 3 ? 'exito' : 'ligero');
   SFX.captura(); congelar = 0.07; sacudida = Math.max(sacudida, 3);
   for (let i = 0; i < 18; i++) chispas(m.x, m.y - m.h / 2, i % 3 ? '#ffe27a' : '#7dffa8', 1);
   // La red lo envuelve y una chispa vuela al contador de capturas.
@@ -758,7 +825,7 @@ function danarJugador(desdeX) {
   P.vx = (P.x < desdeX ? -1 : 1) * 260; P.vy = -280; P.suelo = false;
   sacudida = 7; congelar = 0.08; SFX.dano();
   if (stats) stats.racha = 0;
-  if (navigator.vibrate && !SDK.yt) { try { navigator.vibrate(60); } catch (e) {} }
+  if (!vibrar('error') && navigator.vibrate && !SDK.yt) { try { navigator.vibrate(60); } catch (e) {} }
   if (P.vidas <= 0) { P.muerto = 1.4; SFX.muere(); musica(false); }
 }
 
@@ -1183,7 +1250,24 @@ function terminar() {
   if (stats) datos.mejorCombo = Math.max(+datos.mejorCombo || 0, stats.combo);
   guardarDatos();
   SDK.puntaje(puntos);
+  confirmarPartida();
   armarBotones();
+}
+// Manda la partida al servidor. Lo que vuelve (guardado, puesto, insignias nuevas) sale en la pantalla final.
+function confirmarPartida() {
+  const n = nube();
+  if (!n) return;
+  if (!partida || partida === 'pidiendo') { resFin = { ok: false, red: true }; return; }
+  const p = partida; partida = null; resFin = 'enviando';
+  n.pedir('fin', { id: p.id, ola: oleada, puntos, cap: nuevasCap, mis: misRun, combo: stats ? stats.combo : 0 }).then(j => {
+    resFin = j || { ok: false, red: true };
+    if (j && j.ok) {
+      cuenta = j.yo;
+      insNuevas = (j.nuevas || []).filter(id => INSIGNIAS.some(x => x.id === id));
+      if (insNuevas.length) { setTimeout(() => { SFX.reto(); vibrar('exito'); }, 700); }
+    }
+    if (pantalla === 'fin') armarBotones();
+  });
 }
 
 // ── Dibujo ──
@@ -1904,7 +1988,7 @@ function pintarBotones() {
     g.fillStyle = b.principal ? '#2fbf71' : 'rgba(24,44,34,.88)'; caja(b.x, b.y, b.w, b.h); g.fill();
     g.fillStyle = b.principal ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.06)'; caja(b.x + 2, b.y + 2, b.w - 4, b.h * 0.42); g.fill();
     g.strokeStyle = b.principal ? '#b9ffd5' : 'rgba(255,255,255,.35)'; g.lineWidth = 2; caja(b.x, b.y, b.w, b.h); g.stroke();
-    letra(b.txt, b.x + b.w / 2, b.y + b.h / 2 + 1, b.principal ? 18 : b.chico ? 11 : 14, '#ffffff');
+    letra(b.txt, b.x + b.w / 2, b.y + b.h / 2 + 1, b.chico ? 11 : b.principal ? 18 : 14, '#ffffff');
   }
 }
 function armarBotones() {
@@ -1913,7 +1997,15 @@ function armarBotones() {
   if (pantalla === 'titulo') {
     const c = capaTitulo();
     botonUI('jugar', L.jugar, cx, c.jugar, bw, 46, empezar, true);
-    botonUI('col', L.coleccion, cx, c.col, bw, 38, () => { pantalla = 'coleccion'; armarBotones(); });
+    const irCol = () => { pantalla = 'coleccion'; armarBotones(); };
+    if (nube()) {
+      // Coleccion, ranking e insignias en una fila.
+      const w3 = Math.min(128, (W - 24) / 3 - 6);
+      botonUI('col', L.coleccion, cx - w3 - 6, c.col, w3, 36, irCol, false, true);
+      botonUI('rk', tn('ranking'), cx, c.col, w3, 36, abrirRanking, false, true);
+      botonUI('ins', tn('insignias'), cx + w3 + 6, c.col, w3, 36, () => { pantalla = 'insignias'; armarBotones(); }, false, true);
+      if (nube().invitado) botonUI('cuenta', tn('guardar'), W - 56 - 48 - 8 - 62, 6, 124, 24, abrirCuenta, false, true);
+    } else botonUI('col', L.coleccion, cx, c.col, bw, 38, irCol);
     if (!SDK.yt) botonUI('son', L.sonido + ': ' + (sonido ? L.si : L.no), W - 56, 6, 96, 24, () => {
       sonido = !sonido; try { localStorage.setItem('dq_caz_son', sonido ? '1' : '0'); } catch (e) {}
       if (!sonido && ac) ac.suspend().catch(() => {}); armarBotones();
@@ -1922,7 +2014,12 @@ function armarBotones() {
     const y0 = H * (vertical ? 0.66 : 0.6);
     botonUI('otra', L.otra, cx, y0, bw, 44, empezar, true);
     botonUI('menu', L.menu, cx, y0 + 54, bw, 36, irTitulo);
-    if (!SDK.yt) botonUI('mmo', L.mmo + ' →', cx, y0 + 98, bw, 32, () => { location.href = '/?utm_source=cazador'; });
+    if (nube()) {
+      const w2 = bw / 2 - 4;
+      botonUI('comp', tn('compartir'), cx - w2 / 2 - 4, y0 + 98, w2, 32, compartirRecord, false, true);
+      if (nube().invitado) botonUI('cuenta', tn('guardar'), cx + w2 / 2 + 4, y0 + 98, w2, 32, abrirCuenta, false, true);
+      else botonUI('mmo', tn('mmoC'), cx + w2 / 2 + 4, y0 + 98, w2, 32, () => { location.href = '/?utm_source=cazador'; }, false, true);
+    } else if (!SDK.yt) botonUI('mmo', L.mmo + ' →', cx, y0 + 98, bw, 32, () => { location.href = '/?utm_source=cazador'; });
   } else if (pantalla === 'coleccion') {
     const c = capaColeccion();
     colPag = Math.min(colPag, c.pags - 1);
@@ -1932,6 +2029,16 @@ function armarBotones() {
       botonUI('sig', '▶', W - 38, H - 60, 56, 40, () => { colPag = (colPag + 1) % c.pags; armarBotones(); });
     }
     botones.w0 = W; botones.h0 = H;
+  } else if (pantalla === 'ranking') {
+    botonUI('volver', L.volver, cx, H - 60, Math.min(bw, W - 40), 40, irTitulo, true);
+    const w2 = Math.min(150, W / 2 - 20);
+    botonUI('sem', tn('semana'), cx - w2 / 2 - 4, 56, w2, 28, () => { rkTab = 'sem'; armarBotones(); }, rkTab === 'sem', true);
+    botonUI('his', tn('siempre'), cx + w2 / 2 + 4, 56, w2, 28, () => { rkTab = 'his'; armarBotones(); }, rkTab === 'his', true);
+    botones.w0 = W; botones.h0 = H;
+  } else if (pantalla === 'insignias') {
+    botonUI('volver', L.volver, cx, H - 60, Math.min(bw, W - 40), 40, irTitulo, true);
+    if (nube() && nube().invitado) botonUI('cuenta', tn('guardar'), cx, H - 108, Math.min(bw, W - 40), 32, abrirCuenta, false, true);
+    botones.w0 = W; botones.h0 = H;
   } else if (pausado) {
     botonUI('seguir', L.seguir, cx, H * 0.48, bw, 44, () => { ponerPausa(false); botones = []; }, true);
     botonUI('menu', L.menu, cx, H * 0.48 + 54, bw, 36, () => { pausado = false; irTitulo(); });
@@ -1939,19 +2046,19 @@ function armarBotones() {
 }
 function irTitulo() { pantalla = 'titulo'; pausado = false; musica(false); P = null; mons = []; balas = []; redes = []; oleada = 0; items = []; estrellas = []; poder = {}; armarDesfile(); armarBotones(); }
 
-function retrato(k, cx, cy, alto, visto) {
+function retrato(k, cx, cy, alto, visto, c = g) {
   if (TIPOS[k].mascota) {
     const im = visto ? IMG['ms_' + k] : tenida('ms_' + k, '#1b2a22', 1), tam = alto * 1.15;
     if (!im) return;
-    g.save(); g.imageSmoothingEnabled = true; g.drawImage(im, cx - tam / 2, cy - tam, tam, tam); g.restore();
-    g.imageSmoothingEnabled = false;
+    c.save(); c.imageSmoothingEnabled = true; c.drawImage(im, cx - tam / 2, cy - tam, tam, tam); c.restore();
+    c.imageSmoothingEnabled = false;
     return;
   }
   const d = TIPOS[k], hoja = HOJAS[d.hoja], img = visto ? IMG['sh_' + d.hoja] : tenida('sh_' + d.hoja, '#1b2a22', 1);
   if (!img) return;
   const e = alto / hoja.ideal, dw = hoja.fw * e, dh = hoja.fh * e;
-  g.save(); g.translate(cx, cy); if (hoja.izq) g.scale(-1, 1);
-  g.drawImage(img, hoja.mov[1] * hoja.fw, hoja.mov[0] * hoja.fh, hoja.fw, hoja.fh, -dw / 2, -dh, dw, dh); g.restore();
+  c.save(); c.translate(cx, cy); if (hoja.izq) c.scale(-1, 1);
+  c.drawImage(img, hoja.mov[1] * hoja.fw, hoja.mov[0] * hoja.fh, hoja.fw, hoja.fh, -dw / 2, -dh, dw, dh); c.restore();
 }
 // Monstruos que pasean por la portada.
 function armarDesfile() {
@@ -2029,7 +2136,9 @@ function dibujarTitulo() {
   retrato('goblin', W / 2 + 56, c.base, c.spr * 0.9, true);
   for (let i = 0; i < 3; i++) { const a = tiempo * 5 + i * 2.1; estrella(W / 2 + 56 + Math.cos(a) * 14, c.base - c.spr * 0.95 + Math.sin(a) * 4, 4, '#ffe27a'); }
   panelRetos(W / 2, c.ayuda, Math.min(W - 24, 420), false);
-  if (datos.mejor) letra(L.mejor + ': ' + datos.mejor, 12, 20, 13, '#ffe27a', 'left');
+  const mejor = Math.max(datos.mejor, cuenta ? cuenta.mejor : 0);
+  if (mejor) letra(L.mejor + ': ' + mejor, 12, 20, 13, '#ffe27a', 'left');
+  if (cuenta && nube() && !nube().invitado) letraAjustada(cuenta.nombre, W - 170, 18, 11, '#9fe8bb', 120);
   if (!vertical) letraAjustada(L.teclas2, W / 2, H - 14, 10, 'rgba(255,255,255,.75)', W - 20);
   pintarBotones();
 }
@@ -2039,14 +2148,14 @@ function dibujarColeccion() {
   // Si giraron la pantalla, los botones se rehacen con las medidas nuevas.
   if (botones.w0 !== W || botones.h0 !== H) armarBotones();
   letra(L.coleccion, W / 2, 24, 22, '#ffe27a');
-  const total = ORDEN_TIPOS.reduce((s, k) => s + (datos.cap[k] || 0), 0);
-  const vistos = ORDEN_TIPOS.filter(k => datos.cap[k]).length;
-  const ms = ORDEN_TIPOS.filter(k => TIPOS[k].mascota), msV = ms.filter(k => datos.cap[k]).length;
+  const total = ORDEN_TIPOS.reduce((s, k) => s + capCuenta(k), 0);
+  const vistos = ORDEN_TIPOS.filter(k => capCuenta(k)).length;
+  const ms = ORDEN_TIPOS.filter(k => TIPOS[k].mascota), msV = ms.filter(k => capCuenta(k)).length;
   letra(vistos + '/' + ORDEN_TIPOS.length + ' · ' + total + ' ' + L.atrapados + ' · ' + tc('misticas') + ' ' + msV + '/' + ms.length, W / 2, 46, 11, '#d8ffe6');
   const c = capaColeccion(), x0 = W / 2 - c.cols * c.cw / 2;
   ORDEN_TIPOS.slice(colPag * c.porPag, (colPag + 1) * c.porPag).forEach((k, i) => {
     const d = TIPOS[k], cx = x0 + (i % c.cols) * c.cw + c.cw / 2, cy = c.y0 + Math.floor(i / c.cols) * c.ch;
-    const n = datos.cap[k] || 0, x = cx - c.cw / 2 + 3, w = c.cw - 6, h = c.ch - 6;
+    const n = capCuenta(k), x = cx - c.cw / 2 + 3, w = c.cw - 6, h = c.ch - 6;
     if (d.mascota) {
       // Misticas: marco dorado y fondo del color de su rareza.
       const rc = RAREZA_M[d.r].color;
@@ -2130,6 +2239,142 @@ function dibujarFin() {
   }
   g.globalAlpha = 1;
   if (finT > 0.5) pintarBotones();
+  dibujarEstadoCuenta();
+}
+// ── Ranking (de la cuenta, en el servidor) ──
+function dibujarRanking() {
+  dibujarFondo();
+  g.fillStyle = 'rgba(5,12,8,.78)'; g.fillRect(0, 0, W, H);
+  if (botones.w0 !== W || botones.h0 !== H) armarBotones();
+  letra(tn('ranking'), W / 2, 26, 22, '#ffe27a');
+  const y0 = 100, alto = 22, ancho = Math.min(W - 24, 440), x0 = W / 2 - ancho / 2;
+  const filasMax = Math.max(3, Math.floor((H - 80 - y0) / alto));
+  if (!rk) letra(tn('cargando'), W / 2, y0 + 30, 13, '#d8ffe6');
+  else if (rk.error) letra(tn('sinRed'), W / 2, y0 + 30, 12, '#ffb4b4');
+  else {
+    const l = rk[rkTab] || [], mio = rkTab === 'sem' ? rk.mioSem : rk.mioHis;
+    if (!l.length) letra(tn('vacio'), W / 2, y0 + 30, 12, '#d8ffe6');
+    l.slice(0, filasMax).forEach((f, i) => {
+      const y = y0 + i * alto;
+      g.fillStyle = f.yo ? 'rgba(125,255,168,.22)' : i % 2 ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.08)';
+      g.fillRect(x0, y - alto / 2 + 1, ancho, alto - 2);
+      const col = f.p === 1 ? '#ffd86b' : f.p === 2 ? '#e2e8f0' : f.p === 3 ? '#f0a46b' : '#ffffff';
+      letra('#' + f.p, x0 + 8, y, 12, col, 'left');
+      letraAjustada(f.n + (f.yo ? ' (' + tn('tuyo') + ')' : ''), x0 + 46, y, 12, f.yo ? '#7dffa8' : '#ffffff', ancho - 170, 'left');
+      letra(f.pts.toLocaleString(L === T.es ? 'es' : 'en'), x0 + ancho - 64, y, 12, '#ffe27a', 'right');
+      letra(tn('olaC') + ' ' + f.o, x0 + ancho - 8, y, 9, '#9fc7b0', 'right');
+    });
+    if (mio > filasMax) letra('#' + mio + ' · ' + tn('tuyo'), W / 2, y0 + filasMax * alto + 4, 11, '#7dffa8');
+  }
+  pintarBotones();
+}
+
+// ── Insignias ──
+function medalla(x, y, r, ins, ganada) {
+  const c = ganada ? ins.c : '#3a4a42';
+  g.save(); g.translate(x, y);
+  // Cintas
+  g.fillStyle = ganada ? '#1f6f4a' : '#26322c';
+  g.beginPath(); g.moveTo(-r * 0.55, r * 0.5); g.lineTo(-r * 0.8, r * 1.5); g.lineTo(-r * 0.35, r * 1.25); g.lineTo(-r * 0.1, r * 1.55); g.lineTo(0, r * 0.6); g.fill();
+  g.beginPath(); g.moveTo(r * 0.55, r * 0.5); g.lineTo(r * 0.8, r * 1.5); g.lineTo(r * 0.35, r * 1.25); g.lineTo(r * 0.1, r * 1.55); g.lineTo(0, r * 0.6); g.fill();
+  const im = ganada && IMG['in_' + ins.id];
+  if (im) { g.imageSmoothingEnabled = true; g.drawImage(im, -r * 1.1, -r * 1.1, r * 2.2, r * 2.2); g.imageSmoothingEnabled = false; g.restore(); return; }
+  if (ganada) { g.globalAlpha = 0.25 + 0.15 * Math.sin(tiempo * 3); g.fillStyle = c; g.beginPath(); g.arc(0, 0, r * 1.25, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
+  const gr = g.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+  gr.addColorStop(0, ganada ? '#ffffff' : '#56645d'); gr.addColorStop(0.35, c); gr.addColorStop(1, ganada ? '#1b2a22' : '#1b2420');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = ganada ? '#ffe9a8' : '#56645d'; g.lineWidth = 2.5; g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, r * 0.78, 0, Math.PI * 2); g.stroke();
+  const tinta = ganada ? '#ffffff' : '#7a8a80';
+  if (!ganada) letra('?', 0, 1, r * 0.9, tinta);
+  else if (ins.s === 'estrella') estrella(0, 0, r * 0.55, tinta);
+  else if (ins.s === 'corona') {
+    g.fillStyle = '#ffd86b'; g.strokeStyle = '#3a1d00'; g.lineWidth = 2; const k = r * 0.5;
+    g.beginPath(); g.moveTo(-k, k * 0.6); g.lineTo(-k, -k * 0.4); g.lineTo(-k * 0.5, k * 0.05); g.lineTo(0, -k * 0.75); g.lineTo(k * 0.5, k * 0.05); g.lineTo(k, -k * 0.4); g.lineTo(k, k * 0.6); g.closePath(); g.stroke(); g.fill();
+  } else if (ins.s === 'red') {
+    g.strokeStyle = tinta; g.lineWidth = 1.6; const k = r * 0.48;
+    g.beginPath(); g.arc(0, 0, k, 0, Math.PI * 2); g.stroke();
+    for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i * k * 0.5 - k * 0.6, -k); g.lineTo(i * k * 0.5 + k * 0.6, k); g.stroke(); g.beginPath(); g.moveTo(i * k * 0.5 + k * 0.6, -k); g.lineTo(i * k * 0.5 - k * 0.6, k); g.stroke(); }
+  } else if (ins.s === 'libro') {
+    const k = r * 0.5; g.fillStyle = tinta; g.fillRect(-k, -k * 0.7, k * 0.92, k * 1.4); g.fillRect(k * 0.08, -k * 0.7, k * 0.92, k * 1.4);
+    g.fillStyle = c; g.fillRect(-k * 0.8, -k * 0.4, k * 0.6, 2); g.fillRect(-k * 0.8, 0, k * 0.6, 2); g.fillRect(k * 0.25, -k * 0.4, k * 0.6, 2); g.fillRect(k * 0.25, 0, k * 0.6, 2);
+  } else letra(ins.s, 0, 1, ins.s.length > 2 ? r * 0.52 : r * 0.7, tinta, 'center', '#1b2a22');
+  g.restore();
+}
+function insGanada(id) { return !!(cuenta && cuenta.ins && cuenta.ins[id]); }
+function dibujarInsignias() {
+  dibujarFondo();
+  g.fillStyle = 'rgba(5,12,8,.78)'; g.fillRect(0, 0, W, H);
+  if (botones.w0 !== W || botones.h0 !== H) armarBotones();
+  const n = INSIGNIAS.filter(x => insGanada(x.id)).length;
+  letra(tn('insignias') + '  ' + n + '/' + INSIGNIAS.length, W / 2, 24, 20, '#ffe27a');
+  letraAjustada(tn('insSub'), W / 2, 44, 10, '#d8ffe6', W - 20);
+  const cols = vertical ? 3 : Math.min(6, Math.floor((W - 16) / 110)), cw = Math.min(120, (W - 12) / cols);
+  const pie = nube() && nube().invitado ? 118 : 74;
+  const ch = Math.min(vertical ? 104 : 72, (H - 58 - pie) / Math.ceil(INSIGNIAS.length / cols));
+  const x0 = W / 2 - cols * cw / 2, r = Math.min(18, ch * 0.26);
+  INSIGNIAS.forEach((ins, i) => {
+    const cx = x0 + (i % cols) * cw + cw / 2, y = 58 + Math.floor(i / cols) * ch, ok = insGanada(ins.id), t = ins[L === T.es ? 'es' : 'en'];
+    medalla(cx, y + r + 4, r, ins, ok);
+    letraAjustada(t[0], cx, y + r * 2 + 18, 10, ok ? '#ffffff' : '#8a9a90', cw - 6);
+    if (ch > 60) letraAjustada(t[1], cx, y + r * 2 + 31, 8, ok ? '#9fe8bb' : '#6f7f76', cw - 6);
+  });
+  if (nube() && nube().invitado) letraAjustada(tn('invNota'), W / 2, H - 124, 10, '#ffe27a', W - 20);
+  pintarBotones();
+}
+
+// ── Compartir el resultado: tarjeta cuadrada (1080x1080) hecha en un lienzo aparte ──
+function tarjetaRecord() {
+  const S = 1080, c = document.createElement('canvas'); c.width = S; c.height = S;
+  const x = c.getContext('2d');
+  const fondo = x.createLinearGradient(0, 0, 0, S); fondo.addColorStop(0, '#0c2a1c'); fondo.addColorStop(1, '#04100a');
+  x.fillStyle = fondo; x.fillRect(0, 0, S, S);
+  const esc = IMG['f_' + (escVista || 'selva')];
+  if (esc) { x.globalAlpha = 0.35; x.imageSmoothingEnabled = false; x.drawImage(esc, 0, S - 560, S, 560); x.globalAlpha = 1; }
+  const txt = (t, px, py, tam, col, alin) => {
+    x.font = '900 ' + tam + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; x.textAlign = alin || 'center'; x.textBaseline = 'middle';
+    x.lineJoin = 'round'; x.lineWidth = Math.max(6, tam / 5); x.strokeStyle = '#06110b'; x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+  };
+  txt(L.titulo, S / 2, 120, 96, '#ffe27a');
+  txt(L.puntos, S / 2, 270, 52, '#9fe8bb');
+  txt(puntos.toLocaleString(L === T.es ? 'es' : 'en'), S / 2, 370, 150, '#ffffff');
+  txt(L.oleada + ' ' + oleada + '   ·   ' + L.capturas + ' ' + (stats ? stats.cap : 0) + '   ·   x' + Math.max(1, stats ? stats.combo : 1), S / 2, 490, 44, '#d8ffe6');
+  if (recordNuevo) txt(L.nuevoRecord, S / 2, 570, 56, '#ffd86b');
+  // Duende y lo capturado en esta partida.
+  x.imageSmoothingEnabled = false;
+  if (IMG.duende) x.drawImage(IMG.duende, ANIM.ataca[2] * ANIM.cw, 0, ANIM.cw, ANIM.ch, 70, 640, ANIM.cw * 2.2, ANIM.ch * 2.2);
+  const ks = Object.keys(nuevasCap).sort((a, b) => (TIPOS[b].mascota ? 1 : 0) - (TIPOS[a].mascota ? 1 : 0)).slice(0, 5);
+  ks.forEach((k, i) => retrato(k, 520 + i * 120, 900, TIPOS[k].mascota ? 90 : 100, true, x));
+  txt('duendequest.com/cazador', S / 2, 1020, 44, '#7dffa8');
+  return c;
+}
+function compartirRecord() {
+  const n = nube(); if (!n) return;
+  const texto = tn('comparteTxt')(puntos.toLocaleString(L === T.es ? 'es' : 'en'), oleada);
+  let c; try { c = tarjetaRecord(); } catch (e) { c = null; }
+  const seguir = blob => n.compartir(blob, texto).then(r => { if (r === 'descarga') avisar(tn('copiado')); });
+  if (c && c.toBlob) c.toBlob(seguir, 'image/png'); else seguir(null);
+}
+function dibujarEstadoCuenta() {
+  if (!nube()) return;
+  const y = H - 9;
+  let t = '', col = '#9fc7b0';
+  if (resFin === 'enviando') t = tn('cargando');
+  else if (resFin && resFin.ok) { t = tn('guardado') + (resFin.puesto ? '  ·  ' + tn('puesto') + ' #' + resFin.puesto : ''); col = '#7dffa8'; }
+  else if (resFin && resFin.red) t = tn('sinRed');
+  else if (resFin) { t = tn('noConf'); col = '#ffb4b4'; }
+  if (t) letraAjustada(t, W / 2, y, 9, col, W - 16);
+  // Insignias nuevas: franja arriba.
+  if (insNuevas.length && finT > 0.8) {
+    const k = Math.min(1, (finT - 0.8) / 0.3), alto = 46;
+    g.save(); g.globalAlpha = k;
+    g.fillStyle = 'rgba(8,20,14,.94)'; g.fillRect(0, 0, W, alto); g.fillStyle = '#ffd86b'; g.fillRect(0, alto - 2, W, 2);
+    const ins = INSIGNIAS.find(i => i.id === insNuevas[0]);
+    medalla(28, 21, 14, ins, true);
+    letra(tn('nuevaIns'), 52, 14, 11, '#ffd86b', 'left');
+    letraAjustada(insNuevas.map(id => INSIGNIAS.find(i => i.id === id)[L === T.es ? 'es' : 'en'][0]).join(' · '), 52, 31, 12, '#ffffff', W - 64, 'left');
+    g.restore();
+  }
 }
 function dibujarPausa() {
   g.fillStyle = 'rgba(5,12,8,.7)'; g.fillRect(0, 0, W, H);
@@ -2146,6 +2391,8 @@ function dibujar() {
     for (let i = 0; i < 3; i++) { g.fillStyle = Math.floor(tiempo * 4) % 3 === i ? '#d8ffe6' : '#335544'; g.fillRect(W / 2 - 14 + i * 10, H / 2 + 16, 6, 6); }
   } else if (pantalla === 'titulo') dibujarTitulo();
   else if (pantalla === 'coleccion') dibujarColeccion();
+  else if (pantalla === 'ranking') dibujarRanking();
+  else if (pantalla === 'insignias') dibujarInsignias();
   else {
     g.save();
     if (sacudida > 0) g.translate(Math.round((Math.random() - 0.5) * sacudida), Math.round((Math.random() - 0.5) * sacudida));
@@ -2175,6 +2422,11 @@ function dibujar() {
     else if (pausado) dibujarPausa();
   }
   if (fundido > 0) { g.fillStyle = 'rgba(5,10,8,' + fundido.toFixed(2) + ')'; g.fillRect(0, 0, W, H); }
+  if (aviso) {
+    aviso.t -= 1 / 60;
+    if (aviso.t <= 0) aviso = null;
+    else { g.globalAlpha = Math.min(1, aviso.t * 2); g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(W / 2 - 130, H - 120, 260, 28); letraAjustada(aviso.txt, W / 2, H - 106, 12, '#ffffff', 250); g.globalAlpha = 1; }
+  }
 }
 
 // ── Bucle con paso fijo de 60 Hz ──
@@ -2210,7 +2462,9 @@ if (yt) {
 async function iniciar() {
   medir();
   rafId = requestAnimationFrame(bucle);
-  const [idioma, guardado] = await Promise.all([SDK.idioma(), SDK.cargar()]);
+  let [idioma, guardado] = await Promise.all([SDK.idioma(), SDK.cargar()]);
+  // Dentro de Telegram: el idioma de la cuenta de Telegram.
+  if (nube() && nube().idioma() && !new URLSearchParams(location.search).get('lang')) idioma = nube().idioma();
   L = String(idioma || 'en').toLowerCase().startsWith('es') ? T.es : T.en;
   document.documentElement.lang = L === T.es ? 'es' : 'en';
   try { const d = JSON.parse(guardado || '{}'); if (d && d.v === 1) datos = { v: 1, mejor: +d.mejor || 0, cap: d.cap && typeof d.cap === 'object' ? d.cap : {}, partidas: +d.partidas || 0 }; } catch (e) {}
@@ -2229,6 +2483,7 @@ async function iniciar() {
   sonido = SDK.sonidoActivo();
   botonesJuego();
   pantalla = 'titulo'; armarDesfile(); armarBotones();
+  cargarCuenta();
   SDK.listo();
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
     window.__caz = { get P() { return P; }, get mons() { return mons; }, get pantalla() { return pantalla; }, get puntos() { return puntos; },
@@ -2236,9 +2491,9 @@ async function iniciar() {
       ponerMons(a) { mons = a; }, get voces() { return voces; }, get audioEstado() { return ac ? ac.state : 'sin'; }, paso(n) { for (let i = 0; i < n; i++) actualizar(PASO); dibujar(); }, get balas() { return balas; }, ponerOleada(n) { oleada = n; }, vaciarCola() { cola = []; } };
     Object.assign(window.__caz, { siguienteOleada: nuevaOleada, dash, bajar, soltarPoder, soltarEstrellas, irTitulo, terminar, ponerPausa,
       ponerPoder(k, s) { poder[k] = s || PODERES[k].dur; }, saltarTuto() { tuto = null; datos.tuto = 1; }, ponerTuto(n) { tuto = { paso: n || 1, t: 0 }; },
-      ponerLigero(v) { ligero = !!v; }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; } });
+      ponerLigero(v) { ligero = !!v; }, abrirRanking, tarjetaRecord, ir(p) { pantalla = p; armarBotones(); }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; } });
     const ver = { poder: () => poder, items: () => items, estrellas: () => estrellas, stats: () => stats, tuto: () => tuto, ligero: () => ligero,
-      plataformas: () => plataformas, cadena: () => cadena, cola: () => cola, escVista: () => escVista, W: () => W, AH: () => AH, parts: () => parts };
+      plataformas: () => plataformas, partida: () => partida, cuenta: () => cuenta, resFin: () => resFin, misRun: () => misRun, insNuevas: () => insNuevas, cadena: () => cadena, cola: () => cola, escVista: () => escVista, W: () => W, AH: () => AH, parts: () => parts };
     for (const k in ver) Object.defineProperty(window.__caz, k, { get: ver[k] });
   }
 }

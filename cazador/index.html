@@ -16,6 +16,25 @@
 </head>
 <body>
 <canvas id="cv" tabindex="0" aria-label="Duende Cazador"></canvas>
-<script src="juego.js?v=416"></script>
+<script src="juego.js?v=417"></script>
+<!--WEB: cuenta, ranking, insignias y Telegram. El paquete de YouTube quita este bloque (tools/cazador_zip.py). -->
+<script>
+(function () {
+  var tg = true;
+  try { tg = !!(window.TelegramWebviewProxy || window.parent !== window || (window.external && 'notify' in window.external)) || /tgWebApp/.test(location.hash + location.search) || /tgWebAppData/.test(sessionStorage.getItem('__telegram__initParams') || ''); } catch (e) {}
+  if (!tg) return;
+  window.__tgListo = new Promise(function (ok) {
+    var s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js';
+    s.onload = function () { try { var w = window.Telegram && window.Telegram.WebApp; if (w && w.initData) { w.ready(); w.expand(); if (w.disableVerticalSwipes) w.disableVerticalSwipes(); if (w.isVersionAtLeast && w.isVersionAtLeast('6.1')) { w.setBackgroundColor('#0b1a12'); w.setHeaderColor('#0b1a12'); } } } catch (e) {} ok(); };
+    s.onerror = function () { ok(); };
+    setTimeout(ok, 15000);
+    document.head.appendChild(s);
+  });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>
+<script src="/js/config.js?v=417" defer></script>
+<script type="module" src="nube.js?v=417"></script>
+<!--/WEB-->
 </body>
 </html>

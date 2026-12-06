@@ -113,6 +113,14 @@ const srv = http.createServer((req, res) => {
     });
     return;
   }
+  // Duende Cazador (functions/mmo/cazador.js): igual que Chicha Wars.
+  if (p === '/mmo/caz' && req.method === 'POST') {
+    let cuerpo = ''; req.on('data', d => { cuerpo += d; }); req.on('end', async () => {
+      try { const r = await mundo.czHttp(new Request('https://mmo/mmo/caz', { method: 'POST', headers: { 'CF-Connecting-IP': '127.0.0.1' }, body: cuerpo })); res.writeHead(r.status, { 'Content-Type': 'application/json' }); res.end(await r.text()); }
+      catch (e) { res.writeHead(500); res.end(JSON.stringify({ ok: false, m: String(e) })); }
+    });
+    return;
+  }
   // Chicha Wars (functions/mmo/chichawars.js): el POST pasa tal cual al mundo.
   if (p === '/mmo/cw' && req.method === 'POST') {
     let cuerpo = ''; req.on('data', d => { cuerpo += d; }); req.on('end', async () => {

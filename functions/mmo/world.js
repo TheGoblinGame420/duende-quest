@@ -68,6 +68,7 @@ import { Dios } from './dios.js';
 import { RankTodos } from './ranktodos.js';
 import { Viajes } from './viajes.js';
 import { ChichaWars } from './chichawars.js';
+import { Cazador } from './cazador.js';
 import { Mundo3D } from './mundo3d.js';
 import { zonaEn as zonaEn3d } from '../../mmo/js/mundo3d.js';
 import { instalarGrupo } from './grupo.js';
@@ -323,6 +324,7 @@ export class MmoWorld {
     if (url.pathname === '/mmo/ev' && request.method === 'POST') return this.evRecibir(request);
     // Chicha Wars (chichawars.js): su partida, el cambio a oro y el mercado, por HTTP (no entra al mundo).
     if (url.pathname === '/mmo/cw' && request.method === 'POST') return this.cwHttp(request);
+    if (url.pathname === '/mmo/caz' && request.method === 'POST') return this.czHttp(request);
     // Ranking publico de la portada (ranktodos.js): niveles 2D+3D y XP de la semana.
     if (url.pathname === '/mmo/rank' && request.method === 'GET') return this.rankPublico();
     if (request.headers.get('Upgrade') !== 'websocket') {
@@ -4331,6 +4333,7 @@ Object.assign(MmoWorld.prototype, RankTodos);
 // Piedras de viaje entre zonas visitadas: functions/mmo/viajes.js
 Object.assign(MmoWorld.prototype, Viajes);
 Object.assign(MmoWorld.prototype, ChichaWars);
+Object.assign(MmoWorld.prototype, Cazador);
 // El mundo abierto 3D (mismo personaje, otro mundo): functions/mmo/mundo3d.js
 Object.assign(MmoWorld.prototype, Mundo3D);
 Object.assign(MmoWorld.prototype, Cueva3D);

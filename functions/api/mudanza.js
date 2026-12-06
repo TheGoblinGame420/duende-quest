@@ -22,7 +22,7 @@
 // ═══════════════════════════════════════════════════════
 import { DOMINIO, DOMINIO_VIEJO, HOST_WWW, SITIO, HSTS } from './dominio.js';
 
-const NO_PAGINA = ['/api/', '/mmo/ws', '/mmo/ev', '/mmo/cw', '/mmo/rank', '/interno/'];
+const NO_PAGINA = ['/api/', '/mmo/ws', '/mmo/ev', '/mmo/cw', '/mmo/caz', '/mmo/rank', '/interno/'];
 const ROBOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|slack|curl|wget|python|httpclient|headless|lighthouse|monitor|uptime/i;
 
 // ¿Es una pagina (y no un archivo ni una ruta de la API)?

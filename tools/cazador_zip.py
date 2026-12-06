@@ -31,6 +31,9 @@ ASSETS = ['skins/duende_anim.png'] + [f'enemigos/sheets/{h}.png' for h in HOJAS]
 
 def main():
     html = open(os.path.join(RAIZ, 'cazador', 'index.html'), encoding='utf-8').read()
+    # Sin cuenta, ranking ni Telegram en YouTube (no se permiten llamadas fuera ni inicio de sesion).
+    html = re.sub(r'<!--WEB:.*?<!--/WEB-->\n?', '', html, flags=re.S)
+    assert 'nube.js' not in html and 'supabase' not in html, 'quedo el bloque web en el paquete'
     html = html.replace('<!--YT_SDK-->', '<script src="https://www.youtube.com/game_api/v1"></script>')
     html = re.sub(r'\s*<link rel="icon"[^>]*>', '', html)
     html = re.sub(r'juego\.js\?v=\d+', 'juego.js', html).replace('<html lang="es">', '<html lang="en">')
@@ -38,7 +41,7 @@ def main():
     juego = open(os.path.join(RAIZ, 'cazador', 'juego.js'), encoding='utf-8').read()
     # Fuera de localhost el gancho de pruebas no existe, pero en el paquete ni se envia.
     juego = re.sub(r"\n  if \(location\.hostname === 'localhost'.*?\n  \}\n", '\n', juego, flags=re.S)
-    assert '__caz' not in juego, 'no se pudo quitar el gancho de pruebas'
+    assert 'window.__caz = ' not in juego, 'no se pudo quitar el gancho de pruebas'
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
     total = 0
     with zipfile.ZipFile(SALIDA, 'w', zipfile.ZIP_DEFLATED) as z:

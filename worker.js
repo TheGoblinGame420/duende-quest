@@ -91,6 +91,14 @@ export default {
         return await env.MMO.get(env.MMO.idFromName('mundo-1')).fetch('https://mmo/mmo/cw', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip }, body: await request.text() });
       } catch (e) { console.error('[MMO cw]', e); return new Response(JSON.stringify({ ok: false, m: 'Servidor no disponible' }), { status: 503 }); }
     }
+    // Duende Cazador (functions/mmo/cazador.js): coleccion, ranking e insignias de la cuenta.
+    if (path === '/mmo/caz') {
+      if (request.method !== 'POST' || !env.MMO) return new Response(null, { status: 405 });
+      try {
+        const ip = request.headers.get('CF-Connecting-IP') || '';
+        return await env.MMO.get(env.MMO.idFromName('mundo-1')).fetch('https://mmo/mmo/caz', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip }, body: await request.text() });
+      } catch (e) { console.error('[MMO caz]', e); return new Response(JSON.stringify({ ok: false, m: 'Servidor no disponible' }), { status: 503 }); }
+    }
     // Ranking publico de la portada (functions/mmo/ranktodos.js, rankPublico):
     // cacheado 30 s en el borde para que las visitas no despierten al Durable Object.
     if (path === '/mmo/rank') {

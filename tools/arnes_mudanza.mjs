@@ -21,7 +21,7 @@ const toca = (u, o) => tocaMudanza(pet(u, o), new URL(u));
 
 // ── Que es pagina y que no ──
 for (const p of ['/', '/mmo/', '/mmo', '/mundo/index.html', '/game.html', '/game', '/jugar/', '/no-existe', '/mundo/galeria']) chequear(esPagina(p), 'es pagina: ' + p);
-for (const p of ['/api/telegram-bot', '/api/helius-verify', '/mmo/ws', '/mmo/ev', '/mmo/cw', '/mmo/rank', '/tonconnect-manifest.json', '/assets/ui/icon-192.png', '/mmo/js/client.js', '/sw.js', '/robots.txt', '/interno/tops']) chequear(!esPagina(p), 'no es pagina: ' + p);
+for (const p of ['/api/telegram-bot', '/api/helius-verify', '/mmo/ws', '/mmo/ev', '/mmo/cw', '/mmo/caz', '/mmo/rank', '/tonconnect-manifest.json', '/assets/ui/icon-192.png', '/mmo/js/client.js', '/sw.js', '/robots.txt', '/interno/tops']) chequear(!esPagina(p), 'no es pagina: ' + p);
 
 chequear(toca(VIEJO + '/mmo/?ref=abc'), 'el dominio viejo muda sus paginas');
 chequear(!toca(SITIO + '/mmo/'), 'el dominio oficial no se toca');

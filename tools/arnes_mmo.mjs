@@ -630,6 +630,7 @@ async function pruebas() {
   await pruebasHandoff();
   await pruebasCriaturas();
   await pruebasCaptura();
+  await pruebasCazador();
   await pruebas3d();
   await pruebasHabs3d();
   await pruebasCombate3d();
@@ -6079,4 +6080,69 @@ async function pruebasRankTodos() {
   for (const k of ['c:web:rkviejo2', 'c:inv:rkviejo3']) almacen.delete(k);
   await mundo.rkVolcar(true);
   await dejar(a); await dejar(b);
+}
+
+// Duende Cazador (functions/mmo/cazador.js): partida repartida por el servidor, misticas del plan,
+// revision de lo que cuenta el cliente, coleccion de la cuenta, insignias y ranking.
+async function pruebasCazador() {
+  const { CZ_NORMALES, CZ_MISTICAS, CZ_INSIGNIAS, czMonstruosOla } = await import('../functions/mmo/cazador.js');
+  const fs = await import('node:fs');
+  const reloj0 = reloj;   // al final se deja el reloj como estaba (otras pruebas dependen de la hora)
+  const tok = 'c0ffee'.repeat(6).slice(0, 32);
+  const pedir = async (a, o = {}, auth = { k: 'inv', tok }) => {
+    const r = await mundo.czHttp(new Request('https://mmo/mmo/caz', { method: 'POST', headers: { 'CF-Connecting-IP': '10.9.9.' + (pedir.n = (pedir.n || 0) + 1) % 200 }, body: JSON.stringify({ auth, a, ...o }) }));
+    return { st: r.status, ...(await r.json()) };
+  };
+  // Las tablas del servidor son las mismas que las del juego.
+  const js = fs.readFileSync(new URL('../cazador/juego.js', import.meta.url), 'utf8');
+  const normales = {}; for (const m of js.matchAll(/^\s+(\w+):\s*\{ hoja: '[^']+',.*?desde: (\d+), pts: (\d+)/gm)) normales[m[1]] = [+m[2], +m[3]];
+  chequear(JSON.stringify(Object.keys(normales).sort()) === JSON.stringify(Object.keys(CZ_NORMALES).sort()) && Object.keys(normales).every(k => normales[k][0] === CZ_NORMALES[k][0] && normales[k][1] === CZ_NORMALES[k][1]), 'cazador: especies, oleada y puntos iguales en juego.js y el servidor');
+  const misticas = {}; for (const m of js.matchAll(/^\s+(\w+):\s*\{ r: '(\w+)'/gm)) misticas[m[1]] = m[2];
+  chequear(JSON.stringify(misticas) === JSON.stringify(CZ_MISTICAS), 'cazador: misticas y rarezas iguales en juego.js y el servidor');
+  const insJs = [...js.matchAll(/\{ id: '(\w+)', c: '#/g)].map(m => m[1]);
+  chequear(JSON.stringify(insJs) === JSON.stringify(CZ_INSIGNIAS.map(i => i.id)), 'cazador: las mismas insignias en juego.js y el servidor');
+
+  let r = await pedir('cargar', {}, { k: 'inv', tok: 'nohex' });
+  chequear(r.st === 401 && !r.ok, 'cazador: sin identidad valida no hay cuenta');
+  r = await pedir('cargar');
+  chequear(r.ok && !r.cuenta && Object.keys(r.yo.cap).length === 0 && /^Invitado/.test(r.yo.nombre), 'cazador: un invitado nuevo empieza con la coleccion vacia');
+
+  // Plan de misticas: nunca en las oleadas 1, 2 ni de jefe; solo ids conocidas.
+  r = await pedir('empezar');
+  chequear(r.ok && /^[a-f0-9]{16}$/.test(r.id) && r.plan.length === 120 && !r.plan[0] && !r.plan[1] && !r.plan[4] && !r.plan[9] && r.plan.every(k => !k || CZ_MISTICAS[k]), 'cazador: el servidor reparte la partida y su plan de misticas');
+  // Demasiado rapido para la oleada 10.
+  r = await pedir('fin', { id: r.id, ola: 10, puntos: 100, cap: {}, mis: [], combo: 0 });
+  chequear(!r.ok && r.motivo === 'tiempo', 'cazador: llegar a la oleada 10 en 0 s no cuenta');
+  r = await pedir('fin', { id: 'x', ola: 1, puntos: 0 });
+  chequear(!r.ok, 'cazador: una partida cerrada no se puede mandar otra vez');
+
+  // Partida con una mistica del plan en las primeras 6 oleadas.
+  let p = null;
+  for (let i = 0; i < 30 && !p; i++) { const e = await pedir('empezar'); if (e.plan.slice(0, 6).some(Boolean)) p = e; }
+  const mis = p.plan.slice(0, 6).find(Boolean);
+  const otra = Object.keys(CZ_MISTICAS).find(k => k !== mis);
+  reloj += 10 * 60 * 1000;
+  const fin = o => pedir('fin', { id: p.id, ola: 6, puntos: 9000, cap: { goblin: 3, hongo: 2, [mis]: 1 }, mis: [mis], combo: 3, ...o });
+  r = await fin({ mis: [otra] });
+  chequear(!r.ok && r.motivo === 'mistica', 'cazador: una mistica que el servidor no puso no se acepta');
+  // (la partida rechazada queda cerrada: se pide otra con el mismo plan de prueba)
+  const reabrir = async () => { const e = await pedir('empezar'); const reg = almacen.get(r.uidClave || [...almacen.keys()].find(k => k.startsWith('cz:inv:'))); reg.run.plan = p.plan; almacen.set([...almacen.keys()].find(k => k.startsWith('cz:inv:')), reg); p = { ...p, id: e.id }; reloj += 10 * 60 * 1000; };
+  await reabrir(); r = await fin({ cap: { gato: 1 } });
+  chequear(!r.ok && r.motivo === 'especie', 'cazador: una especie que aun no sale en esa oleada no se acepta');
+  await reabrir(); r = await fin({ cap: { goblin: 500 } });
+  chequear(!r.ok && r.motivo === 'capturas', 'cazador: mas capturas que monstruos posibles no se aceptan');
+  await reabrir(); r = await fin({ puntos: 99999999 });
+  chequear(!r.ok && r.motivo === 'puntos', 'cazador: puntos imposibles no se aceptan');
+  await reabrir(); r = await fin({});
+  chequear(r.ok && r.yo.cap.goblin === 3 && r.yo.cap.hongo === 2 && r.yo.cap[mis] === 1 && r.yo.mejor === 9000 && r.yo.mejorOla === 6, 'cazador: una partida posible se guarda en la cuenta');
+  chequear(['primera', 'mistica', 'jefe'].every(i => r.nuevas.includes(i)) && !r.nuevas.includes('ola10') && r.yo.ins.primera, 'cazador: gana las insignias que cumple y no otras');
+  chequear(r.puesto >= 1, 'cazador: entra al ranking semanal');
+  const r2 = await fin({});
+  chequear(!r2.ok, 'cazador: la misma partida no suma dos veces');
+  r = await pedir('ranking');
+  chequear(r.ok && r.sem.some(f => f.yo && f.pts === 9000) && r.his.some(f => f.yo) && r.mioSem >= 1, 'cazador: el ranking muestra la fila propia');
+  chequear(czMonstruosOla(1) === 3 && czMonstruosOla(5) === 4 && czMonstruosOla(19) === 14 && czMonstruosOla(20) === 7, 'cazador: monstruos por oleada como en el juego');
+  r = await pedir('volar');
+  chequear(!r.ok, 'cazador: una accion desconocida se rechaza');
+  reloj = reloj0;
 }

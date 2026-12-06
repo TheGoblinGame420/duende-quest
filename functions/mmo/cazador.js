@@ -1,0 +1,226 @@
+// ═══════════════════════════════════════════════════════
+// DUENDE CAZADOR — la cuenta del minijuego en el servidor de Duende Quest
+//
+// Se mezcla en MmoWorld (Object.assign) y habla por HTTP: POST /mmo/caz
+// (worker.js). Igual que Chicha Wars, no entra al mundo ni ocupa plazas.
+// Misma identidad que el MMO (cwIdentidad: Telegram, correo o invitado).
+//
+// El juego corre en el aparato del jugador, asi que el servidor no puede ver
+// cada golpe. Lo que si hace, para que la coleccion de la cuenta valga algo:
+//  - Al empezar reparte la partida (id) y DECIDE que criaturas misticas
+//    saldran en cada oleada (plan). Una mistica que no estaba en el plan no
+//    se acepta: no se pueden inventar.
+//  - Al terminar revisa que lo contado sea posible: tiempo minimo para llegar
+//    a esa oleada, capturas <= monstruos que pudieron salir, especies que ya
+//    salen en esa oleada y un tope de puntos. Si no cuadra, la partida no
+//    cuenta (el jugador la conserva en su aparato, pero no en la cuenta).
+// Con lo confirmado se arman la coleccion de la cuenta ('cz:<uid>'), los
+// rankings (semana y de siempre, 'czr') y las insignias (logros que no se
+// venden: hoy viven en la cuenta; acuñarlas en TON seria un paso aparte).
+// Nada de esto se cambia por dinero ni da token.
+// ═══════════════════════════════════════════════════════
+
+// Especies normales: [desde que oleada salen, puntos]. Misma tabla que TIPOS en cazador/juego.js
+// (el arnes comprueba que coincidan).
+export const CZ_NORMALES = {
+  goblin: [1, 150], hongo: [1, 150], rana: [2, 200], pajaro: [3, 250], serpiente: [4, 250], conejo: [5, 300], baba: [6, 350],
+  zarigueya: [7, 400], aguila: [8, 450], esqueleto: [2, 200], asesino: [3, 250], lagarto: [4, 250], samurai: [6, 350],
+  arana: [7, 350], fantasma: [9, 500], mago: [10, 450], cosa: [11, 500], murcielago: [12, 550], espectro: [13, 600],
+  caballero: [14, 650], sabueso: [16, 750], gato: [18, 850],
+};
+// Misticas: rareza (peso para salir y puntos), igual que MISTICAS / RAREZA_M del juego.
+export const CZ_RAREZA = { comun: [3, 1000], rara: [2.5, 1200], epica: [2, 1500], legendaria: [1.2, 2000], mitica: [0.6, 3000] };
+export const CZ_MISTICAS = {
+  gato_duende: 'comun', hongo_brillante: 'comun', zorro_mistico: 'rara', escarabajo_aureo: 'rara', sapo_rey: 'epica',
+  buho_runas: 'epica', golem_cristal: 'epica', dragon_jade: 'legendaria', lobo_sombrio: 'legendaria', fenix_esmeralda: 'mitica',
+};
+
+export const CZ = {
+  olaMax: 120,            // oleadas que cubre el plan de misticas
+  probMistica: 0.42,      // en las oleadas normales desde la 3 (como el juego sin conexion)
+  partidaMax: 4 * 3600e3, // una partida abierta caduca a las 4 h
+  partidasDia: 300,       // por cuenta
+  pionerosHasta: Date.UTC(2027, 1, 1, 5),   // insignia «Pionero»: jugar antes del 1-feb-2027 (hora de Lima)
+};
+
+// Insignias: logros que no se compran ni se venden. La condicion mira solo lo confirmado.
+const total = r => Object.values(r.cap).reduce((s, n) => s + n, 0);
+const especies = (r, lista) => lista.filter(k => r.cap[k] > 0).length;
+const NORM = Object.keys(CZ_NORMALES), MIST = Object.keys(CZ_MISTICAS);
+export const CZ_INSIGNIAS = [
+  { id: 'primera',    es: 'Primera captura',      en: 'First Catch',        ok: r => total(r) >= 1 },
+  { id: 'cazador10',  es: 'Cazador: 10 especies', en: 'Hunter: 10 species', ok: r => especies(r, NORM) >= 10 },
+  { id: 'coleccion',  es: 'Colección completa',   en: 'Full Collection',    ok: r => especies(r, NORM) >= NORM.length },
+  { id: 'mistica',    es: 'Primera mística',      en: 'First Mystic',       ok: r => especies(r, MIST) >= 1 },
+  { id: 'misticas5',  es: '5 místicas',           en: '5 Mystics',          ok: r => especies(r, MIST) >= 5 },
+  { id: 'misticas10', es: 'Maestro místico',      en: 'Mystic Master',      ok: r => especies(r, MIST) >= MIST.length },
+  { id: 'jefe',       es: 'Vencer al Rey Goblin', en: 'Goblin King Down',   ok: r => r.mejorOla >= 6 },
+  { id: 'ola10',      es: 'Oleada 10',            en: 'Wave 10',            ok: r => r.mejorOla >= 10 },
+  { id: 'ola20',      es: 'Oleada 20',            en: 'Wave 20',            ok: r => r.mejorOla >= 20 },
+  { id: 'combo5',     es: 'Combo x5',             en: 'Combo x5',           ok: r => r.mejorCombo >= 5 },
+  { id: 'puntos50k',  es: '50 000 puntos',        en: '50,000 points',      ok: r => r.mejor >= 50000 },
+  { id: 'pionero',    es: 'Pionero',              en: 'Pioneer',            ok: r => r.mejor > 0 && Date.now() < CZ.pionerosHasta },
+];
+
+const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+const hoyPeru = () => new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+// Lunes de esta semana (hora de Lima): clave del ranking semanal.
+function lunesPeru() {
+  const d = new Date(Date.now() - 5 * 3600000); const dia = (d.getUTCDay() + 6) % 7;
+  return new Date(d.getTime() - dia * 86400000).toISOString().slice(0, 10);
+}
+const aleatorio = () => { const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0] / 4294967296; };
+
+// Monstruos que salen en la oleada w (lo mismo que siguienteOleada + nuevaOleada del juego, sin la mistica).
+export function czMonstruosOla(w) {
+  if (w % 5 === 0) return 1 + 2 + Math.floor(w / 5);   // jefe + escoltas
+  const n = Math.min(14, 3 + w);
+  return w <= 3 ? Math.min(n, w + 2) : n;
+}
+// Segundos minimos para terminar la oleada w (aparecen de uno en uno; margen del 35 %).
+function czSegundosOla(w) {
+  const espera = w <= 3 ? 1.6 : Math.max(0.45, 1.3 - w * 0.05);
+  return Math.max(0, czMonstruosOla(w) - 1) * espera * 0.65 + 1;
+}
+// Tope de puntos posible hasta la oleada ol con m misticas capturadas.
+function czTopePuntos(ol, m) {
+  let p = 3000;   // tres retos del dia
+  for (let w = 1; w <= ol; w++) p += czMonstruosOla(w) * (850 * 2 * 5 + 120) + 500 + (w % 5 === 0 ? 2300 : 0);
+  return p + m * 3000 * 2 * 5;
+}
+
+// Plan de misticas de una partida: oleada → id (o 0). Prefiere las que faltan en la cuenta.
+function czPlan(cap) {
+  const plan = [];
+  for (let w = 1; w <= CZ.olaMax; w++) {
+    if (w < 3 || w % 5 === 0 || aleatorio() >= CZ.probMistica) { plan.push(0); continue; }
+    const faltan = MIST.filter(k => !cap[k]);
+    const lista = faltan.length && aleatorio() < 0.6 ? faltan : MIST;
+    let s = 0; for (const k of lista) s += CZ_RAREZA[CZ_MISTICAS[k]][0];
+    let x = aleatorio() * s, el = lista[lista.length - 1];
+    for (const k of lista) { x -= CZ_RAREZA[CZ_MISTICAS[k]][0]; if (x <= 0) { el = k; break; } }
+    plan.push(el);
+  }
+  return plan;
+}
+
+function nuevoRegistro() { return { cap: {}, mejor: 0, mejorOla: 0, mejorCombo: 0, partidas: 0, ins: {}, run: null, dia: { d: '', n: 0 } }; }
+
+export const Cazador = {
+  async czHttp(request) {
+    // Tope por IP: 60 peticiones por minuto (una partida usa dos).
+    const ip = request.headers.get('CF-Connecting-IP') || '';
+    const min = Math.floor(Date.now() / 60000);
+    this._czIp = this._czIp && this._czIp.m === min ? this._czIp : { m: min, n: new Map() };
+    const n = (this._czIp.n.get(ip) || 0) + 1; this._czIp.n.set(ip, n);
+    if (n > 60) return json({ ok: false, m: 'Demasiadas peticiones: espera un momento.' }, 429);
+    let b; try { const txt = await request.text(); if (txt.length > 6000) return json({ ok: false }, 413); b = JSON.parse(txt); } catch (e) { return json({ ok: false }, 400); }
+    const id = await this.cwIdentidad(b && b.auth);
+    if (!id) return json({ ok: false, auth: false, m: 'No se pudo verificar tu cuenta.' }, 401);
+    const clave = 'cz:' + id.uid;
+    const r = Object.assign(nuevoRegistro(), (await this.state.storage.get(clave)) || {});
+    const guardar = () => this.state.storage.put(clave, r);
+    const a = String(b.a || '');
+    const base = o => json({ ok: true, cuenta: id.cuenta, ...o });
+
+    if (a === 'cargar') return base({ yo: await this.czYo(id, r) });
+    if (a === 'ranking') return base(await this.czRanking(id));
+    if (a === 'empezar') {
+      if (r.dia.d !== hoyPeru()) r.dia = { d: hoyPeru(), n: 0 };
+      if (++r.dia.n > CZ.partidasDia) return json({ ok: false, m: 'Llegaste al máximo de partidas de hoy.' });
+      const pid = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
+      r.run = { id: pid, t0: Date.now(), plan: czPlan(r.cap) };
+      await guardar();
+      return base({ id: pid, plan: r.run.plan });
+    }
+    if (a === 'fin') {
+      const run = r.run;
+      if (!run || run.id !== b.id || Date.now() - run.t0 > CZ.partidaMax) return json({ ok: false, m: 'Esta partida ya no está abierta.' });
+      r.run = null;   // una partida se cierra una sola vez
+      const v = this.czValidar(run, b);
+      if (!v.ok) { await guardar(); return json({ ok: false, m: v.m, motivo: v.motivo }); }
+      for (const k in v.cap) r.cap[k] = (r.cap[k] || 0) + v.cap[k];
+      const record = v.puntos > r.mejor;
+      r.mejor = Math.max(r.mejor, v.puntos); r.mejorOla = Math.max(r.mejorOla, v.ola); r.mejorCombo = Math.max(r.mejorCombo, v.combo);
+      r.partidas++;
+      const nuevas = [];
+      for (const ins of CZ_INSIGNIAS) if (!r.ins[ins.id] && ins.ok(r)) { r.ins[ins.id] = Date.now(); nuevas.push(ins.id); }
+      await guardar();
+      const puesto = await this.czAlRanking(id, v.puntos, v.ola);
+      return base({ record, nuevas, puesto, yo: await this.czYo(id, r) });
+    }
+    return json({ ok: false, m: 'Acción desconocida.' });
+  },
+
+  // Revisa lo que cuenta el cliente al terminar. Devuelve lo aceptado o el motivo del rechazo.
+  czValidar(run, b) {
+    const no = (motivo, m) => ({ ok: false, motivo, m: m || 'La partida no se pudo confirmar.' });
+    const ola = Math.floor(Number(b.ola));
+    const puntos = Math.floor(Number(b.puntos));
+    const combo = Math.max(0, Math.min(5, Math.floor(Number(b.combo)) || 0));
+    if (!(ola >= 1 && ola <= CZ.olaMax) || !(puntos >= 0)) return no('datos');
+    // Tiempo: para estar en la oleada ol hubo que terminar las anteriores.
+    let seg = 0; for (let w = 1; w < ola; w++) seg += czSegundosOla(w);
+    if ((Date.now() - run.t0) / 1000 + 2 < seg) return no('tiempo');
+    // Capturas normales: especies conocidas y ya disponibles en esa oleada; no mas que los monstruos que salieron.
+    const cap = {}; let normales = 0;
+    const lista = b.cap && typeof b.cap === 'object' ? b.cap : {};
+    for (const k in lista) {
+      const c = Math.floor(Number(lista[k]));
+      if (!(c >= 1)) continue;
+      if (CZ_NORMALES[k]) { if (CZ_NORMALES[k][0] > ola) return no('especie'); cap[k] = c; normales += c; }
+      else if (!CZ_MISTICAS[k]) return no('especie');
+    }
+    let salieron = 0; for (let w = 1; w <= ola; w++) salieron += czMonstruosOla(w);
+    if (normales > salieron) return no('capturas');
+    // Misticas: solo las que el servidor puso en las oleadas que se jugaron, una por oleada.
+    const ofrecidas = run.plan.slice(0, ola).filter(Boolean);
+    const mis = Array.isArray(b.mis) ? b.mis.slice(0, 40) : [];
+    for (const k of mis) {
+      const i = ofrecidas.indexOf(k);
+      if (i < 0) return no('mistica');
+      ofrecidas.splice(i, 1);
+      cap[k] = (cap[k] || 0) + 1;
+    }
+    if (puntos > czTopePuntos(ola, mis.length)) return no('puntos');
+    if (combo > 1 && normales + mis.length < combo) return no('combo');
+    return { ok: true, ola, puntos, combo, cap };
+  },
+
+  async czNombre(id) {
+    try { const { c } = await this.pjDe(id.uid); if (c && c.nombre) return String(c.nombre).slice(0, 16); } catch (e) {}
+    return (id.nombre || (id.cuenta ? 'Cazador' : 'Invitado')).slice(0, 16) + (id.cuenta ? '' : ' ' + id.uid.slice(-3));
+  },
+
+  async czAlRanking(id, puntos, ola) {
+    if (puntos <= 0) return 0;
+    const rk = (await this.state.storage.get('czr')) || { s: '', sem: [], his: [] };
+    if (rk.s !== lunesPeru()) { rk.s = lunesPeru(); rk.sem = []; }
+    const n = await this.czNombre(id);
+    const meter = l => {
+      let e = l.find(x => x.uid === id.uid);
+      if (e && e.p >= puntos) { e.n = n; return; }
+      if (!e) { e = { uid: id.uid }; l.push(e); }
+      Object.assign(e, { n, p: puntos, o: ola, t: Date.now() });
+      l.sort((x, y) => y.p - x.p || x.t - y.t);
+      if (l.length > 50) l.length = 50;
+    };
+    meter(rk.sem); meter(rk.his);
+    await this.state.storage.put('czr', rk);
+    const i = rk.sem.findIndex(x => x.uid === id.uid);
+    return i >= 0 ? i + 1 : 0;
+  },
+
+  async czRanking(id) {
+    const rk = (await this.state.storage.get('czr')) || { s: '', sem: [], his: [] };
+    const sem = rk.s === lunesPeru() ? rk.sem : [];
+    const fila = (x, k) => ({ p: k + 1, n: x.n, pts: x.p, o: x.o, yo: x.uid === id.uid });
+    return { sem: sem.slice(0, 20).map(fila), his: rk.his.slice(0, 20).map(fila),
+      mioSem: sem.findIndex(x => x.uid === id.uid) + 1, mioHis: rk.his.findIndex(x => x.uid === id.uid) + 1 };
+  },
+
+  // Lo que el juego necesita de la cuenta.
+  async czYo(id, r) {
+    return { cap: r.cap, mejor: r.mejor, mejorOla: r.mejorOla, mejorCombo: r.mejorCombo, partidas: r.partidas, ins: r.ins, nombre: await this.czNombre(id) };
+  },
+};

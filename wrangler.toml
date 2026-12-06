@@ -32,7 +32,7 @@ not_found_handling = "404-page"
 # queda sin redirigir. Tope de Cloudflare: 100 entradas (hoy 51). Las tres ultimas
 # no son paginas: /favicon.ico y security.txt los responde worker.js.
 run_worker_first = [
-  "/api/*", "/mmo/ws", "/mmo/ws/*", "/mmo/ev", "/mmo/cw", "/mmo/rank",
+  "/api/*", "/mmo/ws", "/mmo/ws/*", "/mmo/ev", "/mmo/cw", "/mmo/caz", "/mmo/rank",
   "/", "/index.html", "/mmo", "/mmo/", "/mmo/index.html", "/mundo",
   "/mundo/", "/mundo/index.html", "/jugar", "/jugar/", "/jugar/index.html", "/inicio",
   "/inicio/", "/inicio/index.html", "/chicha", "/chicha/", "/chicha/index.html", "/chicha-wars",
