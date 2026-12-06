@@ -191,7 +191,7 @@ const ANIM = { cw: 172, ch: 140, pie: 0.6857, reposo: [1, 2, 3], camina: [4, 5, 
 function cargar(k, src) {
   return new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = () => res(); i.src = src; });
 }
-const cargas = [cargar('duende', A + 'skins/duende_anim.png')];
+const cargas = [cargar('duende', A + 'skins/duende_anim.png'), cargar('heroe', A + 'cazador/heroe.webp')];   // heroe: retrato de la portada (Venice, 6-dic-2026)
 for (const k in HOJAS) if (!HOJAS[k].de) cargas.push(cargar('sh_' + k, A + 'enemigos/sheets/' + k + '.png'));
 for (const k in MISTICAS) cargas.push(cargar('ms_' + k, A + 'mascotas/' + k + '_s.webp'));
 // Hojas translucidas (fantasma/espectro que se desvanecen): copia de la original con menos alfa.
@@ -2123,8 +2123,16 @@ function dibujarTitulo() {
   tituloBrillante(L.titulo, W / 2, y, vertical ? 30 : 38);
   letraAjustada(L.sub, W / 2, y + 32, 13, '#d8ffe6', W - 20);
   // El duende golpea de vez en cuando al goblin mareado.
-  const img = IMG.duende;
-  if (img) {
+  // El duende (retrato) se balancea y cada 2,6 s se inclina a lanzar la red al goblin mareado.
+  const heroe = IMG.heroe, img = IMG.duende;
+  if (heroe) {
+    const ciclo = tiempo % 2.6, ataca = ciclo > 2.1, k = ataca ? Math.sin((ciclo - 2.1) / 0.5 * Math.PI) : 0;
+    const alto = c.spr * (vertical ? 1.45 : 1.15), bob = ataca ? 0 : Math.sin(tiempo * 3) * 1.5, hx = W / 2 - 58 + k * 8, pie = c.base + 6;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(hx, pie, c.spr * 0.32, 4, 0, 0, Math.PI * 2); g.fill();
+    g.save(); g.translate(hx, pie); g.rotate(k * 0.14); g.scale(1 - k * 0.04, 1 + k * 0.04 + Math.sin(tiempo * 3) * 0.012);
+    g.imageSmoothingEnabled = true; g.drawImage(heroe, -alto / 2, -alto + bob, alto, alto); g.imageSmoothingEnabled = false; g.restore();
+    if (ataca && ciclo < 2.4) { g.globalAlpha = 0.8; estrella(W / 2 + 40, c.base - c.spr * 0.5, 7, '#ffffff'); g.globalAlpha = 1; }
+  } else if (img) {
     const ciclo = tiempo % 2.6, ataca = ciclo > 2.1;
     const idx = ataca ? ANIM.ataca[Math.min(4, Math.floor((ciclo - 2.1) / 0.1))] : ANIM.reposo[Math.floor(tiempo * 6) % 3];
     const alto = c.spr / ANIM.pie, ancho = alto * ANIM.cw / ANIM.ch, bob = ataca ? 0 : Math.round(Math.sin(tiempo * 3) * 1.5);
@@ -2342,7 +2350,8 @@ function tarjetaRecord() {
   if (recordNuevo) txt(L.nuevoRecord, S / 2, 570, 56, '#ffd86b');
   // Duende y lo capturado en esta partida.
   x.imageSmoothingEnabled = false;
-  if (IMG.duende) x.drawImage(IMG.duende, ANIM.ataca[2] * ANIM.cw, 0, ANIM.cw, ANIM.ch, 70, 640, ANIM.cw * 2.2, ANIM.ch * 2.2);
+  if (IMG.heroe) { x.imageSmoothingEnabled = true; x.drawImage(IMG.heroe, 40, 600, 400, 400); x.imageSmoothingEnabled = false; }
+  else if (IMG.duende) x.drawImage(IMG.duende, ANIM.ataca[2] * ANIM.cw, 0, ANIM.cw, ANIM.ch, 70, 640, ANIM.cw * 2.2, ANIM.ch * 2.2);
   const ks = Object.keys(nuevasCap).sort((a, b) => (TIPOS[b].mascota ? 1 : 0) - (TIPOS[a].mascota ? 1 : 0)).slice(0, 5);
   ks.forEach((k, i) => retrato(k, 520 + i * 120, 900, TIPOS[k].mascota ? 90 : 100, true, x));
   txt('duendequest.com/cazador', S / 2, 1020, 44, '#7dffa8');

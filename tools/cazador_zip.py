@@ -25,7 +25,7 @@ HOJAS = ['goblin_normal', 'hongo', 'rana', 'pajaro', 'conejo', 'baba', 'zariguey
 MISTICAS = ['gato_duende', 'hongo_brillante', 'zorro_mistico', 'escarabajo_aureo', 'sapo_rey', 'buho_runas',
             'golem_cristal', 'dragon_jade', 'lobo_sombrio', 'fenix_esmeralda']
 ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres']
-ASSETS = ['skins/duende_anim.png'] + [f'enemigos/sheets/{h}.png' for h in HOJAS] \
+ASSETS = ['skins/duende_anim.png', 'cazador/heroe.webp'] + [f'enemigos/sheets/{h}.png' for h in HOJAS] \
     + [f'fondos/{e}_{k}.png' for e in ESCENAS for k in ('lejos', 'cerca')]     + [f'mascotas/{m}_s.webp' for m in MISTICAS]
 
 
