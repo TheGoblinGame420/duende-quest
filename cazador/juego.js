@@ -991,9 +991,7 @@ function moverRocas(dt) {
 }
 
 // Comportamientos propios de las criaturas (desvanecerse, misticas que se van solas).
-let destello = 0;
 function tickCriaturas(dt) {
-  destello = Math.max(0, destello - dt);
   for (const m of mons) {
     if (m.muere || m.capt || m.jefe) continue;
     const d = TIPOS[m.k];
@@ -1442,7 +1440,6 @@ function dibujarMonstruo(m) {
 }
 // Extras de las criaturas antes del dibujo normal. Devuelve true si ya la dibujo entera (misticas).
 function dibujarCriatura(m) {
-  if (destello > 0 && m.mistica) { g.fillStyle = 'rgba(255,250,220,' + (destello * 1.6).toFixed(3) + ')'; g.fillRect(-10, -10, W + 20, AH + 20); }
   if (m.mistica) { dibujarMistica(m); return true; }
   if (m.rar === 'rara' && !m.muere && !m.capt && !(m.nace > 0)) {
     // Brillo suave detras de las raras, que late.
