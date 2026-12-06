@@ -36,7 +36,7 @@ const SDK = {
   },
   sonidoActivo() {
     if (yt) { try { return yt.system.isAudioEnabled(); } catch (e) { return true; } }
-    try { return localStorage.getItem('dq_mmo_sonido') !== '0'; } catch (e) { return true; }
+    try { return localStorage.getItem('dq_caz_son') !== '0'; } catch (e) { return true; }
   },
 };
 
@@ -223,46 +223,217 @@ function construirNivel() {
 const SUELO = () => AH - 26;
 
 // ── Audio (Web Audio sintetizado, sin archivos) ──
-let ac = null, sonido = true, musicaT = null, paso = 0;
+// Motor propio: bus de efectos + bus de musica -> compresor (suena fuerte y limpio
+// en el celular) y un eco corto para el brillo. Las capturas suben de tono con el
+// combo (como una tragamonedas) y la musica se anima sola: con combo entra la
+// melodia, con combo alto se abre el filtro y los platillos corren al doble.
+let ac = null, sonido = true, master = null, busSfx = null, busMus = null, ecoIn = null, ruidoBuf = null, voces = 0;
+const MUDO_PRUEBA = /[?&]mudo=1/.test(location.search);   // pruebas: todo suena "por dentro" con volumen 0
 function audio() {
   if (!sonido) return null;
-  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (!ac) {
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    montarAudio();
+  }
   if (ac.state === 'suspended' && !pausado) ac.resume().catch(() => {});
+  desbloquearIOS();
   return ac;
 }
-function tono(f, dur, tipo, vol, f2) {
-  const a = audio(); if (!a || pausado) return;
-  const o = a.createOscillator(), v = a.createGain(), t = a.currentTime;
-  o.type = tipo || 'square'; o.frequency.setValueAtTime(f, t);
-  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  v.gain.setValueAtTime(vol || 0.06, t); v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(v); v.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+function montarAudio() {
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 5; comp.attack.value = 0.002; comp.release.value = 0.18;
+  master = ac.createGain(); master.gain.value = MUDO_PRUEBA ? 0 : 0.95;
+  master.connect(comp); comp.connect(ac.destination);
+  busSfx = ac.createGain(); busSfx.gain.value = 1; busSfx.connect(master);
+  busMus = ac.createGain(); busMus.gain.value = 0.42; busMus.connect(master);
+  const eco = ac.createDelay(1), fb = ac.createGain(), ef = ac.createBiquadFilter(), sal = ac.createGain();
+  eco.delayTime.value = 0.15; fb.gain.value = 0.33; ef.type = 'lowpass'; ef.frequency.value = 3500; sal.gain.value = 0.55;
+  eco.connect(ef); ef.connect(fb); fb.connect(eco); ef.connect(sal); sal.connect(master);
+  ecoIn = eco;
+  ruidoBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+  const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
+// iPhone con el boton de silencio: Safari calla el Web Audio salvo que la pagina
+// diga que reproduce "como musica" (audioSession) o tenga un <audio> sonando.
+let iosListo = false;
+function desbloquearIOS() {
+  if (iosListo || SDK.yt) return;
+  iosListo = true;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try {
+    const n = 4410, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true);
+    const el = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+    el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); const p = el.play(); p && p.catch && p.catch(() => {});
+  } catch (e) {}
+}
+const listo = () => !!audio() && !pausado;
+// Una voz: oscilador con envolvente (ataque rapido, caida exponencial).
+function voz(o) {
+  const a = ac, t0 = a.currentTime + (o.t || 0), dur = o.dur || 0.12;
+  const os = a.createOscillator(), g = a.createGain();
+  os.type = o.tipo || 'square'; os.frequency.setValueAtTime(o.f, t0);
+  if (o.f2) os.frequency.exponentialRampToValueAtTime(o.f2, t0 + (o.glis || dur));
+  if (o.det) os.detune.value = o.det;
+  const vol = o.vol || 0.15, at = o.at || 0.004;
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + at);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  let n = os;
+  if (o.lp) { const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; fl.Q.value = o.q || 0.8; os.connect(fl); n = fl; }
+  n.connect(g); g.connect(o.bus || busSfx);
+  if (o.eco) { const e = a.createGain(); e.gain.value = o.eco; g.connect(e); e.connect(ecoIn); }
+  os.start(t0); os.stop(t0 + dur + 0.05); voces++;
+}
+// Ruido filtrado: golpes, soplidos de la red, platillos.
+function ruido(o) {
+  const a = ac, t0 = a.currentTime + (o.t || 0), dur = o.dur || 0.1;
+  const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = ruidoBuf; src.playbackRate.value = o.vel || 1;
+  fl.type = o.filtro || 'bandpass'; fl.frequency.setValueAtTime(o.f || 2000, t0); fl.Q.value = o.q || 1;
+  if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(o.vol || 0.2, t0 + (o.at || 0.003));
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(fl); fl.connect(g); g.connect(o.bus || busSfx);
+  if (o.eco) { const e = a.createGain(); e.gain.value = o.eco; g.connect(e); e.connect(ecoIn); }
+  src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.05); voces++;
+}
+// Compatibilidad: el codigo viejo llama tono(f, dur, tipo, vol, f2).
+function tono(f, dur, tipo, vol, f2) { if (listo()) voz({ f, dur, tipo, vol: (vol || 0.06) * 2.2, f2 }); }
+// Escala pentatonica mayor (nunca desafina: todo suena "bien" encima de todo).
+const PENTA = [0, 2, 4, 7, 9];
+const nota = (i, base) => (base || 523.25) * Math.pow(2, (12 * Math.floor(i / 5) + PENTA[((i % 5) + 5) % 5]) / 12);
+const azar = (a, b) => a + Math.random() * (b - a);
 const SFX = {
-  salto: () => tono(330, 0.12, 'square', 0.04, 660),
-  golpe: () => tono(180, 0.08, 'sawtooth', 0.05, 90),
-  mareo: () => { tono(880, 0.08, 'triangle', 0.05); setTimeout(() => tono(1100, 0.1, 'triangle', 0.05), 70); },
-  red: () => tono(500, 0.15, 'triangle', 0.04, 260),
-  captura: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tono(f, 0.12, 'square', 0.05), i * 60)),
-  rebota: () => tono(200, 0.1, 'triangle', 0.04, 150),
-  dano: () => tono(140, 0.25, 'sawtooth', 0.07, 60),
-  muere: () => tono(400, 0.5, 'square', 0.05, 80),
-  furia: () => tono(120, 0.3, 'sawtooth', 0.05, 220),
-  oleada: () => [392, 523, 659].forEach((f, i) => setTimeout(() => tono(f, 0.15, 'square', 0.045), i * 90)),
-  jefe: () => [196, 185, 175, 165].forEach((f, i) => setTimeout(() => tono(f, 0.2, 'sawtooth', 0.05), i * 150)),
-  vida: () => tono(660, 0.2, 'triangle', 0.05, 990),
+  click: () => listo() && voz({ f: 1320, f2: 1760, dur: 0.05, tipo: 'square', vol: 0.08, lp: 4000 }),
+  salto: () => listo() && voz({ f: 290, f2: 640, dur: 0.11, tipo: 'square', vol: 0.11, lp: 2600 }),
+  salto2: () => { if (!listo()) return; voz({ f: 520, f2: 1100, dur: 0.12, tipo: 'triangle', vol: 0.16 }); voz({ f: 1568, dur: 0.09, t: 0.05, tipo: 'sine', vol: 0.08, eco: 0.35 }); },
+  bajar: () => listo() && voz({ f: 330, f2: 170, dur: 0.09, tipo: 'triangle', vol: 0.12 }),
+  dash: () => { if (!listo()) return; ruido({ filtro: 'highpass', f: 1500, f2: 6000, dur: 0.13, vol: 0.22 }); voz({ f: 500, f2: 1300, dur: 0.09, tipo: 'sine', vol: 0.1 }); },
+  golpe: () => {
+    if (!listo()) return; const p = azar(0.9, 1.12);
+    ruido({ f: 2200 * p, f2: 500, dur: 0.07, vol: 0.45, q: 0.9 });
+    voz({ f: 170 * p, f2: 55, dur: 0.12, tipo: 'sine', vol: 0.5 });
+    voz({ f: 900 * p, f2: 300, dur: 0.04, tipo: 'square', vol: 0.06 });
+  },
+  fallo: () => listo() && ruido({ filtro: 'highpass', f: 2800, f2: 900, dur: 0.09, vol: 0.12 }),
+  mareo: () => {
+    if (!listo()) return;
+    voz({ f: 280, f2: 980, glis: 0.1, dur: 0.12, tipo: 'triangle', vol: 0.2 });
+    voz({ f: 980, f2: 460, t: 0.09, dur: 0.16, tipo: 'triangle', vol: 0.16 });
+    [1760, 2349, 2093].forEach((f, i) => voz({ f, dur: 0.09, t: 0.06 + i * 0.06, tipo: 'sine', vol: 0.09, eco: 0.45 }));
+  },
+  red: () => { if (!listo()) return; ruido({ f: 500, f2: 2600, dur: 0.18, vol: 0.22, q: 1.4 }); voz({ f: 380, f2: 820, dur: 0.14, tipo: 'triangle', vol: 0.06 }); },
+  // La estrella del show: arpegio que sube con el combo, campana final, "ding-ding" de moneda y golpe de bajo.
+  captura: () => {
+    if (!listo()) return;
+    const c = Math.max(1, Math.min(5, cadena || 1)), sube = (c - 1) * 2, n = 3 + c;
+    for (let i = 0; i < n; i++) {
+      const f = nota(sube + i);
+      voz({ f, dur: 0.12, t: i * 0.045, tipo: 'square', vol: 0.09, lp: 5000, eco: 0.25 });
+      voz({ f: f * 2, dur: 0.1, t: i * 0.045, tipo: 'sine', vol: 0.05 });
+    }
+    const fin = n * 0.045, top = nota(sube + n + 2);
+    voz({ f: top, dur: 0.5, t: fin, tipo: 'sine', vol: 0.18, eco: 0.5 });
+    voz({ f: top * 1.5, dur: 0.4, t: fin, tipo: 'triangle', vol: 0.07, eco: 0.4 });
+    voz({ f: 987.77, dur: 0.07, t: fin + 0.02, tipo: 'square', vol: 0.09, lp: 6000 });
+    voz({ f: 1318.5, dur: 0.32, t: fin + 0.09, tipo: 'square', vol: 0.09, lp: 6000, eco: 0.3 });
+    voz({ f: 120, f2: 48, dur: 0.22, tipo: 'sine', vol: 0.45 });
+    ruido({ filtro: 'highpass', f: 6500, dur: 0.35, t: fin, vol: 0.08 + c * 0.015, eco: 0.4 });
+  },
+  rebota: () => { if (!listo()) return; voz({ f: 320, f2: 180, dur: 0.12, tipo: 'sine', vol: 0.25 }); voz({ f: 160, f2: 120, dur: 0.1, tipo: 'square', vol: 0.06, lp: 1200 }); },
+  dano: () => {
+    if (!listo()) return;
+    voz({ f: 240, f2: 70, dur: 0.32, tipo: 'sawtooth', vol: 0.22, lp: 1500 });
+    ruido({ filtro: 'lowpass', f: 900, dur: 0.22, vol: 0.35 });
+  },
+  muere: () => { if (!listo()) return; [392, 330, 262, 196].forEach((f, i) => voz({ f, f2: f * 0.94, dur: 0.18, t: i * 0.15, tipo: 'sawtooth', vol: 0.14, lp: 1400 })); },
+  furia: () => { if (!listo()) return; voz({ f: 85, f2: 170, dur: 0.35, tipo: 'sawtooth', vol: 0.22, lp: 700 }); ruido({ filtro: 'lowpass', f: 500, dur: 0.3, vol: 0.2 }); },
+  oleada: () => {
+    if (!listo()) return;
+    [523.25, 659.25, 783.99].forEach((f, i) => voz({ f, dur: 0.14, t: i * 0.08, tipo: 'square', vol: 0.11, lp: 4500, eco: 0.2 }));
+    [1046.5, 1318.5, 1568].forEach(f => voz({ f, dur: 0.6, t: 0.26, tipo: 'triangle', vol: 0.09, eco: 0.45 }));
+    ruido({ filtro: 'highpass', f: 7000, dur: 0.5, t: 0.26, vol: 0.06 });
+  },
+  jefe: () => {
+    if (!listo()) return;
+    for (let i = 0; i < 3; i++) {
+      voz({ f: 98, dur: 0.45, t: i * 0.42, tipo: 'sawtooth', vol: 0.18, lp: 800 });
+      voz({ f: 103.8, dur: 0.45, t: i * 0.42, tipo: 'sawtooth', vol: 0.14, lp: 800 });
+      voz({ f: 140, f2: 45, dur: 0.25, t: i * 0.42, tipo: 'sine', vol: 0.5 });
+    }
+  },
+  vida: () => { if (!listo()) return; voz({ f: 523, f2: 1046, dur: 0.22, tipo: 'triangle', vol: 0.16 }); [1568, 2093].forEach((f, i) => voz({ f, dur: 0.25, t: 0.15 + i * 0.07, tipo: 'sine', vol: 0.09, eco: 0.5 })); },
+  poder: () => { if (!listo()) return; for (let i = 0; i < 6; i++) voz({ f: nota(4 + i), dur: 0.09, t: i * 0.035, tipo: 'square', vol: 0.08, lp: 5000, eco: 0.35 }); voz({ f: 2093, dur: 0.4, t: 0.22, tipo: 'sine', vol: 0.1, eco: 0.5 }); },
+  escudo: () => { if (!listo()) return; voz({ f: 1600, f2: 450, dur: 0.28, tipo: 'sine', vol: 0.2, eco: 0.3 }); ruido({ filtro: 'highpass', f: 4000, dur: 0.2, vol: 0.12 }); },
+  reto: () => {
+    if (!listo()) return;
+    for (let i = 0; i < 8; i++) voz({ f: nota(i), dur: 0.11, t: i * 0.055, tipo: 'square', vol: 0.09, lp: 5000, eco: 0.3 });
+    [1046.5, 1318.5, 1568, 2093].forEach(f => voz({ f, dur: 0.8, t: 0.47, tipo: 'triangle', vol: 0.07, eco: 0.5 }));
+    voz({ f: 130.8, dur: 0.6, t: 0.47, tipo: 'sine', vol: 0.3 });
+  },
+  estrella: n => listo() && voz({ f: nota(5 + Math.min(10, n)), dur: 0.07, tipo: 'square', vol: 0.07, lp: 6000, eco: 0.15 }),
+  roca: () => listo() && voz({ f: 170, f2: 100, dur: 0.12, tipo: 'square', vol: 0.1, lp: 900 }),
+  mistica: () => { if (!listo()) return; for (let i = 0; i < 10; i++) voz({ f: nota(i, 659.25), dur: 0.22, t: i * 0.04, tipo: i % 2 ? 'sine' : 'triangle', vol: 0.09, eco: 0.55 }); },
+  sefue: () => { if (!listo()) return; voz({ f: 1175, f2: 420, dur: 0.35, tipo: 'triangle', vol: 0.14, eco: 0.4 }); },
+  jefeCae: () => {
+    if (!listo()) return;
+    ruido({ filtro: 'lowpass', f: 1800, f2: 120, dur: 0.8, vol: 0.5 });
+    voz({ f: 110, f2: 35, dur: 0.6, tipo: 'sine', vol: 0.6 });
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => voz({ f, dur: 0.5, t: 0.35 + i * 0.07, tipo: 'square', vol: 0.08, lp: 5000, eco: 0.4 }));
+  },
+  record: () => {
+    if (!listo()) return;
+    [0, 2, 4, 5, 7, 9, 10].forEach((i, k) => voz({ f: nota(i), dur: 0.14, t: k * 0.09, tipo: 'square', vol: 0.1, lp: 5000, eco: 0.3 }));
+    [1046.5, 1318.5, 1568, 2093].forEach(f => voz({ f, dur: 1.1, t: 0.7, tipo: 'triangle', vol: 0.07, eco: 0.55 }));
+  },
 };
-// Musica: arpegio corto en bucle, muy bajito.
-const MELODIA = [262, 330, 392, 330, 294, 349, 440, 349, 262, 330, 392, 523, 494, 392, 330, 294];
+
+// Musica: secuenciador con reloj del audio (no se atrasa). Progresion I-V-vi-IV
+// en Do, bombo en negras, caja en 2 y 4, platillo en contratiempo, bajo saltarin
+// y arpegio. Con combo >= 2 entra la melodia; con combo >= 4 o jefe, todo mas brillante.
+let musOn = false, musProx = 0, musPaso = 0, musTimer = null;
+const ACORDES = [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']];
+const ACORDES_JEFE = [[9, 'm'], [5, 'M'], [0, 'M'], [4, 'M']];
+const TRIADA = { M: [0, 4, 7], m: [0, 3, 7] };
+const LEAD = [0, -1, 1, -1, 2, -1, 1, 2, 3, -1, 2, -1, 1, -1, 0, -1];
+const LEAD2 = [2, -1, 3, 2, 1, -1, 0, -1, 1, 2, -1, 3, 4, -1, 3, -1];
 function musica(on) {
-  clearInterval(musicaT); musicaT = null;
-  if (!on || !sonido) return;
-  musicaT = setInterval(() => {
-    if (pausado || pantalla !== 'juego') return;
-    const f = MELODIA[paso++ % MELODIA.length];
-    tono(f, 0.16, 'triangle', 0.018);
-    if (paso % 4 === 1) tono(f / 2, 0.3, 'sine', 0.025);
-  }, 170);
+  musOn = !!on && sonido;
+  clearInterval(musTimer); musTimer = null;
+  if (!musOn || !audio()) return;
+  musProx = ac.currentTime + 0.08; musPaso = 0;
+  musTimer = setInterval(programarMusica, 25);
+}
+function programarMusica() {
+  if (!ac || !sonido) return;
+  if (pausado || pantalla !== 'juego') { musProx = ac.currentTime + 0.05; return; }
+  const jefeVivo = mons.some(m => m.jefe && !m.muere);
+  const bpm = jefeVivo ? 140 : 124 + Math.min(10, Math.floor((oleada || 1) / 3) * 2), d16 = 60 / bpm / 4;
+  if (musProx < ac.currentTime) musProx = ac.currentTime + 0.02;
+  while (musProx < ac.currentTime + 0.12) { pasoMusica(musPaso, musProx - ac.currentTime, d16, jefeVivo); musPaso++; musProx += d16; }
+}
+function pasoMusica(p, t, d16, jefeVivo) {
+  const s = p % 16, compas = Math.floor(p / 16) % 4, prog = jefeVivo ? ACORDES_JEFE : ACORDES;
+  const [raiz, tipo] = prog[compas], tri = TRIADA[tipo];
+  const fuerte = jefeVivo || (cadena || 0) >= 4, melodia = (cadena || 0) >= 2 || jefeVivo;
+  const B = { bus: busMus };
+  // Bateria
+  if (s % 4 === 0) voz({ ...B, f: 150, f2: 45, glis: 0.09, dur: 0.16, t, tipo: 'sine', vol: 0.7 });
+  if (s === 4 || s === 12) ruido({ ...B, f: 1900, dur: 0.12, t, vol: 0.32, q: 0.8 });
+  if (s % 4 === 2 || (fuerte && s % 2 === 1)) ruido({ ...B, filtro: 'highpass', f: 8000, dur: s % 4 === 2 ? 0.06 : 0.03, t, vol: s % 4 === 2 ? 0.14 : 0.07 });
+  // Bajo (octava que salta)
+  if (s % 2 === 0) voz({ ...B, f: 65.41 * Math.pow(2, (raiz + (s % 4 === 2 ? 12 : 0)) / 12), dur: d16 * 1.7, t, tipo: 'square', vol: 0.2, lp: fuerte ? 900 : 550 });
+  // Arpegio
+  const ta = tri[s % 3] + 12 * (Math.floor(s / 3) % 2);
+  voz({ ...B, f: 261.63 * Math.pow(2, (raiz + ta) / 12), dur: d16 * 0.9, t, tipo: 'triangle', vol: fuerte ? 0.09 : 0.065, eco: 0.12 });
+  // Melodia
+  const pat = compas % 2 ? LEAD2 : LEAD, k = pat[s];
+  if (melodia && k >= 0) {
+    const semi = k < 3 ? tri[k] : 12 + tri[k - 3];
+    voz({ ...B, f: 523.25 * Math.pow(2, (raiz + semi) / 12), dur: d16 * 1.8, t, tipo: 'square', vol: 0.075, lp: fuerte ? 5200 : 2600, eco: 0.3 });
+  }
+  if (s === 0 && compas === 0 && fuerte) ruido({ ...B, filtro: 'highpass', f: 5000, dur: 0.6, t, vol: 0.12 });
 }
 
 // ── Guardado (en YouTube: nube de YouTube; en la web: este navegador) ──
@@ -354,7 +525,7 @@ function crearMonstruo(k) {
     const cy = d.vuela ? m.y : AH * 0.4;
     for (let i = 0; i < 26; i++) chispas(m.x, cy, i % 2 ? RAREZA_M[d.r].color : '#ffffff', 1);
     destello = 0.35;
-    [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => tono(f, 0.18, 'triangle', 0.045), i * 80));
+    SFX.mistica();
   }
   return m;
 }
@@ -414,7 +585,7 @@ cv.addEventListener('pointerdown', e => {
     if (b.id === 'dash') dash();
     if (b.id === 'baja') bajar();
     recalcularBotones();
-  } else if (b.accion) { tono(600, 0.06, 'square', 0.03); b.accion(); }
+  } else if (b.accion) { SFX.click(); b.accion(); }
 });
 cv.addEventListener('pointermove', e => {
   if (!punteros.has(e.pointerId) || pantalla !== 'juego') return;
@@ -477,7 +648,7 @@ function bajar() {
   const pl = plataformaBajo(P.x, P.y);
   if (!pl || pl.suelo) return false;
   P.cae = 0.2; P.suelo = false; P.saltos = 1; P.vy = 80; P.y += 2; P.coyote = 0;
-  polvo(P.x, P.y, 4); tono(260, 0.08, 'triangle', 0.03, 180);
+  polvo(P.x, P.y, 4); SFX.bajar();
   return true;
 }
 // Impulso corto: atraviesa monstruos sin recibir dano. Uno por salto en el aire.
@@ -500,7 +671,7 @@ function atacar() {
     if (m.x + m.w / 2 > x1 && m.x - m.w / 2 < x2 && m.y > P.y - 52 && m.y - m.h < P.y + 4) { herirMonstruo(m); dio = true; }
   }
   if (dio) { SFX.golpe(); congelar = 0.045; if (!P.suelo) P.vy = Math.min(P.vy, 60); }
-  else tono(260, 0.05, 'triangle', 0.025, 200);
+  else SFX.fallo();
 }
 function lanzarRed() {
   if (!P || P.muerto || P.redCd > 0) return;
@@ -546,7 +717,7 @@ function matarJefe(m) {
   soltarEstrellas(m.x, m.y - m.h / 2, 12);
   soltarPoder(m.x, m.y - m.h);
   if (stats) { stats.jefe++; revisarRetos(); }
-  SFX.captura();
+  SFX.jefeCae();
 }
 function capturar(m) {
   m.capt = 0.45; m.mareo = 0;
@@ -632,18 +803,11 @@ Object.assign(T.es, {
   retos: 'RETOS DE HOY', reto: '¡RETO CUMPLIDO!', capturas: 'Capturas', mejorCombo: 'Mejor combo',
   estrellas: 'Estrellas', aviso: 'PELIGRO', jefeNombre: 'SEÑOR GOBLIN', listo: 'hecho',
 });
-Object.assign(SFX, {
-  salto2: () => tono(520, 0.12, 'square', 0.04, 990),
-  dash: () => tono(900, 0.1, 'sawtooth', 0.025, 240),
-  poder: () => [660, 880, 1320].forEach((f, i) => setTimeout(() => tono(f, 0.1, 'triangle', 0.05), i * 55)),
-  escudo: () => tono(1200, 0.25, 'triangle', 0.05, 400),
-  reto: () => [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tono(f, 0.13, 'triangle', 0.05), i * 70)),
-});
 let _estrellaSon = 0, _estrellaTono = 0;
 function sonEstrella() {
   if (tiempo - _estrellaSon < 0.04) return;
-  _estrellaTono = tiempo - _estrellaSon < 0.4 ? Math.min(8, _estrellaTono + 1) : 0;
-  _estrellaSon = tiempo; tono(1046 + _estrellaTono * 90, 0.06, 'square', 0.025);
+  _estrellaTono = tiempo - _estrellaSon < 0.4 ? Math.min(10, _estrellaTono + 1) : 0;
+  _estrellaSon = tiempo; SFX.estrella(_estrellaTono);
 }
 
 // Retos del dia: los mismos 3 para todos ese dia, se cumplen en una sola partida.
@@ -955,7 +1119,7 @@ function moverMonstruos(dt) {
         m.tiro = Math.max(1.1, 2.4 - oleada * 0.03);
         const T = 0.9, sx = m.x + m.f * 20, sy = m.y - m.h * 0.7;
         balas.push({ x: sx, y: sy, vx: (P.x - sx) / T, vy: (P.y - 20 - sy - 0.5 * 900 * T * T) / T, vida: 2.5 });
-        tono(160, 0.12, 'square', 0.04, 110);
+        SFX.roca();
       }
     }
     // Toca al duende
@@ -1007,14 +1171,14 @@ function tickCriaturas(dt) {
       m.muere = 0.5; m.huyo = true;
       texto(m.x, m.y - m.h - 10, tc('sefue'), RAREZA_M[d.r].color, 13, 1.2);
       for (let i = 0; i < 20; i++) chispas(m.x, m.y - m.h / 2, i % 2 ? RAREZA_M[d.r].color : '#ffffff', 1);
-      tono(1175, 0.25, 'triangle', 0.04, 600);
+      SFX.sefue();
     }
   }
 }
 
 function terminar() {
   pantalla = 'fin'; finT = 0;
-  if (puntos > datos.mejor) { datos.mejor = puntos; recordNuevo = true; }
+  if (puntos > datos.mejor) { datos.mejor = puntos; recordNuevo = true; setTimeout(() => SFX.record(), 500); }
   datos.mejorOla = Math.max(+datos.mejorOla || 0, oleada);
   if (stats) datos.mejorCombo = Math.max(+datos.mejorCombo || 0, stats.combo);
   guardarDatos();
@@ -1751,7 +1915,7 @@ function armarBotones() {
     botonUI('jugar', L.jugar, cx, c.jugar, bw, 46, empezar, true);
     botonUI('col', L.coleccion, cx, c.col, bw, 38, () => { pantalla = 'coleccion'; armarBotones(); });
     if (!SDK.yt) botonUI('son', L.sonido + ': ' + (sonido ? L.si : L.no), W - 56, 6, 96, 24, () => {
-      sonido = !sonido; try { localStorage.setItem('dq_mmo_sonido', sonido ? '1' : '0'); } catch (e) {}
+      sonido = !sonido; try { localStorage.setItem('dq_caz_son', sonido ? '1' : '0'); } catch (e) {}
       if (!sonido && ac) ac.suspend().catch(() => {}); armarBotones();
     }, false, true);
   } else if (pantalla === 'fin') {
@@ -2037,7 +2201,7 @@ function bucle(t) {
 // YouTube pausa/reanuda; en la web, al cambiar de pestaña.
 if (yt) {
   try { yt.system.onPause(() => { if (pantalla === 'juego') ponerPausa(true); else if (ac) ac.suspend().catch(() => {}); musica(false); cancelAnimationFrame(rafId); rafId = 0; }); } catch (e) {}
-  try { yt.system.onResume(() => { ultimo = 0; if (!rafId) rafId = requestAnimationFrame(bucle); if (pantalla === 'juego') { botones = []; armarBotones(); } }); } catch (e) {}
+  try { yt.system.onResume(() => { ultimo = 0; if (!rafId) rafId = requestAnimationFrame(bucle); if (pantalla === 'juego') { botones = []; armarBotones(); } if (pantalla === 'juego' && sonido) { audio(); musica(true); }}); } catch (e) {}
   try { yt.system.onAudioEnabledChange(on => { sonido = !!on; if (!on && ac) ac.suspend().catch(() => {}); else audio(); musica(pantalla === 'juego' && sonido); }); } catch (e) {}
 } else {
   document.addEventListener('visibilitychange', () => { if (document.hidden && pantalla === 'juego') ponerPausa(true); });
@@ -2069,7 +2233,7 @@ async function iniciar() {
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
     window.__caz = { get P() { return P; }, get mons() { return mons; }, get pantalla() { return pantalla; }, get puntos() { return puntos; },
       get oleada() { return oleada; }, get datos() { return datos; }, empezar, atacar, lanzarRed, saltar, siguienteOleada, crearMonstruo,
-      ponerMons(a) { mons = a; }, paso(n) { for (let i = 0; i < n; i++) actualizar(PASO); dibujar(); }, get balas() { return balas; }, ponerOleada(n) { oleada = n; }, vaciarCola() { cola = []; } };
+      ponerMons(a) { mons = a; }, get voces() { return voces; }, get audioEstado() { return ac ? ac.state : 'sin'; }, paso(n) { for (let i = 0; i < n; i++) actualizar(PASO); dibujar(); }, get balas() { return balas; }, ponerOleada(n) { oleada = n; }, vaciarCola() { cola = []; } };
     Object.assign(window.__caz, { siguienteOleada: nuevaOleada, dash, bajar, soltarPoder, soltarEstrellas, irTitulo, terminar, ponerPausa,
       ponerPoder(k, s) { poder[k] = s || PODERES[k].dur; }, saltarTuto() { tuto = null; datos.tuto = 1; }, ponerTuto(n) { tuto = { paso: n || 1, t: 0 }; },
       ponerLigero(v) { ligero = !!v; }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; } });

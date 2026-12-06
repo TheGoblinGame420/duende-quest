@@ -11,7 +11,7 @@ const TODAS = process.argv[4] === 'todas';
 fs.mkdirSync(SALIDA, { recursive: true });
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 // Arranca una partida en la oleada n (sin tutorial) y la deja correr unos cuadros.
-const partida = (n, cuadros) => `const c = window.__caz; localStorage.setItem('dq_mmo_sonido','0'); c.saltarTuto(); c.empezar(); c.ponerOleada(${n}); c.vaciarCola(); c.ponerMons([]);
+const partida = (n, cuadros) => `const c = window.__caz; localStorage.setItem('dq_caz_son','0'); c.saltarTuto(); c.empezar(); c.ponerOleada(${n}); c.vaciarCola(); c.ponerMons([]);
   c.siguienteOleada(); for (let i = 0; i < ${cuadros}; i++) c.paso(1);`;
 // Una partida armada: oleada 4, un monstruo mareado, la red en el aire, estrellas, un potenciador y el escudo puesto.
 const ESCENA = `(() => { ${partida(3, 420)}
@@ -24,7 +24,7 @@ const EXTRA = {
   noche: `(() => { ${partida(15, 300)} return 1; })()`,
   cumbres: `(() => { ${partida(20, 300)} return 1; })()`,
   jefe: `(() => { ${partida(4, 60)} return 1; })()`,
-  tutorial: `(() => { const c = window.__caz; localStorage.setItem('dq_mmo_sonido','0'); c.ponerTuto(1); c.empezar(); c.ponerTuto(1); for (let i = 0; i < 200; i++) c.paso(1); return 1; })()`,
+  tutorial: `(() => { const c = window.__caz; localStorage.setItem('dq_caz_son','0'); c.ponerTuto(1); c.empezar(); c.ponerTuto(1); for (let i = 0; i < 200; i++) c.paso(1); return 1; })()`,
   captura: `(() => { ${partida(0, 200)} const m = c.mons[0]; if (!m) return 0; m.mareo = 3; m.mareoMax = 4.5; c.P.x = m.x - 40; c.P.y = m.y; c.P.f = 1; c.lanzarRed();
     for (let i = 0; i < 40 && !m.capt; i++) c.paso(1); c.paso(12); return 1; })()`,
   fin: `(() => { ${partida(0, 600)} c.terminar(); c.paso(90); return 1; })()`,
