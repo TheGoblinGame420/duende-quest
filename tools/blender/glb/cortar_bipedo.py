@@ -163,6 +163,13 @@ pies = z < cfg['pies_z']
 parte[pies & (x < 0)] = 'piernaD'; parte[pies & (x >= 0)] = 'piernaI'
 for pz, a_, b_, r_ in cfg['armas']:
     d = dseg(C, a_, b_); parte[(d < r_) & ~(pies & (d > 0.035))] = pz   # en los pies, solo lo pegado al palo
+# Hebras: caras larguisimas y finisimas que la IA tiende entre dos partes (la linea que cruzaba la maza del caballero,
+# la que unia el baston del hechicero con el pecho). Ninguna pieza de verdad tiene caras asi: se descartan.
+for pl in me.polygons:
+    v = [me.vertices[i].co for i in pl.vertices]
+    L = max((v[k] - v[(k + 1) % len(v)]).length for k in range(len(v)))
+    if L > 0.5 and pl.area / (L * L) < 0.04: parte[pl.index] = 'hebra'
+print('HEBRAS', int((parte == 'hebra').sum()))
 # Centrar el tronco en y
 me.transform(__import__('mathutils').Matrix.Translation((0, -cfg['dy'], 0)))
 PIV = {k: (v[0], v[1] - cfg['dy'], v[2]) for k, v in PIV.items()}

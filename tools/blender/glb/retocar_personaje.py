@@ -290,7 +290,8 @@ if HOJA_P not in FRENTE:
                     if not (0 <= i < W and 0 <= j < H): continue
                     cc = px[j, i, :3]
                     if cc.sum() < 0.22 or cc.min() > 0.95 or px[j, i, 3] < 0.5: continue
-                    votos[np.abs(PAL_S - cc).sum(1).argmin()] += 1
+                    # las sombras y el borde del pixel art pesan menos: si no, el modelo queda oscuro y apagado
+                    votos[np.abs(PAL_S - cc).sum(1).argmin()] += 0.35 if cc.sum() < 0.45 else 1
                 if votos.sum():
                     idx[f.index] = votos.argmax(); fc[f.index, :3] = PAL_L[idx[f.index]]; frentes.append(f.index)
         kd = KDTree(max(1, len(frentes)))
@@ -301,8 +302,33 @@ if HOJA_P not in FRENTE:
             if idx[f.index] >= 0 or not frentes: continue
             c = o.matrix_world @ f.center
             _, fi, _ = kd.find((c.x, c.y * 0.35, c.z))
-            idx[f.index] = idx[fi]; fc[f.index, :3] = PAL_L[idx[fi]] * (0.8 if f.normal.y > 0.45 else 0.92)
+            idx[f.index] = idx[fi]; fc[f.index, :3] = PAL_L[idx[fi]] * (0.86 if f.normal.y > 0.45 else 0.95)
+        # Suavizado: una cara cuyo color no tiene ninguna vecina igual (mota suelta) toma el color mas comun
+        # entre sus vecinas (2 pasadas). Los brillos (ojos, llamas) no se tocan: suelen ser pocas caras.
+        vec = [[] for _ in me.polygons]; arista = {}
+        clave = [tuple(np.round(np.array(v.co) * 2000).astype(int)) for v in me.vertices]   # caras separadas: por posicion
+        for f in me.polygons:
+            for a_, b_ in f.edge_keys:
+                ka, kb = clave[a_], clave[b_]
+                arista.setdefault((ka, kb) if ka < kb else (kb, ka), []).append(f.index)
+        for fs in arista.values():
+            for i in fs:
+                for j in fs:
+                    if i != j: vec[i].append(j)
+        for _ in range(2):
+            nuevo = idx.copy()
+            for i, vs in enumerate(vec):
+                if idx[i] < 0 or idx[i] in glow_i or len(vs) < 2: continue
+                ls = [idx[j] for j in vs if idx[j] >= 0]
+                if not ls or idx[i] in ls: continue
+                v, k = np.unique(ls, return_counts=True)
+                if k.max() >= 2: nuevo[i] = v[k.argmax()]
+            idx = nuevo
+        for f in me.polygons:
+            if idx[f.index] >= 0:
+                fc[f.index, :3] = PAL_L[idx[f.index]] * (1 if f.normal.y < -0.35 else 0.86 if f.normal.y > 0.45 else 0.95)
         fa.data.foreach_set('color', fc.astype(np.float32).ravel())
+        print('VECINAS', parte, sum(len(v) for v in vec) / max(1, len(vec)))
         brilla = [i for i in range(len(idx)) if idx[i] in glow_i]
         if brilla: EMIS[parte] = set(brilla)
         cambios[parte] = (len(frentes), len(me.polygons))

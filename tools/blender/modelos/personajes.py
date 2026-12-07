@@ -69,12 +69,12 @@ def registrar(archivo, pref, piezas):
 # Pivotes (juego, relativos al padre; bestias.js): piernas (±0.12, 0.2, 0) en la raíz; cuerpo (0, 0.2, 0) en la raíz;
 # brazos (±0.2, 0.26, 0) y cabeza (0, 0.3, 0) en el cuerpo. Brazo derecho (x−) con la espada.
 registrar('goblin_normal', 'gobn', {
-    'cuerpo': (1200, 520, 200),
+    'cuerpo': (720, 520, 200),
     'cabeza': (1700, 700, 260),
-    'brazoD': (470, 200, 80),
-    'brazoI': (350, 150, 60),
-    'piernaD': (180, 90, 40),
-    'piernaI': (180, 90, 40),
+    'brazoD': (280, 200, 80),
+    'brazoI': (210, 150, 60),
+    'piernaD': (110, 90, 40),
+    'piernaI': (110, 90, 40),
 })
 
 
@@ -82,12 +82,12 @@ registrar('goblin_normal', 'gobn', {
 # Pivotes (juego): piernas (±0.11, 0.2, 0) y cuerpo (0, 0.2, 0) en la raíz; brazos (±0.2, 0.3, 0) y cabeza (0, 0.35, 0)
 # en el cuerpo. Brazo derecho (x−) con la lanza; el izquierdo (x+) con el escudo.
 registrar('goblin_guard', 'gobg', {
-    'cuerpo': (1100, 480, 190),
+    'cuerpo': (660, 480, 190),
     'cabeza': (1300, 560, 220),
-    'brazoD': (560, 240, 90),
-    'brazoI': (630, 270, 100),
-    'piernaD': (240, 110, 46),
-    'piernaI': (240, 110, 46),
+    'brazoD': (340, 240, 90),
+    'brazoI': (380, 270, 100),
+    'piernaD': (140, 110, 46),
+    'piernaI': (140, 110, 46),
 })
 
 
@@ -95,10 +95,10 @@ registrar('goblin_guard', 'gobg', {
 # Pivotes (juego): piernas (±0.1, 0.15, 0) y cuerpo (0, 0.15, 0) en la raíz; brazos (±0.18, 0.35, 0) y cabeza (0, 0.4, 0)
 # en el cuerpo. Brazo derecho (x−) con el bastón y el orbe (brilla); el izquierdo (x+) con el escudo.
 registrar('goblin_mage', 'gobm', {
-    'cuerpo': (1650, 700, 260),
+    'cuerpo': (990, 700, 260),
     'cabeza': (1050, 460, 180),
-    'brazoD': (700, 300, 110),
-    'brazoI': (600, 260, 100),
+    'brazoD': (420, 300, 110),
+    'brazoI': (360, 260, 100),
     'piernaD': (50, 30, 16),
     'piernaI': (50, 30, 16),
 })
