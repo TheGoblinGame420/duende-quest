@@ -381,6 +381,7 @@ if OJOS_PLACA:
     def a_modelo(i, j):
         return mn[0] + (i - ix0) / (ix1 - ix0) * (mx[0] - mn[0]), mn[2] + (j - iy0) / (iy1 - iy0) * (mx[2] - mn[2])
     mid = (ox.min() + ox.max()) / 2
+    n0 = len(cab.data.polygons)   # las placas van al final: sus caras brillan (ojos amarillos que se leen de noche)
     bm = bmesh.new(); bm.from_mesh(cab.data); fl = bm.faces.layers.float_color.get('fcol')
     loc = cab.matrix_world.translation
     for lado in (ox < mid, ox >= mid):
@@ -400,6 +401,8 @@ if OJOS_PLACA:
             placa(bm, fl, pos - loc + Vector((px0 - cx, 0, pz0 - cz)), nrm, (x1 - x0) * 0.42, (z1 - z0) * 0.7, NEGRO, 0.012)
         print('OJO', len(nx), round(cx, 3), round(cz, 3), 'en', tuple(round(v, 3) for v in pos))
     bm.to_mesh(cab.data); bm.free(); cab.data.update()
+    fcp = np.zeros(len(cab.data.polygons) * 4); cab.data.attributes['fcol'].data.foreach_get('color', fcp); fcp = fcp.reshape(-1, 4)
+    EMIS.setdefault('cabeza', set()).update(i for i in range(n0, len(cab.data.polygons)) if fcp[i, :3].sum() > 0.3)   # la pupila negra no
 
 # Caras que brillan: atributo de cara 'emis' (personajes.py les pone la marca 'emisivo').
 for o in objs:

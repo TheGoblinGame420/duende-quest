@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=430';
+import { FIESTAS } from './calendario.js?v=431';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 430;
+export const VERSION = 431;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 176, fecha: '7 dic 2026', items: [
+    '🎨 Mundo 3D: los enemigos que compartían cuerpo ahora se distinguen a simple vista. Cada uno lleva algo propio que crece con su rango: el Esqueleto Real con corona y capa, el Arcano con orbes violeta, el Caballero Negro con cuernos y capa, el Dracónico con púas de dragón, el Chamán con plumas, el Goblin Bomba con su bomba encendida en la espalda, la Bruja y el Archimago con sombrero, el Paladín con aureola, el Titán con rocas que lo rodean y el Gran Duende Corrupto con cuernos, orbes y capa. Además los personajes se ven mejor de noche y los ojos del Goblin brillan.',
+  ] },
   { n: 175, fecha: '7 dic 2026', items: [
     '🎮 Duende Cazador en el celular: controles nuevos que tapan menos. Te mueves con un joystick que aparece donde pones el dedo (desliza abajo para bajar de la plataforma) y los botones son más chicos, casi transparentes en horizontal, se encienden al tocarlos y muestran cuánto falta para volver a usarlos. Moverte y atacar a la vez con dos dedos funciona mejor.',
   ] },

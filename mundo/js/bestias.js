@@ -28,9 +28,10 @@ export function crearBestias(PAQ, K) {
   // ── material: Lambert suave con color por vértice, tinte por uniforme y borde de modelos.js ──
   const MATS = new Map();
   // mul (opcional): color que multiplica TODO el modelo (personajes sin piel teñible: sus variantes de color).
-  function material(tinte, e, mul) {
+  // auto (personajes): un poco de luz propia (12 % de su color) para que de noche se lean y no queden como manchas.
+  function material(tinte, e, mul, auto) {
     const c = new THREE.Color(tinte);
-    const k = c.getHexString() + '|' + (e || 0) + (mul ? '|' + mul : '');
+    const k = c.getHexString() + '|' + (e || 0) + (mul ? '|' + mul : '') + (auto ? '|a' : '');
     let m = MATS.get(k);
     if (m) return m;
     m = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -44,9 +45,9 @@ export function crearBestias(PAQ, K) {
         vec3 besM = vColor.xyz / vec3(0.12, 0.36, 0.08);
         vColor.xyz = mix(vColor.xyz, uTin * min(besM, vec3(1.0)) + max(besM - 1.0, vec3(0.0)) * 0.45, besH);
         vBesE = step(6.5, tinte) * step(tinte, 7.5) + besH * uTinE;`);
-      s.fragmentShader = 'varying float vBesE;\n' + K.conBorde(s.fragmentShader, '\n\ttotalEmissiveRadiance += diffuseColor.rgb * vBesE;');
+      s.fragmentShader = 'varying float vBesE;\n' + K.conBorde(s.fragmentShader, '\n\ttotalEmissiveRadiance += diffuseColor.rgb * ' + (auto ? '(vBesE + 0.12)' : 'vBesE') + ';');
     };
-    m.customProgramCacheKey = () => 'bestia-borde';
+    m.customProgramCacheKey = () => auto ? 'bestia-borde-p' : 'bestia-borde';
     m.userData.compartido = true;
     MATS.set(k, m);
     return m;
@@ -366,9 +367,9 @@ export function crearBestias(PAQ, K) {
   // Personajes (familia «personajes»): un color plano por cara y sin piel teñible; las variantes con tinte
   // (Escudero, Guardia Real, jefes) se tiñen enteras a medias (mezcla del 55 % hacia el tinte).
   const ctxP = c => {
-    if (!c.color) return ctxDe(c, '#ffffff');
-    const t = new THREE.Color(c.color), b = new THREE.Color('#ffffff').lerp(t, 0.55);
-    return { lig: !!c.ligero, m: material('#ffffff', c.e || 0, '#' + b.getHexString()) };
+    if (!c.color) return { lig: !!c.ligero, m: material('#ffffff', c.e || 0, null, true) };
+    const t = new THREE.Color(c.color), b = new THREE.Color('#ffffff').lerp(t, 0.45);   // 45 %: el dibujo se sigue leyendo; lo distinto lo ponen los adornos (modelos.js VARIANTE)
+    return { lig: !!c.ligero, m: material('#ffffff', c.e || 0, '#' + b.getHexString(), true) };
   };
   // Bípedo cortado por tools/blender/glb/cortar_bipedo.py (pivotes en coordenadas del juego).
   // p.piv (opcional): pivotes de cortar_bipedo.py en Blender (x, y, z) ya centrados → pieza a pieza, sin simetría
@@ -423,14 +424,14 @@ export function crearBestias(PAQ, K) {
   };
   for (const [hoja, [pref, paso, pv, manoD, manoI]] of Object.entries(T2)) {
     if (!tiene(pref + '_cuerpo')) continue;
-    R[hoja] = c => { const r = bipedoP(c, pref, { piv: pv, manoD, manoI }); r.paso = paso; return r; };
+    R[hoja] = c => { const r = bipedoP(c, pref, { piv: pv, manoD, manoI }); r.paso = paso; if (hoja === 'goblin_lord') r.conCorona = true; return r; };   // ya trae corona: el jefe no le pone otra
   }
 
   // ── GOBLIN (goblin_normal): arte del dueño pasado a 3D (familia «personajes», tools/blender/modelos/personajes.py) ──
   // Low-poly con un color plano por cara y sin tinte. Mide 1 de alto con los pies en 0; Modelo lo escala a su alto.
   // Pivotes = los de cortar_bipedo.py (Blender (x, y, z) → juego (x, z, −y)). El brazo derecho (x−) lleva la espada.
   if (tiene('gobn_cuerpo')) R.goblin_normal = c => {
-    const r = nuevoRig('bipedo'), Rz = r.raiz, x = ctxDe(c, '#ffffff');
+    const r = nuevoRig('bipedo'), Rz = r.raiz, x = ctxP(c);
     r.paso = 10;
     for (const s of [1, -1]) {
       const p = piv(r, G(Rz, [0.12 * s, 0.2, 0]));

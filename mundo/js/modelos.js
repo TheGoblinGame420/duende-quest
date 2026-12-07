@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=430';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=431';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=430';
-import { armaClase } from './armas3.js?v=430';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=431';
+import { armaClase } from './armas3.js?v=431';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=430';
+import { crearBestias } from './bestias.js?v=431';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -1100,7 +1100,9 @@ const ACC = {
   corona(r, c = '#ffd84a', esc = 1) {
     // Con casco o sombrero la corona rodea el tocado (algo mas grande).
     esc *= r.coronaEsc || (r.tocado ? 1.15 : 1);
-    const H = r.H * esc, g = fuera(G(r.cabeza, [0, (r.topeCabeza || 0.5 * r.H) - (r.tocado ? 0.02 : 0.09) * r.H, 0]));
+    // coronaZ (modelos de Blender): la cabeza no esta centrada en su pivote; se hunde en proporcion a su tamaño.
+    const H = r.H * esc, g = fuera(G(r.cabeza, [0, (r.topeCabeza || 0.5 * r.H) - (r.tocado ? 0.02 : r.coronaZ != null ? 0.13 * esc : 0.09) * r.H, r.coronaZ || 0]));
+    if (r.coronaX) g.position.x = r.coronaX;
     M(g, 'corona', mat(c, { e: 0.35, ds: true }), [0, 0, 0], [0.2 * H, 0.16 * H, 0.2 * H]);
     r.conCorona = true;
     return g;
@@ -3248,6 +3250,127 @@ function decorarJefe(r) {
   }
 }
 
+// ═══════════ VARIEDAD ═══════════
+// Varios enemigos comparten el mismo modelo de Blender (bestias.js) y antes solo cambiaba el tinte.
+// Cada uno lleva aqui algo propio (capa, cuernos, orbes, sombrero...), que crece con su rango.
+// Las medidas salen de la caja de cada pieza: sirve aunque se rehaga el modelo.
+const _cv = new THREE.Box3(), _cv2 = new THREE.Box3();
+function cajaPieza(o) {
+  _cv.makeEmpty();
+  for (const h of o.children) {
+    if (!h.isMesh || h.userData.noAlto) continue;
+    if (!h.geometry.boundingBox) h.geometry.computeBoundingBox();
+    h.updateMatrix();
+    _cv2.copy(h.geometry.boundingBox).applyMatrix4(h.matrix); _cv.union(_cv2);
+  }
+  return _cv.isEmpty() ? null : _cv.clone();
+}
+const brilla = (c, e = 1) => mat(c, { e });
+function capaV(r, color, largo = 0.42, ancho = 0.36, ligero) {
+  const b = cajaPieza(r.cuerpo); if (!b) return;
+  const y = b.max.y * 0.9, n = r.cuerpo.children.length;
+  capaViva(r, color, y / 0.86, largo, { ancho: Math.min(ancho, (b.max.x - b.min.x) * 0.85), ligero });
+  const o = r.cuerpo.children[n];
+  if (o) { o.position.x = (b.min.x + b.max.x) / 2; o.position.y = y; o.position.z = b.min.z + 0.015; o.updateMatrix(); fuera(o); }
+}
+function orbesV(r, color, n = 3, o = {}) {
+  const y = o.y ?? 0.62, rad = o.rad ?? 0.3, s = o.s ?? 0.05;
+  const g = piv(r, fuera(G(r.raiz, [0, y, 0])));
+  for (let i = 0; i < n; i++) {
+    const a = i / n * PI * 2;
+    const me = M(g, o.geo || 'esfera', o.mat || brilla(color, 1.1), [Math.cos(a) * rad, Math.sin(a * 2) * 0.04, Math.sin(a) * rad], [s, s * (o.alto || 1), s], o.geo === 'octa' ? [0, a, 0] : null);
+    me.userData.sinFlash = true;
+  }
+  r.giran.push([g, o.vel ?? 1.4]);
+  return g;
+}
+function tope(r) {          // la coronilla: franja de arriba de la cabeza (sin orejas ni capucha). y = tope, an = medio ancho, z = centro, fr = frente
+  const me = r.cabeza.children.find(h => h.isMesh && !h.userData.noAlto);
+  if (!me) return { y: r.topeCabeza || 0.2, an: 0.15, x: 0, z: 0, fr: 0.15 };
+  if (me.userData.tope) return me.userData.tope;
+  const a = me.geometry.attributes.position.array, v = new THREE.Vector3();
+  let my = -1e9;
+  for (let i = 1; i < a.length; i += 3) if (a[i] > my) my = a[i];
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, fr = -1e9;
+  for (let i = 0; i < a.length; i += 3) {
+    v.set(a[i], a[i + 1], a[i + 2]).applyMatrix4(me.matrix);
+    if (a[i + 1] < my - 0.09) { if (v.z > fr) fr = v.z; continue; }
+    x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z);
+  }
+  my = new THREE.Vector3(0, my, 0).applyMatrix4(me.matrix).y;
+  return (me.userData.tope = { y: my, an: Math.max(0.07, (x1 - x0) / 2 * 0.95), z: (z0 + z1) / 2, x: (x0 + x1) / 2, fr: Math.max(fr, z1) });
+}
+function cuernosV(r, color, k = 1) {
+  const t = tope(r), P = [];
+  for (const x of [-1, 1]) P.push(['cono', hx(color), [t.x + x * t.an * 0.75, t.y - 0.03, t.z - 0.02], [0.03 * k, 0.16 * k, 0.03 * k], [-0.35, 0, -x * 0.7]]);
+  fuera(MF(r.cabeza, P));
+}
+function sombreroV(r, color, alto = 0.3, banda) {
+  const t = tope(r), c = hx(color), P = [
+    ['cil', c, [t.x, t.y - 0.07, t.z], [t.an * 1.7, 0.012, t.an * 1.7]],
+    ['cono', c, [t.x, t.y - 0.07, t.z], [t.an * 1.05, alto, t.an * 1.05], [-0.22, 0, 0.1]],
+  ];
+  if (banda) P.push(['cil', hx(banda), [t.x, t.y - 0.05, t.z], [t.an * 1.08, 0.028, t.an * 1.08]]);
+  fuera(MF(r.cabeza, P));
+  r.tocado = true; r.conCorona = true;      // con sombrero, al jefe no se le pone corona encima
+}
+function haloV(r, color) {
+  const t = tope(r), g = piv(r, fuera(G(r.cabeza, [t.x, t.y + 0.07, t.z - 0.03], [0.2, 0, 0])));
+  M(g, 'toro', brilla(color, 1.2), [0, 0, 0], [t.an * 0.9, t.an * 0.9, t.an * 0.9]).userData.sinFlash = true;
+  r.giran.push([g, 1.2]);
+}
+function diademaV(r, color, gema) {
+  const t = tope(r), P = [['toro', hx(color), [t.x, t.y - 0.06, t.z], [t.an * 1.02, t.an * 1.02, t.an * 0.85]]];
+  fuera(MF(r.cabeza, P));
+  if (gema) M(fuera(G(r.cabeza)), 'octa', brilla(gema, 1.3), [t.x, t.y - 0.04, t.fr + 0.005], [0.025, 0.035, 0.02]).userData.sinFlash = true;
+}
+function plumasV(r, cols) {
+  const t = tope(r), P = [];
+  cols.forEach((c, i) => { const x = (i - (cols.length - 1) / 2) * 0.045; P.push(['cono', hx(c), [t.x + x, t.y - 0.1, t.z - 0.07], [0.022, 0.17, 0.012], [-0.75, 0, -x * 5]]); });
+  fuera(MF(r.cabeza, P));
+}
+function puasV(r, color, n = 4) {
+  const b = cajaPieza(r.cuerpo); if (!b) return;
+  const P = [];
+  for (let i = 0; i < n; i++) { const y = b.max.y - 0.04 - i * (b.max.y - b.min.y) * 0.75 / n, s = 1 - i * 0.12; P.push(['cono4', hx(color), [(b.min.x + b.max.x) / 2, y, b.min.z + 0.01], [0.035 * s, 0.11 * s, 0.035 * s], [-1.2, 0, 0]]); }
+  fuera(MF(r.cuerpo, P));
+}
+function bombaV(r) {
+  const b = cajaPieza(r.cuerpo); if (!b) return;
+  const g = fuera(G(r.cuerpo, [(b.min.x + b.max.x) / 2 + 0.03, b.max.y * 0.65, b.min.z - 0.05]));
+  M(g, 'esfera', '#22232a', [0, 0, 0], [0.085, 0.085, 0.085]);
+  M(g, 'cil', '#a58a5a', [0, 0.09, 0], [0.012, 0.05, 0.012]);
+  const ch = M(g, 'esfera', brilla('#ffb347', 1.6), [0, 0.135, 0], [0.022, 0.03, 0.022]);
+  ch.userData.sinFlash = true; r.flamas.push(ch);
+}
+function barrigaV(r, kx = 1.2, kz = 1.28) {
+  for (const h of r.cuerpo.children) if (h.isMesh && !h.userData.noAlto) { h.scale.multiply(new THREE.Vector3(kx, 1, kz)); h.updateMatrix(); }
+}
+const HUESO = '#e9e2cc';
+const VARIANTE = {
+  esqueleto_arcano: (r, l) => { orbesV(r, '#c084fc', l ? 3 : 4, { rad: 0.34, s: 0.045, y: 0.7 }); hombrerasB(r, '#5b2a86', { k: 0.75 }); },
+  esqueleto_real: (r, l) => { ACC.corona(r, '#f0c840', 0.9); capaV(r, '#9f1d1d', 0.4, 0.34, l); },
+  mz_guardian: (r, l) => { hombrerasB(r, HUESO, { pua: HUESO, k: 0.9 }); capaV(r, '#3f3a36', 0.48, 0.4, l); },
+  escudero: (r) => { hombrerasB(r, '#2f6fb0', { k: 0.8 }); },
+  guardia_real: (r, l) => { hombrerasB(r, '#e0b43c', { k: 0.9 }); capaV(r, '#b3202a', 0.42, 0.36, l); },
+  caballero_negro: (r, l) => { cuernosV(r, '#2a2230'); hombrerasB(r, '#4c1d7a', { pua: '#d8d0e0', k: 0.9 }); capaV(r, '#1d1526', 0.46, 0.38, l); },
+  jefe_caballero: (r, l) => { capaV(r, '#a3221c', 0.5, 0.4, l); },
+  mz_caballero: (r, l) => { cuernosV(r, '#3a1010', 1.3); puasV(r, '#b91c1c', l ? 3 : 5); hombrerasB(r, '#7f1d1d', { pua: '#f5d0a0', k: 1 }); },
+  chaman_goblin: (r, l) => { plumasV(r, ['#16a34a', '#facc15', '#16a34a']); if (!l) orbesV(r, '#4ade80', 2, { rad: 0.25, vel: 1.8 }); },
+  mz_chaman: (r, l) => { plumasV(r, ['#f97316', '#dc2626', '#facc15', '#dc2626', '#f97316']); orbesV(r, '#ff8a2a', l ? 3 : 5, { rad: 0.3, s: 0.04, alto: 1.5, vel: 2.2 }); },
+  goblin_bomba: (r) => { bombaV(r); },
+  hechicero_corte: (r, l) => { diademaV(r, '#e8c35a', '#22e5ff'); if (!l) orbesV(r, '#22e5ff', 1, { rad: 0.28, s: 0.06, vel: 1.1 }); },
+  nigromante_osario: (r, l) => { hombrerasB(r, HUESO, { pua: HUESO, k: 0.8 }); orbesV(r, HUESO, l ? 2 : 3, { rad: 0.3, s: 0.055, alto: 1.15, mat: mat(HUESO, { e: 0.25 }), vel: 0.9 }); },
+  mz_bruja: (r, l) => { sombreroV(r, '#1f3d24', 0.32, '#4ade80'); if (!l) orbesV(r, '#4ade80', 3, { rad: 0.32, s: 0.035 }); },
+  mz_archimago: (r, l) => { sombreroV(r, '#3b1f78', 0.36, '#f0c840'); orbesV(r, '#a78bfa', l ? 3 : 5, { rad: 0.34, s: 0.045 }); capaV(r, '#2e1065', 0.46, 0.36, l); },
+  acechador: (r, l) => { orbesV(r, '#22d3ee', l ? 2 : 4, { geo: 'octa', rad: 0.28, s: 0.04, alto: 1.8, vel: 1.9 }); },
+  paladin_goblin: (r, l) => { haloV(r, '#9ff3ff'); hombrerasB(r, '#e8c35a', { k: 0.95 }); capaV(r, '#e9f4ff', 0.42, 0.36, l); },
+  jefe_rey: (r, l) => { capaV(r, '#7a1020', 0.5, 0.42, l); },
+  mz_rey_goblin: (r, l) => { barrigaV(r); capaV(r, '#7c4a12', 0.42, 0.46, l); },
+  mz_titan: (r, l) => { cuernosV(r, '#1e1b4b', 1.5); orbesV(r, '#6b6b78', l ? 3 : 6, { geo: 'icos', rad: 0.38, s: 0.06, mat: mat('#5b5b66'), vel: 0.7, y: 0.5 }); },
+  jefe_mundial: (r, l) => { cuernosV(r, '#2e0a4a', 1.6); orbesV(r, '#a855f7', l ? 3 : 5, { rad: 0.36, s: 0.05 }); capaV(r, '#3b0764', 0.55, 0.44, l); },
+};
+
 // ═══════════ API ═══════════
 // Monstruos modelados en Blender (mundo/js/bestias.js, paquete dq_monstruos): mundo.js llama a
 // ponerMonstruosPaq(PAQ) cuando llegan los modelos propios. Sin paquete, todo sigue como antes.
@@ -3267,6 +3390,8 @@ export function crearMonstruo(k, o) {
   let r = null, bes = '';
   if (BESTIAS && BESTIAS[d.hoja]) try { r = BESTIAS[d.hoja](c); bes = '#b'; } catch (e) { console.warn('[3D] bestia ' + d.hoja + ':', e); r = null; bes = ''; }
   if (!r) r = (ARQ[d.hoja] || ARQ.goblin_normal)(c);
+  if (bes) { const t = tope(r); r.topeCabeza = t.y; r.coronaZ = t.z; r.coronaX = t.x; if (r.coronaEsc == null) r.coronaEsc = Math.min(0.85, t.an * 0.95 / 0.2); }
+  if (bes && VARIANTE[k]) try { VARIANTE[k](r, c.ligero); } catch (e) { console.warn('[3D] adornos ' + k + ':', e); }
   if (c.jefe) decorarJefe(r);
   const m = new Modelo(r, alto, 'm:' + k + (c.jefe ? ':j' : '') + (c.ligero ? '#l' : '') + bes);
   if (c.jefe) m._aura(c.color || '#ff4444');
