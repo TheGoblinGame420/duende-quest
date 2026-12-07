@@ -4,7 +4,7 @@
 # Flujo (ver tools/blender/glb/):
 #   1. Forma 3D desde la imagen (Hunyuan3D 2.1, solo forma) → promo/3d/<x>_forma.glb
 #   2. preparar_glb.py: de pie, 1 m, ~4000 triángulos y un color por cara sacado del dibujo → <x>_listo.glb
-#   3. cortar_bipedo.py: piezas del rig (cuerpo, cabeza, brazos, piernas) con el origen en su pivote
+#   3. cortar_bipedo.py (+ retocar_personaje.py: ojos y espalda): piezas del rig (cuerpo, cabeza, brazos, piernas) con el origen en su pivote
 #      → tools/blender/fuentes/<hoja>.blend (atributo de cara 'fcol')
 #   4. Aquí: cada pieza es un modelo `bes_<pref>_<pieza>` del paquete dq_personajes; mundo/js/bestias.js arma el rig.
 # Estilo: low-poly con un color plano por cara (como el dibujo), sin tinte (marca 'liso').
@@ -70,4 +70,17 @@ registrar('goblin_normal', 'gobn', {
     'brazoI': (350, 150, 60),
     'piernaD': (180, 90, 40),
     'piernaI': (180, 90, 40),
+})
+
+
+# ═══════════ GOBLIN GUARDIA (goblin_guard) — caz_guardia de Venice, forma con Hunyuan3D 2.1 ═══════════
+# Pivotes (juego): piernas (±0.11, 0.2, 0) y cuerpo (0, 0.2, 0) en la raíz; brazos (±0.2, 0.3, 0) y cabeza (0, 0.35, 0)
+# en el cuerpo. Brazo derecho (x−) con la lanza; el izquierdo (x+) con el escudo.
+registrar('goblin_guard', 'gobg', {
+    'cuerpo': (1100, 480, 190),
+    'cabeza': (1300, 560, 220),
+    'brazoD': (560, 240, 90),
+    'brazoI': (630, 270, 100),
+    'piernaD': (240, 110, 46),
+    'piernaI': (240, 110, 46),
 })

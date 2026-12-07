@@ -1,11 +1,11 @@
 """Corta un personaje bipedo (salida de preparar_glb.py) en piezas para el rig de pivotes del 3D.
 
-    blender -b -P tools/blender/glb/cortar_bipedo.py -- entrada.glb salida.blend fotos_prefijo
+    blender -b -P tools/blender/glb/cortar_bipedo.py -- entrada.glb salida.blend fotos_prefijo [hoja]
 
 Piezas: cuerpo, cabeza, brazoD (x-, con el arma), brazoI (x+), piernaD (x-), piernaI (x+).
 Cada pieza queda con su ORIGEN en el pivote (cadera, cuello, hombro) y un color por cara en el atributo
 'fcol' (FACE). Los pivotes van en las propiedades de cada objeto ('piv', coordenadas de Blender).
-Los cortes se deciden por cercania a huesos (segmentos) con radio propio: ajusta HUESOS si cambia el modelo.
+Los cortes se deciden por cercania a huesos (segmentos) con radio propio: cada personaje tiene su CFG.
 """
 import bpy, bmesh, sys, math
 import numpy as np
@@ -13,22 +13,39 @@ from mathutils import Vector
 
 a = sys.argv[sys.argv.index('--') + 1:]
 ENT, SAL, FOT = a[0], a[1], a[2]
+NOMBRE = a[3] if len(a) > 3 else 'goblin_normal'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=ENT)
 ob = [o for o in bpy.context.scene.objects if o.type == 'MESH'][0]
 ob.data.transform(ob.matrix_world); ob.matrix_world.identity()
 me = ob.data
-# Centrar el tronco en y (el centro del cuerpo estaba en y = 0.1)
-me.transform(__import__('mathutils').Matrix.Translation((0, -0.1, 0)))
-
-# Huesos: (pieza, a, b, radio). Coordenadas de Blender (z arriba, frente -y, la derecha del personaje en x-).
-HUESOS = [
-    ('cuerpo', (0, 0, 0.14), (0, 0, 0.50), 0.17),
-    ('brazoD', (-0.21, 0.0, 0.46), (-0.29, -0.04, 0.27), 0.1),
-    ('brazoI', (0.21, 0.0, 0.46), (0.29, 0.0, 0.24), 0.1),
-]
-PIV = {'cuerpo': (0, 0, 0.2), 'cabeza': (0, 0, 0.5), 'brazoD': (-0.2, 0, 0.46), 'brazoI': (0.2, 0, 0.46),
-       'piernaD': (-0.12, 0, 0.2), 'piernaI': (0.12, 0, 0.2)}
+# Configuracion por personaje (coordenadas de Blender del *_listo.glb, ANTES de centrar):
+#   dy: cuanto se corre en y para que el tronco quede en y = 0;  huesos: (pieza, a, b, radio) por cercania;
+#   cabeza_z / pies_z: cortes de altura;  armas: (pieza, a, b, radio) que ganan a todo (lanza, espada);
+#   cajas: (pieza, condicion(x, y, z)) que ganan a los huesos;  piv: pivote de cada pieza.
+CFG = {
+    'goblin_normal': dict(
+        dy=0.1, cabeza_z=0.52, pies_z=0.13,
+        huesos=[('cuerpo', (0, 0.1, 0.14), (0, 0.1, 0.50), 0.17),
+                ('brazoD', (-0.21, 0.1, 0.46), (-0.29, 0.06, 0.27), 0.1),
+                ('brazoI', (0.21, 0.1, 0.46), (0.29, 0.1, 0.24), 0.1)],
+        armas=[], cajas=[('brazoD', lambda x, y, z: (x < -0.2) & (y < 0.0) & (z > 0.28))],
+        piv={'cuerpo': (0, 0.1, 0.2), 'cabeza': (0, 0.1, 0.5), 'brazoD': (-0.2, 0.1, 0.46), 'brazoI': (0.2, 0.1, 0.46),
+             'piernaD': (-0.12, 0.1, 0.2), 'piernaI': (0.12, 0.1, 0.2)}),
+    'goblin_guard': dict(
+        dy=0.08, cabeza_z=0.56, pies_z=0.17,
+        huesos=[('cuerpo', (0, 0.08, 0.16), (0, 0.08, 0.54), 0.17),
+                ('brazoD', (-0.21, 0.08, 0.5), (-0.27, 0.02, 0.32), 0.1),
+                ('brazoI', (0.21, 0.08, 0.5), (0.29, 0.05, 0.3), 0.1)],
+        armas=[('brazoD', (-0.18, 0.11, 0.0), (-0.415, -0.30, 0.99), 0.045), ('brazoD', (-0.30, -0.10, 0.5), (-0.415, -0.30, 0.99), 0.075)],
+        cajas=[('brazoI', lambda x, y, z: (x > 0.23) & (z > 0.1) & (z < 0.52)),
+               ('brazoI', lambda x, y, z: (x > 0.16) & (y < -0.06) & (z > 0.12) & (z < 0.48))],
+        piv={'cuerpo': (0, 0.08, 0.2), 'cabeza': (0, 0.08, 0.55), 'brazoD': (-0.2, 0.08, 0.5), 'brazoI': (0.2, 0.08, 0.5),
+             'piernaD': (-0.11, 0.08, 0.2), 'piernaI': (0.11, 0.08, 0.2)}),
+}
+cfg = CFG[NOMBRE]
+PREF = {'goblin_normal': 'gobn', 'goblin_guard': 'gobg'}[NOMBRE]
+HUESOS, PIV = cfg['huesos'], cfg['piv']
 
 def dseg(p, a, b):
     a = np.array(a); b = np.array(b); ab = b - a
@@ -40,11 +57,15 @@ C = np.zeros(n * 3); me.polygons.foreach_get('center', C); C = C.reshape(-1, 3)
 D = np.stack([dseg(C, h[1], h[2]) / h[3] for h in HUESOS], 1)
 parte = np.array([HUESOS[i][0] for i in D.argmin(1)], dtype=object)
 x, y, z = C[:, 0], C[:, 1], C[:, 2]
-espada = (x < -0.2) & (y < -0.1) & (z > 0.28)
-parte[z > 0.52] = 'cabeza'
-parte[espada] = 'brazoD'
-pies = z < 0.13
+parte[z > cfg['cabeza_z']] = 'cabeza'
+for pz, cond in cfg['cajas']: parte[cond(x, y, z)] = pz
+pies = z < cfg['pies_z']
 parte[pies & (x < 0)] = 'piernaD'; parte[pies & (x >= 0)] = 'piernaI'
+for pz, a_, b_, r_ in cfg['armas']:
+    d = dseg(C, a_, b_); parte[(d < r_) & ~(pies & (d > 0.035))] = pz   # en los pies, solo lo pegado al palo
+# Centrar el tronco en y
+me.transform(__import__('mathutils').Matrix.Translation((0, -cfg['dy'], 0)))
+PIV = {k: (v[0], v[1] - cfg['dy'], v[2]) for k, v in PIV.items()}
 
 # Color de cada cara (de la esquina)
 col = me.color_attributes[0]
@@ -60,11 +81,11 @@ for nom in PIV:
     bm = bm0.copy(); bm.faces.ensure_lookup_table()
     quitar = [f for f in bm.faces if parte[f.index] != nom]
     bmesh.ops.delete(bm, geom=quitar, context='FACES')
-    m2 = bpy.data.meshes.new('gobn_' + nom); bm.to_mesh(m2); bm.free()
+    m2 = bpy.data.meshes.new(PREF + '_' + nom); bm.to_mesh(m2); bm.free()
     fa = m2.attributes.new('fcol', 'FLOAT_COLOR', 'FACE')
     fa.data.foreach_set('color', fc[idx].astype(np.float32).ravel())
     pv = Vector(PIV[nom]); m2.transform(__import__('mathutils').Matrix.Translation(-pv))
-    o = bpy.data.objects.new('gobn_' + nom, m2); bpy.context.scene.collection.objects.link(o)
+    o = bpy.data.objects.new(PREF + '_' + nom, m2); bpy.context.scene.collection.objects.link(o)
     o.location = pv; o['piv'] = list(PIV[nom])
     salida.append(o)
     print('PIEZA', nom, len(idx), 'caras')
@@ -74,7 +95,7 @@ bpy.ops.wm.save_as_mainfile(filepath=SAL)
 # Foto de control: cada pieza de un color
 sc = bpy.context.scene
 for o in salida:
-    m = bpy.data.materials.new(o.name); m.diffuse_color = (*COLRES[o.name[5:]], 1); o.data.materials.append(m)
+    m = bpy.data.materials.new(o.name); m.diffuse_color = (*COLRES[o.name.split('_', 1)[1]], 1); o.data.materials.append(m)
 sc.render.engine = 'BLENDER_WORKBENCH'; sc.display.shading.light = 'STUDIO'; sc.display.shading.color_type = 'MATERIAL'
 sc.render.resolution_x = sc.render.resolution_y = 400
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam

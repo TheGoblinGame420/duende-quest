@@ -12,8 +12,8 @@
 //   COM.ver('suerte' | 'faccion')
 // Sin emojis como marca: CLASSIC los quita de sus ventanas (limpiarEmojis).
 // ═══════════════════════════════════════════════════════
-import { BLOQUES, BLOQUES_DIA, FRAG, TRATO, FACCION_NV, ARMAS, RAREZAS, PASIVAS, nombreItem, iconoItem, textoBonos } from '/mmo/js/data.js?v=422';
-import { FACCIONES } from '/mmo/js/abismo3d.js?v=422';
+import { BLOQUES, BLOQUES_DIA, FRAG, TRATO, FACCION_NV, ARMAS, RAREZAS, PASIVAS, nombreItem, iconoItem, textoBonos } from '/mmo/js/data.js?v=423';
+import { FACCIONES } from '/mmo/js/abismo3d.js?v=423';
 
 const CSS = `
 .dqc-tabs{display:flex;gap:8px;margin:0 0 12px}

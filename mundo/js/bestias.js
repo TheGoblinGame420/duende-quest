@@ -27,12 +27,14 @@ export function crearBestias(PAQ, K) {
 
   // ── material: Lambert suave con color por vértice, tinte por uniforme y borde de modelos.js ──
   const MATS = new Map();
-  function material(tinte, e) {
+  // mul (opcional): color que multiplica TODO el modelo (personajes sin piel teñible: sus variantes de color).
+  function material(tinte, e, mul) {
     const c = new THREE.Color(tinte);
-    const k = c.getHexString() + '|' + (e || 0);
+    const k = c.getHexString() + '|' + (e || 0) + (mul ? '|' + mul : '');
     let m = MATS.get(k);
     if (m) return m;
     m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    if (mul) m.color.set(mul);
     const uTin = { value: c }, uTinE = { value: e || 0 };
     m.onBeforeCompile = s => {
       K.ponBorde(s);
@@ -360,6 +362,39 @@ export function crearBestias(PAQ, K) {
     r.paso = 6; r.H = 0.95; r.topeCabeza = 0.46;
     return r;
   };
+
+  // Personajes (familia «personajes»): un color plano por cara y sin piel teñible; las variantes con tinte
+  // (Escudero, Guardia Real, jefes) se tiñen enteras a medias (mezcla del 55 % hacia el tinte).
+  const ctxP = c => {
+    if (!c.color) return ctxDe(c, '#ffffff');
+    const t = new THREE.Color(c.color), b = new THREE.Color('#ffffff').lerp(t, 0.55);
+    return { lig: !!c.ligero, m: material('#ffffff', c.e || 0, '#' + b.getHexString()) };
+  };
+  // Bípedo cortado por tools/blender/glb/cortar_bipedo.py (pivotes en coordenadas del juego).
+  function bipedoP(c, pref, p) {
+    const r = nuevoRig('bipedo'), Rz = r.raiz, x = ctxP(c);
+    r.paso = 10;
+    for (const s of [1, -1]) {
+      const pp = piv(r, G(Rz, [p.pierna[0] * s, p.pierna[1], 0]));
+      P(pp, pref + (s > 0 ? '_piernaI' : '_piernaD'), x);
+      if (s > 0) r.pI = pp; else r.pD = pp;
+    }
+    const cu = r.cuerpo = piv(r, G(Rz, [0, p.cuerpo, 0]));
+    P(cu, pref + '_cuerpo', x);
+    for (const s of [1, -1]) {
+      const b = piv(r, G(cu, [p.brazo[0] * s, p.brazo[1], 0]));
+      P(b, pref + (s > 0 ? '_brazoI' : '_brazoD'), x);
+      const m = s > 0 ? p.manoI : p.manoD, mano = G(b, m);
+      if (s > 0) { r.bI = b; r.manoI = mano; } else { r.bD = b; r.manoD = mano; }
+    }
+    const cb = r.cabeza = piv(r, G(cu, [0, p.cabeza, 0]));
+    P(cb, pref + '_cabeza', x);
+    r.H = 1; r.topeCabeza = 1 - p.cuerpo - p.cabeza;
+    return r;
+  }
+
+  // ── GOBLIN GUARDIA (goblin_guard): caz_guardia de Venice → Hunyuan3D → piezas. Lanza en la derecha, escudo en la izquierda ──
+  if (tiene('gobg_cuerpo')) R.goblin_guard = c => bipedoP(c, 'gobg', { pierna: [0.11, 0.2], cuerpo: 0.2, brazo: [0.2, 0.3], cabeza: 0.35, manoD: [-0.07, -0.18, 0.06], manoI: [0.09, -0.2, 0.03] });
 
   // ── GOBLIN (goblin_normal): arte del dueño pasado a 3D (familia «personajes», tools/blender/modelos/personajes.py) ──
   // Low-poly con un color plano por cara y sin tinte. Mide 1 de alto con los pies en 0; Modelo lo escala a su alto.
