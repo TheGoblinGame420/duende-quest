@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=421';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=422';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=421';
-import { armaClase } from './armas3.js?v=421';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=422';
+import { armaClase } from './armas3.js?v=422';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=421';
+import { crearBestias } from './bestias.js?v=422';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;

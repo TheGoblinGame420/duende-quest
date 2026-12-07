@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=421';
+import { FIESTAS } from './calendario.js?v=422';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 421;
+export const VERSION = 422;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,7 @@ export function anotarMisSkins(yo) {
 export const NOVEDADES = [
   { n: 168, fecha: '7 dic 2026', items: [
     '👺 El Goblin del mundo 3D (ORIGINS) estrena modelo: casco, orejas puntiagudas, túnica rota y espada, hecho a partir del arte del Duende.',
+    '👀 Y ahora con sus ojos amarillos y la espalda bien pintada: túnica, cinturón, correa y casco.',
   ] },
   { n: 167, fecha: '5 dic 2026', items: [
     '⭐ El Duende, creador del juego, ya está en tu lista de amigos: verás cuándo se conecta. Si prefieres, puedes quitarlo.',
