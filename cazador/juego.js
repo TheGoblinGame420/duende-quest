@@ -115,6 +115,22 @@ const TIPOS = {
   caballero: { hoja: 'goblin_knight', alto: 48, hp: 7, vel: 50, desde: 14, pts: 650, en: 'Goblin Knight', es: 'Goblin Caballero' },
   sabueso:   { hoja: 'hellhound', alto: 34, hp: 4, vel: 135, desde: 16, pts: 750, salta: 1, an: 1.5, rar: 'rara', en: 'Hellhound', es: 'Sabueso Infernal' },
   gato:      { hoja: 'hellgato', alto: 36, hp: 5, vel: 125, desde: 18, pts: 850, an: 1.5, rar: 'rara', en: 'Hell Cat', es: 'Gato Infernal' },
+  // Nuevas (6-dic-2026): solo imagen fija (assets/cazador/mon/<id>.webp) animada por codigo.
+  campesino: { alto: 42, hp: 3, vel: 48, desde: 1, pts: 150, en: 'Goblin Farmer', es: 'Goblin Campesino' },
+  cangrejo:  { alto: 30, hp: 5, vel: 60, desde: 3, pts: 250, an: 1.5, en: 'Rock Crab', es: 'Cangrejo de Roca' },
+  escudero:  { alto: 44, hp: 4, vel: 55, desde: 4, pts: 250, en: 'Goblin Squire', es: 'Goblin Escudero' },
+  guardia:   { alto: 46, hp: 5, vel: 45, desde: 5, pts: 300, en: 'Goblin Guard', es: 'Goblin Guardia' },
+  saltarin:  { alto: 34, hp: 3, vel: 70, desde: 5, pts: 300, salta: 1, en: 'Eye Hopper', es: 'Ojo Saltarín' },
+  piranha:   { alto: 30, hp: 2, vel: 115, desde: 6, pts: 350, vuela: 1, an: 1.3, en: 'Flying Piranha', es: 'Piraña Voladora' },
+  bomba:     { alto: 44, hp: 2, vel: 100, desde: 8, pts: 400, en: 'Goblin Bomber', es: 'Goblin Bombero' },
+  chaman:    { alto: 46, hp: 4, vel: 50, desde: 9, pts: 450, salta: 1, en: 'Goblin Shaman', es: 'Goblin Chamán' },
+  pulpo:     { alto: 38, hp: 4, vel: 55, desde: 10, pts: 450, salta: 1, en: 'Wizard Octopus', es: 'Pulpo Hechicero' },
+  alma:      { alto: 34, hp: 3, vel: 80, desde: 10, pts: 500, vuela: 1, desv: 1, en: 'Lost Soul', es: 'Alma en Pena' },
+  dardo:     { alto: 24, hp: 2, vel: 150, desde: 11, pts: 500, vuela: 1, an: 1.6, en: 'Dart Fish', es: 'Pez Dardo' },
+  cristal:   { alto: 32, hp: 6, vel: 65, desde: 12, pts: 550, an: 1.5, rar: 'rara', en: 'Crystal Crab', es: 'Cangrejo de Cristal' },
+  ghoul:     { alto: 44, hp: 5, vel: 60, desde: 13, pts: 600, en: 'Ghoul Wizard', es: 'Ghoul Hechicero' },
+  nigromante:{ alto: 48, hp: 6, vel: 50, desde: 15, pts: 700, rar: 'rara', en: 'Necromancer', es: 'Nigromante' },
+  acechador: { alto: 48, hp: 6, vel: 110, desde: 17, pts: 800, desv: 1, rar: 'rara', en: 'Shadow Stalker', es: 'Acechador Sombrío' },
 };
 // Las mascotas misticas del MMO (mismos nombres que mmo/js/data.js MASCOTAS) como criaturas
 // RARAS: imagen fija (assets/mascotas/<id>_s.webp, 96x96) animada por codigo en dibujarMistica.
@@ -170,7 +186,7 @@ const tn = k => (L === T.es ? TN.es : TN.en)[k];
 const INSIGNIAS = [
   { id: 'primera', c: '#7dffa8', s: 'red', es: ['Primera captura', 'Captura tu primer monstruo'], en: ['First Catch', 'Catch your first monster'] },
   { id: 'cazador10', c: '#7dd3fc', s: '10', es: ['Cazador', 'Captura 10 especies distintas'], en: ['Hunter', 'Catch 10 different species'] },
-  { id: 'coleccion', c: '#ffd86b', s: 'libro', es: ['Colección completa', 'Captura las 22 especies'], en: ['Full Collection', 'Catch all 22 species'] },
+  { id: 'coleccion', c: '#ffd86b', s: 'libro', es: ['Colección completa', 'Todas las especies normales'], en: ['Full Collection', 'Every normal species'] },
   { id: 'mistica', c: '#c084fc', s: 'estrella', es: ['Primera mística', 'Captura una criatura mística'], en: ['First Mystic', 'Catch a mystic creature'] },
   { id: 'misticas5', c: '#f472b6', s: '5', es: ['5 místicas', 'Captura 5 místicas distintas'], en: ['5 Mystics', 'Catch 5 different mystics'] },
   { id: 'misticas10', c: '#ff7ab6', s: 'corona', es: ['Maestro místico', 'Captura las 10 místicas'], en: ['Mystic Master', 'Catch all 10 mystics'] },
@@ -181,7 +197,7 @@ const INSIGNIAS = [
   { id: 'puntos50k', c: '#facc15', s: '50K', es: ['50 000 puntos', '50 000 en una partida'], en: ['50,000 points', '50,000 in one run'] },
   { id: 'pionero', c: '#34d399', s: 'estrella', es: ['Pionero', 'Juega antes de feb. 2027'], en: ['Pioneer', 'Play before Feb 2027'] },
 ];
-const INS_CON_IMAGEN = [];
+const INS_CON_IMAGEN = ['primera', 'cazador10', 'coleccion', 'mistica', 'misticas5', 'misticas10', 'jefe', 'ola10', 'ola20', 'combo5', 'puntos50k', 'pionero'];
 const ORDEN_TIPOS = Object.keys(TIPOS);   // primero los normales, al final las misticas
 const ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres'];
 
@@ -194,6 +210,17 @@ function cargar(k, src) {
 const cargas = [cargar('duende', A + 'skins/duende_anim.png'), cargar('heroe', A + 'cazador/heroe.webp')];   // heroe: retrato de la portada (Venice, 6-dic-2026)
 for (const k in HOJAS) if (!HOJAS[k].de) cargas.push(cargar('sh_' + k, A + 'enemigos/sheets/' + k + '.png'));
 for (const k in MISTICAS) cargas.push(cargar('ms_' + k, A + 'mascotas/' + k + '_s.webp'));
+// Arte nuevo (Venice, 6-dic-2026): una imagen fija por monstruo y 5 poses del duende. Si falta, se usa la hoja vieja.
+const CON_IMAGEN = ['goblin', 'hongo', 'rana', 'pajaro', 'serpiente', 'conejo', 'baba', 'zarigueya', 'aguila', 'esqueleto', 'asesino', 'lagarto',
+  'samurai', 'arana', 'fantasma', 'mago', 'cosa', 'murcielago', 'caballero', 'sabueso', 'gato', 'campesino', 'cangrejo', 'escudero', 'guardia',
+  'saltarin', 'piranha', 'bomba', 'chaman', 'pulpo', 'alma', 'dardo', 'cristal', 'ghoul', 'nigromante', 'acechador', 'jefe'];
+for (const k of CON_IMAGEN) cargas.push(cargar('mn_' + k, A + 'cazador/mon/' + k + '.webp'));
+const POSES = ['quieto', 'corre', 'ataca', 'red', 'herido'];
+for (const k of POSES) cargas.push(cargar('po_' + k, A + 'cazador/heroe/' + k + '.webp'));
+cargas.push(cargar('logo', A + 'cazador/logo.webp'), cargar('tarjeta', A + 'cazador/tarjeta.webp'));   // logo solo en español (dice «DUENDE CAZADOR»)
+// Hacia donde mira cada dibujo (1 = derecha; los de frente cuentan como derecha). Las poses del duende miran a la izquierda.
+const MIRA_MON = { acechador: -1, gato: -1, sabueso: -1, dardo: -1, piranha: -1, zarigueya: -1 };
+const ANDA_MON = { baba: 'rebota', hongo: 'rebota', saltarin: 'rebota', cosa: 'camina', alma: 'flota', fantasma: 'flota' };
 // Hojas translucidas (fantasma/espectro que se desvanecen): copia de la original con menos alfa.
 cargas.push(Promise.all(cargas.slice()).then(() => {
   for (const k in HOJAS) {
@@ -999,7 +1026,7 @@ function actualizarMejoras(dt) {
   P.estelaT = Math.max(0, P.estelaT - dt);
   if ((P.dash > 0 || P.estelaT > 0) && !ligero) {
     P.fantT -= dt;
-    if (P.fantT <= 0) { P.fantT = 0.03; fantasmas.push({ x: P.x, y: P.y, idx: frameDuende(), f: P.f, t: 0, vida: 0.2, c: P.dash > 0 ? '#7dd3fc' : '#b9ffd5' }); }
+    if (P.fantT <= 0) { P.fantT = 0.03; fantasmas.push({ x: P.x, y: P.y, idx: frameDuende(), po: poseDuende(), f: P.f, t: 0, vida: 0.2, c: P.dash > 0 ? '#7dd3fc' : '#b9ffd5' }); }
   }
   // Polvo al correr
   P.polvoT -= dt;
@@ -1226,7 +1253,7 @@ function tickCriaturas(dt) {
   for (const m of mons) {
     if (m.muere || m.capt || m.jefe) continue;
     const d = TIPOS[m.k];
-    if (d.desv) m.hoja = m.mareo <= 0 && Math.sin(m.t * 1.4 + m.id) > 0.3 ? d.hoja + '_t' : d.hoja;
+    if (d.desv) { m.trans = m.mareo <= 0 && Math.sin(m.t * 1.4 + m.id) > 0.3; if (d.hoja) m.hoja = m.trans ? d.hoja + '_t' : d.hoja; }
     if (!m.mistica) continue;
     // Mas dificil: el mareo le dura menos.
     if (m.mareo > 0) { if (!m.mareoCorto) { m.mareoCorto = true; m.mareo = Math.min(m.mareo, MISTICA_MAREO); } }
@@ -1640,8 +1667,10 @@ function dibujarRoca(b) {
   g.fillStyle = '#a07a50'; g.fillRect(b.x - 3, b.y - 4, 3, 3);
   g.fillStyle = '#5a4028'; g.fillRect(b.x + 1, b.y + 1, 3, 2);
 }
+function claveFigura(m) { return m.mistica ? 'ms_' + m.k : 'mn_' + (m.jefe ? 'jefe' : m.k); }
 function dibujarMonstruo(m) {
   if (dibujarCriatura(m)) return;
+  if (IMG[claveFigura(m)]) { dibujarFigura(m); return; }
   const hoja = HOJAS[m.hoja], img0 = IMG['sh_' + m.hoja];
   if (!img0) return;
   let img = img0;
@@ -1688,7 +1717,7 @@ function dibujarMonstruo(m) {
 }
 // Extras de las criaturas antes del dibujo normal. Devuelve true si ya la dibujo entera (misticas).
 function dibujarCriatura(m) {
-  if (m.mistica) { dibujarMistica(m); return true; }
+  if (m.mistica) { dibujarFigura(m); return true; }
   if (m.rar === 'rara' && !m.muere && !m.capt && !(m.nace > 0)) {
     // Brillo suave detras de las raras, que late.
     const cy = m.y - m.h / 2, r = m.alto * (0.75 + 0.08 * Math.sin(m.t * 4));
@@ -1699,64 +1728,80 @@ function dibujarCriatura(m) {
   }
   return false;
 }
-// Mistica: imagen fija animada por codigo (rebote, respiracion, inclinacion, flotar) con aura.
-function dibujarMistica(m) {
-  const d = TIPOS[m.k], img0 = IMG['ms_' + m.k], col = RAREZA_M[d.r].color;
+// Imagen fija animada por codigo (rebote, respiracion, inclinacion, flotar): misticas (con aura) y monstruos con arte nuevo.
+function dibujarFigura(m) {
+  const d = TIPOS[m.k] || {}, clave = claveFigura(m), img0 = IMG[clave], mist = !!m.mistica;
   if (!img0) return;
+  const col = mist ? RAREZA_M[d.r].color : null;
   let img = img0;
-  if (m.flash > 0) img = tenida('ms_' + m.k, '#ffffff', 0.85) || img0;
-  else if (m.furioso) img = tenida('ms_' + m.k, '#ff1133', 0.3) || img0;
+  if (m.flash > 0) img = tenida(clave, '#ffffff', 0.85) || img0;
+  else if (m.furioso) img = tenida(clave, '#ff1133', 0.3) || img0;
+  else if (m.jefe) img = tenida(clave, '#ff9d00', 0.12) || img0;
   const quieto = m.mareo > 0, movil = !quieto && !m.muere && !m.capt;
   let sx = 1, sy = 1, alpha = 1, yOff = 0, rot = 0;
   if (m.nace > 0) { const k = 1 - m.nace / 0.35; sx = sy = k; alpha = k; }
   if (m.capt) { const k = m.capt / 0.45; sx = sy = k; yOff = (1 - k) * 18; alpha = k; }
-  if (m.muere) { const k = Math.max(0, m.muere / 0.5); alpha = k; if (m.huyo) { yOff = -(1 - k) * 30; sx = sy = 1 + (1 - k) * 0.3; } else sy = 0.6 + k * 0.4; }
+  if (m.muere) { const k = Math.max(0, m.muere / (m.jefe ? 1.2 : 0.5)); alpha = k; if (m.huyo) { yOff = -(1 - k) * 30; sx = sy = 1 + (1 - k) * 0.3; } else sy = 0.6 + k * 0.4; }
+  if (m.trans) alpha *= 0.35;
   // A punto de irse: parpadea.
-  if (movil && m.queda < 3 && Math.floor(m.t * 8) % 2) alpha *= 0.55;
-  const resp = 1 + Math.sin(m.t * 3.2) * 0.035;            // respiracion
+  if (mist && movil && m.queda < 3 && Math.floor(m.t * 8) % 2) alpha *= 0.55;
+  const resp = 1 + Math.sin(m.t * 3.2 + (m.id || 0)) * 0.035;   // respiracion
   sx *= 2 - resp; sy *= resp;
-  const anda = Math.abs(m.vx) > 15;
+  const anda = mist ? d.anda : m.jefe ? 'camina' : ANDA_MON[m.k] || (m.vuela ? 'vuela' : d.salta ? 'salta' : d.vel >= 100 ? 'corre' : 'camina');
+  const mueve = Math.abs(m.vx) > 15;
   if (movil) {
-    if (m.vuela || d.anda === 'flota') { yOff += Math.sin(m.t * 3 + m.id) * 4 - (d.anda === 'flota' ? 6 : 0); rot = Math.max(-0.25, Math.min(0.25, m.vx / 500)); }
-    else if (anda && (d.anda === 'corre' || d.anda === 'camina')) {
-      const fase = m.t * (d.anda === 'corre' ? 16 : 11);
-      yOff -= Math.abs(Math.sin(fase)) * (d.anda === 'corre' ? 5 : 3);  // rebote al andar
+    if (m.vuela || anda === 'flota') { yOff += Math.sin(m.t * 3 + (m.id || 0)) * 4 - (anda === 'flota' && !m.vuela ? 6 : 0); rot = Math.max(-0.25, Math.min(0.25, m.vx / 500)); }
+    else if (mueve && (anda === 'corre' || anda === 'camina' || anda === 'salta')) {
+      const fase = m.t * (anda === 'corre' ? 16 : 11);
+      yOff -= Math.abs(Math.sin(fase)) * (anda === 'corre' ? 5 : 3);  // rebote al andar
       rot = Math.sin(fase) * 0.07 + Math.sign(m.vx) * 0.05;
-    } else if (d.anda === 'rebota' && m.suelo) { const s = Math.abs(Math.sin(m.t * 6)); yOff -= s * 5; sy *= 0.92 + s * 0.12; sx *= 1.06 - s * 0.1; }
-    if (!m.vuela && !m.suelo) { sy *= 1.08; sx *= 0.94; }   // estirado en el aire
+    } else if (anda === 'rebota' && m.suelo !== null) { const s2 = Math.abs(Math.sin(m.t * 6)); yOff -= s2 * 5; sy *= 0.92 + s2 * 0.12; sx *= 1.06 - s2 * 0.1; }
+    if (!m.vuela && m.suelo === null) { sy *= 1.08; sx *= 0.94; }   // estirado en el aire
   }
-  const tam = m.alto * 1.12;
+  // Medidas: las misticas son cuadradas (96x96 con margen); el arte nuevo viene recortado al ras.
+  let dw, dh;
+  if (mist) dw = dh = m.alto * 1.12;
+  else {
+    dh = m.alto * (m.jefe ? 1.0 : 1.15); dw = dh * img0.width / img0.height;
+    const tope = m.w * 2.4; if (dw > tope) { dh *= tope / dw; dw = tope; }
+  }
   // Sombra
   g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath();
   const ys = m.vuela ? (plataformaDebajo(m.x, m.y) || SUELO()) : m.y;
   g.ellipse(m.x, ys, m.w * 0.5 * Math.abs(sx), 4, 0, 0, Math.PI * 2); g.fill();
-  // Aura del color de su rareza
-  const cy = m.y + yOff - tam * 0.45, ra = tam * (0.85 + 0.1 * Math.sin(m.t * 4));
+  if (m.jefe && !m.muere) {
+    const rg = g.createRadialGradient(m.x, m.y - m.h / 2, 5, m.x, m.y - m.h / 2, m.alto * 0.8);
+    rg.addColorStop(0, 'rgba(255,216,74,.25)'); rg.addColorStop(1, 'rgba(255,216,74,0)');
+    g.fillStyle = rg; g.fillRect(m.x - m.alto, m.y - m.alto * 1.4, m.alto * 2, m.alto * 1.6);
+  }
   g.save(); g.globalAlpha = alpha;
-  const rg = g.createRadialGradient(m.x, cy, 3, m.x, cy, ra);
-  rg.addColorStop(0, col + '88'); rg.addColorStop(0.55, col + '30'); rg.addColorStop(1, col + '00');
-  g.fillStyle = rg; g.fillRect(m.x - ra, cy - ra, ra * 2, ra * 2);
-  // Anillo de runas girando
-  g.strokeStyle = col + 'aa'; g.lineWidth = 1.5; g.setLineDash([3, 5]); g.lineDashOffset = -m.t * 20;
-  g.beginPath(); g.ellipse(m.x, m.y - 2, m.w * 0.75, 5, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
-  const tiembla = quieto && m.mareo < 1 ? (Math.random() - 0.5) * 3 : 0;
+  if (mist) {
+    // Aura del color de su rareza + anillo de runas girando
+    const cy = m.y + yOff - dh * 0.45, ra = dh * (0.85 + 0.1 * Math.sin(m.t * 4));
+    const rg = g.createRadialGradient(m.x, cy, 3, m.x, cy, ra);
+    rg.addColorStop(0, col + '88'); rg.addColorStop(0.55, col + '30'); rg.addColorStop(1, col + '00');
+    g.fillStyle = rg; g.fillRect(m.x - ra, cy - ra, ra * 2, ra * 2);
+    g.strokeStyle = col + 'aa'; g.lineWidth = 1.5; g.setLineDash([3, 5]); g.lineDashOffset = -m.t * 20;
+    g.beginPath(); g.ellipse(m.x, m.y - 2, m.w * 0.75, 5, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  }
+  const tiembla = quieto && m.mareo < 1.2 ? (Math.random() - 0.5) * 3 : 0;
   g.translate(m.x + tiembla, m.y + yOff);
-  const mira = (d.mira || 1) * (m.f > 0 ? 1 : -1);
+  const mira = (mist ? d.mira || 1 : MIRA_MON[m.k] || 1) * (m.f > 0 ? 1 : -1);
   g.rotate(rot + (quieto ? Math.sin(m.t * 6) * 0.1 : 0));
   g.scale(mira * sx, sy);
   g.imageSmoothingEnabled = true;
-  g.drawImage(img, -tam / 2, -tam, tam, tam);
+  g.drawImage(img, -dw / 2, -dh, dw, dh);
   g.imageSmoothingEnabled = false;
   g.restore();
-  // Estrellitas de mareo + anillo del tiempo que le queda (mareo corto).
+  // Estrellitas de mareo + anillo del tiempo que le queda.
   if (quieto && !m.capt && !m.muere) {
     const ey = m.y - m.h - 12;
-    for (let i = 0; i < 3; i++) { const a = m.t * 5 + i * 2.1; estrella(m.x + Math.cos(a) * 15, ey + Math.sin(a) * 4, 4, m.mareo < 1 && Math.floor(m.t * 8) % 2 ? '#ff8866' : '#ffe27a'); }
+    for (let i = 0; i < 3; i++) { const a = m.t * 5 + i * 2.1; estrella(m.x + Math.cos(a) * 15, ey + Math.sin(a) * 4, 4, m.mareo < 1.2 && Math.floor(m.t * 8) % 2 ? '#ff8866' : '#ffe27a'); }
     g.strokeStyle = 'rgba(125,255,168,.85)'; g.lineWidth = 2; g.beginPath();
-    g.arc(m.x, m.y - m.h / 2, m.w * 0.55 + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (m.mareo / MISTICA_MAREO)); g.stroke();
+    g.arc(m.x, m.y - m.h / 2, m.w * 0.55 + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, m.mareo / (mist ? MISTICA_MAREO : m.mareoMax || 4.5))); g.stroke();
   }
-  if (movil && m.hp < m.hpMax) {
-    for (let i = 0; i < m.hpMax - 1; i++) { g.fillStyle = i < m.hp - 1 ? col : 'rgba(0,0,0,.4)'; g.fillRect(m.x - (m.hpMax - 1) * 4 + i * 8, m.y - m.h - 10, 6, 3); }
+  if (!m.jefe && movil && m.hp < m.hpMax) {
+    for (let i = 0; i < m.hpMax - 1; i++) { g.fillStyle = i < m.hp - 1 ? col || '#ff5566' : 'rgba(0,0,0,.4)'; g.fillRect(m.x - (m.hpMax - 1) * 4 + i * 8, m.y - m.h - 10, 6, 3); }
   }
 }
 function plataformaDebajo(x, y) {
@@ -1777,6 +1822,27 @@ function frameDuende() {
   const corre = Math.abs(P.vx) > 20 || !P.suelo, lista = corre ? ANIM.camina : ANIM.reposo;
   return lista[Math.floor(tiempo * (corre ? 12 : 7)) % lista.length];
 }
+// Poses del arte nuevo: { k: pose, rot, dy }. null si no cargaron (se usa la hoja vieja).
+function poseDuende() {
+  if (!IMG.po_quieto) return null;
+  if (P.muerto) { const k = Math.min(1, (1.4 - P.muerto) / 0.5); return { k: 'herido', rot: -k * 1.35, dy: 0, al: Math.min(1, P.muerto / 0.6) }; }
+  if (P.atk > 0) { const k = 1 - P.atk / 0.24; return { k: 'ataca', rot: (k - 0.5) * 0.25, dy: 0 }; }
+  if (P.redCd > 0.47) return { k: 'red', rot: 0.06, dy: 0 };
+  if (P.herido > 0) return { k: 'herido', rot: Math.sin(tiempo * 40) * 0.06, dy: 0 };
+  if (P.dash > 0) return { k: 'corre', rot: 0.22, dy: 0 };
+  if (!P.suelo) return { k: 'corre', rot: P.vy < 0 ? 0.08 : -0.05, dy: 0 };
+  if (Math.abs(P.vx) > 20) { const fa = tiempo * 15; return { k: 'corre', rot: 0.08 + Math.sin(fa) * 0.06, dy: -Math.abs(Math.sin(fa)) * 3 }; }
+  return { k: 'quieto', rot: Math.sin(tiempo * 2.2) * 0.02, dy: 0, resp: 1 + Math.sin(tiempo * 3) * 0.025 };
+}
+const POSE_ALTO = 50 / 182;   // quieto.webp mide 182 px: el duende queda de ~50 px; todas las poses con la misma escala
+function pintaPose(img, po, x, y, f, sx, sy) {
+  const r = po.resp || 1, dw = img.width * POSE_ALTO, dh = img.height * POSE_ALTO;
+  g.save(); g.translate(x, y + 2 + po.dy);
+  // El dibujo mira a la izquierda: se voltea al ir a la derecha. La inclinacion va hacia donde corre.
+  g.rotate(po.rot * f); g.scale((f > 0 ? -1 : 1) * sx * (2 - r), sy * r);
+  g.imageSmoothingEnabled = true; g.drawImage(img, -dw / 2, -dh, dw, dh); g.imageSmoothingEnabled = false;
+  g.restore();
+}
 function pintaDuende(img, idx, x, y, f, sx, sy) {
   const alto = 40 / ANIM.pie, ancho = alto * ANIM.cw / ANIM.ch;
   g.save(); g.translate(x, y + 1); g.scale(f < 0 ? -sx : sx, sy);
@@ -1787,11 +1853,12 @@ function dibujarDuende() {
   const img = IMG.duende; if (!img || !P) return;
   // Estela del dash / doble salto
   for (const fa of fantasmas) {
-    const ti = tenida('duende', fa.c, 1); if (!ti) break;
-    g.globalAlpha = 0.45 * (1 - fa.t / fa.vida); pintaDuende(ti, fa.idx, fa.x, fa.y, fa.f, 1, 1);
+    const ti = fa.po ? tenida('po_' + fa.po.k, fa.c, 1) : tenida('duende', fa.c, 1); if (!ti) break;
+    g.globalAlpha = 0.45 * (1 - fa.t / fa.vida);
+    if (fa.po) pintaPose(ti, fa.po, fa.x, fa.y, fa.f, 1, 1); else pintaDuende(ti, fa.idx, fa.x, fa.y, fa.f, 1, 1);
   }
   g.globalAlpha = 1;
-  const idx = frameDuende();
+  const idx = frameDuende(), po = poseDuende();
   // Sombra: se achica y aclara cuanto mas alto salta.
   const ys = plataformaDebajo(P.x, P.y - 1) || P.y, alt = Math.min(1, Math.max(0, ys - P.y) / 160);
   g.fillStyle = 'rgba(0,0,0,' + (0.32 * (1 - alt * 0.6)).toFixed(2) + ')';
@@ -1800,11 +1867,12 @@ function dibujarDuende() {
   let sx = 1, sy = 1;
   if (P.esc > 0) { sx = 1 - 0.16 * P.esc; sy = 1 + 0.2 * P.esc; } else if (P.esc < 0) { sx = 1 - 0.3 * P.esc; sy = 1 + 0.24 * P.esc; }
   if (P.dash > 0) { sx *= 1.12; sy *= 0.92; }
-  pintaDuende(img, idx, P.x, P.y, P.f, sx, sy);
+  if (po) { g.globalAlpha = po.al == null ? 1 : po.al; pintaPose(IMG['po_' + po.k], po, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
+  else pintaDuende(img, idx, P.x, P.y, P.f, sx, sy);
   // Invulnerable: brillo que late en vez de desaparecer.
   if ((P.inv > 0 || P.esquiva > 0) && !P.muerto) {
-    const ti = tenida('duende', P.esquiva > 0 ? '#bdf3ff' : '#ffffff', 1);
-    if (ti) { g.globalAlpha = 0.1 + 0.25 * (0.5 + 0.5 * Math.sin(tiempo * 26)); pintaDuende(ti, idx, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
+    const col = P.esquiva > 0 ? '#bdf3ff' : '#ffffff', ti = po ? tenida('po_' + po.k, col, 1) : tenida('duende', col, 1);
+    if (ti) { g.globalAlpha = 0.1 + 0.25 * (0.5 + 0.5 * Math.sin(tiempo * 26)); if (po) pintaPose(ti, po, P.x, P.y, P.f, sx, sy); else pintaDuende(ti, idx, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
   }
   // Burbuja del escudo
   if (poder.escudo > 0 && !P.muerto && !(poder.escudo < 3 && Math.floor(tiempo * 8) % 2)) {
@@ -2054,6 +2122,13 @@ function retrato(k, cx, cy, alto, visto, c = g) {
     c.imageSmoothingEnabled = false;
     return;
   }
+  if (IMG['mn_' + k]) {
+    const im0 = IMG['mn_' + k], im = visto ? im0 : tenida('mn_' + k, '#1b2a22', 1);
+    let dh = alto * 1.1, dw = dh * im0.width / im0.height; if (dw > alto * 1.8) { dh *= alto * 1.8 / dw; dw = alto * 1.8; }
+    c.save(); c.imageSmoothingEnabled = true; c.drawImage(im, cx - dw / 2, cy - dh, dw, dh); c.restore();
+    c.imageSmoothingEnabled = false;
+    return;
+  }
   const d = TIPOS[k], hoja = HOJAS[d.hoja], img = visto ? IMG['sh_' + d.hoja] : tenida('sh_' + d.hoja, '#1b2a22', 1);
   if (!img) return;
   const e = alto / hoja.ideal, dw = hoja.fw * e, dh = hoja.fh * e;
@@ -2063,7 +2138,7 @@ function retrato(k, cx, cy, alto, visto, c = g) {
 // Monstruos que pasean por la portada.
 function armarDesfile() {
   desfile = [];
-  const ks = ORDEN_TIPOS.filter(k => TIPOS[k] && HOJAS[TIPOS[k].hoja] && !TIPOS[k].vuela);
+  const ks = ORDEN_TIPOS.filter(k => TIPOS[k] && (IMG['mn_' + k] || HOJAS[TIPOS[k].hoja]) && !TIPOS[k].vuela && !TIPOS[k].mascota);
   if (!ks.length) return;
   for (let i = 0; i < 4; i++) {
     const k = ks[Math.floor(Math.random() * ks.length)], d = TIPOS[k], vuela = false;
@@ -2073,7 +2148,7 @@ function armarDesfile() {
 }
 function actualizarDesfile(dt) {
   for (const m of desfile) {
-    m.t += dt; m.x += m.vel * dt;
+    m.t += dt; m.x += m.vel * dt; m.vx = m.vel;
     m.y = m.vuela ? SUELO() - 80 + Math.sin(m.t * 2) * 12 : SUELO();
     if (m.x > W + 60) m.x = -60 - Math.random() * 140;
   }
@@ -2120,8 +2195,15 @@ function dibujarTitulo() {
   const c = capaTitulo(), y = c.t;
   // Islita donde estan el duende y el goblin.
   pintarLosa(g, { x: Math.round(W / 2 - 104), y: Math.round(c.base + 6), w: 208 }, PAL[escVista] || PAL.selva, rng(7));
-  tituloBrillante(L.titulo, W / 2, y, vertical ? 30 : 38);
-  letraAjustada(L.sub, W / 2, y + 32, 13, '#d8ffe6', W - 20);
+  let subY = y + 32;
+  if (IMG.logo && L === T.es) {
+    const lh = vertical ? Math.min(118, H * 0.15) : 58, lw = lh * IMG.logo.width / IMG.logo.height, p = 1 + Math.sin(tiempo * 2) * 0.015;
+    const ly = vertical ? y + 6 : y - 9;
+    g.save(); g.translate(W / 2, ly); g.scale(p, p); g.imageSmoothingEnabled = true;
+    g.drawImage(IMG.logo, -lw / 2, -lh / 2, lw, lh); g.imageSmoothingEnabled = false; g.restore();
+    subY = ly + lh / 2 + 10;
+  } else tituloBrillante(L.titulo, W / 2, y, vertical ? 30 : 38);
+  letraAjustada(L.sub, W / 2, subY, 13, '#d8ffe6', W - 20);
   // El duende golpea de vez en cuando al goblin mareado.
   // El duende (retrato) se balancea y cada 2,6 s se inclina a lanzar la red al goblin mareado.
   const heroe = IMG.heroe, img = IMG.duende;
@@ -2338,12 +2420,14 @@ function tarjetaRecord() {
   const fondo = x.createLinearGradient(0, 0, 0, S); fondo.addColorStop(0, '#0c2a1c'); fondo.addColorStop(1, '#04100a');
   x.fillStyle = fondo; x.fillRect(0, 0, S, S);
   const esc = IMG['f_' + (escVista || 'selva')];
-  if (esc) { x.globalAlpha = 0.35; x.imageSmoothingEnabled = false; x.drawImage(esc, 0, S - 560, S, 560); x.globalAlpha = 1; }
+  if (IMG.tarjeta) { x.drawImage(IMG.tarjeta, 0, 0, S, S); x.fillStyle = 'rgba(4,16,10,.45)'; x.fillRect(0, 0, S, 620); }
+  else if (esc) { x.globalAlpha = 0.35; x.imageSmoothingEnabled = false; x.drawImage(esc, 0, S - 560, S, 560); x.globalAlpha = 1; }
   const txt = (t, px, py, tam, col, alin) => {
     x.font = '900 ' + tam + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; x.textAlign = alin || 'center'; x.textBaseline = 'middle';
     x.lineJoin = 'round'; x.lineWidth = Math.max(6, tam / 5); x.strokeStyle = '#06110b'; x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
   };
-  txt(L.titulo, S / 2, 120, 96, '#ffe27a');
+  if (IMG.logo && L === T.es) { x.imageSmoothingEnabled = true; x.drawImage(IMG.logo, S / 2 - 230, 20, 460, 460 * IMG.logo.height / IMG.logo.width); }
+  else txt(L.titulo, S / 2, 120, 96, '#ffe27a');
   txt(L.puntos, S / 2, 270, 52, '#9fe8bb');
   txt(puntos.toLocaleString(L === T.es ? 'es' : 'en'), S / 2, 370, 150, '#ffffff');
   txt(L.oleada + ' ' + oleada + '   ·   ' + L.capturas + ' ' + (stats ? stats.cap : 0) + '   ·   x' + Math.max(1, stats ? stats.combo : 1), S / 2, 490, 44, '#d8ffe6');

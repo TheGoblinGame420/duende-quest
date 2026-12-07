@@ -27,6 +27,10 @@ export const CZ_NORMALES = {
   zarigueya: [7, 400], aguila: [8, 450], esqueleto: [2, 200], asesino: [3, 250], lagarto: [4, 250], samurai: [6, 350],
   arana: [7, 350], fantasma: [9, 500], mago: [10, 450], cosa: [11, 500], murcielago: [12, 550], espectro: [13, 600],
   caballero: [14, 650], sabueso: [16, 750], gato: [18, 850],
+  // Nuevas (v419, 6-dic-2026)
+  campesino: [1, 150], cangrejo: [3, 250], escudero: [4, 250], guardia: [5, 300], saltarin: [5, 300], piranha: [6, 350],
+  bomba: [8, 400], chaman: [9, 450], pulpo: [10, 450], alma: [10, 500], dardo: [11, 500], cristal: [12, 550],
+  ghoul: [13, 600], nigromante: [15, 700], acechador: [17, 800],
 };
 // Misticas: rareza (peso para salir y puntos), igual que MISTICAS / RAREZA_M del juego.
 export const CZ_RAREZA = { comun: [3, 1000], rara: [2.5, 1200], epica: [2, 1500], legendaria: [1.2, 2000], mitica: [0.6, 3000] };

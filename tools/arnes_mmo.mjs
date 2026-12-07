@@ -6095,7 +6095,7 @@ async function pruebasCazador() {
   };
   // Las tablas del servidor son las mismas que las del juego.
   const js = fs.readFileSync(new URL('../cazador/juego.js', import.meta.url), 'utf8');
-  const normales = {}; for (const m of js.matchAll(/^\s+(\w+):\s*\{ hoja: '[^']+',.*?desde: (\d+), pts: (\d+)/gm)) normales[m[1]] = [+m[2], +m[3]];
+  const normales = {}; for (const m of js.matchAll(/^\s+(\w+):\s*\{ (?:hoja: '[^']+', )?alto: \d+,.*?desde: (\d+), pts: (\d+)/gm)) normales[m[1]] = [+m[2], +m[3]];
   chequear(JSON.stringify(Object.keys(normales).sort()) === JSON.stringify(Object.keys(CZ_NORMALES).sort()) && Object.keys(normales).every(k => normales[k][0] === CZ_NORMALES[k][0] && normales[k][1] === CZ_NORMALES[k][1]), 'cazador: especies, oleada y puntos iguales en juego.js y el servidor');
   const misticas = {}; for (const m of js.matchAll(/^\s+(\w+):\s*\{ r: '(\w+)'/gm)) misticas[m[1]] = m[2];
   chequear(JSON.stringify(misticas) === JSON.stringify(CZ_MISTICAS), 'cazador: misticas y rarezas iguales en juego.js y el servidor');

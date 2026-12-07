@@ -501,3 +501,9 @@ El crédito de estos dos también se muestra dentro del juego (ayuda ❔ del MMO
   el **Dragón Ancestral** (sunny-dragon de **Sideview Fantasy Collection**).
 - Íconos de equipo, habilidades y cofres: **496 pixel art RPG icons** —
   Henrique Lazarini (7Soul1), CC0 (`assets/items/equipo/`).
+- Duende Cazador (desde la v419, 6-dic-2026): el duende y sus poses, los
+  monstruos de `assets/cazador/mon/`, el logo, el ícono, la portada, el fondo
+  de la tarjeta y las insignias (`assets/insignias/`) los creó el dueño del
+  juego con herramientas de imagen con IA (Venice y Gemini) y se limpiaron con
+  `tools/cazador_venice.py` y `tools/cazador_assets.py`. El espectro sigue con
+  su hoja de **GothicVania Swamp**.

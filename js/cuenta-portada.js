@@ -12,8 +12,8 @@
 //    invitado del webview): juegas con tu cuenta de Telegram y hay un botón para
 //    llevarla al navegador o instalar la app.
 // ═══════════════════════════════════════════════════════
-import { abrirCuenta } from '/js/cuenta.js?v=418';
-import { ottListo, tieneAparato, nombreAparato, abrirNavegador, cerrarSesionTotal } from '/js/llave.js?v=418';
+import { abrirCuenta } from '/js/cuenta.js?v=419';
+import { ottListo, tieneAparato, nombreAparato, abrirNavegador, cerrarSesionTotal } from '/js/llave.js?v=419';
 
 const $ = id => document.getElementById(id);
 const b = $('nav-cuenta'), menu = $('nav-cuenta-menu');

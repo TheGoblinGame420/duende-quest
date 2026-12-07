@@ -27,6 +27,11 @@ MISTICAS = ['gato_duende', 'hongo_brillante', 'zorro_mistico', 'escarabajo_aureo
 ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres']
 ASSETS = ['skins/duende_anim.png', 'cazador/heroe.webp'] + [f'enemigos/sheets/{h}.png' for h in HOJAS] \
     + [f'fondos/{e}_{k}.png' for e in ESCENAS for k in ('lejos', 'cerca')]     + [f'mascotas/{m}_s.webp' for m in MISTICAS]
+# Arte nuevo (v419): monstruos, poses del duende, insignias, logo y fondo de la tarjeta (lo que exista en disco).
+for _d in ('cazador/mon', 'cazador/heroe', 'insignias'):
+    _p = os.path.join(RAIZ, 'assets', _d)
+    if os.path.isdir(_p): ASSETS += sorted(f'{_d}/{f}' for f in os.listdir(_p) if f.endswith('.webp'))
+ASSETS += [a for a in ('cazador/logo.webp', 'cazador/tarjeta.webp') if os.path.exists(os.path.join(RAIZ, 'assets', a))]
 
 
 def main():
@@ -35,7 +40,7 @@ def main():
     html = re.sub(r'<!--WEB:.*?<!--/WEB-->\n?', '', html, flags=re.S)
     assert 'nube.js' not in html and 'supabase' not in html, 'quedo el bloque web en el paquete'
     html = html.replace('<!--YT_SDK-->', '<script src="https://www.youtube.com/game_api/v1"></script>')
-    html = re.sub(r'\s*<link rel="icon"[^>]*>', '', html)
+    html = re.sub(r'\s*<link rel="(?:icon|apple-touch-icon)"[^>]*>', '', html)
     html = re.sub(r'juego\.js\?v=\d+', 'juego.js', html).replace('<html lang="es">', '<html lang="en">')
     html = html.replace('<title>Duende Cazador · Duende Quest</title>', '<title>Duende Catcher</title>')
     juego = open(os.path.join(RAIZ, 'cazador', 'juego.js'), encoding='utf-8').read()
