@@ -361,6 +361,31 @@ export function crearBestias(PAQ, K) {
     return r;
   };
 
+  // ── GOBLIN (goblin_normal): arte del dueño pasado a 3D (familia «personajes», tools/blender/modelos/personajes.py) ──
+  // Low-poly con un color plano por cara y sin tinte. Mide 1 de alto con los pies en 0; Modelo lo escala a su alto.
+  // Pivotes = los de cortar_bipedo.py (Blender (x, y, z) → juego (x, z, −y)). El brazo derecho (x−) lleva la espada.
+  if (tiene('gobn_cuerpo')) R.goblin_normal = c => {
+    const r = nuevoRig('bipedo'), Rz = r.raiz, x = ctxDe(c, '#ffffff');
+    r.paso = 10;
+    for (const s of [1, -1]) {
+      const p = piv(r, G(Rz, [0.12 * s, 0.2, 0]));
+      P(p, s > 0 ? 'gobn_piernaI' : 'gobn_piernaD', x);
+      if (s > 0) r.pI = p; else r.pD = p;
+    }
+    const cu = r.cuerpo = piv(r, G(Rz, [0, 0.2, 0]));
+    P(cu, 'gobn_cuerpo', x);
+    for (const s of [1, -1]) {
+      const b = piv(r, G(cu, [0.2 * s, 0.26, 0]));
+      P(b, s > 0 ? 'gobn_brazoI' : 'gobn_brazoD', x);
+      const mano = G(b, [0.09 * s, -0.2, s > 0 ? 0 : 0.04]);
+      if (s > 0) { r.bI = b; r.manoI = mano; } else { r.bD = b; r.manoD = mano; }
+    }
+    const cb = r.cabeza = piv(r, G(cu, [0, 0.3, 0]));
+    P(cb, 'gobn_cabeza', x);
+    r.H = 1; r.topeCabeza = 0.5;
+    return r;
+  };
+
   // ── Nivel de detalle por distancia ──
   // Cada rig sale con r.detalle(k), k = distancia a la cámara / alto del bicho (mundo.js lo llama en cada cuadro en
   // que la figura se ve): a más de LEJOS[0] altos pasa al nivel 1 y a más de LEJOS[1] al 2 (el más simple del
