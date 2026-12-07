@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=431';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=432';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=431';
-import { armaClase } from './armas3.js?v=431';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=432';
+import { armaClase } from './armas3.js?v=432';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=431';
+import { crearBestias } from './bestias.js?v=432';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -3278,8 +3278,7 @@ function orbesV(r, color, n = 3, o = {}) {
   const g = piv(r, fuera(G(r.raiz, [0, y, 0])));
   for (let i = 0; i < n; i++) {
     const a = i / n * PI * 2;
-    const me = M(g, o.geo || 'esfera', o.mat || brilla(color, 1.1), [Math.cos(a) * rad, Math.sin(a * 2) * 0.04, Math.sin(a) * rad], [s, s * (o.alto || 1), s], o.geo === 'octa' ? [0, a, 0] : null);
-    me.userData.sinFlash = true;
+    M(g, o.geo || 'esfera', o.mat || brilla(color, 1.1), [Math.cos(a) * rad, Math.sin(a * 2) * 0.04, Math.sin(a) * rad], [s, s * (o.alto || 1), s], o.geo === 'octa' ? [0, a, 0] : null);
   }
   r.giran.push([g, o.vel ?? 1.4]);
   return g;
@@ -3287,7 +3286,8 @@ function orbesV(r, color, n = 3, o = {}) {
 function tope(r) {          // la coronilla: franja de arriba de la cabeza (sin orejas ni capucha). y = tope, an = medio ancho, z = centro, fr = frente
   const me = r.cabeza.children.find(h => h.isMesh && !h.userData.noAlto);
   if (!me) return { y: r.topeCabeza || 0.2, an: 0.15, x: 0, z: 0, fr: 0.15 };
-  if (me.userData.tope) return me.userData.tope;
+  const gu = me.geometry.userData;          // se mide una vez por geometria (todos los del mismo tipo la comparten)
+  if (gu.tope) return gu.tope;
   const a = me.geometry.attributes.position.array, v = new THREE.Vector3();
   let my = -1e9;
   for (let i = 1; i < a.length; i += 3) if (a[i] > my) my = a[i];
@@ -3298,7 +3298,7 @@ function tope(r) {          // la coronilla: franja de arriba de la cabeza (sin 
     x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z);
   }
   my = new THREE.Vector3(0, my, 0).applyMatrix4(me.matrix).y;
-  return (me.userData.tope = { y: my, an: Math.max(0.07, (x1 - x0) / 2 * 0.95), z: (z0 + z1) / 2, x: (x0 + x1) / 2, fr: Math.max(fr, z1) });
+  return (gu.tope = { y: my, an: Math.max(0.07, (x1 - x0) / 2 * 0.95), z: (z0 + z1) / 2, x: (x0 + x1) / 2, fr: Math.max(fr, z1) });
 }
 function cuernosV(r, color, k = 1) {
   const t = tope(r), P = [];
@@ -3316,13 +3316,13 @@ function sombreroV(r, color, alto = 0.3, banda) {
 }
 function haloV(r, color) {
   const t = tope(r), g = piv(r, fuera(G(r.cabeza, [t.x, t.y + 0.07, t.z - 0.03], [0.2, 0, 0])));
-  M(g, 'toro', brilla(color, 1.2), [0, 0, 0], [t.an * 0.9, t.an * 0.9, t.an * 0.9]).userData.sinFlash = true;
+  M(g, 'toro', brilla(color, 1.2), [0, 0, 0], [t.an * 0.9, t.an * 0.9, t.an * 0.9]);
   r.giran.push([g, 1.2]);
 }
 function diademaV(r, color, gema) {
   const t = tope(r), P = [['toro', hx(color), [t.x, t.y - 0.06, t.z], [t.an * 1.02, t.an * 1.02, t.an * 0.85]]];
   fuera(MF(r.cabeza, P));
-  if (gema) M(fuera(G(r.cabeza)), 'octa', brilla(gema, 1.3), [t.x, t.y - 0.04, t.fr + 0.005], [0.025, 0.035, 0.02]).userData.sinFlash = true;
+  if (gema) M(fuera(G(r.cabeza)), 'octa', brilla(gema, 1.3), [t.x, t.y - 0.04, t.fr + 0.005], [0.025, 0.035, 0.02]);
 }
 function plumasV(r, cols) {
   const t = tope(r), P = [];
