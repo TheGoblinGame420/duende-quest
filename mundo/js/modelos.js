@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=435';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=436';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=435';
-import { armaClase } from './armas3.js?v=435';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=436';
+import { armaClase } from './armas3.js?v=436';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=435';
+import { crearBestias } from './bestias.js?v=436';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -3407,6 +3407,12 @@ const VARIANTE = {
   mz_capataz: (r) => { barrigaV(r, 1.15, 1.22); hombrerasV(r, '#6b4a2a', { piel: '#a3743c', k: 0.9 }); },
   mz_hongo: (r, l) => { orbesV(r, '#bef264', l ? 4 : 7, { rad: 0.55, s: 0.03, vel: 0.5, y: 0.75 }); },
   mz_cancerbero: (r, l) => { cuernosV(r, '#1c1917', 1.4); if (!l) orbesV(r, '#ff5a3a', 4, { rad: 0.6, s: 0.035, alto: 1.5, vel: 2, y: 0.55 }); },
+  // Dragones, Ghoul, Sirena y Madre Babosa: el mismo cuerpo que su version comun.
+  mz_dragon: (r, l) => { if (r.cabeza) cuernosV(r, '#450a0a', 1.8); orbesV(r, '#ff6a2a', l ? 3 : 6, { rad: 0.7, s: 0.035, alto: 1.6, vel: 2, y: 0.45 }); },
+  mundial_tormenta: (r, l) => { orbesV(r, '#7dd3fc', l ? 3 : 6, { geo: 'octa', rad: 0.75, s: 0.045, alto: 2.2, vel: 2.6, y: 0.6 }); },
+  jefe_ghoul: (r, l) => { if (r.cabeza) cuernosV(r, '#1c1917', 1.3); orbesV(r, '#ff8a2a', l ? 3 : 5, { rad: 0.42, s: 0.045, alto: 1.5, vel: 1.8, y: 0.55 }); },
+  mz_sirena: (r, l) => { if (r.cabeza) diademaV(r, '#f5f0e6', '#38bdf8'); orbesV(r, '#bae6fd', l ? 3 : 6, { rad: 0.45, s: 0.035, vel: 0.9, y: 0.5, mat: mat('#e0f2fe', { e: 0.6 }) }); },
+  mz_madre_baba: (r, l) => { orbesV(r, '#86efac', l ? 2 : 4, { rad: 0.75, s: 0.09, alto: 0.75, vel: 0.5, y: 0.12, mat: mat('#4ade80', { e: 0.3 }) }); },
 };
 
 // ═══════════ API ═══════════
