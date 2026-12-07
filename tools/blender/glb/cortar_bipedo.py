@@ -56,12 +56,98 @@ CFG = {
                ('piernaI', lambda x, y, z: (z < 0.07) & (y < -0.06) & (x >= 0) & (x < 0.21))],
         piv={'cuerpo': (0, 0.03, 0.15), 'cabeza': (0, 0.03, 0.55), 'brazoD': (-0.18, 0.03, 0.5), 'brazoI': (0.18, 0.03, 0.5),
              'piernaD': (-0.1, 0.03, 0.15), 'piernaI': (0.1, 0.03, 0.15)}),
+    # ── Tanda 2 (7-dic-2026). armas con puntos de 2 valores (x, z) = distancia solo de frente (palos y hojas finas) ──
+    'esqueleto': dict(   # agachado, espada en la derecha y escudo redondo en la izquierda
+        dy=0.05, cabeza_z=0.64, pies_z=0.1,
+        huesos=[('cuerpo', (-0.03, 0.05, 0.33), (-0.05, 0.05, 0.62), 0.14),
+                ('brazoD', (-0.14, 0.03, 0.6), (-0.3, 0.0, 0.45), 0.09),
+                ('brazoI', (0.1, 0.05, 0.6), (0.2, 0.05, 0.45), 0.09),
+                ('piernaD', (-0.08, 0.05, 0.32), (-0.17, 0.03, 0.05), 0.09),
+                ('piernaI', (0.05, 0.05, 0.32), (0.13, 0.0, 0.05), 0.09)],
+        armas=[('brazoD', (-0.33, 0.4), (-0.47, 0.76), 0.06)],
+        cajas=[('brazoI', lambda x, y, z: (x > 0.04) & (y < 0.0) & (z > 0.28)),
+               ('brazoD', lambda x, y, z: (x < -0.3) & (z > 0.3) & (z < 0.8))],
+        piv={'cuerpo': (-0.03, 0.05, 0.33), 'cabeza': (-0.08, 0.05, 0.63), 'brazoD': (-0.14, 0.03, 0.6), 'brazoI': (0.1, 0.05, 0.6),
+             'piernaD': (-0.08, 0.05, 0.32), 'piernaI': (0.05, 0.05, 0.32)}),
+    'goblin_samurai': dict(   # katana a dos manos hacia la derecha, saya en la cintura
+        dy=0.0, cabeza_z=0.6, pies_z=0.1,
+        huesos=[('cuerpo', (0, 0, 0.28), (0, 0, 0.6), 0.16),
+                ('brazoD', (-0.15, 0, 0.6), (-0.1, -0.05, 0.42), 0.09),
+                ('brazoI', (0.14, 0, 0.6), (0.05, -0.08, 0.42), 0.09),
+                ('piernaD', (-0.07, 0, 0.3), (-0.2, 0, 0.03), 0.1),
+                ('piernaI', (0.07, 0, 0.3), (0.25, 0, 0.03), 0.1)],
+        armas=[('brazoD', (-0.1, 0.43), (-0.46, 0.52), 0.04), ('cuerpo', (0.0, 0.37), (0.43, 0.26), 0.03)],
+        cajas=[('brazoD', lambda x, y, z: (x < -0.12) & (z > 0.45) & (z < 0.74)),
+               ('brazoI', lambda x, y, z: (x > 0.14) & (z > 0.45) & (z < 0.74))],
+        piv={'cuerpo': (0, 0, 0.3), 'cabeza': (0, 0, 0.6), 'brazoD': (-0.15, 0, 0.6), 'brazoI': (0.14, 0, 0.6),
+             'piernaD': (-0.07, 0, 0.3), 'piernaI': (0.07, 0, 0.3)}),
+    'goblin_assassin': dict(   # agachado con dos dagas
+        dy=0.05, cabeza_z=0.74, pies_z=0.08,
+        huesos=[('cuerpo', (0, 0.05, 0.42), (0, 0.05, 0.72), 0.15),
+                ('brazoD', (-0.15, 0.05, 0.68), (-0.26, 0.0, 0.58), 0.08), ('brazoD', (-0.26, 0.0, 0.58), (-0.28, -0.05, 0.48), 0.08),
+                ('brazoI', (0.15, 0.05, 0.68), (0.27, 0.0, 0.6), 0.08), ('brazoI', (0.27, 0.0, 0.6), (0.2, -0.05, 0.45), 0.08),
+                ('piernaD', (-0.08, 0.05, 0.4), (-0.22, 0.05, 0.25), 0.1), ('piernaD', (-0.22, 0.05, 0.25), (-0.18, 0.05, 0.04), 0.1),
+                ('piernaI', (0.08, 0.05, 0.4), (0.27, 0.05, 0.25), 0.1), ('piernaI', (0.27, 0.05, 0.25), (0.42, 0.05, 0.04), 0.1)],
+        armas=[('brazoD', (-0.28, 0.48), (-0.52, 0.36), 0.05)],
+        cajas=[('cuerpo', lambda x, y, z: (np.abs(x - 0.03) < 0.1) & (z > 0.12) & (z < 0.45) & (y < 0.0))],
+        piv={'cuerpo': (0, 0.05, 0.42), 'cabeza': (0, 0.05, 0.73), 'brazoD': (-0.15, 0.05, 0.68), 'brazoI': (0.15, 0.05, 0.68),
+             'piernaD': (-0.08, 0.05, 0.4), 'piernaI': (0.08, 0.05, 0.4)}),
+    'goblin_knight': dict(   # maza en la derecha, escudo grande en la izquierda
+        dy=0.05, cabeza_z=0.79, pies_z=0.12,
+        huesos=[('cuerpo', (0, 0.05, 0.35), (0, 0.05, 0.76), 0.2),
+                ('brazoD', (-0.2, 0.05, 0.75), (-0.35, 0.05, 0.55), 0.12), ('brazoD', (-0.35, 0.05, 0.55), (-0.3, 0.0, 0.45), 0.1),
+                ('brazoI', (0.2, 0.05, 0.75), (0.3, 0.05, 0.5), 0.12),
+                ('piernaD', (-0.12, 0.05, 0.35), (-0.2, 0.05, 0.04), 0.12),
+                ('piernaI', (0.12, 0.05, 0.35), (0.2, 0.05, 0.04), 0.12)],
+        armas=[],
+        cajas=[('brazoD', lambda x, y, z: (x < -0.14) & (z > 0.62) & (z < 0.91)),   # hombreras (las orejas quedan arriba)
+               ('brazoI', lambda x, y, z: (x > 0.14) & (z > 0.62) & (z < 0.91)),
+               ('brazoD', lambda x, y, z: (x < -0.38) & (z < 0.56) & (z > 0.25)),
+               ('brazoI', lambda x, y, z: (x > 0.15) & (y < -0.02) & (z > 0.22) & (z < 0.9))],
+        piv={'cuerpo': (0, 0.05, 0.38), 'cabeza': (0, 0.05, 0.8), 'brazoD': (-0.2, 0.05, 0.75), 'brazoI': (0.2, 0.05, 0.75),
+             'piernaD': (-0.12, 0.05, 0.38), 'piernaI': (0.12, 0.05, 0.38)}),
+    'goblin_peasant': dict(   # horca en la derecha, sombrero de paja
+        dy=-0.05, cabeza_z=0.6, pies_z=0.1,
+        huesos=[('cuerpo', (0, -0.05, 0.2), (0, -0.05, 0.58), 0.17),
+                ('brazoD', (-0.12, -0.05, 0.5), (-0.24, -0.05, 0.33), 0.09),
+                ('brazoI', (0.12, -0.05, 0.5), (0.25, -0.05, 0.3), 0.09),
+                ('piernaD', (-0.07, -0.05, 0.22), (-0.1, -0.05, 0.03), 0.09),
+                ('piernaI', (0.07, -0.05, 0.22), (0.12, -0.05, 0.03), 0.09)],
+        armas=[('brazoD', (-0.31, 0.62), (-0.16, 0.02), 0.035)],
+        cajas=[('brazoD', lambda x, y, z: (x < -0.29) & (z < 0.8) & (z > 0.3))],
+        piv={'cuerpo': (0, -0.05, 0.22), 'cabeza': (0, -0.05, 0.6), 'brazoD': (-0.13, -0.05, 0.5), 'brazoI': (0.13, -0.05, 0.5),
+             'piernaD': (-0.07, -0.05, 0.22), 'piernaI': (0.07, -0.05, 0.22)}),
+    'hechicero': dict(   # capucha y capa; bastón con calavera y llama verde en la derecha
+        dy=0.05, cabeza_z=0.6, pies_z=0.06,
+        huesos=[('cuerpo', (0.02, 0.05, 0.05), (0.02, 0.05, 0.58), 0.25),
+                ('brazoD', (-0.12, 0.0, 0.6), (-0.27, -0.15, 0.47), 0.09),
+                ('brazoI', (0.15, 0.05, 0.6), (0.22, 0.0, 0.32), 0.09)],
+        armas=[('brazoD', (-0.29, 0.0), (-0.3, 0.66), 0.035)],
+        cajas=[('cuerpo', lambda x, y, z: (z > 0.6) & (z < 0.7) & (np.abs(x - 0.02) > 0.15)),
+               ('brazoD', lambda x, y, z: (x < -0.15) & (z > 0.6))],
+        piv={'cuerpo': (0.02, 0.05, 0.12), 'cabeza': (0.03, 0.05, 0.6), 'brazoD': (-0.12, 0.05, 0.6), 'brazoI': (0.15, 0.05, 0.6),
+             'piernaD': (-0.08, 0.05, 0.12), 'piernaI': (0.08, 0.05, 0.12)}),
+    'goblin_lord': dict(   # corona, capa de piel y bastón con calavera en la derecha
+        dy=0.05, cabeza_z=0.72, pies_z=0.08,
+        huesos=[('cuerpo', (0, 0.05, 0.2), (0, 0.05, 0.7), 0.22),
+                ('brazoD', (-0.18, 0.05, 0.68), (-0.28, -0.05, 0.5), 0.1),
+                ('brazoI', (0.18, 0.05, 0.68), (0.27, 0.0, 0.45), 0.1),
+                ('piernaD', (-0.08, 0.05, 0.3), (-0.12, 0.05, 0.04), 0.08),
+                ('piernaI', (0.08, 0.05, 0.3), (0.14, 0.05, 0.04), 0.08)],
+        armas=[('brazoD', (-0.27, 0.03), (-0.27, 0.78), 0.035)],
+        cajas=[('cuerpo', lambda x, y, z: (np.abs(x) > 0.14) & (z > 0.72) & (z < 0.85)),   # cuello de piel
+               ('brazoD', lambda x, y, z: (x < -0.17) & (z > 0.72))],
+        piv={'cuerpo': (0, 0.05, 0.3), 'cabeza': (0, 0.05, 0.7), 'brazoD': (-0.18, 0.05, 0.68), 'brazoI': (0.18, 0.05, 0.68),
+             'piernaD': (-0.08, 0.05, 0.3), 'piernaI': (0.08, 0.05, 0.3)}),
 }
 cfg = CFG[NOMBRE]
-PREF = {'goblin_normal': 'gobn', 'goblin_guard': 'gobg', 'goblin_mage': 'gobm'}[NOMBRE]
+PREFIJOS = {'goblin_normal': 'gobn', 'goblin_guard': 'gobg', 'goblin_mage': 'gobm', 'esqueleto': 'esq', 'goblin_samurai': 'gobs',
+            'goblin_assassin': 'goba', 'goblin_knight': 'gobk', 'goblin_peasant': 'gobp', 'hechicero': 'hech', 'goblin_lord': 'gobl'}
+PREF = PREFIJOS[NOMBRE]
 HUESOS, PIV = cfg['huesos'], cfg['piv']
 
 def dseg(p, a, b):
+    if len(a) == 2: p = p[:, [0, 2]]   # (x, z): solo de frente
     a = np.array(a); b = np.array(b); ab = b - a
     t = np.clip(((p - a) @ ab) / (ab @ ab), 0, 1)
     return np.linalg.norm(p - (a + t[:, None] * ab), axis=1)
@@ -71,7 +157,7 @@ C = np.zeros(n * 3); me.polygons.foreach_get('center', C); C = C.reshape(-1, 3)
 D = np.stack([dseg(C, h[1], h[2]) / h[3] for h in HUESOS], 1)
 parte = np.array([HUESOS[i][0] for i in D.argmin(1)], dtype=object)
 x, y, z = C[:, 0], C[:, 1], C[:, 2]
-parte[z > cfg['cabeza_z']] = 'cabeza'
+if cfg['cabeza_z'] is not None: parte[z > cfg['cabeza_z']] = 'cabeza'
 for pz, cond in cfg['cajas']: parte[cond(x, y, z)] = pz
 pies = z < cfg['pies_z']
 parte[pies & (x < 0)] = 'piernaD'; parte[pies & (x >= 0)] = 'piernaI'

@@ -16,7 +16,8 @@ a = sys.argv[sys.argv.index('--') + 1:]
 BLEND, DIB, FOT = a[0], a[1], a[2]
 HOJA_P = a[3] if len(a) > 3 else 'goblin_normal'
 OJOS_PLACA = HOJA_P in ('goblin_guard', 'goblin_normal')   # ojos amarillos del dibujo como placas propias
-PREF = {'goblin_normal': 'gobn', 'goblin_guard': 'gobg', 'goblin_mage': 'gobm'}[HOJA_P]
+PREF = {'goblin_normal': 'gobn', 'goblin_guard': 'gobg', 'goblin_mage': 'gobm', 'esqueleto': 'esq', 'goblin_samurai': 'gobs',
+        'goblin_assassin': 'goba', 'goblin_knight': 'gobk', 'goblin_peasant': 'gobp', 'hechicero': 'hech', 'goblin_lord': 'gobl'}[HOJA_P]
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 
 def lin(r, g, b):
@@ -38,7 +39,7 @@ ix0, ix1, iy0, iy1 = xs.min(), xs.max(), ys.min(), ys.max()
 amarillo = (px[:, :, 0] > 0.78) & (px[:, :, 1] > 0.74) & (px[:, :, 2] < 0.35)
 oy, ox = np.where(amarillo)
 # Caja de los ojos en el dibujo (con margen) para no tomar como pupila cualquier contorno negro.
-ojo_caja = (ox.min() - 12, ox.max() + 12, oy.min() - 6, oy.max() + 10)
+ojo_caja = (ox.min() - 12, ox.max() + 12, oy.min() - 6, oy.max() + 10) if len(ox) else (0, -1, 0, -1)
 
 objs = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(PREF + '_')]
 P_all = np.vstack([np.array([o.matrix_world @ v.co for v in o.data.vertices]) for o in objs])
@@ -253,8 +254,61 @@ def zona_goblin_mage(parte, x, y, z, n, f=None):
 FRENTE = {'goblin_normal': frente_goblin_normal, 'goblin_guard': frente_goblin_guard, 'goblin_mage': frente_goblin_mage}
 ZONA = {'goblin_normal': zona_goblin_normal, 'goblin_guard': zona_goblin_guard, 'goblin_mage': zona_goblin_mage}
 
-cambios = {}
-for o in objs:
+# ── Modo automatico (personajes sin zonas a mano): paleta del dibujo por k-medias; el frente toma el color del dibujo
+#    (voto de muestras al color de paleta mas cercano) y los lados y la espalda copian el del frente mas cercano de la
+#    misma pieza (la espalda un poco mas oscura). GLOW: colores del dibujo que brillan (ojos, llamas, orbes).
+GLOW = {'esqueleto': [(70, 190, 240)], 'hechicero': [(150, 235, 70), (250, 120, 40)], 'goblin_lord': [(140, 230, 70)]}
+def paleta_auto(k=11):
+    m = (px[:, :, 3] > 0.5) & (px[:, :, :3].min(2) < 0.95) & (px[:, :, :3].sum(2) > 0.22)
+    X = px[:, :, :3][m]; rng = np.random.default_rng(1); X = X[rng.choice(len(X), min(len(X), 40000), replace=False)]
+    C = X[rng.choice(len(X), k, replace=False)]
+    for _ in range(30):
+        d = ((X[:, None, :] - C[None]) ** 2).sum(2); l = d.argmin(1)
+        C = np.array([X[l == i].mean(0) if (l == i).any() else C[i] for i in range(k)])
+    return C
+def a_lin(c): return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+if HOJA_P not in FRENTE:
+    from mathutils.kdtree import KDTree
+    PAL_S = paleta_auto(); PAL_L = a_lin(PAL_S)
+    glow_i = set()
+    for g in GLOW.get(HOJA_P, []):
+        d = np.abs(PAL_S - np.array(g) / 255).sum(1)
+        if d.min() < 0.35: glow_i.add(int(d.argmin()))
+    print('PALETA', [tuple(int(v * 255) for v in c) for c in PAL_S], 'brilla', glow_i)
+    cambios = {}
+    for o in objs:
+        parte = o.name.split('_', 1)[1]; me = o.data; CUR['o'] = o
+        fa = me.attributes['fcol']; fc = np.zeros(len(me.polygons) * 4); fa.data.foreach_get('color', fc); fc = fc.reshape(-1, 4)
+        idx = np.full(len(me.polygons), -1)
+        frentes = []
+        for f in me.polygons:
+            c = o.matrix_world @ f.center
+            if f.normal.y < -0.35:
+                votos = np.zeros(len(PAL_S))
+                for q in [c] + [o.matrix_world @ me.vertices[v].co for v in f.vertices]:
+                    i, j = al_dibujo(q)
+                    if not (0 <= i < W and 0 <= j < H): continue
+                    cc = px[j, i, :3]
+                    if cc.sum() < 0.22 or cc.min() > 0.95 or px[j, i, 3] < 0.5: continue
+                    votos[np.abs(PAL_S - cc).sum(1).argmin()] += 1
+                if votos.sum():
+                    idx[f.index] = votos.argmax(); fc[f.index, :3] = PAL_L[idx[f.index]]; frentes.append(f.index)
+        kd = KDTree(max(1, len(frentes)))
+        for fi in frentes:
+            c = o.matrix_world @ me.polygons[fi].center; kd.insert((c.x, c.y * 0.35, c.z), fi)
+        kd.balance()
+        for f in me.polygons:
+            if idx[f.index] >= 0 or not frentes: continue
+            c = o.matrix_world @ f.center
+            _, fi, _ = kd.find((c.x, c.y * 0.35, c.z))
+            idx[f.index] = idx[fi]; fc[f.index, :3] = PAL_L[idx[fi]] * (0.8 if f.normal.y > 0.45 else 0.92)
+        fa.data.foreach_set('color', fc.astype(np.float32).ravel())
+        brilla = [i for i in range(len(idx)) if idx[i] in glow_i]
+        if brilla: EMIS[parte] = set(brilla)
+        cambios[parte] = (len(frentes), len(me.polygons))
+else:
+ cambios = {}
+for o in (objs if HOJA_P in FRENTE else []):
     parte = o.name.split('_', 1)[1]; me = o.data; CUR['o'] = o
     fa = me.attributes['fcol']; fc = np.zeros(len(me.polygons) * 4); fa.data.foreach_get('color', fc); fc = fc.reshape(-1, 4)
     n_ojo = n_reg = 0

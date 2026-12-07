@@ -31,9 +31,9 @@ def pieza_de(archivo, nombre, lod, tris):
     bpy.context.scene.collection.objects.link(o)
     o.location = (0, 0, 0)   # el origen ya es el pivote: la pieza se exporta relativa a él
     o.data.materials.clear(); o.data.materials.append(bpy.data.materials.get('dq_liso') or bpy.data.materials.new('dq_liso'))
-    if lod > 0:
-        n = len(o.data.polygons)
-        m = o.modifiers.new('dec', 'DECIMATE'); m.ratio = max(0.02, tris[lod] / max(1, n))
+    n = len(o.data.polygons)
+    if lod > 0 or n > tris[0]:   # la tanda 2 tambien se reduce de cerca
+        m = o.modifiers.new('dec', 'DECIMATE'); m.ratio = max(0.02, tris[lod] / max(1, n) * 0.98)
         aplicar(o)
     me = o.data
     nf = len(me.polygons)
@@ -101,4 +101,72 @@ registrar('goblin_mage', 'gobm', {
     'brazoI': (600, 260, 100),
     'piernaD': (50, 30, 16),
     'piernaI': (50, 30, 16),
+})
+
+
+# ═══════════ TANDA 2 (7-dic-2026): siete personajes con el modo automatico de retocar_personaje.py ═══════════
+# Mas livianos que los tres primeros (~2400 triangulos de cerca): todos los paquetes se bajan al abrir el 3D.
+# Pivotes: los de cortar_bipedo.py; bestias.js los usa con bipedoP(..., { piv }).
+# Esqueleto (enemigo_esqueleto): agachado, espada en la derecha y escudo redondo en la izquierda; ojos que brillan
+registrar('esqueleto', 'esq', {
+    'cuerpo': (660, 270, 100),
+    'cabeza': (510, 210, 80),
+    'brazoD': (200, 80, 30),
+    'brazoI': (620, 260, 100),
+    'piernaD': (160, 70, 30),
+    'piernaI': (250, 100, 40),
+})
+# Goblin Samurái (enemigo_samurai): katana a dos manos y saya en la cintura
+registrar('goblin_samurai', 'gobs', {
+    'cuerpo': (650, 270, 100),
+    'cabeza': (690, 290, 110),
+    'brazoD': (190, 80, 30),
+    'brazoI': (370, 150, 60),
+    'piernaD': (210, 90, 30),
+    'piernaI': (300, 120, 50),
+})
+# Goblin Asesino (enemigo_asesino): agachado con dos dagas
+registrar('goblin_assassin', 'goba', {
+    'cuerpo': (840, 350, 130),
+    'cabeza': (470, 190, 70),
+    'brazoD': (100, 40, 20),
+    'brazoI': (300, 120, 50),
+    'piernaD': (140, 60, 20),
+    'piernaI': (550, 230, 90),
+})
+# Goblin Caballero (enemigo_caballero): maza en la derecha y escudo grande en la izquierda
+registrar('goblin_knight', 'gobk', {
+    'cuerpo': (480, 200, 80),
+    'cabeza': (290, 120, 50),
+    'brazoD': (570, 240, 90),
+    'brazoI': (630, 260, 100),
+    'piernaD': (210, 90, 30),
+    'piernaI': (220, 90, 30),
+})
+# Goblin Campesino (caz_campesino): horca y sombrero de paja
+registrar('goblin_peasant', 'gobp', {
+    'cuerpo': (380, 160, 60),
+    'cabeza': (1360, 570, 220),
+    'brazoD': (180, 80, 30),
+    'brazoI': (290, 120, 50),
+    'piernaD': (70, 30, 12),
+    'piernaI': (110, 50, 20),
+})
+# Hechicero (caz_nigromante): capucha, capa y bastón con calavera y llama verde (brilla)
+registrar('hechicero', 'hech', {
+    'cuerpo': (1620, 670, 260),
+    'cabeza': (270, 110, 40),
+    'brazoD': (290, 120, 50),
+    'brazoI': (60, 30, 12),
+    'piernaD': (70, 30, 12),
+    'piernaI': (80, 30, 12),
+})
+# Rey Goblin (jefe_rey_goblin): corona, capa de piel y bastón con calavera
+registrar('goblin_lord', 'gobl', {
+    'cuerpo': (1080, 450, 170),
+    'cabeza': (460, 190, 70),
+    'brazoD': (460, 190, 70),
+    'brazoI': (160, 70, 30),
+    'piernaD': (120, 50, 20),
+    'piernaI': (120, 50, 20),
 })

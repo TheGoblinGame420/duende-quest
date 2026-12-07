@@ -371,25 +371,31 @@ export function crearBestias(PAQ, K) {
     return { lig: !!c.ligero, m: material('#ffffff', c.e || 0, '#' + b.getHexString()) };
   };
   // Bípedo cortado por tools/blender/glb/cortar_bipedo.py (pivotes en coordenadas del juego).
+  // p.piv (opcional): pivotes de cortar_bipedo.py en Blender (x, y, z) ya centrados → pieza a pieza, sin simetría
+  // (para poses agachadas o torcidas, como el Esqueleto). Sin p.piv: pierna/brazo simétricos como antes.
   function bipedoP(c, pref, p) {
     const r = nuevoRig('bipedo'), Rz = r.raiz, x = ctxP(c);
     r.paso = 10;
+    const J = k => { const v = p.piv[k]; return [v[0], v[2], -v[1]]; };
+    const rel = (a, b) => { const A = J(a), B = J(b); return [A[0] - B[0], A[1] - B[1], A[2] - B[2]]; };
     for (const s of [1, -1]) {
-      const pp = piv(r, G(Rz, [p.pierna[0] * s, p.pierna[1], 0]));
-      P(pp, pref + (s > 0 ? '_piernaI' : '_piernaD'), x);
+      const k = s > 0 ? 'piernaI' : 'piernaD';
+      const pp = piv(r, G(Rz, p.piv ? J(k) : [p.pierna[0] * s, p.pierna[1], 0]));
+      P(pp, pref + '_' + k, x);
       if (s > 0) r.pI = pp; else r.pD = pp;
     }
-    const cu = r.cuerpo = piv(r, G(Rz, [0, p.cuerpo, 0]));
+    const cu = r.cuerpo = piv(r, G(Rz, p.piv ? J('cuerpo') : [0, p.cuerpo, 0]));
     P(cu, pref + '_cuerpo', x);
     for (const s of [1, -1]) {
-      const b = piv(r, G(cu, [p.brazo[0] * s, p.brazo[1], 0]));
-      P(b, pref + (s > 0 ? '_brazoI' : '_brazoD'), x);
+      const k = s > 0 ? 'brazoI' : 'brazoD';
+      const b = piv(r, G(cu, p.piv ? rel(k, 'cuerpo') : [p.brazo[0] * s, p.brazo[1], 0]));
+      P(b, pref + '_' + k, x);
       const m = s > 0 ? p.manoI : p.manoD, mano = G(b, m);
       if (s > 0) { r.bI = b; r.manoI = mano; } else { r.bD = b; r.manoD = mano; }
     }
-    const cb = r.cabeza = piv(r, G(cu, [0, p.cabeza, 0]));
+    const cb = r.cabeza = piv(r, G(cu, p.piv ? rel('cabeza', 'cuerpo') : [0, p.cabeza, 0]));
     P(cb, pref + '_cabeza', x);
-    r.H = 1; r.topeCabeza = 1 - p.cuerpo - p.cabeza;
+    r.H = 1; r.topeCabeza = 1 - (p.piv ? J('cabeza')[1] : p.cuerpo + p.cabeza);
     return r;
   }
 
@@ -403,6 +409,22 @@ export function crearBestias(PAQ, K) {
     r.paso = 7;
     return r;
   };
+
+  // ── TANDA 2 (7-dic-2026): siete personajes con el arte del Duende (pintado automático). Pivotes = cortar_bipedo.py
+  //    (Blender, ya centrados en y); poses agachadas o torcidas, por eso van pieza a pieza (p.piv) ──
+  const T2 = {
+    esqueleto:       ['esq',  10, { cuerpo: [-0.03, 0, 0.33], cabeza: [-0.08, 0, 0.63], brazoD: [-0.14, -0.02, 0.6], brazoI: [0.1, 0, 0.6], piernaD: [-0.08, 0, 0.32], piernaI: [0.05, 0, 0.32] }, [-0.19, -0.18, 0.03], [0.1, -0.15, 0.1]],
+    goblin_samurai:  ['gobs', 10, { cuerpo: [0, 0, 0.3], cabeza: [0, 0, 0.6], brazoD: [-0.15, 0, 0.6], brazoI: [0.14, 0, 0.6], piernaD: [-0.07, 0, 0.3], piernaI: [0.07, 0, 0.3] }, [0.05, -0.18, 0.08], [-0.09, -0.18, 0.08]],
+    goblin_assassin: ['goba', 11, { cuerpo: [0, 0, 0.42], cabeza: [0, 0, 0.73], brazoD: [-0.15, 0, 0.68], brazoI: [0.15, 0, 0.68], piernaD: [-0.08, 0, 0.4], piernaI: [0.08, 0, 0.4] }, [-0.13, -0.2, 0.05], [0.05, -0.23, 0.05]],
+    goblin_knight:   ['gobk',  8, { cuerpo: [0, 0, 0.38], cabeza: [0, 0, 0.8], brazoD: [-0.2, 0, 0.75], brazoI: [0.2, 0, 0.75], piernaD: [-0.12, 0, 0.38], piernaI: [0.12, 0, 0.38] }, [-0.1, -0.3, 0.05], [0.1, -0.25, 0.15]],
+    goblin_peasant:  ['gobp', 10, { cuerpo: [0, 0, 0.22], cabeza: [0, 0, 0.6], brazoD: [-0.13, 0, 0.5], brazoI: [0.13, 0, 0.5], piernaD: [-0.07, 0, 0.22], piernaI: [0.07, 0, 0.22] }, [-0.11, -0.17, 0.05], [0.12, -0.2, 0.03]],
+    hechicero:       ['hech',  7, { cuerpo: [0.02, 0, 0.12], cabeza: [0.03, 0, 0.6], brazoD: [-0.12, 0, 0.6], brazoI: [0.15, 0, 0.6], piernaD: [-0.08, 0, 0.12], piernaI: [0.08, 0, 0.12] }, [-0.15, -0.13, 0.15], [0.07, -0.28, 0.05]],
+    goblin_lord:     ['gobl',  7, { cuerpo: [0, 0, 0.3], cabeza: [0, 0, 0.7], brazoD: [-0.18, 0, 0.68], brazoI: [0.18, 0, 0.68], piernaD: [-0.08, 0, 0.3], piernaI: [0.08, 0, 0.3] }, [-0.1, -0.18, 0.1], [0.09, -0.23, 0.05]],
+  };
+  for (const [hoja, [pref, paso, pv, manoD, manoI]] of Object.entries(T2)) {
+    if (!tiene(pref + '_cuerpo')) continue;
+    R[hoja] = c => { const r = bipedoP(c, pref, { piv: pv, manoD, manoI }); r.paso = paso; return r; };
+  }
 
   // ── GOBLIN (goblin_normal): arte del dueño pasado a 3D (familia «personajes», tools/blender/modelos/personajes.py) ──
   // Low-poly con un color plano por cara y sin tinte. Mide 1 de alto con los pies en 0; Modelo lo escala a su alto.
