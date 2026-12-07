@@ -15,6 +15,7 @@ import numpy as np
 a = sys.argv[sys.argv.index('--') + 1:]
 BLEND, DIB, FOT = a[0], a[1], a[2]
 HOJA_P = a[3] if len(a) > 3 else 'goblin_normal'
+OJOS_PLACA = HOJA_P in ('goblin_guard', 'goblin_normal')   # ojos amarillos del dibujo como placas propias
 PREF = {'goblin_normal': 'gobn', 'goblin_guard': 'gobg', 'goblin_mage': 'gobm'}[HOJA_P]
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 
@@ -262,7 +263,7 @@ for o in objs:
         x, y, z = c
         frente = n.y < -0.45
         if frente:
-            if parte == 'cabeza' and 0.6 < z < 0.78 and HOJA_P == 'goblin_normal':
+            if parte == 'cabeza' and 0.6 < z < 0.78 and HOJA_P == 'goblin_normal' and not OJOS_PLACA:
                 # ojos: muestras en el centro y en los vertices
                 pts = [c] + [o.matrix_world @ me.vertices[v].co for v in f.vertices]
                 am = ne = 0; centro = False
@@ -291,7 +292,7 @@ def placa(bm, fcol_l, centro, nrm, ancho, alto, col, sep):
     f = bm.faces.new(vs); f[fcol_l] = (*col, 1.0)
     return f
 
-if HOJA_P == 'goblin_guard':
+if OJOS_PLACA:
     import bmesh
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
