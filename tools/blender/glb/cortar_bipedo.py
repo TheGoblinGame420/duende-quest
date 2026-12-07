@@ -42,9 +42,23 @@ CFG = {
                ('brazoI', lambda x, y, z: (x > 0.16) & (y < -0.06) & (z > 0.12) & (z < 0.48))],
         piv={'cuerpo': (0, 0.08, 0.2), 'cabeza': (0, 0.08, 0.55), 'brazoD': (-0.2, 0.08, 0.5), 'brazoI': (0.2, 0.08, 0.5),
              'piernaD': (-0.11, 0.08, 0.2), 'piernaI': (0.11, 0.08, 0.2)}),
+    'goblin_mage': dict(   # mago de túnica: los pies solo asoman por delante; la barba va con la cabeza
+        dy=0.03, cabeza_z=0.56, pies_z=-1,
+        huesos=[('cuerpo', (0, 0.03, 0.05), (0, 0.03, 0.54), 0.2),
+                ('brazoD', (-0.18, 0.03, 0.5), (-0.27, -0.12, 0.37), 0.09),
+                ('brazoI', (0.18, 0.03, 0.5), (0.26, 0.0, 0.33), 0.09)],
+        armas=[('brazoD', (-0.245, -0.16, 0.0), (-0.25, -0.2, 0.5), 0.045), ('brazoD', (-0.25, -0.2, 0.5), (-0.31, -0.3, 0.9), 0.05),
+               ('brazoD', (-0.31, -0.3, 0.82), (-0.31, -0.3, 0.84), 0.1)],
+        cajas=[('cabeza', lambda x, y, z: (z > 0.33) & (np.abs(x) < 0.15) & (y < -0.06)),
+               ('brazoD', lambda x, y, z: (x < -0.235) & (y < -0.14) & (z > 0.45)),
+               ('brazoI', lambda x, y, z: (x > 0.22) & (z > 0.08) & (z < 0.56)),
+               ('piernaD', lambda x, y, z: (z < 0.07) & (y < -0.06) & (x < 0) & (x > -0.21)),
+               ('piernaI', lambda x, y, z: (z < 0.07) & (y < -0.06) & (x >= 0) & (x < 0.21))],
+        piv={'cuerpo': (0, 0.03, 0.15), 'cabeza': (0, 0.03, 0.55), 'brazoD': (-0.18, 0.03, 0.5), 'brazoI': (0.18, 0.03, 0.5),
+             'piernaD': (-0.1, 0.03, 0.15), 'piernaI': (0.1, 0.03, 0.15)}),
 }
 cfg = CFG[NOMBRE]
-PREF = {'goblin_normal': 'gobn', 'goblin_guard': 'gobg'}[NOMBRE]
+PREF = {'goblin_normal': 'gobn', 'goblin_guard': 'gobg', 'goblin_mage': 'gobm'}[NOMBRE]
 HUESOS, PIV = cfg['huesos'], cfg['piv']
 
 def dseg(p, a, b):

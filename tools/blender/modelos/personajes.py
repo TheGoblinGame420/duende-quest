@@ -37,6 +37,11 @@ def pieza_de(archivo, nombre, lod, tris):
         aplicar(o)
     me = o.data
     nf = len(me.polygons)
+    if 'emis' in me.attributes:   # caras que brillan (orbe del mago...): marca 'emisivo'
+        em = np.zeros(nf, dtype=np.int32); me.attributes['emis'].data.foreach_get('value', em)
+        if em.any():
+            me.materials.append(bpy.data.materials.get('dq_emisivo') or bpy.data.materials.new('dq_emisivo'))
+            me.polygons.foreach_set('material_index', em.astype(np.int32)); me.update()
     fc = np.ones(nf * 4, dtype=np.float32)
     if 'fcol' in me.attributes: me.attributes['fcol'].data.foreach_get('color', fc)
     fc = fc.reshape(-1, 4)
@@ -83,4 +88,17 @@ registrar('goblin_guard', 'gobg', {
     'brazoI': (630, 270, 100),
     'piernaD': (240, 110, 46),
     'piernaI': (240, 110, 46),
+})
+
+
+# ═══════════ GOBLIN MAGO (goblin_mage) — enemigo_mago de Venice ═══════════
+# Pivotes (juego): piernas (±0.1, 0.15, 0) y cuerpo (0, 0.15, 0) en la raíz; brazos (±0.18, 0.35, 0) y cabeza (0, 0.4, 0)
+# en el cuerpo. Brazo derecho (x−) con el bastón y el orbe (brilla); el izquierdo (x+) con el escudo.
+registrar('goblin_mage', 'gobm', {
+    'cuerpo': (1650, 700, 260),
+    'cabeza': (1050, 460, 180),
+    'brazoD': (700, 300, 110),
+    'brazoI': (600, 260, 100),
+    'piernaD': (50, 30, 16),
+    'piernaI': (50, 30, 16),
 })

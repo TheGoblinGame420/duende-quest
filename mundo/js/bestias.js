@@ -396,6 +396,14 @@ export function crearBestias(PAQ, K) {
   // ── GOBLIN GUARDIA (goblin_guard): caz_guardia de Venice → Hunyuan3D → piezas. Lanza en la derecha, escudo en la izquierda ──
   if (tiene('gobg_cuerpo')) R.goblin_guard = c => bipedoP(c, 'gobg', { pierna: [0.11, 0.2], cuerpo: 0.2, brazo: [0.2, 0.3], cabeza: 0.35, manoD: [-0.07, -0.18, 0.06], manoI: [0.09, -0.2, 0.03] });
 
+  // ── GOBLIN MAGO (goblin_mage): enemigo_mago de Venice. Túnica hasta el suelo (las piernas son solo los pies),
+  //    bastón con orbe que brilla (marca emisivo) en la derecha y escudo en la izquierda ──
+  if (tiene('gobm_cuerpo')) R.goblin_mage = c => {
+    const r = bipedoP(c, 'gobm', { pierna: [0.1, 0.15], cuerpo: 0.15, brazo: [0.18, 0.35], cabeza: 0.4, manoD: [-0.09, -0.13, 0.15], manoI: [0.08, -0.17, 0.03] });
+    r.paso = 7;
+    return r;
+  };
+
   // ── GOBLIN (goblin_normal): arte del dueño pasado a 3D (familia «personajes», tools/blender/modelos/personajes.py) ──
   // Low-poly con un color plano por cara y sin tinte. Mide 1 de alto con los pies en 0; Modelo lo escala a su alto.
   // Pivotes = los de cortar_bipedo.py (Blender (x, y, z) → juego (x, z, −y)). El brazo derecho (x−) lleva la espada.

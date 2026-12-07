@@ -15,7 +15,7 @@ import numpy as np
 a = sys.argv[sys.argv.index('--') + 1:]
 BLEND, DIB, FOT = a[0], a[1], a[2]
 HOJA_P = a[3] if len(a) > 3 else 'goblin_normal'
-PREF = {'goblin_normal': 'gobn', 'goblin_guard': 'gobg'}[HOJA_P]
+PREF = {'goblin_normal': 'gobn', 'goblin_guard': 'gobg', 'goblin_mage': 'gobm'}[HOJA_P]
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 
 def lin(r, g, b):
@@ -118,25 +118,36 @@ def color_lanza(z):
 
 PALETA_G = None
 CUR = {}
-def del_dibujo(f, actual):
+def del_dibujo(f, actual, paleta=None, gris=None, blanco=None):
     """Color de frente tomado del DIBUJO ORIGINAL (colores vivos) en el centro y los vertices de la cara, cada muestra
-    llevada al color de la paleta del personaje mas parecido; gana el mas votado. Sin muestras validas: el actual."""
+    llevada al color de la paleta del personaje mas parecido; gana el mas votado. Sin muestras validas: el actual.
+    gris: color para lo poco saturado (metal); blanco: color para lo casi blanco (barba), si el personaje lo tiene."""
     global PALETA_G
-    if PALETA_G is None:
-        PALETA_G = np.array([PIEL, CASCO, ROJO, CUERO, MADERA, BOTA, MANGO])   # los ojos van aparte (solo caras con el centro amarillo)
+    if paleta is None:
+        if PALETA_G is None:
+            PALETA_G = np.array([PIEL, CASCO, ROJO, CUERO, MADERA, BOTA, MANGO])   # los ojos van aparte (solo caras con el centro amarillo)
+        paleta, gris = PALETA_G, CASCO
+    pal = list(paleta) + ([gris] if gris is not None else []) + ([blanco] if blanco is not None else [])
+    PAL = np.array(pal); ig = len(paleta) if gris is not None else -1; ib = len(pal) - 1 if blanco is not None else -1
     o = CUR['o']; me = o.data
     pts = [o.matrix_world @ f.center] + [o.matrix_world @ me.vertices[v].co for v in f.vertices]
-    votos = np.zeros(len(PALETA_G))
-    Ps = PALETA_G ** (1 / 2.2)
+    votos = np.zeros(len(PAL))
+    Ps = np.array(paleta) ** (1 / 2.2)
     for p in pts:
         i, j = al_dibujo(p)
         if not (0 <= i < W and 0 <= j < H): continue
         c = px[j, i, :3]
-        if c.sum() < 0.45 or c.min() > 0.9: continue    # contorno negro o fondo blanco
-        if c.max() - c.min() < 0.16: votos[1] += 1; continue   # gris (casco, peto, aro, punta): sombras y brillos incluidos
+        if c.sum() < 0.45: continue                          # contorno negro
+        if c.min() > 0.9:
+            if ib >= 0: votos[ib] += 0.6                     # blanco: barba (o fondo en el borde: pesa menos)
+            continue
+        if c.max() - c.min() < 0.16:
+            if c.mean() > 0.72 and ib >= 0: votos[ib] += 1
+            elif ig >= 0: votos[ig] += 1
+            continue
         cr = c / c.sum(); d = np.abs(Ps / Ps.sum(1, keepdims=True) - cr).sum(1) * 3 + np.abs(Ps.mean(1) - c.mean()); votos[d.argmin()] += 1
     if votos.sum() == 0: return actual
-    return PALETA_G[votos.argmax()]
+    return PAL[votos.argmax()]
 
 def frente_goblin_guard(parte, fc, f, x, y, z, n):
     if parte == 'brazoI' and en_escudo(x, y, z)[0]:   # el escudo queda mas afuera que en el dibujo: se pinta por zonas
@@ -182,8 +193,64 @@ def zona_goblin_guard(parte, x, y, z, n):
     if z > 0.125: return PETO if n.y < 0 else ROJO_OSC
     return BOTA
 
-FRENTE = {'goblin_normal': frente_goblin_normal, 'goblin_guard': frente_goblin_guard}
-ZONA = {'goblin_normal': zona_goblin_normal, 'goblin_guard': zona_goblin_guard}
+
+# ── Goblin Mago (goblin_mage): enemigo_mago de Venice. Túnica azul con ribete dorado, sombrero con estrellas,
+#    barba blanca, bastón con orbe que brilla y escudo de madera con aro y umbo dorados ──
+AZUL, AZUL_OSC, ORO = lin(44, 62, 168), lin(30, 42, 120), lin(232, 182, 48)
+CARA, BLANCO, PALO = lin(236, 176, 146), lin(236, 236, 242), lin(118, 72, 40)
+ORBE, MORADO = lin(96, 226, 236), lin(70, 44, 76)
+EMIS = {}   # caras que brillan (marca 'emisivo'), por pieza
+
+def baston(x, y, z):
+    p = np.array([x, y, z]); best = 9
+    for a_, b_ in (((-0.245, -0.19, 0.0), (-0.25, -0.23, 0.5)), ((-0.25, -0.23, 0.5), (-0.31, -0.33, 0.9))):
+        a_ = np.array(a_); b_ = np.array(b_); ab = b_ - a_; t = np.clip((p - a_) @ ab / (ab @ ab), 0, 1)
+        best = min(best, np.linalg.norm(p - (a_ + t * ab)))
+    return best
+
+def orbe(x, y, z):
+    return np.linalg.norm(np.array([x, y, z]) - np.array([-0.315, -0.31, 0.84]))
+
+def estrella(x, z):
+    return (int(abs(x) * 7919 + z * 104729) % 100) < 9   # ~9 % de caras doradas, siempre las mismas
+
+def frente_goblin_mage(parte, fc, f, x, y, z, n):
+    if parte == 'brazoI' and en_escudo(x, y, z)[0]:
+        fc[f.index, :3] = zona_goblin_mage(parte, x, y, z, n, f); return 1
+    if parte == 'brazoD' and (z > 0.6 or orbe(x, y, z) < 0.105 or baston(x, y, z) < 0.05 or (x < -0.235 and z > 0.45)):
+        fc[f.index, :3] = zona_goblin_mage(parte, x, y, z, n, f); return 1
+    if parte == 'cabeza':
+        c = del_dibujo(f, fc[f.index, :3], [AZUL, ORO, CARA, PALO, lin(214, 60, 50)], gris=None, blanco=BLANCO)
+        if z > 0.64 and (c == BLANCO).all(): c = AZUL      # brillos del sombrero y su borde contra el fondo
+    else:
+        c = del_dibujo(f, fc[f.index, :3], [AZUL, ORO, CARA, PALO, MORADO], gris=AZUL)
+    fc[f.index, :3] = c
+    return 1
+
+def zona_goblin_mage(parte, x, y, z, n, f=None):
+    if parte == 'cabeza':
+        if z > 0.66 or (z > 0.6 and np.hypot(x, y) > 0.2): return ORO if estrella(x, z) and z > 0.7 else AZUL
+        return BLANCO                                     # pelo y barba
+    if parte == 'cuerpo':
+        if z < 0.035: return ORO                          # ribete del ruedo
+        return AZUL if n.y > -0.2 else AZUL_OSC
+    if parte == 'brazoD':
+        if orbe(x, y, z) < (0.125 if z > 0.74 else 0.105): EMIS.setdefault(parte, set()).add(CUR['f']); return ORBE
+        if z > 0.6 or baston(x, y, z) < 0.05 or (x < -0.235 and z > 0.45): return PALO
+        if z < 0.42 and y < -0.04: return CARA            # mano
+        return AZUL
+    if parte == 'brazoI':
+        dentro, h, r = en_escudo(x, y, z)
+        if dentro:
+            if h < -0.012: return MADERA_OSC if r < 0.86 else ORO
+            if r < 0.24 or r > 0.86: return ORO
+            if abs(r - 0.55) < 0.05: return CUERO
+            return MADERA
+        return AZUL
+    return PALO                                           # zapatos
+
+FRENTE = {'goblin_normal': frente_goblin_normal, 'goblin_guard': frente_goblin_guard, 'goblin_mage': frente_goblin_mage}
+ZONA = {'goblin_normal': zona_goblin_normal, 'goblin_guard': zona_goblin_guard, 'goblin_mage': zona_goblin_mage}
 
 cambios = {}
 for o in objs:
@@ -191,7 +258,7 @@ for o in objs:
     fa = me.attributes['fcol']; fc = np.zeros(len(me.polygons) * 4); fa.data.foreach_get('color', fc); fc = fc.reshape(-1, 4)
     n_ojo = n_reg = 0
     for f in me.polygons:
-        c = o.matrix_world @ f.center; n = f.normal
+        c = o.matrix_world @ f.center; n = f.normal; CUR['f'] = f.index
         x, y, z = c
         frente = n.y < -0.45
         if frente:
@@ -253,7 +320,13 @@ if HOJA_P == 'goblin_guard':
         print('OJO', len(nx), round(cx, 3), round(cz, 3), 'en', tuple(round(v, 3) for v in pos))
     bm.to_mesh(cab.data); bm.free(); cab.data.update()
 
-print('RETOQUE', cambios)
+# Caras que brillan: atributo de cara 'emis' (personajes.py les pone la marca 'emisivo').
+for o in objs:
+    parte = o.name.split('_', 1)[1]; me = o.data
+    if 'emis' in me.attributes: me.attributes.remove(me.attributes['emis'])
+    if EMIS.get(parte):
+        ea = me.attributes.new('emis', 'INT', 'FACE'); v = np.zeros(len(me.polygons), dtype=np.int32); v[list(EMIS[parte])] = 1; ea.data.foreach_set('value', v)
+print('RETOQUE', cambios, 'brillan', {k: len(v) for k, v in EMIS.items()})
 bpy.ops.wm.save_mainfile()
 
 # Fotos de control con el color de las caras (pasado a esquinas para Workbench)
