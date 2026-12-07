@@ -18,23 +18,23 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA,
-} from './data.js?v=436';
-import { iniciarRegalo } from './regalo.js?v=436';
-import * as vivo from '/js/vivo.js?v=436';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino } from './vecinos2d.js?v=436';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=436';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=436';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=436';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=436';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=436';
-import { franjaInstalar } from '/js/instalar.js?v=436';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=437';
+import { iniciarRegalo } from './regalo.js?v=437';
+import * as vivo from '/js/vivo.js?v=437';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=437';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=437';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=437';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=437';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=437';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=437';
+import { franjaInstalar } from '/js/instalar.js?v=437';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=436';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=436';
-import { ambienteDe } from './calendario.js?v=436';
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=436';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=436';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=436';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=437';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=437';
+import { ambienteDe } from './calendario.js?v=437';
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=437';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=437';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=437';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -1835,7 +1835,7 @@ function estadoVecino(v) {
   const e = encargoVecino(v, vec2, yo ? yo.nivel : 1);
   if (!e) return 'fin';
   if (e.bloq) return 'bloq';
-  const p = vec2[e.q.id];
+  const p = e.fresco ? undefined : vec2[e.q.id];
   return typeof p !== 'number' ? 'nuevo' : p >= e.q.n ? 'listo' : 'curso';
 }
 function abrirVecino(v) { if (!yo) return; vecAbierto = v; abrir('m-vec'); pintarVecino(); }
@@ -1845,9 +1845,9 @@ function pintarVecino() {
   const e = encargoVecino(v, vec2, yo ? yo.nivel : 1), est = estadoVecino(v);
   const hechos = v.l.filter(q => vec2[q.id] === true).length;
   let h = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><img alt="" src="${retratoHoja(v.hoja)}" style="width:56px;height:56px;image-rendering:pixelated;background:rgba(255,255,255,.06);border-radius:8px"><div><b style="font-size:15px">${esc(v.nombre)}</b><br><small style="color:var(--txt2)">${esc(v.oficio)} · encargos ${hechos}/${v.l.length}</small></div></div>`;
-  if (est === 'fin') h += `<p class="vec-dice">«${esc(v.l[v.l.length - 1].fin)}»</p><p style="font-size:12px;color:var(--txt2)">Ya le ayudaste en todo. Vuelve cuando quieras a saludar.</p>`;
+  if (est === 'fin') h += `<p class="vec-dice">«${esc(pedidoDia(v).fin)}»</p><p style="font-size:12px;color:var(--txt2)">Ya cumpliste su pedido de hoy. Vuelve mañana: cada día tiene uno nuevo.</p>`;
   else {
-    const q = e.q, p = vec2[q.id];
+    const q = e.q, p = e.fresco ? 0 : vec2[q.id];
     if (est === 'bloq') h += `<p class="vec-dice">«${esc(v.saludo)}»</p><p style="font-size:12px;color:var(--txt2)">Tiene un encargo para ti a partir del nivel ${q.nv}.</p>`;
     else if (est === 'nuevo') h += `<p class="vec-dice">«${esc(q.inicio)}»</p><p style="font-size:13px"><b>Encargo:</b> ${esc(q.pide)}</p><button class="btn" id="vec-ok" style="width:100%;min-height:44px">Acepto</button>`;
     else if (est === 'curso') h += `<p class="vec-dice">«${esc(v.saludo)}»</p><p style="font-size:13px"><b>${esc(q.pide)}</b></p><div style="height:10px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden"><div style="height:100%;width:${Math.round(100 * Math.min(1, p / q.n))}%;background:#facc15"></div></div><p style="font-size:12px;color:var(--txt2);margin-top:4px">${p} de ${q.n}. Caza en esta zona y vuelve.</p>`;
@@ -7160,5 +7160,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=436').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=437').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

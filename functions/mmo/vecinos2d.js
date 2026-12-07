@@ -14,7 +14,7 @@
 // Respuesta: { t: 'v2', l: c.v2 } y, al cobrar, el 'gana' de siempre.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, xpParaSubir } from '../../mmo/js/data.js';
-import { VECINOS2D, VECINO_DIST, vecinoPorId, encargoVecino } from '../../mmo/js/vecinos2d.js';
+import { VECINOS2D, VECINO_DIST, vecinoPorId, encargoVecino, diaLima } from '../../mmo/js/vecinos2d.js';
 
 const TOPE_XP = 6;           // como las secundarias del 3D: volver a una zona baja no regala niveles altos
 const MARGEN_DIST = 60;      // latencia: el cliente ve al vecino un poco antes que el servidor
@@ -48,8 +48,9 @@ export const Vecinos2D = {
     if (!e) return this.enviar(s, this.infoVecinos(c));
     if (e.bloq) return this.no(s, v.nombre + ': vuelve cuando seas nivel ' + e.q.nv + '.');
     const q = e.q;
-    if (typeof v2[q.id] !== 'number') {
+    if (typeof v2[q.id] !== 'number' || e.fresco) {
       v2[q.id] = 0; s.sucio = true;
+      if (q.dia) v2[v.id + '_dd'] = diaLima();   // el pedido del día vale solo hoy
       this.enviar(s, this.infoVecinos(c));
       return this.enviar(s, { t: 'toast', m: 'Encargo nuevo de ' + v.nombre + ': ' + q.pide + '.', ok: true });
     }
@@ -57,6 +58,7 @@ export const Vecinos2D = {
     // Cumplido: se cobra aquí.
     v2[q.id] = true; s.sucio = true;
     const pr = premioVecino(q, c.nivel, zona);
+    if (q.dia) pr.oro = Math.round(pr.oro * 1.5);   // el del día paga algo más en oro (la XP lleva el mismo tope)
     pr.xp = this.xpMisionMascota(c, pr.xp);   // Búho Sabio
     c.oro += pr.oro;
     this.enviar(s, { t: 'gana', xp: pr.xp, oro: pr.oro, drops: [] });
@@ -77,7 +79,7 @@ export const Vecinos2D = {
     if (!mapa || !mapa.zona || !VECINOS2D[zona]) return;
     for (const v of VECINOS2D[zona]) {
       const e = encargoVecino(v, v2, s.c.nivel);
-      if (!e || e.bloq || typeof v2[e.q.id] !== 'number' || v2[e.q.id] >= e.q.n) continue;
+      if (!e || e.bloq || e.fresco || typeof v2[e.q.id] !== 'number' || v2[e.q.id] >= e.q.n) continue;
       const q = e.q;
       if (q.tipo !== tipo) continue;
       if (tipo === 'jefe' && o.k !== mapa.jefe) continue;

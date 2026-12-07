@@ -4407,6 +4407,28 @@ async function pruebasVecinos2d() {
   a.v2T = 0; a.limpiar();
   await a.mandar({ t: 'v2', a: 'hablar', id: asiri.id });
   chequear(a.c.v2.noc1 === true && a.ultimos('gana').length === 0, 'no se cobra dos veces');
+  // Pedido del día: con la cadena cumplida, uno nuevo cada día (día de Lima).
+  for (const q of asiri.l) a.c.v2[q.id] = true;
+  a.c.nivel = 10; a.v2T = 0; a.limpiar();
+  const qd = V.pedidoDia(asiri), hoy = V.diaLima();
+  await a.mandar({ t: 'v2', a: 'hablar', id: asiri.id });
+  chequear(a.c.v2[qd.id] === 0 && a.c.v2[asiri.id + '_dd'] === hoy, 'con la cadena cumplida se acepta su pedido del día');
+  for (let i = 0; i < qd.n; i++) mundo.progresoTarea(a, 'caza', falso(qd.k));
+  chequear(a.c.v2[qd.id] === qd.n, 'el pedido del día avanza cazando su monstruo');
+  const oro1 = a.c.oro; a.v2T = 0; a.limpiar();
+  await a.mandar({ t: 'v2', a: 'hablar', id: asiri.id });
+  chequear(a.c.v2[qd.id] === true && a.c.oro > oro1, 'el pedido del día se cobra');
+  a.v2T = 0; a.limpiar();
+  await a.mandar({ t: 'v2', a: 'hablar', id: asiri.id });
+  chequear(a.c.v2[qd.id] === true && a.ultimos('gana').length === 0 && V.encargoVecino(asiri, a.c.v2, 10) === null, 'el mismo día no se repite');
+  a.c.v2[asiri.id + '_dd'] = '2000-01-01';
+  const e2 = V.encargoVecino(asiri, a.c.v2, 10);
+  chequear(e2 && e2.fresco && e2.q.id === qd.id, 'al día siguiente hay pedido nuevo');
+  mundo.progresoTarea(a, 'caza', falso(qd.k));
+  chequear(a.c.v2[qd.id] === true, 'lo de un pedido viejo sin aceptar no avanza');
+  a.v2T = 0;
+  await a.mandar({ t: 'v2', a: 'hablar', id: asiri.id });
+  chequear(a.c.v2[qd.id] === 0 && a.c.v2[asiri.id + '_dd'] === hoy, 'aceptarlo otro día lo empieza de cero');
   await dejar(a);
 }
 

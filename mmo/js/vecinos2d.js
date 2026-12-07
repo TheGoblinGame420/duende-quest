@@ -246,13 +246,32 @@ export function vecinoPorId(id) {
   for (const z in VECINOS2D) for (const v of VECINOS2D[z]) if (v.id === id) return { v, zona: z };
   return null;
 }
-// El encargo en curso de un vecino: el primero sin cobrar. null si ya cumpliste
-// toda su cadena. { q, bloq } con bloq = true si aún no tienes su nivel.
+// Día de Lima (UTC-5) como 'AAAA-MM-DD': el pedido del día cambia a medianoche de Perú.
+export function diaLima(ms = Date.now()) { return new Date(ms - 5 * 3600000).toISOString().slice(0, 10); }
+// PEDIDO DEL DÍA: cuando ya cumpliste toda la cadena de un vecino, cada día te pide algo nuevo (repetible).
+// Se caza el mismo monstruo de su primer encargo con monstruo (o cualquiera de la zona). Progreso en
+// v2['<vecino>_dia'] (numero | true) y el día en que lo aceptaste en v2['<vecino>_dd'].
+const PEDIDOS = ['Hoy también hacen falta manos', 'Otro día, otro lío', 'Ya que pasas por aquí', 'Mañana no me alcanza el tiempo'];
+export function pedidoDia(v) {
+  const ult = v.l[v.l.length - 1], conK = v.l.find(q => q.tipo === 'caza' && q.k);
+  const k = conK ? conK.k : undefined, n = k ? 8 : 15;
+  const nombreK = conK ? conK.pide.replace(/^.*?\d+\s+/, '') : 'monstruos de la zona';
+  const i = (v.id.length + v.nombre.length) % PEDIDOS.length;
+  return { id: v.id + '_dia', nv: ult.nv, tipo: 'caza', k, n, dia: true,
+    pide: 'Pedido del día: ' + n + ' ' + nombreK,
+    inicio: PEDIDOS[i] + '. ¿Me ayudas con ' + n + ' ' + nombreK + ' antes de que acabe el día?',
+    fin: '¡Cumplido! Mañana tendré otro pedido para ti.' };
+}
+// El encargo en curso de un vecino: el primero sin cobrar de su cadena y, con la cadena cumplida,
+// su pedido del día. null = ya le ayudaste hoy. { q, bloq, fresco } con bloq = aún no tienes su nivel
+// y fresco = el pedido del día es de hoy pero aún no lo aceptaste (lo de ayer no cuenta).
 // v2: progreso del personaje { <idEncargo>: numero (aceptado) | true (cobrado) }.
-export function encargoVecino(v, v2, nivel) {
+export function encargoVecino(v, v2, nivel, hoy) {
   for (const q of v.l) {
     if (v2 && v2[q.id] === true) continue;
     return { q, bloq: (nivel | 0) < q.nv };
   }
-  return null;
+  const q = pedidoDia(v), d = hoy || diaLima(), deHoy = !!v2 && v2[v.id + '_dd'] === d;
+  if (deHoy && v2[q.id] === true) return null;
+  return { q, bloq: false, fresco: !deHoy };
 }
