@@ -1184,7 +1184,7 @@ function moverMonstruos(dt) {
       const yA = m.y;
       m.vy = Math.min(900, m.vy + 1400 * dt);
       if (!quieto) {
-        if (m.jefe) { m.f = P.x > m.x ? 1 : -1; }
+        if (m.jefe && Math.abs(P.x - m.x) > 24) { m.f = P.x > m.x ? 1 : -1; }
         const obj = quieto ? 0 : m.f * m.vel;
         m.vx += (obj - m.vx) * Math.min(1, dt * 6);
       } else m.vx *= 0.85;
@@ -1219,6 +1219,7 @@ function moverMonstruos(dt) {
     // Toca al duende
     if (!quieto && !(m.nace > 0) && !P.muerto && !(tuto && tuto.paso <= 2 && oleada === 1) && Math.abs(m.x - P.x) < m.w / 2 + (oleada <= 3 ? 5 : 9) && m.y - m.h < P.y - 6 && m.y > P.y - 46) danarJugador(m.x);
   }
+  for (const m of mons) animarFigura(m, dt);
   tickCriaturas(dt);
   mons = mons.filter(m => !(m.muere !== undefined && m.muere <= 0) && !(m.capt !== undefined && m.capt <= 0));
 }
@@ -1728,7 +1729,114 @@ function dibujarCriatura(m) {
   }
   return false;
 }
-// Imagen fija animada por codigo (rebote, respiracion, inclinacion, flotar): misticas (con aura) y monstruos con arte nuevo.
+// ── Animacion por malla: la imagen fija se corta en triangulos que se doblan (patas que dan pasos,
+// alas que aletean, colas que ondulan, gelatina). Cada animacion se hornea UNA vez en ANIM_CUADROS
+// lienzos pequeños la primera vez que sale ese monstruo (pocos por cuadro, para no trabar).
+const ANIM_CUADROS = 8, MALLA_C = 6, MALLA_F = 8, ANIM_MAX = 150;
+const MALLA_MON = { serpiente: 'cuello', lagarto: 'repta', piranha: 'nada', dardo: 'nada', arana: 'patitas', cangrejo: 'patitas',
+  cristal: 'patitas', pulpo: 'cola', saltarin: 'gelatina', baba: 'gelatina', hongo: 'gelatina', alma: 'cola', fantasma: 'cola' };
+const _malla = new Map(); let _mallaCupo = 0;
+function andaDe(m) {
+  const d = TIPOS[m.k] || {};
+  return m.mistica ? d.anda : m.jefe ? 'camina' : ANDA_MON[m.k] || (m.vuela ? 'vuela' : d.salta ? 'salta' : d.vel >= 100 ? 'corre' : 'camina');
+}
+function estiloMalla(m) {
+  if (m.jefe) return 'jefe';
+  const a = andaDe(m);
+  if (!m.mistica && MALLA_MON[m.k]) return MALLA_MON[m.k];
+  return a === 'vuela' ? 'alas' : a === 'flota' ? 'cola' : a === 'rebota' ? 'gelatina' : a === 'corre' ? 'corre' : 'camina';
+}
+// Cuanto se mueve cada punto (u, v de 0 a 1; v=0 arriba) en la fase a (radianes). Devuelve [dx, dy] en fraccion del tamaño.
+function deformar(est, u, v, a) {
+  const lado = u < 0.5 ? 1 : -1, cl = x => Math.max(0, Math.min(1, x));
+  switch (est) {
+    case 'camina': case 'corre': case 'jefe': {
+      const A = est === 'corre' ? 1.4 : est === 'jefe' ? 0.55 : 1, t = cl((v - 0.6) / 0.4), s = Math.sin(a) * lado, arr = 1 - v;
+      return [s * 0.05 * t * A + Math.sin(a - 0.7) * 0.018 * A * arr * arr, -Math.max(0, s) * 0.08 * t * A + (1 - Math.cos(2 * a)) * 0.012 * A * arr];
+    }
+    case 'patitas': { const t = cl((v - 0.45) / 0.55), w = Math.sin(2 * a + u * 14); return [w * 0.025 * t, -Math.max(0, w) * 0.06 * t - Math.sin(2 * a) * 0.01 * (1 - v)]; }
+    case 'alas': {
+      const w = Math.abs(u - 0.5) * 2, ww = Math.pow(w, 1.6) * cl(1.2 - Math.abs(v - 0.4) * 1.4);
+      return [-(u - 0.5) * 0.05 * (1 + Math.cos(a)) * ww, -Math.sin(a) * 0.17 * ww + Math.sin(a) * 0.02 * (1 - w)];
+    }
+    case 'cola': return [Math.sin(a + v * 5.5) * 0.07 * v * v, -Math.sin(a) * 0.012];
+    case 'cuello': { const k = (1 - v) * (1 - v); return [Math.sin(a + (1 - v) * 3.5) * 0.07 * k, Math.cos(a) * 0.015 * k]; }
+    case 'gelatina': return [(u - 0.5) * 0.12 * Math.sin(a) + Math.sin(a - 1.2) * 0.035 * (1 - v) * (1 - v), (1 - v) * 0.07 * Math.sin(a)];
+    case 'repta': { const t = cl((v - 0.55) / 0.45), w = Math.sin(2 * a + u * 10); return [w * 0.02 * t, Math.sin(a - u * 7) * 0.035 - Math.max(0, w) * 0.05 * t]; }
+    case 'nada': { const tw = Math.pow(cl((u - 0.45) / 0.55), 1.5); return [-Math.abs(Math.sin(a)) * 0.025 * tw, Math.sin(a) * 0.11 * tw + Math.sin(a + 1.5) * 0.01]; }
+  }
+  return [0, 0];
+}
+// Dibuja el triangulo de la imagen (s0,s1,s2) en (d0,d1,d2): recorte un poco agrandado (sin rendijas) + transformacion afin.
+function triMalla(x, img, p0, p1, p2) {
+  const den = p0.sx * (p1.sy - p2.sy) + p1.sx * (p2.sy - p0.sy) + p2.sx * (p0.sy - p1.sy);
+  if (!den) return;
+  const cx = (p0.dx + p1.dx + p2.dx) / 3, cy = (p0.dy + p1.dy + p2.dy) / 3;
+  x.save(); x.beginPath();
+  for (const p of [p0, p1, p2]) { const vx = p.dx - cx, vy = p.dy - cy, l = Math.hypot(vx, vy) || 1; x.lineTo(p.dx + vx / l * 0.8, p.dy + vy / l * 0.8); }
+  x.closePath(); x.clip();
+  x.transform(
+    (p0.dx * (p1.sy - p2.sy) + p1.dx * (p2.sy - p0.sy) + p2.dx * (p0.sy - p1.sy)) / den,
+    (p0.dy * (p1.sy - p2.sy) + p1.dy * (p2.sy - p0.sy) + p2.dy * (p0.sy - p1.sy)) / den,
+    (p0.dx * (p2.sx - p1.sx) + p1.dx * (p0.sx - p2.sx) + p2.dx * (p1.sx - p0.sx)) / den,
+    (p0.dy * (p2.sx - p1.sx) + p1.dy * (p0.sx - p2.sx) + p2.dy * (p1.sx - p0.sx)) / den,
+    (p0.dx * (p1.sx * p2.sy - p2.sx * p1.sy) + p1.dx * (p2.sx * p0.sy - p0.sx * p2.sy) + p2.dx * (p0.sx * p1.sy - p1.sx * p0.sy)) / den,
+    (p0.dy * (p1.sx * p2.sy - p2.sx * p1.sy) + p1.dy * (p2.sx * p0.sy - p0.sx * p2.sy) + p2.dy * (p0.sx * p1.sy - p1.sx * p0.sy)) / den);
+  x.drawImage(img, 0, 0); x.restore();
+}
+function hornearMalla(img, est, fase) {
+  const e = Math.min(1, ANIM_MAX / Math.max(img.width, img.height)), w = Math.round(img.width * e), h = Math.round(img.height * e);
+  const px = Math.round(w * 0.22), py = Math.round(h * 0.18), a = fase * Math.PI * 2;
+  const c = document.createElement('canvas'); c.width = w + px * 2; c.height = h + py * 2;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = true;
+  const pts = [];
+  for (let r = 0; r <= MALLA_F; r++) {
+    const fila = [];
+    for (let q = 0; q <= MALLA_C; q++) {
+      const u = q / MALLA_C, v = r / MALLA_F, d = deformar(est, u, v, a);
+      fila.push({ sx: u * img.width, sy: v * img.height, dx: px + (u + d[0]) * w, dy: py + (v + d[1]) * h });
+    }
+    pts.push(fila);
+  }
+  for (let r = 0; r < MALLA_F; r++) for (let q = 0; q < MALLA_C; q++) {
+    const a0 = pts[r][q], b0 = pts[r][q + 1], c0 = pts[r + 1][q + 1], d0 = pts[r + 1][q];
+    triMalla(x, img, a0, b0, c0); triMalla(x, img, a0, c0, d0);
+  }
+  c.mw = w; c.mh = h; c.px = px; c.py = py;
+  return c;
+}
+// Cuadro i de la animacion (null si aun no esta horneado y este cuadro ya no hay cupo).
+function cuadroMalla(img, clave, est, i) {
+  const k = clave + '|' + est; let arr = _malla.get(k);
+  if (!arr) { arr = new Array(ANIM_CUADROS); _malla.set(k, arr); }
+  if (arr[i]) return arr[i];
+  if (_mallaCupo <= 0) return null;
+  _mallaCupo--; arr[i] = hornearMalla(img, est, i / ANIM_CUADROS); return arr[i];
+}
+// Fase de la animacion (va con la distancia recorrida: las patas no patinan) y reacciones con tiempo.
+function animarFigura(m, dt) {
+  const est = estiloMalla(m), vel = Math.abs(m.vx), alto = m.alto || 40, quieto = m.mareo > 0;
+  let r;
+  switch (est) {
+    case 'alas': r = Math.max(1.6, 3.4 - alto / 30); break;
+    case 'cola': case 'cuello': r = 0.8; break;
+    case 'gelatina': r = 1.5; break;
+    case 'nada': r = 2.4; break;
+    case 'patitas': r = vel > 10 ? 0.5 + vel / (alto * 0.7) : 0; break;
+    case 'repta': r = vel > 10 ? 0.4 + vel / (alto * 1.4) : 0.3; break;
+    default: r = vel > 15 ? vel / (alto * (est === 'jefe' ? 1.2 : 0.9)) : 0;
+  }
+  if (quieto || m.muere || m.capt) r *= est === 'alas' || est === 'cola' ? 0.25 : 0;
+  m.fase = (m.fase || 0) + r * dt;
+  // Quieto: termina el paso hasta la posicion neutra (fase 0 o 0,5) en vez de congelarse con una pata arriba.
+  if (!r) { const f = m.fase % 0.5; if (f > 0.01) m.fase += Math.min(0.5 - f, dt * 2); }
+  if (m.fx === undefined) m.fx = m.f;
+  m.fx += (m.f - m.fx) * Math.min(1, dt * 22);          // al darse vuelta gira en vez de voltearse de golpe
+  const aire = !m.vuela && m.suelo === null;
+  if (m.enAire && !aire && m.vyA > 200) m.aterr = 0.2;   // aterrizaje: se aplasta
+  m.enAire = aire; m.vyA = m.vy; m.aterr = Math.max(0, (m.aterr || 0) - dt);
+}
+// Imagen fija animada por codigo (malla + rebote, respiracion, inclinacion, flotar): misticas (con aura) y monstruos con arte nuevo.
 function dibujarFigura(m) {
   const d = TIPOS[m.k] || {}, clave = claveFigura(m), img0 = IMG[clave], mist = !!m.mistica;
   if (!img0) return;
@@ -1747,17 +1855,24 @@ function dibujarFigura(m) {
   if (mist && movil && m.queda < 3 && Math.floor(m.t * 8) % 2) alpha *= 0.55;
   const resp = 1 + Math.sin(m.t * 3.2 + (m.id || 0)) * 0.035;   // respiracion
   sx *= 2 - resp; sy *= resp;
-  const anda = mist ? d.anda : m.jefe ? 'camina' : ANDA_MON[m.k] || (m.vuela ? 'vuela' : d.salta ? 'salta' : d.vel >= 100 ? 'corre' : 'camina');
+  const anda = andaDe(m), est = estiloMalla(m), fa = (m.fase || 0) * Math.PI * 2;
   const mueve = Math.abs(m.vx) > 15;
   if (movil) {
-    if (m.vuela || anda === 'flota') { yOff += Math.sin(m.t * 3 + (m.id || 0)) * 4 - (anda === 'flota' && !m.vuela ? 6 : 0); rot = Math.max(-0.25, Math.min(0.25, m.vx / 500)); }
-    else if (mueve && (anda === 'corre' || anda === 'camina' || anda === 'salta')) {
-      const fase = m.t * (anda === 'corre' ? 16 : 11);
-      yOff -= Math.abs(Math.sin(fase)) * (anda === 'corre' ? 5 : 3);  // rebote al andar
-      rot = Math.sin(fase) * 0.07 + Math.sign(m.vx) * 0.05;
-    } else if (anda === 'rebota' && m.suelo !== null) { const s2 = Math.abs(Math.sin(m.t * 6)); yOff -= s2 * 5; sy *= 0.92 + s2 * 0.12; sx *= 1.06 - s2 * 0.1; }
-    if (!m.vuela && m.suelo === null) { sy *= 1.08; sx *= 0.94; }   // estirado en el aire
+    if (m.vuela || anda === 'flota') {
+      // Vuela: sube con cada aletazo y se inclina hacia donde va.
+      yOff += (est === 'alas' ? Math.sin(fa) * 3 : Math.sin(m.t * 3 + (m.id || 0)) * 4) - (anda === 'flota' && !m.vuela ? 6 : 0);
+      rot = Math.max(-0.25, Math.min(0.25, m.vx / 500));
+    } else if (mueve && (anda === 'corre' || anda === 'camina' || anda === 'salta')) {
+      yOff -= Math.abs(Math.sin(fa)) * (anda === 'corre' ? 4 : 2.5);   // el cuerpo sube en cada paso
+      rot = Math.sin(fa) * 0.025 + Math.sign(m.vx) * Math.min(0.1, Math.abs(m.vx) / 1200);   // se inclina hacia donde va
+    } else if (anda === 'rebota' && m.suelo !== null) { const s2 = Math.abs(Math.sin(fa)); yOff -= s2 * 4; }
+    if (!m.vuela && m.suelo === null) { const k = Math.min(1, Math.abs(m.vy) / 500); if (m.vy < 0) { sy *= 1 + 0.12 * k; sx *= 1 - 0.08 * k; } else { sy *= 1 + 0.05 * k; sx *= 1 - 0.03 * k; } }
+    // Se agacha justo antes de saltar
+    if (d.salta && m.suelo && m.saltoT < 0.18) { const k = 1 - m.saltoT / 0.18; sy *= 1 - 0.16 * k; sx *= 1 + 0.12 * k; }
   }
+  if (m.aterr > 0) { const k = m.aterr / 0.2; sy *= 1 - 0.22 * k; sx *= 1 + 0.18 * k; }
+  // Golpe: se echa para atras y se aplasta un instante.
+  if (m.flash > 0 && !m.muere) { const k = m.flash / 0.12; rot -= (m.f > 0 ? 1 : -1) * 0.28 * k; sx *= 1 + 0.12 * k; sy *= 1 - 0.1 * k; }
   // Medidas: las misticas son cuadradas (96x96 con margen); el arte nuevo viene recortado al ras.
   let dw, dh;
   if (mist) dw = dh = m.alto * 1.12;
@@ -1786,11 +1901,17 @@ function dibujarFigura(m) {
   }
   const tiembla = quieto && m.mareo < 1.2 ? (Math.random() - 0.5) * 3 : 0;
   g.translate(m.x + tiembla, m.y + yOff);
-  const mira = (mist ? d.mira || 1 : MIRA_MON[m.k] || 1) * (m.f > 0 ? 1 : -1);
+  const fx = m.fx === undefined ? (m.f > 0 ? 1 : -1) : m.fx, giro = Math.sign(fx || 1) * (0.4 + 0.6 * Math.abs(fx));
+  const mira = (mist ? d.mira || 1 : MIRA_MON[m.k] || 1) * giro;
   g.rotate(rot + (quieto ? Math.sin(m.t * 6) * 0.1 : 0));
   g.scale(mira * sx, sy);
   g.imageSmoothingEnabled = true;
-  g.drawImage(img, -dw / 2, -dh, dw, dh);
+  // Cuadro de la malla (con el mismo tinte que la imagen); si aun no esta horneado, la imagen tal cual.
+  const ci = Math.floor((((m.fase || 0) % 1) + 1) % 1 * ANIM_CUADROS) % ANIM_CUADROS;
+  const tinte = img === img0 ? '' : m.flash > 0 ? 'b' : m.furioso ? 'f' : 'j';
+  const cm = cuadroMalla(img, clave + tinte, est, ci);
+  if (cm) { const k = dw / cm.mw; g.drawImage(cm, -dw / 2 - cm.px * k, -dh - cm.py * k, cm.width * k, cm.height * k); }
+  else g.drawImage(img, -dw / 2, -dh, dw, dh);
   g.imageSmoothingEnabled = false;
   g.restore();
   // Estrellitas de mareo + anillo del tiempo que le queda.
@@ -2148,7 +2269,7 @@ function armarDesfile() {
 }
 function actualizarDesfile(dt) {
   for (const m of desfile) {
-    m.t += dt; m.x += m.vel * dt; m.vx = m.vel;
+    m.t += dt; m.x += m.vel * dt; m.vx = m.vel; animarFigura(m, dt);
     m.y = m.vuela ? SUELO() - 80 + Math.sin(m.t * 2) * 12 : SUELO();
     if (m.x > W + 60) m.x = -60 - Math.random() * 140;
   }
@@ -2209,7 +2330,7 @@ function dibujarTitulo() {
   const heroe = IMG.heroe, img = IMG.duende;
   if (heroe) {
     const ciclo = tiempo % 2.6, ataca = ciclo > 2.1, k = ataca ? Math.sin((ciclo - 2.1) / 0.5 * Math.PI) : 0;
-    const alto = c.spr * (vertical ? 1.45 : 1.15), bob = ataca ? 0 : Math.sin(tiempo * 3) * 1.5, hx = W / 2 - 58 + k * 8, pie = c.base + 6;
+    const alto = Math.max(c.spr, Math.min(c.spr * (vertical ? 1.45 : 1.15), c.base + 6 - subY - 14)), bob = ataca ? 0 : Math.sin(tiempo * 3) * 1.5, hx = W / 2 - 58 + k * 8, pie = c.base + 6;
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(hx, pie, c.spr * 0.32, 4, 0, 0, Math.PI * 2); g.fill();
     g.save(); g.translate(hx, pie); g.rotate(k * 0.14); g.scale(1 - k * 0.04, 1 + k * 0.04 + Math.sin(tiempo * 3) * 0.012);
     g.imageSmoothingEnabled = true; g.drawImage(heroe, -alto / 2, -alto + bob, alto, alto); g.imageSmoothingEnabled = false; g.restore();
@@ -2477,6 +2598,7 @@ function dibujarPausa() {
   if (stats) panelRetos(W / 2, H * 0.48 + 112, Math.min(W - 24, 420), true);
 }
 function dibujar() {
+  _mallaCupo = ligero ? 1 : 4;   // cuadros de animacion nuevos que se hornean en este cuadro
   if (pantalla !== vista) { if (vista && vista !== 'carga' && pantalla !== 'fin') fundido = 1; vista = pantalla; }
   g.fillStyle = '#0b1a12'; g.fillRect(0, 0, W, H);
   if (pantalla === 'carga') {
@@ -2584,7 +2706,7 @@ async function iniciar() {
       ponerMons(a) { mons = a; }, get voces() { return voces; }, get audioEstado() { return ac ? ac.state : 'sin'; }, paso(n) { for (let i = 0; i < n; i++) actualizar(PASO); dibujar(); }, get balas() { return balas; }, ponerOleada(n) { oleada = n; }, vaciarCola() { cola = []; } };
     Object.assign(window.__caz, { siguienteOleada: nuevaOleada, dash, bajar, soltarPoder, soltarEstrellas, irTitulo, terminar, ponerPausa,
       ponerPoder(k, s) { poder[k] = s || PODERES[k].dur; }, saltarTuto() { tuto = null; datos.tuto = 1; }, ponerTuto(n) { tuto = { paso: n || 1, t: 0 }; },
-      ponerLigero(v) { ligero = !!v; }, abrirRanking, tarjetaRecord, ir(p) { pantalla = p; armarBotones(); }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; } });
+      ponerLigero(v) { ligero = !!v; }, hornearMalla, estiloMalla, img(k) { return IMG[k]; }, abrirRanking, tarjetaRecord, ir(p) { pantalla = p; armarBotones(); }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; } });
     const ver = { poder: () => poder, items: () => items, estrellas: () => estrellas, stats: () => stats, tuto: () => tuto, ligero: () => ligero,
       plataformas: () => plataformas, partida: () => partida, cuenta: () => cuenta, resFin: () => resFin, misRun: () => misRun, insNuevas: () => insNuevas, cadena: () => cadena, cola: () => cola, escVista: () => escVista, W: () => W, AH: () => AH, parts: () => parts };
     for (const k in ver) Object.defineProperty(window.__caz, k, { get: ver[k] });

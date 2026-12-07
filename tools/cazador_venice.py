@@ -84,6 +84,42 @@ def limpiar(ruta, oscuro=False, sombra=False):
     return im.crop(im.getbbox())
 
 
+def pulir(im):
+    """Tras achicar: quita la bruma casi transparente y las motas sueltas (la animacion por malla las
+    dejaba ver como rayitas) y guarda sin perdida para que el borde no vuelva a ensuciarse."""
+    a = np.array(im.convert('RGBA'))
+    al = a[:, :, 3]
+    al[al < 40] = 0
+    lab, n = ndimage.label(al > 0)
+    if n > 1:
+        tam = ndimage.sum(np.ones_like(lab), lab, index=np.arange(1, n + 1))
+        for k in range(n):
+            if tam[k] < max(30, tam.max() * 0.004):
+                al[lab == k + 1] = 0
+    # Rayas de 1-2 px que quedan del marco de Venice pegadas al dibujo: son lo fino que la apertura
+    # morfologica borra y que llega a 3 px de un borde de la imagen.
+    for _ in range(3):
+        m = al > 0
+        ys, xs = np.where(m)
+        if not len(ys):
+            break
+        y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+        fino = m & ~ndimage.binary_opening(m, structure=np.ones((3, 3)))
+        lab, n = ndimage.label(fino, structure=np.ones((3, 3)))
+        quito = False
+        for k, caja in enumerate(ndimage.find_objects(lab)):
+            alto, ancho = caja[0].stop - caja[0].start, caja[1].stop - caja[1].start
+            toca = caja[0].start <= y0 + 2 or caja[0].stop >= y1 - 1 or caja[1].start <= x0 + 2 or caja[1].stop >= x1 - 1
+            area = int((lab[caja] == k + 1).sum())
+            if toca and max(alto, ancho) >= 12 and area <= 3 * (alto + ancho):   # fina aunque haga esquina (L)
+                al[lab == k + 1] = 0; quito = True
+        if not quito:
+            break
+    a[:, :, 3] = al
+    im = Image.fromarray(a, 'RGBA')
+    return im.crop(im.getbbox())
+
+
 def main():
     hoja = sys.argv[sys.argv.index('--hoja') + 1] if '--hoja' in sys.argv else None
     os.makedirs(MON, exist_ok=True); os.makedirs(HEROE, exist_ok=True)
@@ -96,8 +132,9 @@ def main():
             im = limpiar(os.path.join(ORIGEN, f), oscuro=MONSTRUOS[base] == 'acechador')
             k = LADO_MON / max(im.size)
             im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+            im = pulir(im)
             dest = os.path.join(MON, MONSTRUOS[base] + '.webp')
-            im.save(dest, 'WEBP', quality=90)
+            im.save(dest, 'WEBP', lossless=True, method=6)
             hechos.append((MONSTRUOS[base], dest))
         elif base in POSES:
             poses[POSES[base]] = limpiar(os.path.join(ORIGEN, f), sombra=True)
@@ -105,8 +142,9 @@ def main():
         k = ALTO_HEROE / max(p.height for p in poses.values())
         for nombre, im in poses.items():
             im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+            im = pulir(im)
             dest = os.path.join(HEROE, nombre + '.webp')
-            im.save(dest, 'WEBP', quality=90)
+            im.save(dest, 'WEBP', lossless=True, method=6)
             hechos.append(('heroe_' + nombre, dest))
     for k, d in hechos:
         print('OK', k, os.path.relpath(d, RAIZ), Image.open(d).size)
