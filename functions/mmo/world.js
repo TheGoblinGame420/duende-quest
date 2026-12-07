@@ -2287,7 +2287,8 @@ export class MmoWorld {
       transparencia: this.transparencia(),
       puedeBienvenida: (c.uid.startsWith('inv:') || this.puedeBienvenida(c.uid, c)) ? 1 : 0,
       dios: s.dios ? 1 : 0, diosNv: s.dios || undefined, diosModo: s.dios ? s.diosModo || {} : undefined,
-      claseOk: claseElegida(c) ? 1 : 0, nSec: c.nSec || 0, nRunas: c.nRunas || 0,   // v412: botón «Elige tu clase» y contadores de secretos
+      claseOk: claseElegida(c) ? 1 : 0, nSec: c.nSec || 0, nRunas: c.nRunas || 0,
+      cc: this.companeroDe ? this.companeroDe(c) : undefined,   // tu compañero (criatura) tambien te sigue en el 3D   // v412: botón «Elige tu clase» y contadores de secretos
     };
   }
   actualizarYo(s) { s.yoPend = null; s.yoT = Date.now(); this.enviar(s, { t: 'yo', yo: this.datosPropios(s) }); }

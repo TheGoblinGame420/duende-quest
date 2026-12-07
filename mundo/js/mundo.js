@@ -14,58 +14,58 @@
 import * as THREE from 'three';
 import { esNocheDuendes, TEMPORADAS, temporadaDe, MAPAS, MONSTRUOS, HOJAS, SKINS, CLASES, PODERES, ARMAS, VARA, MISIONES, DIARIA, statsMonstruo, xpParaSubir,
   habsDe, habPorId, costoHab, RECURSOS, GCD_MS, MONTURAS, velMontura, MATERIALES, RECETAS, VASO, precioVaso, APARIENCIA, LOOK_BASE, limpiarLook, ALAS, alaDe,
-  LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, PASE, premioPase, paseMes, HERM_COSTO, HERM_NIVEL, HERM_MAX, HERM_COLORES, GESTA_UMBRALES, GESTA_NOMBRES, GESTA_MIN, CHICHA, RAREZAS, nombreItem, talento, LOGROS, premioAmigo, TINTES, GESTOS, MASCOTAS } from '/mmo/js/data.js?v=433';
-import { iniciarVentanas, talentoPreElegido, TAL_PRE_NIVEL } from './ventanas.js?v=433';
-import { TALENTOS, TALENTO_NIVEL } from '/mmo/js/data.js?v=433';   // meta del talento elegido a Nv 7 en la barra de XP
-import { TALA as TALA_R } from '/mmo/js/data.js?v=433';   // v379: talar cualquier arbol
-import { RUNA_ZONAS as RUNA_ZONAS3, CLASE_FIJA_NV, claseFija } from '/mmo/js/data.js?v=433';   // v412: secretos y clase permanente
-import { EXPEDICION, VERSION, horaFelizTiempos, premioDiaria, BESTIARIO_HITOS, progresoLogro, ESPEC_NIVEL, costoCambioClase, TAREAS_DIA, zonaDeNivel, DEBIL_EMO, statsJugador } from '/mmo/js/data.js?v=433';   // fila 🧭 de las misiones; VERSION: la del cliente frente a la del servidor
-import { diaFiesta, diasFiesta, TEMP_DIAS, premioDiaFiesta, esNochebuena } from '/mmo/js/data.js?v=433';   // tarea del dia de la fiesta en la caja de misiones
-import { waChicha, mesChicha } from '/mmo/js/data.js?v=433';   // WhatsApp de la chicha con el código de reclamo
-import { NOVEDADES, anotarMisSkins } from '/mmo/js/data.js?v=433';
-import { MISTICAS, RAREZAS_MASCOTA, mascotaViaja, GASTOS_DUENDE, MASCOTA_NV_MAX } from '/mmo/js/data.js?v=433';   // mascotas místicas y Huevo Místico
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=433';   // su ventana (la misma de CLASSIC)   // linea «Nuevo» de la tira diaria y aviso tras actualizar
-import { armaDe, armaPara, FACCION_NV } from '/mmo/js/data.js?v=433';
-import { ambienteDe, fiestaDeId } from '/mmo/js/calendario.js?v=433';
-import { crearFiesta3, crearNevada, lookFiesta } from './fiesta3.js?v=433';   // fiestas del Perú: decoración de la plaza y trajes
-import { crearComercio } from '/js/comercio-ui.js?v=433';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en CLASSIC)
-import { iniciarRegalo } from '/mmo/js/regalo.js?v=433';
-import { iniciarAvisoTg, escribirTgPendiente } from '/mmo/js/avisotg.js?v=433';
-import { abrirCuenta, recordarInvitado } from '/js/cuenta.js?v=433';   // cuenta rápida con correo aquí mismo (antes había que ir a CLASSIC)
-import { crearDuende, crearMonstruo, crearNpc, crearMontura, precalentar, LUZ_BORDE, BORDE_DIA, BORDE_K, BORDE_FX, ponerMonstruosPaq } from './modelos.js?v=433';
-import { crearMusica } from './musica.js?v=433';
-import { crearSonidos } from './sonidos.js?v=433';
-import { crearAtmosfera, GRADO_ZONA } from './atmosfera.js?v=433';
-import { construirCueva } from './cueva.js?v=433';
-import { TAPA, transparentar } from './tapa.js?v=433';
-import { construirAbismo } from './abismo.js?v=433';
-import { crearParticulas } from './particulas.js?v=433';
-import { crearCielo } from './cielo.js?v=433';
-import { PERF } from './perf.js?v=433';
-import { cargarKenney, cargarPaquete, piezasCasa, KIT_FX } from './kenney.js?v=433';
-import { construirLugares, faltanPropios } from './lugares.js?v=433';
-import { cargarModelado } from './modelado.js?v=433';
-import { crearRuinas } from './ruinas.js?v=433';   // portal, menhires, arcos, murete, hitos y entradas modelados (assets/3d/dq_ruinas)
-import { texturaSuelo, vestirSuelo, crearSotobosque, generarSotobosque } from './terreno.js?v=433';
-import { vestirKit, crearObra, crearEdificios, animarObra } from './arquitectura.js?v=433';   // piedra, madera y teja procedurales; portal, murete, arcos, antorchas
-import { CORRIENTES, sueloRef, ABISMO, ABISMO_X0, FACCIONES, enAbismo, islaEn, portalBase, VACIO, RANGOS, rangoDe, santuario, PUERTA_NUCLEO, MAQUINA, MAQUINA_DIST, maquinasAbismo, TEMP_ABISMO, FACC_BONO, RECLUTA } from '/mmo/js/abismo3d.js?v=433';
+  LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, PASE, premioPase, paseMes, HERM_COSTO, HERM_NIVEL, HERM_MAX, HERM_COLORES, GESTA_UMBRALES, GESTA_NOMBRES, GESTA_MIN, CHICHA, RAREZAS, nombreItem, talento, LOGROS, premioAmigo, TINTES, GESTOS, MASCOTAS } from '/mmo/js/data.js?v=434';
+import { iniciarVentanas, talentoPreElegido, TAL_PRE_NIVEL } from './ventanas.js?v=434';
+import { TALENTOS, TALENTO_NIVEL } from '/mmo/js/data.js?v=434';   // meta del talento elegido a Nv 7 en la barra de XP
+import { TALA as TALA_R } from '/mmo/js/data.js?v=434';   // v379: talar cualquier arbol
+import { RUNA_ZONAS as RUNA_ZONAS3, CLASE_FIJA_NV, claseFija } from '/mmo/js/data.js?v=434';   // v412: secretos y clase permanente
+import { EXPEDICION, VERSION, horaFelizTiempos, premioDiaria, BESTIARIO_HITOS, progresoLogro, ESPEC_NIVEL, costoCambioClase, TAREAS_DIA, zonaDeNivel, DEBIL_EMO, statsJugador } from '/mmo/js/data.js?v=434';   // fila 🧭 de las misiones; VERSION: la del cliente frente a la del servidor
+import { diaFiesta, diasFiesta, TEMP_DIAS, premioDiaFiesta, esNochebuena } from '/mmo/js/data.js?v=434';   // tarea del dia de la fiesta en la caja de misiones
+import { waChicha, mesChicha } from '/mmo/js/data.js?v=434';   // WhatsApp de la chicha con el código de reclamo
+import { NOVEDADES, anotarMisSkins } from '/mmo/js/data.js?v=434';
+import { MISTICAS, RAREZAS_MASCOTA, mascotaViaja, GASTOS_DUENDE, MASCOTA_NV_MAX } from '/mmo/js/data.js?v=434';   // mascotas místicas y Huevo Místico
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=434';   // su ventana (la misma de CLASSIC)   // linea «Nuevo» de la tira diaria y aviso tras actualizar
+import { armaDe, armaPara, FACCION_NV } from '/mmo/js/data.js?v=434';
+import { ambienteDe, fiestaDeId } from '/mmo/js/calendario.js?v=434';
+import { crearFiesta3, crearNevada, lookFiesta } from './fiesta3.js?v=434';   // fiestas del Perú: decoración de la plaza y trajes
+import { crearComercio } from '/js/comercio-ui.js?v=434';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en CLASSIC)
+import { iniciarRegalo } from '/mmo/js/regalo.js?v=434';
+import { iniciarAvisoTg, escribirTgPendiente } from '/mmo/js/avisotg.js?v=434';
+import { abrirCuenta, recordarInvitado } from '/js/cuenta.js?v=434';   // cuenta rápida con correo aquí mismo (antes había que ir a CLASSIC)
+import { crearDuende, crearMonstruo, crearNpc, crearMontura, precalentar, LUZ_BORDE, BORDE_DIA, BORDE_K, BORDE_FX, ponerMonstruosPaq } from './modelos.js?v=434';
+import { crearMusica } from './musica.js?v=434';
+import { crearSonidos } from './sonidos.js?v=434';
+import { crearAtmosfera, GRADO_ZONA } from './atmosfera.js?v=434';
+import { construirCueva } from './cueva.js?v=434';
+import { TAPA, transparentar } from './tapa.js?v=434';
+import { construirAbismo } from './abismo.js?v=434';
+import { crearParticulas } from './particulas.js?v=434';
+import { crearCielo } from './cielo.js?v=434';
+import { PERF } from './perf.js?v=434';
+import { cargarKenney, cargarPaquete, piezasCasa, KIT_FX } from './kenney.js?v=434';
+import { construirLugares, faltanPropios } from './lugares.js?v=434';
+import { cargarModelado } from './modelado.js?v=434';
+import { crearRuinas } from './ruinas.js?v=434';   // portal, menhires, arcos, murete, hitos y entradas modelados (assets/3d/dq_ruinas)
+import { texturaSuelo, vestirSuelo, crearSotobosque, generarSotobosque } from './terreno.js?v=434';
+import { vestirKit, crearObra, crearEdificios, animarObra } from './arquitectura.js?v=434';   // piedra, madera y teja procedurales; portal, murete, arcos, antorchas
+import { CORRIENTES, sueloRef, ABISMO, ABISMO_X0, FACCIONES, enAbismo, islaEn, portalBase, VACIO, RANGOS, rangoDe, santuario, PUERTA_NUCLEO, MAQUINA, MAQUINA_DIST, maquinasAbismo, TEMP_ABISMO, FACC_BONO, RECLUTA } from '/mmo/js/abismo3d.js?v=434';
 const MAQUINAS = maquinasAbismo();
-import { CUEVA, CUEVA_X0, caminable, enCueva } from '/mmo/js/cueva3d.js?v=433';
-import { lugares3d, LUGAR_DIST } from '/mmo/js/mundo3d.js?v=433';   // v376: lugares con nombre de la franja exterior
-import { MUNDO, ZONAS3D, NPCS3D, NPC_DIST, CASAS, SPAWN3D, ARENA3D, horaMundo, esNoche, climaEn, nodos3d, RECOGER_DIST, alturaEn, zonaEn, mezclaEn, pendienteEn, campamentos, cofres3d, COFRE3D_DIST, revivirEn3d, corrientesMundo, secretos3d } from '/mmo/js/mundo3d.js?v=433';
-import { encargosDe, hitoDe, ZONAS_ENC } from '/mmo/js/encargos3d.js?v=433';
-import { dentroForma, ESTADOS_MON, ARQ_NOMBRE, ARQ_PISTA } from '/mmo/js/combate3d.js?v=433';   // formas de peligro, estados del objetivo y arquetipos
-import { SECUNDARIAS, INGREDIENTES, ingredientesDe, secundariaDe, contarPistas } from '/mmo/js/secundarias.js?v=433';
-import { PISTAS } from '/mmo/js/caso.js?v=433';
-import { htmlCaso } from './caso.js?v=433';
-import { crearObjetivos, migrarClavesViejas, granMeta } from './objetivos.js?v=433';
-import { crearRituales } from './rituales.js?v=433';
-import { LORE_ZONAS, LORE_NPC, LORE_NPC_CTX, LORE_HITOS, LORE_NIVEL60, LORE_TEMPORADA, AVENTUREROS, FRASES_AVENTUREROS, LORE_MISIONES, LORE_MONSTRUOS, LORE_TEMPORADA_LEYENDA, CAPITULOS, capituloDe, CAPITULOS_INTRIGA, ganchoCapitulo, finCapitulo, ganchoActual, epilogoDe, RECETA_DE_CASA } from './lore.js?v=433';
-import { VECINOS, VOCES, comentarioNpc } from './vecinos.js?v=433';
-import { iniciarMenu, crearGfx, fusionarGfx, bajarAuto, PRESETS, NIVELES, NOMBRE_NIVEL } from './menu.js?v=433';
-import { iniciarDios3 } from './dios3.js?v=433';   // panel del Modo Dios en el 3D
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=433';
-import { franjaInstalar } from '/js/instalar.js?v=433';   // «Añadir a pantalla de inicio» al llegar con el enlace de Telegram   // tu cuenta de Telegram en Chrome
+import { CUEVA, CUEVA_X0, caminable, enCueva } from '/mmo/js/cueva3d.js?v=434';
+import { lugares3d, LUGAR_DIST } from '/mmo/js/mundo3d.js?v=434';   // v376: lugares con nombre de la franja exterior
+import { MUNDO, ZONAS3D, NPCS3D, NPC_DIST, CASAS, SPAWN3D, ARENA3D, horaMundo, esNoche, climaEn, nodos3d, RECOGER_DIST, alturaEn, zonaEn, mezclaEn, pendienteEn, campamentos, cofres3d, COFRE3D_DIST, revivirEn3d, corrientesMundo, secretos3d } from '/mmo/js/mundo3d.js?v=434';
+import { encargosDe, hitoDe, ZONAS_ENC } from '/mmo/js/encargos3d.js?v=434';
+import { dentroForma, ESTADOS_MON, ARQ_NOMBRE, ARQ_PISTA } from '/mmo/js/combate3d.js?v=434';   // formas de peligro, estados del objetivo y arquetipos
+import { SECUNDARIAS, INGREDIENTES, ingredientesDe, secundariaDe, contarPistas } from '/mmo/js/secundarias.js?v=434';
+import { PISTAS } from '/mmo/js/caso.js?v=434';
+import { htmlCaso } from './caso.js?v=434';
+import { crearObjetivos, migrarClavesViejas, granMeta } from './objetivos.js?v=434';
+import { crearRituales } from './rituales.js?v=434';
+import { LORE_ZONAS, LORE_NPC, LORE_NPC_CTX, LORE_HITOS, LORE_NIVEL60, LORE_TEMPORADA, AVENTUREROS, FRASES_AVENTUREROS, LORE_MISIONES, LORE_MONSTRUOS, LORE_TEMPORADA_LEYENDA, CAPITULOS, capituloDe, CAPITULOS_INTRIGA, ganchoCapitulo, finCapitulo, ganchoActual, epilogoDe, RECETA_DE_CASA } from './lore.js?v=434';
+import { VECINOS, VOCES, comentarioNpc } from './vecinos.js?v=434';
+import { iniciarMenu, crearGfx, fusionarGfx, bajarAuto, PRESETS, NIVELES, NOMBRE_NIVEL } from './menu.js?v=434';
+import { iniciarDios3 } from './dios3.js?v=434';   // panel del Modo Dios en el 3D
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=434';
+import { franjaInstalar } from '/js/instalar.js?v=434';   // «Añadir a pantalla de inicio» al llegar con el enlace de Telegram   // tu cuenta de Telegram en Chrome
 
 const A = '/assets/';
 const PX_M = 34;                       // pixeles del 2D por metro
@@ -2855,7 +2855,7 @@ function recibir(m) {
     case 's3': foto(m); break;
     case 'pj3': agregarOtro(m.p); break;
     case 'pl': quitarOtro(m.id); break;
-    case 'pa': { const o = otros.get(m.p); if (o) { const cambia = o.sk !== m.sk || o.cl !== (m.cl || '') || o.ar !== (m.ar || 'katana') || JSON.stringify(o.lk) !== JSON.stringify(m.lk || null); Object.assign(o, { sk: m.sk, cl: m.cl || '', ar: m.ar || 'katana', mo: m.mo || '', lk: m.lk || null, al: m.al || '', fc: m.fc || '', ra: m.ra || 0, hn: m.hn || '', hc: m.hc || 0, gm: m.gm || 0, ti: m.ti || '', tn: m.tn || '', ma: m.ma || '' }); if (cambia) rehacerFiguraOtro(o); } break; }
+    case 'pa': { const o = otros.get(m.p); if (o) { const cambia = o.sk !== m.sk || o.cl !== (m.cl || '') || o.ar !== (m.ar || 'katana') || JSON.stringify(o.lk) !== JSON.stringify(m.lk || null); Object.assign(o, { sk: m.sk, cl: m.cl || '', ar: m.ar || 'katana', mo: m.mo || '', lk: m.lk || null, al: m.al || '', fc: m.fc || '', ra: m.ra || 0, hn: m.hn || '', hc: m.hc || 0, gm: m.gm || 0, ti: m.ti || '', tn: m.tn || '', ma: m.ma || '', cc: m.cc || null }); if (cambia) rehacerFiguraOtro(o); } break; }
     case 'mundial3': mundial3 = { ...m, recibido: Date.now() }; break;
     case 'mmx3': { const o = mons.get(m.id); if (o) { o.mx = m.mx; o.hp = m.hp; } break; }   // el jefe mundial crece si llegan mas a pelear
     case 'asedio': asedio = m; if (m.activo) asedioHp = asedioHp || { p: 100, g: 100 }; else asedioHp = null; if (abismo) abismo.dueno(m.dueno); break;
@@ -3359,7 +3359,7 @@ async function agregarOtro(p) {
   if (!p || p.id === miId || p.p === miId) return;
   const id = p.id || p.p;
   quitarOtro(id);
-  const o = { id, x: p.x, z: p.z, tx: p.x, tz: p.z, ry: p.r || 0, a: 0, hp: p.hp, mx: p.mx, n: p.n, lv: p.lv, cl: p.cl || '', sk: p.sk || 'comun', ar: p.ar || 'katana', mo: p.mo || '', lk: p.lk || null, al: p.al || '', fc: p.fc || '', ra: p.ra || 0, hn: p.hn || '', hc: p.hc || 0, gm: p.gm || 0, ti: p.ti || '', tn: p.tn || '', ma: p.ma || '', muerto: !!p.muerto, fig: null, lbl: etiqueta('pj'), f: 1 };
+  const o = { id, x: p.x, z: p.z, tx: p.x, tz: p.z, ry: p.r || 0, a: 0, hp: p.hp, mx: p.mx, n: p.n, lv: p.lv, cl: p.cl || '', sk: p.sk || 'comun', ar: p.ar || 'katana', mo: p.mo || '', lk: p.lk || null, al: p.al || '', fc: p.fc || '', ra: p.ra || 0, hn: p.hn || '', hc: p.hc || 0, gm: p.gm || 0, ti: p.ti || '', tn: p.tn || '', ma: p.ma || '', cc: p.cc || null, muerto: !!p.muerto, fig: null, lbl: etiqueta('pj'), f: 1 };
   otros.set(id, o);
   colaFig.push(o);   // se arma en bucle(), pocas por cuadro
 }
@@ -3381,7 +3381,7 @@ async function rehacerFiguraOtro(o) {
   if (o.fig) o.fig.quitar();
   o.fig = f;
 }
-function quitarOtro(id) { const o = otros.get(id); if (!o) return; if (objetivoP === id) objetivoP = 0; quitarMascota(o); if (o.fig) o.fig.quitar(); if (o.alas) quitarAlas(o.alas); o.lbl.remove(); otros.delete(id); }
+function quitarOtro(id) { const o = otros.get(id); if (!o) return; if (objetivoP === id) objetivoP = 0; quitarMascota(o); ponCompa(o, null); if (o.fig) o.fig.quitar(); if (o.alas) quitarAlas(o.alas); o.lbl.remove(); otros.delete(id); }
 async function agregarMon(d) {
   if (mons.has(d.id)) return;
   const def = MONSTRUOS[d.k];
@@ -9503,6 +9503,61 @@ function moverMascota(q, esYo, t, dt) {
   m.tx.repeat.x = (voltea ? -1 : 1) / m.cols;
   m.tx.offset.set((voltea ? col + 1 : col) / m.cols, 1 - (fila + 1) / m.filas);
 }
+// ── COMPAÑERO: la primera criatura del equipo (capturada en CLASSIC) te sigue tambien en el 3D ──
+// El servidor la manda como cc = [tipo, apodo] (infoApariencia de los demas, datosPropios para ti). Es el modelo
+// del propio monstruo en chico (75 cm), por el costado contrario al de la mascota, y lo ven todos los de cerca.
+const COMPA_ALTO = 0.75, MAX_COMPA_AJENOS = CAL === 'baja' ? 0 : MOVIL ? 3 : 6;
+let compaTopeT = 0;
+function ponCompa(q, cc) {
+  const k = cc && MONSTRUOS[cc[0]] ? cc[0] : '';
+  if ((q.compaK || '') === k) { if (q.compa) q.compa.ap = cc ? cc[1] || '' : ''; return; }
+  q.compaK = k;
+  if (q.compa) { try { q.compa.fig.quitar(); } catch (e) {} q.compa = null; }
+  if (!k || !USAR_MODELOS) return;
+  try {
+    const mo = crearMonstruo(k, { ligero: true });
+    const fig = new Figura3D(mo, COMPA_ALTO / Math.max(0.1, mo.alto));
+    fig.raiz.visible = false; fig.sombra.visible = false;
+    q.compa = { fig, k, ap: cc[1] || '', x: q.x, z: q.z, y: q.y || P.y || 0, ry: 0, nuevo: true };
+  } catch (e) { console.warn('[3D] compañero:', e); }
+}
+function moverCompa(q, esYo, t, dt) {
+  const m = q.compa;
+  if (!m) return;
+  const figQ = q.fig, figVis = figQ && (figQ.tipo === 'modelo' ? figQ.raiz.visible : figQ.m.visible);
+  const fuera = esYo ? P.muerto || P.vuela : q.muerto || !q.compaVer || q.a === 3 || q.a === 4;
+  if (!figVis || fuera) { m.fig.raiz.visible = false; m.fig.sombra.visible = false; m.nuevo = true; return; }
+  const ry = esYo ? P.ry || 0 : q.ry || 0, sn = Math.sin(ry), cs = Math.cos(ry);
+  const tx = q.x - sn * 1.05 - cs * 0.75, tz = q.z - cs * 1.05 + sn * 0.75;   // detras y al otro costado que la mascota
+  const yb = esYo ? P.y : q.y;
+  if (m.nuevo || Math.hypot(tx - m.x, tz - m.z) > 20) {
+    const ap = m.nuevo && !m.visto;
+    m.x = tx; m.z = tz; m.y = yb; m.nuevo = false; m.visto = true;
+    if (ap && Math.hypot(tx - P.x, tz - P.z) < 30) try { FX.emitir(tx, yb + 0.3, tz, { n: MOVIL ? 6 : 12, color: '#fde68a', vel: 2.2, vida: 0.7, grav: -1, tam: 1.2, forma: 'estrella' }); } catch (e) {}
+  }
+  const k = 1 - Math.exp(-5 * dt), ox = m.x, oz = m.z;
+  m.x += (tx - m.x) * k; m.z += (tz - m.z) * k;
+  const suelo = alturaEn(m.x, m.z), base = Math.abs(suelo - yb) < 3 ? suelo : yb;
+  m.y += (base - m.y) * Math.min(1, k * 1.5);
+  const vx = m.x - ox, vz = m.z - oz, v = Math.hypot(vx, vz) / Math.max(0.001, dt);
+  if (v > 0.25) m.ry = lerpAng(m.ry, Math.atan2(vx, vz), 1 - Math.exp(-10 * dt));
+  else m.ry = lerpAng(m.ry, ry, 1 - Math.exp(-3 * dt));
+  m.fig.estado(v > 2.6 ? 'corre' : v > 0.25 ? 'anda' : 'quieto', t);
+  m.fig.poner(m.x, m.y, m.z, m.ry, t);
+}
+function moverCompas(t, dt) {
+  if (yo) ponCompa(P, yo.cc || null);
+  if (t - compaTopeT > 500) {
+    compaTopeT = t;
+    const ls = [];
+    for (const o of otros.values()) { const ya = o.compaVer; o.compaVer = false; if (o.cc && !o.muerto) { o._dc = Math.hypot(o.x - P.x, o.z - P.z) - (ya ? 20 : 0); if (o._dc < 60) ls.push(o); } }
+    ls.sort((a, b) => a._dc - b._dc);
+    for (let i = 0; i < ls.length && i < MAX_COMPA_AJENOS; i++) ls[i].compaVer = true;
+    for (const o of otros.values()) ponCompa(o, o.compaVer ? o.cc : null);
+  }
+  for (const o of otros.values()) moverCompa(o, false, t, dt);
+  moverCompa(P, true, t, dt);
+}
 function moverMascotas(t, dt) {
   mascT = t;
   if (yo) ponMascota(P, yo.mascota || '');
@@ -10621,6 +10676,7 @@ function cuadroBucle(t) {
   }
   if (P.fig) animarJugador(P, true, t);
   moverMascotas(t, dt);
+  moverCompas(t, dt);
   if (cuadro % 30 === 0) vecinosCerca();
   for (const n of npcs) if (n.fig && n.fig.tipo === 'modelo') {
     const dN = Math.hypot(P.x - n.x, P.z - n.z), cerca = dN < 12;
@@ -10896,7 +10952,7 @@ window.__dq3 = { P, mons, otros, get cam() { return camara; }, get camYaw() { re
   camara: (yaw, pitch) => { camYaw = yaw; if (pitch !== undefined) camPitch = pitch; } };
 // Modo trailer para grabar videos (mundo/js/trailer.js): ?trailer=1 y SOLO en el servidor local.
 if (/[?&]trailer=1(&|$)/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
-  import('./trailer.js?v=433').then(m => m.iniciarTrailer({ P, mons, otros, camara: window.__dq3.camara, get yo() { return yo; }, get camYaw() { return camYaw; }, get camPitch() { return camPitch; }, get objetivo() { return objetivo; },
+  import('./trailer.js?v=434').then(m => m.iniciarTrailer({ P, mons, otros, camara: window.__dq3.camara, get yo() { return yo; }, get camYaw() { return camYaw; }, get camPitch() { return camPitch; }, get objetivo() { return objetivo; },
     listo: () => arteListo && $('carga').style.display === 'none' })).catch(e => console.error('[trailer]', e));
 
 // ── INICIO ──
