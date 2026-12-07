@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=429';
+import { FIESTAS } from './calendario.js?v=430';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 429;
+export const VERSION = 430;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 175, fecha: '7 dic 2026', items: [
+    '🎮 Duende Cazador en el celular: controles nuevos que tapan menos. Te mueves con un joystick que aparece donde pones el dedo (desliza abajo para bajar de la plataforma) y los botones son más chicos, casi transparentes en horizontal, se encienden al tocarlos y muestran cuánto falta para volver a usarlos. Moverte y atacar a la vez con dos dedos funciona mejor.',
+  ] },
   { n: 174, fecha: '7 dic 2026', items: [
     '✖️ Mundo 3D: la ficha que sale al tocar a otro jugador ahora tiene un botón ✕ para cerrarla (en el celular no había cómo quitarla).',
   ] },

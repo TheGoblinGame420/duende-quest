@@ -254,7 +254,7 @@ function medir() {
   const vw = window.innerWidth || 640, vh = window.innerHeight || 360, dpr = Math.min(2, window.devicePixelRatio || 1);
   vertical = vw < vh;
   if (!vertical) { H = 360; W = Math.round(Math.min(800, Math.max(480, 360 * vw / vh))); CTRL = 0; }
-  else { W = 360; H = Math.round(Math.min(820, Math.max(560, 360 * vh / vw))); CTRL = 150; }
+  else { W = 360; H = Math.round(Math.min(820, Math.max(560, 360 * vh / vw))); CTRL = 132; }
   AH = H - CTRL;
   escala = Math.min(vw / W, vh / H);
   cv.width = Math.round(W * escala * dpr); cv.height = Math.round(H * escala * dpr);
@@ -626,68 +626,114 @@ function crearMonstruo(k) {
 const tecla = {};
 const boton = { izq: false, der: false, salto: false, golpe: false, red: false, baja: false, dash: false };
 let botones = [];   // { id, x, y, w, h, txt, accion?, mantener? }
+// Controles tactiles: a la izquierda un joystick que aparece donde pones el dedo;
+// a la derecha cuatro botones chicos pegados a la esquina. En horizontal son casi
+// transparentes y se apagan mas si el duende o un monstruo pasa por detras.
+const JOY_R = 34;                           // radio de la base del joystick
+const joy = { id: null, bx: 0, by: 0, kx: 0, ky: 0, rx: 0, ry: 0, abajo: false };
 function botonesJuego() {
   const B = [];
   if (vertical) {
     const y = AH + CTRL / 2;
-    B.push({ id: 'izq', x: 42, y: y - 14, r: 38, txt: '◀' }, { id: 'der', x: 124, y: y - 14, r: 38, txt: '▶' },
-      { id: 'baja', x: 83, y: y + 47, r: 21, txt: '▼' },
-      { id: 'golpe', x: W - 150, y: y + 22, r: 36, txt: L.golpe }, { id: 'red', x: W - 92, y: y - 38, r: 36, txt: L.red },
-      { id: 'salto', x: W - 46, y: y + 22, r: 36, txt: L.salto }, { id: 'dash', x: W - 180, y: y - 42, r: 22, txt: '»' });
+    B.push({ id: 'golpe', x: W - 132, y: y + 20, r: 31, txt: L.golpe }, { id: 'salto', x: W - 50, y: y + 20, r: 31, txt: L.salto },
+      { id: 'red', x: W - 91, y: y - 36, r: 27, txt: L.red }, { id: 'dash', x: W - 172, y: y - 30, r: 20, txt: '»' });
+    joy.rx = 76; joy.ry = y + 4;
   } else {
-    const y = AH - 40, r2 = 30;
-    B.push({ id: 'izq', x: 38, y, r: r2, txt: '◀' }, { id: 'der', x: 106, y, r: r2, txt: '▶' },
-      { id: 'baja', x: 72, y: y - 54, r: 19, txt: '▼' },
-      { id: 'golpe', x: W - 150, y, r: r2, txt: L.golpe }, { id: 'red', x: W - 94, y: y - 52, r: r2, txt: L.red },
-      { id: 'salto', x: W - 38, y, r: r2, txt: L.salto }, { id: 'dash', x: W - 156, y: y - 60, r: 20, txt: '»' });
+    B.push({ id: 'golpe', x: W - 104, y: AH - 34, r: 27, txt: L.golpe }, { id: 'salto', x: W - 40, y: AH - 42, r: 27, txt: L.salto },
+      { id: 'red', x: W - 66, y: AH - 102, r: 24, txt: L.red }, { id: 'dash', x: W - 130, y: AH - 92, r: 18, txt: '»' });
+    joy.rx = 66; joy.ry = AH - 58;
   }
   B.push({ id: 'pausa', x: W - 22, y: 22, r: 16, txt: 'II' });
+  for (const b of B) { b.pulso = 0; b.pop = 0; b.listo = true; }
   botonesTactiles = B;
+  if (joy.id === null) { joy.bx = joy.kx = joy.rx; joy.by = joy.ky = joy.ry; }
 }
 let botonesTactiles = [], verTactil = true;   // se esconden si juegas con teclado
 const punteros = new Map();
+const JOY = { id: 'joy' };
 function aLogico(e) {
   const r = cv.getBoundingClientRect();
   return { x: (e.clientX - r.left) / escala, y: (e.clientY - r.top) / escala };
 }
+// Zona del joystick: la mitad izquierda, debajo del marcador (en vertical, la franja de abajo
+// y un poco del suelo). Los botones de accion tienen prioridad: las zonas no se pisan.
+function zonaJoy(p) { return p.x < W * 0.46 && (vertical ? p.y > AH - 50 : p.y > 70); }
 function botonEn(p) {
   if (pantalla === 'juego' && !pausado) {
     // El mas cercano de los que estan al alcance del dedo.
     let mejor = null, dm = 1e9;
     for (const b of botonesTactiles) { const d = Math.hypot(p.x - b.x, p.y - b.y); if (d < b.r + 10 && d - b.r < dm) { dm = d - b.r; mejor = b; } }
+    if (!mejor && joy.id === null && zonaJoy(p)) return JOY;
     return mejor;
   }
   for (const b of botones) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b;
   return null;
 }
+function moverJoy(p) {
+  let dx = p.x - joy.bx, dy = p.y - joy.by;
+  const d = Math.hypot(dx, dy), lim = JOY_R * 1.35;
+  // Si el dedo se aleja mucho, la base lo sigue (cambiar de lado es inmediato).
+  if (d > lim) { joy.bx += dx * (1 - lim / d); joy.by += dy * (1 - lim / d); dx = p.x - joy.bx; dy = p.y - joy.by; }
+  const k = Math.min(1, JOY_R / Math.max(1, Math.hypot(dx, dy)));
+  joy.kx = joy.bx + dx * k; joy.ky = joy.by + dy * k;
+  const abajo = dy > 22 && dy > Math.abs(dx) * 0.9;
+  if (abajo && !joy.abajo && pantalla === 'juego' && !pausado && bajar()) tactil();
+  joy.abajo = abajo;
+}
+function soltarJoy() { joy.id = null; joy.abajo = false; joy.bx = joy.kx = joy.rx; joy.by = joy.ky = joy.ry; }
 function recalcularBotones() {
   for (const k in boton) boton[k] = false;
   for (const b of punteros.values()) if (b && b.id in boton) boton[b.id] = true;
+  if (joy.id !== null) {
+    const dx = joy.kx - joy.bx;
+    if (joy.abajo) boton.baja = true;
+    else if (dx < -10) boton.izq = true;
+    else if (dx > 10) boton.der = true;
+  }
+}
+// Vibracion corta al tocar: la de Telegram si estamos ahi, si no la del navegador (Android).
+let tactilT = 0;
+function tactil(fuerte) {
+  const ahora = performance.now();
+  if (ahora - tactilT < 40) return; tactilT = ahora;
+  if (!vibrar(fuerte ? 'fuerte' : 'ligero') && navigator.vibrate && !SDK.yt) { try { navigator.vibrate(fuerte ? 16 : 7); } catch (e) {} }
 }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); audio(); cv.focus(); verTactil = true;
-  const b = botonEn(aLogico(e));
+  const p = aLogico(e), b = botonEn(p);
   punteros.set(e.pointerId, b);
   if (!b) return;
   if (pantalla === 'juego' && !pausado) {
+    if (b === JOY) {
+      joy.id = e.pointerId;
+      // La base aparece debajo del dedo (sin salirse de la pantalla).
+      joy.bx = Math.max(JOY_R + 4, Math.min(W * 0.46, p.x)); joy.by = Math.max(vertical ? AH + JOY_R : 70, Math.min(H - JOY_R - 4, p.y));
+      joy.kx = joy.bx; joy.ky = joy.by; joy.abajo = false;
+      moverJoy(p); recalcularBotones(); return;
+    }
+    b.pulso = 1; tactil();
     if (b.id === 'pausa') return ponerPausa(true);
     if (b.id === 'salto') saltar();
     if (b.id === 'golpe') atacar();
     if (b.id === 'red') lanzarRed();
     if (b.id === 'dash') dash();
-    if (b.id === 'baja') bajar();
     recalcularBotones();
-  } else if (b.accion) { SFX.click(); b.accion(); }
+  } else if (b.accion) {
+    // Sin toques fantasma: los botones del final no se activan mientras aparecen.
+    if (pantalla === 'fin' && finT < 0.6) { punteros.delete(e.pointerId); return; }
+    SFX.click(); b.accion();
+  }
 });
 cv.addEventListener('pointermove', e => {
-  if (!punteros.has(e.pointerId) || pantalla !== 'juego') return;
-  // Deslizar el dedo de ◀ a ▶ sin levantarlo.
-  const b = botonEn(aLogico(e)), antes = punteros.get(e.pointerId);
-  if (antes && (antes.id === 'izq' || antes.id === 'der') && b && (b.id === 'izq' || b.id === 'der')) { punteros.set(e.pointerId, b); recalcularBotones(); }
+  if (e.pointerId !== joy.id) return;
+  moverJoy(aLogico(e)); recalcularBotones();
 });
-const soltar = e => { punteros.delete(e.pointerId); recalcularBotones(); };
+const soltar = e => { if (e.pointerId === joy.id) soltarJoy(); punteros.delete(e.pointerId); recalcularBotones(); };
 cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar); cv.addEventListener('pointerleave', soltar);
 cv.addEventListener('contextmenu', e => e.preventDefault());
+// iPhone: sin zoom por doble toque ni pellizco, sin lupa y sin arrastrar la pagina.
+for (const t of ['touchstart', 'touchmove', 'touchend']) cv.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
@@ -711,7 +757,7 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => { tecla[e.key.toLowerCase()] = false; });
 const dobleToque = { d: 0, t: 0 };
-window.addEventListener('blur', () => { for (const k in tecla) tecla[k] = false; punteros.clear(); recalcularBotones(); });
+window.addEventListener('blur', () => { for (const k in tecla) tecla[k] = false; punteros.clear(); soltarJoy(); recalcularBotones(); });
 window.addEventListener('resize', medir);
 
 function ponerPausa(si) {
@@ -881,7 +927,7 @@ Object.assign(T.en, {
   teclas2: 'Arrows/A-D move · W/Space jump · Z hit · X net · Shift dash · ↓+jump drop down',
   tGolpeT: 'Tap HIT next to a monster', tGolpeK: 'Press Z next to a monster',
   tRedT: 'Dizzy! Tap NET to catch it', tRedK: 'Dizzy! Press X to throw the net',
-  tBien: 'Caught! Catch in a row for a COMBO', tDashT: 'Tip: » dodges through monsters · ▼ drops down',
+  tBien: 'Caught! Catch in a row for a COMBO', tDashT: 'Tip: » dodges through monsters · slide down to drop',
   tDashK: 'Tip: Shift dodges through monsters · ↓ + jump drops down',
   redx: 'WIDE NET', iman: 'STAR MAGNET', escudo: 'SHIELD', lento: 'SLOW-MO', escudoRoto: 'SHIELD!',
   retos: "TODAY'S CHALLENGES", reto: 'CHALLENGE DONE!', capturas: 'Caught', mejorCombo: 'Best combo',
@@ -891,7 +937,7 @@ Object.assign(T.es, {
   teclas2: 'Flechas/A-D moverse · W/Espacio saltar · Z golpe · X red · Shift impulso · ↓+salto bajar',
   tGolpeT: 'Toca GOLPE junto a un monstruo', tGolpeK: 'Pulsa Z junto a un monstruo',
   tRedT: '¡Mareado! Toca RED para atraparlo', tRedK: '¡Mareado! Pulsa X para lanzar la red',
-  tBien: '¡Capturado! Captura seguido para hacer COMBO', tDashT: 'Truco: » esquiva monstruos · ▼ baja de la plataforma',
+  tBien: '¡Capturado! Captura seguido para hacer COMBO', tDashT: 'Truco: » esquiva monstruos · desliza abajo para bajar',
   tDashK: 'Truco: Shift esquiva monstruos · ↓ + salto baja de la plataforma',
   redx: 'RED ANCHA', iman: 'IMÁN DE ESTRELLAS', escudo: 'ESCUDO', lento: 'CÁMARA LENTA', escudoRoto: '¡ESCUDO!',
   retos: 'RETOS DE HOY', reto: '¡RETO CUMPLIDO!', capturas: 'Capturas', mejorCombo: 'Mejor combo',
@@ -2093,23 +2139,62 @@ function dibujarControles() {
     g.fillStyle = '#0d1f16'; g.fillRect(0, AH, W, CTRL);
     g.fillStyle = '#1f3d2b'; g.fillRect(0, AH, W, 2); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, AH + 2, W, 3);
   }
+  if (verTactil) dibujarJoy();
+  const CD = { red: 0.65, golpe: 0.3, dash: 0.55 };
   for (const b of botonesTactiles) {
     if (!verTactil && b.id !== 'pausa') continue;
     const activo = boton[b.id];
     const listo = b.id === 'red' ? P.redCd <= 0 : b.id === 'golpe' ? P.atkCd <= 0 : b.id === 'dash' ? P.dashCd <= 0 && !(P.dashAire && !P.suelo) : true;
-    g.globalAlpha = vertical ? 1 : 0.5;
-    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.arc(b.x, b.y + 2, b.r, 0, Math.PI * 2); g.fill();
-    g.fillStyle = activo ? 'rgba(125,255,168,.45)' : b.id === 'red' ? 'rgba(255,226,122,.22)' : b.id === 'dash' ? 'rgba(125,211,252,.2)' : 'rgba(255,255,255,.14)';
-    g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = b.id === 'red' ? 'rgba(255,226,122,.85)' : b.id === 'dash' ? 'rgba(125,211,252,.8)' : 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.stroke();
-    if (!listo) {
-      g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.fill();
+    const resta = b.id === 'red' ? P.redCd / CD.red : b.id === 'golpe' ? P.atkCd / CD.golpe : b.id === 'dash' ? P.dashCd / CD.dash : 0;
+    if (listo && !b.listo) b.pop = 1;          // se recargo: destello
+    b.listo = listo;
+    b.pulso = Math.max(0, b.pulso - 0.12); b.pop = Math.max(0, b.pop - 0.06);
+    // Transparencia: en horizontal casi invisibles; aun mas si algo del juego pasa por detras.
+    let a = vertical ? 0.85 : 0.34;
+    if (!vertical && b.id !== 'pausa') {
+      const tapa = o => o && Math.abs(o.x - b.x) < b.r + 18 && o.y > b.y - b.r - 40 && o.y - 40 < b.y + b.r;
+      if (tapa(P) || mons.some(m => !m.muere && tapa(m))) a = 0.16;
     }
-    if (b.id === 'red' && poder.redx > 0) { g.strokeStyle = '#7dd3fc'; g.lineWidth = 2; g.beginPath(); g.arc(b.x, b.y, b.r + 4, 0, Math.PI * 2); g.stroke(); }
-    const tam = b.id === 'izq' || b.id === 'der' ? 20 : b.id === 'dash' ? 20 : b.id === 'baja' ? 13 : 11;
+    if (b.id === 'pausa') a = 0.6;
+    if (activo || b.pulso > 0) a = Math.max(a, 0.9);
+    const s = activo ? 0.88 : 1 + 0.12 * b.pop;      // se encoge al apretar
+    const r = b.r * s;
+    g.globalAlpha = a;
+    if (activo) { g.fillStyle = 'rgba(125,255,168,.28)'; g.beginPath(); g.arc(b.x, b.y, r + 7, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.arc(b.x, b.y + 2, r, 0, Math.PI * 2); g.fill();
+    g.fillStyle = activo ? 'rgba(125,255,168,.55)' : b.id === 'red' ? 'rgba(255,226,122,.2)' : b.id === 'dash' ? 'rgba(125,211,252,.18)' : 'rgba(255,255,255,.12)';
+    g.beginPath(); g.arc(b.x, b.y, r, 0, Math.PI * 2); g.fill();
+    const borde = b.id === 'red' ? '255,226,122' : b.id === 'dash' ? '125,211,252' : '255,255,255';
+    g.strokeStyle = 'rgba(' + borde + ',' + (activo ? 1 : 0.6) + ')'; g.lineWidth = 2; g.stroke();
+    // Recarga: la parte que falta se ve oscura y gira como un reloj.
+    if (!listo && resta > 0) {
+      const a0 = -Math.PI / 2, a1 = a0 + Math.PI * 2 * Math.min(1, resta);
+      g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.moveTo(b.x, b.y); g.arc(b.x, b.y, r, a0, a1); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(' + borde + ',.95)'; g.lineWidth = 3; g.beginPath(); g.arc(b.x, b.y, r - 1.5, a1, a0 + Math.PI * 2); g.stroke();
+    } else if (!listo) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(b.x, b.y, r, 0, Math.PI * 2); g.fill(); }
+    if (b.pop > 0) { g.strokeStyle = 'rgba(' + borde + ',' + b.pop.toFixed(2) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(b.x, b.y, r + 4 + (1 - b.pop) * 10, 0, Math.PI * 2); g.stroke(); }
+    if (b.id === 'red' && poder.redx > 0) { g.strokeStyle = '#7dd3fc'; g.lineWidth = 2; g.beginPath(); g.arc(b.x, b.y, r + 4, 0, Math.PI * 2); g.stroke(); }
+    const tam = (b.id === 'dash' ? 18 : b.id === 'pausa' ? 11 : 10) * s;
     letra(b.txt, b.x, b.y + 1, tam, '#ffffff');
     g.globalAlpha = 1;
   }
+}
+// Joystick: en reposo es un circulo tenue con ◀ ▶; con el dedo aparece debajo y la perilla lo sigue.
+function dibujarJoy() {
+  const usa = joy.id !== null;
+  let a = usa ? 0.75 : vertical ? 0.55 : 0.22;
+  if (!usa && !vertical && P && Math.abs(P.x - joy.bx) < JOY_R + 20 && P.y > joy.by - JOY_R - 40) a = 0.1;
+  g.globalAlpha = a;
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(joy.bx, joy.by, JOY_R, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.stroke();
+  const dir = boton.izq ? -1 : boton.der ? 1 : 0;
+  letra('◀', joy.bx - JOY_R + 11, joy.by + 1, 12, dir < 0 ? '#7dffa8' : '#ffffff');
+  letra('▶', joy.bx + JOY_R - 11, joy.by + 1, 12, dir > 0 ? '#7dffa8' : '#ffffff');
+  letra('▼', joy.bx, joy.by + JOY_R - 9, 9, boton.baja ? '#7dffa8' : 'rgba(255,255,255,.7)');
+  g.fillStyle = usa ? 'rgba(125,255,168,.6)' : 'rgba(255,255,255,.28)';
+  g.beginPath(); g.arc(joy.kx, joy.ky, 15, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; g.stroke();
+  g.globalAlpha = 1;
 }
 function cercano(filtro) {
   let mejor = null, dm = 1e9;
@@ -2708,7 +2793,7 @@ async function iniciar() {
       ponerPoder(k, s) { poder[k] = s || PODERES[k].dur; }, saltarTuto() { tuto = null; datos.tuto = 1; }, ponerTuto(n) { tuto = { paso: n || 1, t: 0 }; },
       ponerLigero(v) { ligero = !!v; }, hornearMalla, estiloMalla, img(k) { return IMG[k]; }, abrirRanking, tarjetaRecord, ir(p) { pantalla = p; armarBotones(); }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; } });
     const ver = { poder: () => poder, items: () => items, estrellas: () => estrellas, stats: () => stats, tuto: () => tuto, ligero: () => ligero,
-      plataformas: () => plataformas, partida: () => partida, cuenta: () => cuenta, resFin: () => resFin, misRun: () => misRun, insNuevas: () => insNuevas, cadena: () => cadena, cola: () => cola, escVista: () => escVista, W: () => W, AH: () => AH, parts: () => parts };
+      plataformas: () => plataformas, partida: () => partida, cuenta: () => cuenta, resFin: () => resFin, misRun: () => misRun, insNuevas: () => insNuevas, cadena: () => cadena, cola: () => cola, escVista: () => escVista, W: () => W, AH: () => AH, parts: () => parts, tactiles: () => botonesTactiles, joy: () => joy, escala: () => escala, boton: () => boton };
     for (const k in ver) Object.defineProperty(window.__caz, k, { get: ver[k] });
   }
 }
