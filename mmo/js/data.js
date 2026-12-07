@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=434';
+import { FIESTAS } from './calendario.js?v=435';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 434;
+export const VERSION = 435;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 179, fecha: '7 dic 2026', items: [
+    '🎨 Más variedad en el 3D: los seis Colosos ya no son el mismo con otro color (el Sísmico con rocas que lo rodean, el de Obsidiana con cristales de fuego, los del Núcleo con orbes y aureola, el Señor de los Huesos con capa y huesos que giran), y también el Goblin Frenético, el Señor de la Guerra, el Capataz, el Hongo Ancestral y el Cancerbero llevan algo propio.',
+  ] },
   { n: 178, fecha: '7 dic 2026', items: [
     '🐾 Tu criatura también te acompaña en el mundo 3D: la primera de tu equipo (las que capturas en CLASSIC con la tecla C o la red) te sigue en chiquito por el costado, camina contigo y los demás jugadores la ven. Las capas de los enemigos ya cuelgan bien de los hombros.',
   ] },
