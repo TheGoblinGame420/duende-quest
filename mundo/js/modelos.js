@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=432';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=433';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=432';
-import { armaClase } from './armas3.js?v=432';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=433';
+import { armaClase } from './armas3.js?v=433';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=432';
+import { crearBestias } from './bestias.js?v=433';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -3266,12 +3266,33 @@ function cajaPieza(o) {
   return _cv.isEmpty() ? null : _cv.clone();
 }
 const brilla = (c, e = 1) => mat(c, { e });
+// Hombros: franja alta del cuerpo (12 cm). Centro, ancho y espalda de ahi, no de la caja entera
+// (que incluye faldones, cinturones o la tunica, a veces ladeados).
+function hombros(r) {
+  const me = r.cuerpo.children.find(h => h.isMesh && !h.userData.noAlto);
+  if (!me) return null;
+  const gu = me.geometry.userData;
+  if (gu.hombros) return gu.hombros;
+  me.updateMatrix();
+  const a = me.geometry.attributes.position.array, v = new THREE.Vector3();
+  let my = -1e9;
+  for (let i = 1; i < a.length; i += 3) if (a[i] > my) my = a[i];
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < a.length; i += 3) {
+    if (a[i + 1] < my - 0.12) continue;
+    v.set(a[i], a[i + 1], a[i + 2]).applyMatrix4(me.matrix);
+    x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z);
+  }
+  const t = new THREE.Vector3(0, my, 0).applyMatrix4(me.matrix).y;
+  return (gu.hombros = { x: (x0 + x1) / 2, an: (x1 - x0), atras: z0, y: t });
+}
 function capaV(r, color, largo = 0.42, ancho = 0.36, ligero) {
-  const b = cajaPieza(r.cuerpo); if (!b) return;
-  const y = b.max.y * 0.9, n = r.cuerpo.children.length;
-  capaViva(r, color, y / 0.86, largo, { ancho: Math.min(ancho, (b.max.x - b.min.x) * 0.85), ligero });
+  const h = hombros(r); if (!h) return;
+  const y = h.y - 0.03, n = r.cuerpo.children.length;
+  capaViva(r, color, y / 0.86, largo, { ancho: Math.min(ancho, h.an * 0.8), ligero });
   const o = r.cuerpo.children[n];
-  if (o) { o.position.x = (b.min.x + b.max.x) / 2; o.position.y = y; o.position.z = b.min.z + 0.015; o.updateMatrix(); fuera(o); }
+  // (Los de tunica o manto propio, Rey Goblin y Hechicero, no llevan capa: quedaria flotando o dentro.)
+  if (o) { o.position.x = h.x; o.position.y = y; o.position.z = h.atras + 0.01; o.updateMatrix(); fuera(o); }
 }
 function orbesV(r, color, n = 3, o = {}) {
   const y = o.y ?? 0.62, rad = o.rad ?? 0.3, s = o.s ?? 0.05;
@@ -3362,13 +3383,13 @@ const VARIANTE = {
   hechicero_corte: (r, l) => { diademaV(r, '#e8c35a', '#22e5ff'); if (!l) orbesV(r, '#22e5ff', 1, { rad: 0.28, s: 0.06, vel: 1.1 }); },
   nigromante_osario: (r, l) => { hombrerasB(r, HUESO, { pua: HUESO, k: 0.8 }); orbesV(r, HUESO, l ? 2 : 3, { rad: 0.3, s: 0.055, alto: 1.15, mat: mat(HUESO, { e: 0.25 }), vel: 0.9 }); },
   mz_bruja: (r, l) => { sombreroV(r, '#1f3d24', 0.32, '#4ade80'); if (!l) orbesV(r, '#4ade80', 3, { rad: 0.32, s: 0.035 }); },
-  mz_archimago: (r, l) => { sombreroV(r, '#3b1f78', 0.36, '#f0c840'); orbesV(r, '#a78bfa', l ? 3 : 5, { rad: 0.34, s: 0.045 }); capaV(r, '#2e1065', 0.46, 0.36, l); },
+  mz_archimago: (r, l) => { sombreroV(r, '#3b1f78', 0.36, '#f0c840'); orbesV(r, '#a78bfa', l ? 3 : 5, { rad: 0.34, s: 0.045 }); hombrerasB(r, '#4c1d95', { pua: '#f0c840', k: 0.8 }); },
   acechador: (r, l) => { orbesV(r, '#22d3ee', l ? 2 : 4, { geo: 'octa', rad: 0.28, s: 0.04, alto: 1.8, vel: 1.9 }); },
-  paladin_goblin: (r, l) => { haloV(r, '#9ff3ff'); hombrerasB(r, '#e8c35a', { k: 0.95 }); capaV(r, '#e9f4ff', 0.42, 0.36, l); },
-  jefe_rey: (r, l) => { capaV(r, '#7a1020', 0.5, 0.42, l); },
-  mz_rey_goblin: (r, l) => { barrigaV(r); capaV(r, '#7c4a12', 0.42, 0.46, l); },
+  paladin_goblin: (r, l) => { haloV(r, '#9ff3ff'); hombrerasB(r, '#e8c35a', { pua: '#e9f4ff', k: 0.95 }); if (!l) orbesV(r, '#9ff3ff', 2, { geo: 'octa', rad: 0.3, s: 0.035, alto: 1.8, vel: 1 }); },
+  jefe_rey: (r) => { hombrerasB(r, '#e0b43c', { piel: '#f4efe6', k: 0.95 }); },
+  mz_rey_goblin: (r) => { barrigaV(r, 1.26, 1.34); hombrerasB(r, '#7c4a12', { piel: '#a3743c', k: 1.05 }); },
   mz_titan: (r, l) => { cuernosV(r, '#1e1b4b', 1.5); orbesV(r, '#6b6b78', l ? 3 : 6, { geo: 'icos', rad: 0.38, s: 0.06, mat: mat('#5b5b66'), vel: 0.7, y: 0.5 }); },
-  jefe_mundial: (r, l) => { cuernosV(r, '#2e0a4a', 1.6); orbesV(r, '#a855f7', l ? 3 : 5, { rad: 0.36, s: 0.05 }); capaV(r, '#3b0764', 0.55, 0.44, l); },
+  jefe_mundial: (r, l) => { cuernosV(r, '#2e0a4a', 1.6); orbesV(r, '#a855f7', l ? 3 : 5, { rad: 0.36, s: 0.05 }); hombrerasB(r, '#3b0764', { pua: '#c084fc', k: 1 }); },
 };
 
 // ═══════════ API ═══════════
