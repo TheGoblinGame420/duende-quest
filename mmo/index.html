@@ -4,7 +4,7 @@
 <!-- El sitio viejo de Netlify ya no se actualiza: quien llegue ahi pasa al de Cloudflare -->
 <script>/* Enlace de un solo uso de Telegram (?ott=): sale de la barra antes de que ningún otro script lea la dirección (js/llave.js lo canjea). */(function(){try{var m=/[?&]ott=([^&#]*)/.exec(location.search);if(!m)return;var i=/[?&]ir=(mundo|mmo)(&|$)/.exec(location.search);sessionStorage.setItem('dq_ott',m[1]);if(i)sessionStorage.setItem('dq_ott_ir',i[1]);var q=location.search.replace(/([?&])(ott|ir)=[^&#]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&+/,'?').replace(/&&+/g,'&');history.replaceState(history.state,'',location.pathname+(q.length>1?q:'')+location.hash);}catch(e){}})();</script>
 <script>if(/netlify\.app$/.test(location.hostname))location.replace("https://duendequest.com"+location.pathname+location.search+location.hash)</script>
-<script src="/js/origen.js?v=439"></script>
+<script src="/js/origen.js?v=440"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Duende Quest CLASSIC · MMORPG 2D gratis en el navegador</title>
@@ -72,14 +72,14 @@
 })();
 </script>
 <!-- defer se ejecuta en orden y todo antes del modulo client.js -->
-<script src="/js/pwa.js?v=439" defer></script>
+<script src="/js/pwa.js?v=440" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>
-<script src="/js/config.js?v=439" defer></script>
+<script src="/js/config.js?v=440" defer></script>
 <style>
 /* ── Tokens (guia de diseno, oct 2026). Las variables viejas (--verde, --amarillo,
    --rosa, --cian, --rojo) siguen existiendo porque client.js las usa, pero ahora
    apuntan a tonos sobrios. ── */
-@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=439) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
+@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=440) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
 :root{
   --bg:#070c0b;--panel:#0d1614;--panel2:#13201c;--borde:#213832;
   --txt:#ecf7f1;--txt2:#a9bdb3;--txt3:#7f958a;
@@ -441,6 +441,29 @@ body.tactil #t-fila1 #interactuar{position:static;transform:none;font-size:12px;
    ultimo texto: empujaba el chat fuera de la pantalla. Ahora tiene un hueco fijo que encoge con «…»
    y el chat y los consumibles nunca se encogen. */
 body.tactil #t-fila1 #consumibles,body.tactil #t-fila1 .tc{flex:0 0 auto;}
+/* v440: joystick en vez de las flechas ◀ ▶. Base fija; la perilla sigue al pulgar (desliza a los lados
+   para caminar y hacia arriba para saltar). client.js: bloque «Joystick». */
+#t-joy{position:relative;width:96px;height:96px;flex:0 0 auto;border-radius:50%;touch-action:none;-webkit-user-select:none;user-select:none;
+ background:radial-gradient(circle,rgba(6,13,11,.25) 0 34%,rgba(23,47,40,.72) 35% 100%);border:2px solid rgba(74,222,128,.28);box-shadow:inset 0 0 14px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);}
+#t-joy .jf{position:absolute;width:0;height:0;border:6px solid transparent;opacity:.55;transition:opacity .12s;}
+#t-joy .jl{left:7px;top:50%;margin-top:-6px;border-right:8px solid #a7f3d0;border-left:0;}
+#t-joy .jr{right:7px;top:50%;margin-top:-6px;border-left:8px solid #a7f3d0;border-right:0;}
+#t-joy .ju{top:7px;left:50%;margin-left:-6px;border-bottom:8px solid #a7f3d0;border-top:0;}
+#t-joy.izq .jl,#t-joy.der .jr,#t-joy.arr .ju{opacity:1;}
+#t-joy-b{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 36% 30%,#6ee7b7,#1f9d6a 55%,#0e3b2e);box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);
+ transform:translate(var(--jx,0px),var(--jy,0px));transition:transform .14s cubic-bezier(.2,1.6,.4,1);}
+#t-joy.on #t-joy-b{transition:none;}
+#t-joy.on{border-color:rgba(74,222,128,.6);}
+body.tactil #t-izq{flex:1 1 auto;align-self:stretch;}   /* el hueco hasta los botones de la derecha tambien mueve el joystick */
+@media (orientation:landscape) and (max-height:500px){#t-joy{width:88px;height:88px;}#t-joy-b{width:40px;height:40px;margin:-20px 0 0 -20px;}}
+/* v440, telefono: menos texto encima del mundo. El contador del jefe mundial solo cuando ya toca, y lo
+   que queda a la derecha va sobre una franja oscura para leerse sobre la nieve y las luces. */
+body.tactil #hud.estrecho #h-mundial:not(.lista){display:none;}
+/* «Presumir» tapaba la mision de la derecha: en el telefono va abajo a la izquierda, sobre el chat. */
+body.tactil #hud.estrecho #presumir{top:auto;bottom:56px;left:8px;}
+body.tactil #hud.estrecho #seguimiento{background:rgba(6,13,11,.58);border-radius:8px;padding:4px 8px;}
+body.tactil #hud.estrecho #seguimiento:not(:has(div:not(:empty):not([style*="none"]))){background:none;padding:0;}
 body.tactil #t-fila1 #interactuar{flex:0 1 auto;min-width:0;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto;}
 body.tactil #t-fila1 #t-red,body.tactil #t-fila1 #t-chat{margin-left:6px;}
 body.tactil #t-fila1{justify-content:flex-start;}
@@ -566,9 +589,9 @@ input.nombre:focus{border-color:var(--pri-txt);}
 #b-cuenta.invitado{animation:latido 1.6s ease-in-out infinite;}
 @keyframes latido{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.0)}50%{box-shadow:0 0 0 4px rgba(74,222,128,.55)}}
 /* Tutorial (client.js pintarTutorial): el boton de atacar late en el paso de atacar */
-#t-atk.tuto-pulso,#acciones .tuto-pulso{border-color:#4ade80!important;animation:latidoTuto 1.1s ease-in-out infinite;}
+#t-atk.tuto-pulso,#t-joy.tuto-pulso,#acciones .tuto-pulso{border-color:#4ade80!important;animation:latidoTuto 1.1s ease-in-out infinite;}
 @keyframes latidoTuto{0%,100%{box-shadow:0 0 0 2px rgba(74,222,128,.5);transform:scale(1)}50%{box-shadow:0 0 0 8px rgba(74,222,128,.25);transform:scale(1.08)}}
-@media (prefers-reduced-motion:reduce){#t-atk.tuto-pulso,#acciones .tuto-pulso{animation:none;box-shadow:0 0 0 4px rgba(74,222,128,.7);}}
+@media (prefers-reduced-motion:reduce){#t-atk.tuto-pulso,#t-joy.tuto-pulso,#acciones .tuto-pulso{animation:none;box-shadow:0 0 0 4px rgba(74,222,128,.7);}}
 /* Aviso para pasar el duende de invitado a la cuenta (client.js, preguntarHeredar) */
 .heredar-fondo{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,13,11,.85);touch-action:auto;}
 .heredar-caja{width:100%;max-width:400px;max-height:100%;overflow:auto;padding:18px 16px;border:1px solid var(--borde);border-radius:14px;background:var(--panel);color:var(--txt);font:500 14px/1.45 var(--sans);text-align:center;}
@@ -831,8 +854,7 @@ body:not(.tactil) .pw .k.lejos{color:#f87171;}   /* tecla en rojo: objetivo fuer
     </div>
     <div class="tf">
       <div id="t-izq">
-        <button class="tc" id="t-l" aria-label="Izquierda">◀</button>
-        <button class="tc" id="t-r" aria-label="Derecha">▶</button>
+        <div id="t-joy" role="button" aria-label="Mover: desliza a los lados; hacia arriba, saltar"><i class="jf jl"></i><i class="jf jr"></i><i class="jf ju"></i><div id="t-joy-b"></div></div>
       </div>
       <div id="t-der">
         <button class="tc" id="t-dash" aria-label="Esquivar"><svg class="ico-tc" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h11"/><path d="M3 12h15"/><path d="M3 16h9"/><path d="M16 6l5 6-5 6"/></svg></button>
@@ -1224,7 +1246,7 @@ body:not(.tactil) .pw .k.lejos{color:#f87171;}   /* tecla en rojo: objetivo fuer
 <!-- ?v= y el mismo numero en el import de data.js (client.js): subirlos
      juntos en cada cambio del cliente, asi un HTML nuevo nunca se queda con
      un JS o unos datos viejos de la cache. -->
-<script type="module" src="/mmo/js/client.js?v=439"></script>
+<script type="module" src="/mmo/js/client.js?v=440"></script>
 <div id="nuevo3d" role="dialog" aria-label="Nuevo mundo 3D">
   <video src="/assets/video/promo3d.mp4" muted loop playsinline preload="none"></video>
   <div class="t">🌌 NUEVO: Duende Quest Origins, el mundo abierto en 3D</div>

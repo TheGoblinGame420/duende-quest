@@ -18,24 +18,24 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=439';
-import { vasijasDe } from './vasijas2d.js?v=439';   // vasijas rompibles de las zonas (v438)
-import { iniciarRegalo } from './regalo.js?v=439';
-import * as vivo from '/js/vivo.js?v=439';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=439';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=439';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=439';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=439';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=439';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=439';
-import { franjaInstalar } from '/js/instalar.js?v=439';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=440';
+import { vasijasDe } from './vasijas2d.js?v=440';   // vasijas rompibles de las zonas (v438)
+import { iniciarRegalo } from './regalo.js?v=440';
+import * as vivo from '/js/vivo.js?v=440';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=440';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=440';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=440';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=440';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=440';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=440';
+import { franjaInstalar } from '/js/instalar.js?v=440';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=439';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=439';
-import { ambienteDe } from './calendario.js?v=439';
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=439';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=439';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=439';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=440';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=440';
+import { ambienteDe } from './calendario.js?v=440';
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=440';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=440';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=440';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -1981,7 +1981,7 @@ function dibujarVecinos() {
     dibujarHoja(v.hoja, hoja, hoja.mov[0], col, 58, x, SUELO + Math.sin(frame * .05 + v.x) * 1, P.x > v.x ? 1 : -1, 1, null, false);
     gorroNpc(g, fiestaA.npc, x, SUELO - 58 * CABEZA + Math.sin(frame * .05 + v.x), P.x > v.x ? 1 : -1, performance.now());
     const activo = cerca && cerca.tipo === 'vecino' && cerca.v === v;
-    etiqueta(x, SUELO - 70, v.nombre, activo ? '#ffe600' : '#fde68a', 7);
+    if (!TACTIL || activo || Math.abs(P.x - v.x) < 220) etiqueta(x, SUELO - 70, v.nombre, activo ? '#ffe600' : '#fde68a', 7);   // telefono: el nombre al acercarte
     const est = estadoVecino(v);
     if (est === 'nuevo') emoji('❗', 18, x, SUELO - 90 + Math.sin(frame * .2) * 3);
     else if (est === 'listo') emoji('⭐', 18, x, SUELO - 90 + Math.sin(frame * .25) * 3);
@@ -2152,22 +2152,44 @@ function botonTactil(id, abajo, arriba) {
   b.addEventListener('touchcancel', off, { passive: false });
   b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', e => { if (b.classList.contains('on')) off(e); });
 }
-// Pad ◀▶ como una sola zona: al deslizar el pulgar de una flecha a la otra cambia la direccion
-// sin levantarlo; el hueco entre flechas tambien cuenta.
+// ── Joystick (v440) ──
+// Sustituye a las flechas ◀ ▶: toda la zona izquierda (#t-izq) lo controla, asi el pulgar
+// no tiene que acertar en el circulo. A los lados camina; hacia arriba salta (una vez por
+// empuje: hay que bajar la perilla para volver a saltar, como en los juegos de consola).
 (() => {
-  const zona = $('t-izq'), bl = $('t-l'), br = $('t-r');
-  let id = null, raton = false;
+  const zona = $('t-izq'), joy = $('t-joy');
+  if (!zona || !joy) return;
+  const R = 30, MUERTA = 9, SALTO = -20;
+  let id = null, raton = false, salto = false, cx = 0, cy = 0;
   zona.style.touchAction = 'none';
-  const poner = x => { const r = zona.getBoundingClientRect(), izq = x < r.left + r.width / 2; tIzq = izq; tDer = !izq; bl.classList.toggle('on', izq); br.classList.toggle('on', !izq); };
-  const soltar = () => { id = null; raton = false; tIzq = tDer = false; bl.classList.remove('on'); br.classList.remove('on'); };
-  zona.addEventListener('touchstart', e => { e.preventDefault(); if (id !== null) return; const t = e.changedTouches[0]; id = t.identifier; poner(t.clientX); }, { passive: false });
-  zona.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === id) poner(t.clientX); }, { passive: false });
+  const mover = (x, y) => {
+    let dx = x - cx, dy = y - cy;
+    const d = Math.hypot(dx, dy);
+    if (d > R) { dx = dx * R / d; dy = dy * R / d; }
+    joy.style.setProperty('--jx', dx.toFixed(1) + 'px'); joy.style.setProperty('--jy', dy.toFixed(1) + 'px');
+    const izq = dx < -MUERTA, der = dx > MUERTA;
+    if (izq !== tIzq || der !== tDer) { tIzq = izq; tDer = der; if ((izq || der) && navigator.vibrate) try { navigator.vibrate(6); } catch (e) {} }
+    joy.classList.toggle('izq', izq); joy.classList.toggle('der', der);
+    const arriba = dy < SALTO;
+    if (arriba && !salto) { salto = true; saltar(); }
+    else if (!arriba && salto && dy > SALTO / 2) { salto = false; soltarSalto(); }
+    joy.classList.toggle('arr', arriba);
+  };
+  const empezar = (x, y) => { const r = joy.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; joy.classList.add('on'); mover(x, y); };
+  const soltar = () => {
+    id = null; raton = false; tIzq = tDer = false;
+    if (salto) { salto = false; soltarSalto(); }
+    joy.classList.remove('on', 'izq', 'der', 'arr'); joy.style.setProperty('--jx', '0px'); joy.style.setProperty('--jy', '0px');
+  };
+  zona.addEventListener('touchstart', e => { e.preventDefault(); if (id !== null) return; const t = e.changedTouches[0]; id = t.identifier; empezar(t.clientX, t.clientY); }, { passive: false });
+  zona.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === id) mover(t.clientX, t.clientY); }, { passive: false });
   const fin = e => { for (const t of e.changedTouches) if (t.identifier === id) soltar(); };
   zona.addEventListener('touchend', fin); zona.addEventListener('touchcancel', fin);
   // Portatiles tactiles con raton: el raton sigue funcionando.
-  zona.addEventListener('mousedown', e => { if (id !== null) return; e.preventDefault(); raton = true; poner(e.clientX); });
-  zona.addEventListener('mousemove', e => { if (raton) poner(e.clientX); });
+  zona.addEventListener('mousedown', e => { if (id !== null) return; e.preventDefault(); raton = true; empezar(e.clientX, e.clientY); });
+  addEventListener('mousemove', e => { if (raton) mover(e.clientX, e.clientY); });
   addEventListener('mouseup', () => { if (raton) soltar(); });
+  addEventListener('blur', () => { if (id !== null || raton) soltar(); });
 })();
 let atkRepetir = null;
 // Con dos dedos sobre ATACAR llegaban dos touchstart: el primer intervalo quedaba
@@ -3754,7 +3776,7 @@ function dibujarGuia() {
     g.closePath(); g.fill(); g.stroke();
     // De 5 en 5 m: cada metro distinto era otro texto que dibujar y guardar.
     const dist = Math.max(5, Math.round(Math.abs(ob.x - P.x) / 50) * 5);
-    const t = ob.txt + ' · ' + dist + ' m';
+    const t = (TACTIL ? ob.txt.replace(/^Ir a /, '') : ob.txt) + ' · ' + dist + ' m';   // en el telefono, mas corto
     const w = spriteTexto(t, TAM_MIN(6), '#ffe600', true, false).width - 8;   // misma cache que etiqueta()
     etiqueta(der ? ex - 24 - w / 2 : ex + 24 + w / 2, y + 3, t, '#ffe600', 6);
   }
@@ -3764,7 +3786,7 @@ function dibujarGuia() {
 // Tutorial de los primeros minutos: un consejo cada vez, que se cumple solo
 // al hacerlo. Se guarda por personaje en este dispositivo.
 const TUTORIAL = [
-  { id: 'mover', txt: () => TACTIL ? 'Muévete con los botones de dirección' : 'Muévete con las flechas o A / D', hecho: t => Math.abs(P.x - t.x0) > 120 },
+  { id: 'mover', txt: () => TACTIL ? 'Desliza el joystick de la izquierda para moverte (hacia arriba, saltas)' : 'Muévete con las flechas o A / D', hecho: t => Math.abs(P.x - t.x0) > 120 },
   { id: 'ir', txt: () => 'Sigue la flecha amarilla hasta tu misión', hecho: t => (yo.kills || 0) > t.k0 || (MAPAS[mapaId].zona && !instancia) },
   { id: 'atacar', txt: () => TACTIL ? 'Acércate y toca el botón de la espada (el que late): cada toque es un golpe. Mantenlo pulsado para seguir' : 'Acércate y pulsa Z o J: cada pulsación es un golpe. Mantén para seguir', hecho: t => (yo.kills || 0) > t.k0 },
   { id: 'habilidad', txt: () => (CLASES[yo.clase] && CLASES[yo.clase].recurso === 'ira') ? 'Pega unas veces a un enemigo para juntar Ira (barra roja) y ' + (TACTIL ? 'toca el botón que late: ' : 'pulsa la tecla 1: ') + ((habsDe(yo.clase)[0] || {}).nombre || 'Golpe del Puma') : ('Usa una habilidad: ' + (TACTIL ? 'el botón que late' : 'tecla 1')), hecho: t => t.usoHab },
@@ -3773,7 +3795,7 @@ const TUTORIAL = [
 const tuto = { i: -1, x0: 0, k0: 0, usoHab: false, clave: '' };
 function pintarTutorial() {
   const el = $('consejo');
-  if (TACTIL && tuto.i >= 0) { const pa = TUTORIAL[tuto.i]; if (!pa || pa.id !== 'atacar') ponClase($('t-atk'), 'tuto-pulso', false); }   // fuera del paso de atacar, sin latido
+  if (TACTIL && tuto.i >= 0) { const pa = TUTORIAL[tuto.i]; if (!pa || pa.id !== 'atacar') ponClase($('t-atk'), 'tuto-pulso', false); if ((!pa || pa.id !== 'mover') && $('t-joy')) ponClase($('t-joy'), 'tuto-pulso', false); }   // fuera del paso de atacar, sin latido
   { const pa = TUTORIAL[tuto.i], a0 = $('acciones') && $('acciones').firstElementChild; if (a0 && (!pa || pa.id !== 'habilidad')) ponClase(a0, 'tuto-pulso', false); }   // fuera del paso de habilidad, sin latido
   if (!yo || !yo.clase || yo.nivel > 6 || $('m-clase').classList.contains('on')) { ponCss(el, 'display', 'none'); ponClase($('hud'), 'tuto', false); return; }
   const clave = 'dq_tuto_' + (yo.ck || yo.pid || '');
@@ -3802,6 +3824,7 @@ function pintarTutorial() {
   ponCss(el, 'display', 'block'); ponClase($('hud'), 'tuto', true);
   // Movil: el boton de ataque late mientras toca aprender a atacar.
   if (TACTIL) ponClase($('t-atk'), 'tuto-pulso', paso.id === 'atacar');
+  if (TACTIL && $('t-joy')) ponClase($('t-joy'), 'tuto-pulso', paso.id === 'mover');   // v440: el joystick late en el primer paso
   { const a0 = $('acciones') && $('acciones').firstElementChild; if (a0) ponClase(a0, 'tuto-pulso', paso.id === 'habilidad'); }
   ponTxt(el, sinEmoji(paso.txt()) + '  (' + (tuto.i + 1) + '/' + TUTORIAL.length + ')');
 }
@@ -5140,7 +5163,7 @@ function dibujarNPCs(mp) {
     dibujarHoja(n.hoja, hoja, hoja.mov[0], col, 62, x, SUELO + Math.sin(frame * .05) * 1, P.x > n.x ? 1 : -1, 1, null, false);
     gorroNpc(g, fiestaA.npc, x, SUELO - 62 * CABEZA + Math.sin(frame * .05), P.x > n.x ? 1 : -1, performance.now());
     const activo = cerca && cerca.tipo === 'npc' && cerca.n === n;
-    if (x > -10 && x < VW + 10) etiqueta(x, SUELO - 72, n.nombre, activo ? '#ffe600' : '#00ff88', 7);
+    if (x > -10 && x < VW + 10 && (!TACTIL || activo || Math.abs(P.x - n.x) < 220)) etiqueta(x, SUELO - 72, n.nombre, activo ? '#ffe600' : '#00ff88', 7);   // telefono: el nombre al acercarte
     // Icono sobre el NPC (pack RPG): moneda la tienda, medalla el ranking, frasco la artesana.
     const icoNpc = { tienda: 'I_GoldCoin', ranking: 'Ac_Medal01', artesania: 'P_Green01' }[n.tipo];
     if (icoNpc) { const im = IMG['ico_' + icoNpc]; if (im && im.naturalWidth) g.drawImage(im, x - 9, SUELO - 104 + Math.sin(frame * .1) * 3, 18, 18); }
@@ -5267,8 +5290,11 @@ function dibujarMonstruo(o) {
     const w = 40, y = o.y - o.alto - 12;
     if (o.hp < o.mx || elegido) barraMini(x, y, w, o.hp / o.mx, '#ff3344');
     // Con el nombre solo cuando esta herido o elegido: todos a la vez llenaban la pantalla.
-    const tn = spriteTexto(marcaNivel(o.nv) + 'NV' + o.nv + (o.hp < o.mx || elegido ? ' ' + def.nombre : ''), 6, colorNivel(o.nv), false, true);
-    g.drawImage(tn, Math.round(x - tn.width / 2), Math.round(y - 4 - 10 - (o.etqNivel || 0) * 12));
+    // v440, telefono: el nivel solo del que peleas, el elegido o el peligroso (4+ niveles mas): menos texto en pantalla.
+    if (!TACTIL || o.hp < o.mx || elegido || (yo && o.nv >= yo.nivel + 4)) {
+      const tn = spriteTexto(marcaNivel(o.nv) + 'NV' + o.nv + (o.hp < o.mx || elegido ? ' ' + def.nombre : ''), 6, colorNivel(o.nv), false, true);
+      g.drawImage(tn, Math.round(x - tn.width / 2), Math.round(y - 4 - 10 - (o.etqNivel || 0) * 12));
+    }
     if (cm) barraMini(x, y + 7, w, (ahora - cm.ini) / (cm.fin - cm.ini), cm.int ? '#ffae00' : '#aaa');
   } else {
     etiqueta(x, o.y - o.alto - 10, '👑 ' + def.nombre, '#ff3cf0', 7);
@@ -5617,13 +5643,15 @@ function dibujarDuende(q, esYo) {
   const colNom = hostil ? '#ff4d4d' : tn ? colorTinte(tn) : esYo ? '#ffe600' : (CLASES[clase] ? CLASES[clase].color : (SKINS[skin] ? SKINS[skin].color : '#fff'));
   pies = piesOrig;
   const esGm = esYo ? (yo.dios ? (yo.diosNv === 'dueno' ? 2 : 1) : 0) : q.gm;
-  etiqueta(x, pies + 16 + baja, (muerto ? '💀 ' : '') + (esGm === 2 ? 'DUEÑO ' : esGm ? 'MOD ' : '') + (hostil ? '⚔ ' : '') + nom + ' · NV' + lv, esGm ? '#ffd84a' : colNom, 6);
+  // v440, telefono: tu propio nombre no (ya sabes quien eres) y de los demas solo el nombre, sin hermandad ni titulo.
+  const sinNombre = TACTIL && esYo && !muerto;
+  if (!sinNombre) etiqueta(x, pies + 16 + baja, (muerto ? '💀 ' : '') + (esGm === 2 ? 'DUEÑO ' : esGm ? 'MOD ' : '') + (hostil ? '⚔ ' : '') + nom + ' · NV' + lv, esGm ? '#ffd84a' : colNom, 6);
   // Hermandad y titulo debajo; si otro duende esta pegado al tuyo, solo su
   // nombre (en el suelo no caben dos pilas de etiquetas).
-  const hn = esYo ? (hermandad ? hermandad.nombre : '') : (baja ? '' : q.hn);
+  const hn = TACTIL ? '' : esYo ? (hermandad ? hermandad.nombre : '') : (baja ? '' : q.hn);
   let linea = pies + 31 + baja;
   if (hn) { etiqueta(x, linea, '<' + hn + '>', HERM_COLORES[(esYo ? hermandad && hermandad.color : q.hc) | 0] || '#4ade80', 5); linea += 15; }
-  const ti = esYo ? tituloDe(yo.titulo) : (baja ? '' : q.ti);
+  const ti = TACTIL ? '' : esYo ? tituloDe(yo.titulo) : (baja ? '' : q.ti);
   if (ti) etiqueta(x, linea, '« ' + ti + ' »', '#c084fc', 5);
   if (!esYo && (q.hp < q.mx || elegido) && !muerto) barraMini(x, pies - 78, 36, q.hp / q.mx, '#4ade80');
   if (!esYo && lanza) barraMini(x, pies - 71, 36, (performance.now() - lanza.ini) / (lanza.fin - lanza.ini), '#ffe600');
@@ -7235,5 +7263,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=439').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=440').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

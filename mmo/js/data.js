@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=439';
+import { FIESTAS } from './calendario.js?v=440';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 439;
+export const VERSION = 440;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 184, fecha: '7 dic 2026', items: [
+    '🕹️ Joystick en el celular: desliza el círculo de la izquierda para caminar y empújalo hacia arriba para saltar. Además, mucho menos texto encima del mundo: tu nombre ya no tapa a tu duende, el nivel de los monstruos solo sale en el que peleas (o si es peligroso) y los nombres de los vecinos aparecen al acercarte.',
+  ] },
   { n: 183, fecha: '7 dic 2026', items: [
     '📱 Interfaz más limpia en el celular: el botón del chat ya no se sale de la pantalla, la Poción y el Escudo tienen iconos nuevos (adiós a la lata y al libro), los consumibles agotados se ven apagados con el número en rojo y los mensajes del chat se apagan solos para no tapar a tu duende.',
   ] },
