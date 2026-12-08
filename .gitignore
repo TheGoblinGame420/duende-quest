@@ -23,3 +23,6 @@ __pycache__/
 
 # Kit del trailer: la musica, las tomas y los videos no se suben (pesan)
 /_promo_kit/
+
+# Iconos generados con IA (originales grandes): no se suben
+/iconos-nuevos/

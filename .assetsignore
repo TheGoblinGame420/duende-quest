@@ -58,3 +58,6 @@ scripts
 # Páginas de prueba (V11): no se publican ni las indexa Google
 prueba_kenney.html
 prueba_modelo.html
+
+# Iconos generados con IA (originales a 1024 px): material de origen, no se sirve
+iconos-nuevos

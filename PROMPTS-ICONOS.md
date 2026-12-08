@@ -44,8 +44,7 @@ generic fantasy clip-art, energy drink, modern objects, book, law, cartoon weste
 
 ## 2. Consumibles (fila de abajo: Q F G T Y)
 
-Marco común para esta familia (añádelo tras el estilo base):
-`round clay medallion background in terracotta #b4532a with a thin gold rim` (los distingue de las habilidades).
+Marco común (añádelo tras el estilo base): `round clay medallion background in terracotta #b4532a with a thin gold rim` (los distingue de las habilidades).
 
 | Tecla | Archivo nuevo | Prompt (tras el estilo base) |
 |---|---|---|
@@ -129,7 +128,124 @@ El archivo va en `assets/items/equipo/` con el nombre de la columna (así sustit
 | Evasión | `S_Wind05.png` | A goblin silhouette sidestepping with three afterimages, swirling wind. |
 | Paso de Neblina | `S_Shadow16.png` | A footprint dissolving into a cloud of Andean morning mist (neblina), soft grey-green. |
 
-## 5. Cómo pasármelos
+## 5. Botones del 2D que aún son emojis
+
+Marco común: `dark jade rounded-square badge #0e3b2e with a 1-pixel gold inner rim`.
+
+| Botón | Archivo nuevo | Prompt |
+|---|---|---|
+| Criaturas (U) | `hud_criaturas.png` | A small woven capture net made of colourful Andean wool with a tiny cute creature paw print glowing gold inside it. |
+| Sonido | `hud_sonido.png` | A small Andean quena flute with three golden musical notes floating out of it. |
+| Sin sonido | `hud_mudo.png` | The same small Andean quena flute, greyed out, with a thin terracotta diagonal line crossing it. |
+
+## 6. Barra de ORIGINS (el 3D), que hoy es toda de emojis
+
+Mismo marco que el HUD: `dark jade rounded-square badge #0e3b2e with a 1-pixel gold inner rim`.
+
+| Botón | Archivo nuevo | Prompt |
+|---|---|---|
+| Inventario | `hud3_bolsa.png` | A woven Andean shoulder bag (chuspa) with bright striped patterns in red, purple and gold, slightly open with a gold coin peeking out. |
+| Premium | `hud3_premium.png` | A sparkling emerald gem cut in the shape of a chakana cross, set in a small gold Inca mount, three tiny star glints. |
+| Libro de aventuras | `hud3_libro.png` | An open leather-bound adventure journal with a quipu (knotted Inca cord) hanging as a bookmark, a tiny mountain drawn on the page. |
+| Comercio | `hud3_comercio.png` | Two goblin hands shaking over a small pile of gold coins and a woven bag, friendly trade. |
+| Logros | `hud3_logros.png` | A golden Inca trophy cup shaped like a kero (ceremonial vessel) with a sun face, small sparkles. |
+| Apariencia | `hud3_look.png` | A goblin head silhouette wearing a colourful chullo (Andean knitted hat with ear flaps), shown in profile. |
+| Mapa | `hud3_mapa.png` | A rolled-out parchment map of the Andes with a tiny red path, a mountain peak and an Inca sun marker, slightly curled corners. |
+| Hermandad | `hud3_herm.png` | A heraldic emerald banner on a spear with a gold condor emblem, waving slightly. |
+| Ranking | `hud3_rank.png` | A three-step stone podium with a small gold, silver and bronze sun medal on each step. |
+| Pase de temporada | `hud3_pase.png` | A golden ticket with a tocapu border and a tiny llama stamp in the middle. |
+| Sonido | `hud3_sonido.png` | A small Andean quena flute with three golden musical notes floating out of it. |
+| Amigos | `hud3_amigos.png` | Two small goblin silhouettes side by side with a golden star between them. |
+| Chat | `hud3_chat.png` | A speech bubble made of woven Andean cloth with three small gold dots inside. |
+| Gestos | `hud3_gestos.png` | A cheerful goblin face winking and smiling, green skin, pointy ears. |
+| Compartir | `hud3_compartir.png` | A pututu conch-shell horn blowing with three curved golden sound waves going right. |
+| Chicha | `hud3_chicha.png` | A clay cup (kero) filled with dark purple chicha morada, a corn cob of purple maize leaning on it. |
+| Ajustes | `hud3_ajustes.png` | A bronze Inca gear-shaped sun disc (cog with sun rays as teeth). |
+| Más | `hud3_mas.png` | Three small round gold Inca coins in a row, each with a tiny sun face. |
+| Esquivar (celular) | `hud3_esquivar.png` | A goblin silhouette sidestepping with three afterimages, swirling white wind streaks. |
+
+## 7. Materiales, comida y elixires (inventario y forja)
+
+Marco común: `small round woven-cloth coaster in natural beige with a thin dark brown rim` (los distingue de los poderes).
+
+| Objeto | Archivo nuevo | Prompt |
+|---|---|---|
+| Hierba Duende | `mat_hierba.png` | A small bundle of glowing green Andean herbs (muña) tied with a red thread. |
+| Mineral de Hierro | `mat_hierro.png` | A rough dark grey rock chunk with rusty orange iron veins. |
+| Cristal Arcano | `mat_cristal.png` | A cluster of three violet arcane crystals glowing softly, small sparkles. |
+| Mithril | `mat_mithril.png` | A gleaming pale silver-blue metal ingot with a faint inner glow and a tiny chakana stamp. |
+| Pescado | `mat_pescado.png` | A fresh silver Andean trout lying sideways, water droplets. |
+| Pez Dorado | `mat_pezdorado.png` | A shining golden fish jumping, curved body, golden scales sparkling. |
+| Madera | `mat_madera.png` | Two short logs of queñua wood (red papery bark) stacked crosswise. |
+| Runa de Piedra | `mat_runa.png` | A flat grey stone tablet carved with a glowing emerald tocapu rune. |
+| Elixir de Fuerza | `com_fuerza.png` | A tall thin glass vial with bubbling crimson liquid and a tiny gold puma head on the cork. |
+| Elixir de Piel de Piedra | `com_piedra.png` | A squat stone-grey vial with blue liquid and a small Inca stone block pattern on the glass. |
+| Elixir de Sabiduría | `com_sabiduria.png` | A small round bottle with swirling indigo liquid and a quipu knot tied around its neck. |
+| Ceviche del Duende | `com_ceviche.png` | A clay bowl of Peruvian ceviche: white fish cubes, red onion, lime halves and a corn slice on top. |
+| Pescado frito | `com_frito.png` | A golden fried whole fish on a small banana leaf with a lime wedge. |
+| Sudado Dorado | `com_sudado.png` | A steaming clay pot of fish stew in golden broth with tomato and coriander. |
+| Chicha Morada del Duende | `com_chicha.png` | A clay jug of dark purple chicha morada with pineapple slices and a cinnamon stick. |
+| Mazamorra Morada | `com_mazamorra.png` | A small bowl of thick purple mazamorra pudding with a sprinkle of cinnamon. |
+| Pólvora / Brea de fuego | `com_fuego.png` | A small clay pot with a burning fuse and orange embers, black tar dripping. |
+
+## 8. Llaves de mazmorra y paquetes de la tienda
+
+Marco: `dark jade rounded-square badge #0e3b2e with a 1-pixel gold inner rim`.
+(Solo cambia el dibujo: los precios y lo que trae cada paquete **no** se tocan).
+
+| Objeto | Archivo nuevo | Prompt |
+|---|---|---|
+| Madriguera Goblin | `maz_madriguera.png` | A dark cave entrance with a burning torch on the side and two glowing goblin eyes inside. |
+| Catacumbas del Duende | `maz_catacumbas.png` | A stone archway with carved skulls and an old bone key hanging in front. |
+| Fortaleza Goblin | `maz_fortaleza.png` | A small Inca stone fortress on a mountain ridge with a red goblin banner on top. |
+| Bolsita de oro | `tienda_bolsita.png` | A small woven pouch tied with string, three gold coins spilling out. |
+| Saco de oro | `tienda_saco.png` | A big bulging cloth sack overflowing with gold coins and one gold bar. |
+| Cofre de oro | `tienda_cofre.png` | An open wooden chest with gold Inca fittings, overflowing with shining coins and a sun medallion. |
+| Kit del aventurero | `tienda_kit.png` | A small backpack with a red potion, a rolled map and a torch sticking out. |
+| Pack de bienvenida | `tienda_bienvenida.png` | A gift box wrapped in Andean striped cloth with a gold ribbon and a small goblin face tag. |
+| Alas del Duende | `tienda_alas.png` | A pair of small emerald fairy wings with gold veins, glowing softly. |
+
+## 9. Icono de la app (pantalla de inicio del celular y Telegram)
+
+Este va **sin** el estilo base de 32×32: se ve grande.
+
+```
+App icon for "Duende Quest", a Peruvian Andean fantasy MMORPG. A mischievous green goblin face
+with pointy ears wearing a colourful knitted chullo hat, grinning, centred, front view,
+with a snowy Andean mountain and a golden Inca sun behind him. Bold clean shapes, rich colours:
+emerald green #1f9d6a, Inca gold #e3b25b, chicha purple #6b2d8c. Polished mobile game icon,
+square 1024x1024, subject fills the centre 70% (safe zone for round masks), no text, no letters.
+```
+Archivo: `app_icono.png`.
+
+## 10. Cómo generarlos
+
+### A mano (Gemini o Venice en la web)
+
+1. Copia el **estilo base** (sección 1), después el **marco** de la sección y al final el prompt de la fila.
+2. Pide el formato cuadrado (1:1). En Venice pon además el **negativo** en su casilla.
+3. Guarda cada imagen con el nombre de la columna «Archivo».
+
+### Automático con tu cuenta (recomendado)
+
+El programa `tools/iconos/generar.mjs` lee **este archivo**, arma cada prompt completo y guarda las
+imágenes en `iconos-nuevos/`. La clave **nunca** se escribe en el proyecto: vive en tu Windows.
+
+1. Saca tu clave:
+   - Gemini: https://aistudio.google.com/apikey → «Create API key».
+   - Venice: https://venice.ai/settings/api → «Generate new key».
+2. Guárdala en Windows (en PowerShell, **tú mismo**, cambiando `PEGA_AQUI`):
+   `[Environment]::SetEnvironmentVariable('GEMINI_API_KEY','PEGA_AQUI','User')`
+   o `[Environment]::SetEnvironmentVariable('VENICE_API_KEY','PEGA_AQUI','User')`.
+3. Cierra y vuelve a abrir la app de Claude (para que vea la clave) y dime «genera los iconos con Gemini».
+
+Órdenes útiles (las lanzo yo):
+- `node tools/iconos/generar.mjs --lista` → muestra todos los iconos y si ya están hechos.
+- `node tools/iconos/generar.mjs --ia gemini` → genera los que falten.
+- `node tools/iconos/generar.mjs --ia venice --solo hud3_` → solo los de un grupo.
+- `node tools/iconos/generar.mjs --pegar` → crea `iconos-nuevos/PROMPTS-PARA-PEGAR.txt` con cada prompt ya completo.
+
+## 11. Cómo pasármelos
 
 1. Guarda cada PNG con el nombre de la tabla (si sale con fondo, no importa: lo quito yo).
 2. Ponlos todos en una carpeta, por ejemplo `iconos-nuevos/`, dentro de este proyecto.
