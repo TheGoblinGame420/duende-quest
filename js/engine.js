@@ -2094,6 +2094,7 @@ function update() {
     spawnJefe('oso', (wave / 3 - 1) * 15, Math.floor((wave - 1) / 3) % BIOMES.length);
   }
 
+  if (loreCartel) loreCartel.t--;
   // ── PLAYER MOVEMENT ──
   let targetVx = 0;
   if ((keys['ArrowLeft'] || keys['KeyA'] || mLeft) && !PL.dashing) targetVx = -4;
@@ -2627,6 +2628,63 @@ BIOMES.forEach((b, bi) => {
   LEVELS.push({ id: (bi + 1) + '-3', bioma: bi, oleadas: 1, vel: vel + .2, pool, elite: .05 + bi * .05, dens: dens + .15, tope, jefe: { tipo: esFinal ? 'angel' : (esNoche ? 'hellhound' : 'oso'), hp: bi * 20 } });
 });
 
+// ══ LORE DE LA CAMPAÑA (v449) ══
+// La misma leyenda del Cántaro Eterno del mundo online (mundo/js/lore.js):
+// cada bioma guarda un pedazo y su jefe lo custodia. intro = cartel al empezar
+// la etapa; fin = lo que se cuenta al vencer al jefe del bioma.
+const LORE_ARCADE = {
+  '1-1': 'Desde que el Rey Goblin rompió el Cántaro Eterno, aquí nunca amanece. Corre, duende.',
+  '1-2': 'Mama Quilla alumbra el camino. Dicen que el Asa del Cántaro brilla al fondo del bosque.',
+  '1-3': 'Un aullido corta la noche: el Sabueso Infernal guarda el Asa del Cántaro.',
+  '2-1': 'En las colinas el primer rayo de sol aún lucha por salir.',
+  '2-2': 'Cada piedra guarda la huella de la huida del Rey Goblin. Síguela.',
+  '2-3': 'El Oso de las Colinas duerme sobre el Borde del Cántaro. Despiértalo.',
+  '3-1': 'Las raíces beben la chicha derramada. Si oyes un silbido triste, no contestes.',
+  '3-2': 'El Maíz Morado Sagrado crece silvestre, y los goblins lo pisotean.',
+  '3-3': 'La Semilla Madre del Maíz Morado está en garras del Oso de la Selva.',
+  '4-1': 'Los rayos caen sin parar desde que el cielo se partió.',
+  '4-2': 'Los fantasmas cruzan la tormenta. No todos fueron enemigos alguna vez.',
+  '4-3': 'La Tapa del Cántaro, cargada de relámpagos, cuelga sobre la guarida del Oso.',
+  '5-1': 'Antes esto era un valle de maizales. La chicha se secó y quedó la arena.',
+  '5-2': 'Los Magmar arden donde antes corría la chicha. El Oasis Perdido está cerca.',
+  '5-3': 'Junto al Oasis Perdido, el Ángel Caído vigila la Base del Cántaro.',
+};
+const PEDAZOS_ARCADE = ['el Asa', 'el Borde', 'la Semilla Madre', 'la Tapa', 'la Base'];
+const LORE_ARCADE_FIN = [
+  'Recuperaste el Asa del Cántaro. Al este, el cielo se pone rojo.',
+  'El Borde del Cántaro es tuyo. La selva huele a chicha derramada.',
+  'Salvaste la Semilla Madre del Maíz Morado. Arriba, los picos truenan.',
+  'Tienes la Tapa del Cántaro. Solo falta la Base, perdida en el desierto.',
+  'Juntaste los cinco pedazos y el sol vuelve a salir. Pero el Rey Goblin sigue suelto: la leyenda continúa en el mundo online.',
+];
+let loreCartel = null;   // { txt, t } mientras se ve el cartel de la etapa
+
+function _partirTexto(txt, ancho) {
+  const pal = txt.split(' '), lineas = []; let l = '';
+  for (const p of pal) { const prueba = l ? l + ' ' + p : p; if (cx.measureText(prueba).width > ancho && l) { lineas.push(l); l = p; } else l = prueba; }
+  if (l) lineas.push(l);
+  return lineas;
+}
+function dibujarLoreCartel() {
+  if (!loreCartel || !nivel) return;
+  const T = 300, t = loreCartel.t;
+  if (t <= 0) { loreCartel = null; return; }
+  const a = Math.min(1, (T - t) / 20, t / 40);
+  cx.save();
+  cx.globalAlpha = a;
+  cx.font = '600 13px system-ui, sans-serif'; cx.textAlign = 'center';
+  const lineas = _partirTexto(loreCartel.txt, Math.min(460, W - 60));
+  const b = BIOMES[nivel.bioma], alto = 26 + lineas.length * 17, y0 = Math.round(H * .30);
+  const ancho = Math.min(500, W - 30);
+  cx.fillStyle = 'rgba(4,6,12,.72)';
+  if (cx.roundRect) { cx.beginPath(); cx.roundRect(W / 2 - ancho / 2, y0, ancho, alto, 8); cx.fill(); } else cx.fillRect(W / 2 - ancho / 2, y0, ancho, alto);
+  cx.fillStyle = b.line; cx.fillRect(W / 2 - ancho / 2, y0, ancho, 2);
+  cx.font = '9px "Press Start 2P"'; cx.fillText(b.name + ' · ' + nivel.id, W / 2, y0 + 16);
+  cx.font = 'italic 13px system-ui, sans-serif'; cx.fillStyle = '#e6e9f0';
+  lineas.forEach((l, i) => cx.fillText(l, W / 2, y0 + 33 + i * 17));
+  cx.restore();
+}
+
 function leerCampana() {
   try { return JSON.parse(localStorage.getItem('dq_campana') || '{}').estrellas || {}; } catch (e) { return {}; }
 }
@@ -2685,6 +2743,7 @@ function ganarNivel() {
       ? '<div style="font-size:.34rem;color:var(--rosa,#a78bfa);margin-top:2px;font-family:var(--sans,system-ui,sans-serif);font-size:14px;font-weight:700">🏆 Campaña completada: derrotaste al Ángel Caído</div>'
       : '') +
     '<div style="font-size:.70rem;color:var(--oro,#f2c14e);margin:4px 0">VICTORIA</div>' +
+    (nivel.jefe ? '<div style="font-family:var(--sans,system-ui,sans-serif);font-size:14px;font-style:italic;line-height:1.5;color:var(--txt,#e6e9f0);max-width:440px;margin:2px 0 4px">🏺 ' + LORE_ARCADE_FIN[nivel.bioma] + '</div>' : '') +
     '<div style="font-size:1.6rem;letter-spacing:.2em;margin:2px 0">' +
       conseguidas.map(c => '<span style="color:' + (c ? 'var(--oro,#f2c14e)' : 'rgba(255,255,255,.18)') + '">★</span>').join('') + '</div>' +
     '<div style="font-family:var(--sans,system-ui,sans-serif);font-size:14px;line-height:1.7;color:var(--txt2,#9aa3b5);max-width:460px">' +
@@ -2727,7 +2786,8 @@ function abrirMapa() {
     '<div style="font-size:.42rem;color:var(--oro,#f2c14e);margin-bottom:6px">★ ' + total + ' / ' + (LEVELS.length * 3) + '</div>';
   BIOMES.forEach((b, bi) => {
     html += '<div style="width:min(460px,96%);display:flex;align-items:center;gap:6px">' +
-      '<div style="flex:1;font-size:.36rem;line-height:1.5;color:var(--txt2,#9aa3b5);text-align:left">' + b.name + '</div>';
+      '<div style="flex:1;font-size:.36rem;line-height:1.5;color:var(--txt2,#9aa3b5);text-align:left">' + b.name +
+      '<br><span style="font-family:var(--sans,system-ui,sans-serif);font-size:11px;color:' + ((est[(bi + 1) + '-3'] || 0) ? 'var(--oro,#f2c14e)' : 'var(--txt3,#8a93a6)') + '">🏺 ' + ((est[(bi + 1) + '-3'] || 0) ? 'Tienes ' : 'Falta ') + PEDAZOS_ARCADE[bi] + '</span></div>';
     for (let k = 0; k < 3; k++) {
       const i = bi * 3 + k, l = LEVELS[i], ok = nivelDesbloqueado(i, est), s = est[l.id] || 0;
       html += '<button data-n="' + i + '" ' + (ok ? '' : 'disabled ') + 'style="width:74px;min-height:52px;border-radius:6px;font-family:inherit;' +
@@ -3195,6 +3255,7 @@ function draw() {
     cx.restore();
   }
 
+  if (state === 'playing') dibujarLoreCartel();
   // Arma equipada y sellos de la etapa (esquina inferior izquierda)
   if (state === 'playing' || state === 'paused') {
     cx.save();
@@ -3410,6 +3471,7 @@ function startGame(opts) {
   nivel = (opts && opts.nivel != null) ? LEVELS[opts.nivel] || null : null;
   ultimoInicio = opts;
   sellos = 0; sellosPuestos = 0; victoriaEn = 0; jefeInvocado = false; jefeOleada = 0;
+  loreCartel = nivel && LORE_ARCADE[nivel.id] ? { txt: LORE_ARCADE[nivel.id], t: 300 } : null;
   arma = ARMAS.base;
   playMusic();
   hideAll();

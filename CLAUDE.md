@@ -169,7 +169,7 @@ Para saber el estado real, el dueño puede ejecutar `sql/00-diagnostico.sql` (es
 | # | Gravedad | Dónde | Qué pasa |
 |---|---|---|---|
 | V1 | Media | `world.js:2319-2371` | **La posición la decide el cliente.** Dentro del presupuesto (~velocidad×1,2 + dash + 80 px) un cliente modificado puede ir siempre al máximo, colocarse donde los monstruos no llegan o retroceder perfecto entre golpes. No es un teletransporte, pero tampoco es física autoritativa. |
-| V2 | Media (disponibilidad y coste) | `world.js:353` (`servidor.accept()`), `worker.js:83` | Un solo DO para todo el mundo (2D + 3D + Chicha Wars) y **sin la Hibernation API**: el DO cobra tiempo de pared mientras haya un socket abierto, y una excepción o un bloqueo del bucle afecta a todos. |
+| V2 | Media (disponibilidad). **Hibernation API descartada el 8-dic-2026:** el tick de 100 ms (`setInterval`, `world.js:1074`) mantiene vivo el DO mientras haya alguien en línea y se apaga solo con 0 jugadores (`world.js:445`), así que hibernar no ahorraría nada | `world.js:353` (`servidor.accept()`), `worker.js:83` | Un solo DO para todo el mundo (2D + 3D + Chicha Wars) y **sin la Hibernation API**: el DO cobra tiempo de pared mientras haya un socket abierto, y una excepción o un bloqueo del bucle afecta a todos. |
 | V3 | ✅ Resuelta en la Fase 1 (17-nov-2026, sin publicar) | `world.js` `simularMapa` / `monstruosDe` | Antes la foto enviaba **todos los monstruos** del mapa a cada jugador, sin filtro por distancia. Gasta ancho de banda y además revela posición y vida de los monstruos fuera de pantalla (wallhack de información). |
 | V4 | ✅ Resuelta y publicada (2-dic-2026) | `functions/api/lib.js` | `igualesTiempoConstante` compara el HMAC de `initData`, la firma del ticket de partida y `x-interno`. |
 | V5 | Baja (a medias, publicado el 2-dic-2026) | `lib.js` (`claveInterna`, `internoAutorizado`) | Ya se compara en tiempo constante y admite `INTERNAL_SECRET`, pero **no hay que definirlo** hasta que `telegram-bot.js` use `claveInterna(env)`. Sin él, `x-interno` **reutiliza `TELEGRAM_BOT_TOKEN`**. Hoy `/interno/*` no se puede alcanzar desde fuera, pero si una ruta nueva reenviara la petición original al DO, el token del bot pasaría a ser la llave de admin. |
@@ -178,7 +178,7 @@ Para saber el estado real, el dueño puede ejecutar `sql/00-diagnostico.sql` (es
 | V8 | Media (depende de la BD real) | `skin-purchases.sql:18-22`, `stars-purchases.sql:18-22`, `ton-stakes.sql:22-26`, `withdrawal-requests.sql:22-26` | Crean políticas abiertas (`USING(true)` / `WITH CHECK(true)`). Solo quedan cerradas si **después** se ejecutaron `security-hardening.sql` y `05-auditoria-oct.sql`. Si alguien vuelve a ejecutar un script viejo, se reabren. |
 | V9 | Media (desconocido) | `js/donation-manager.js:105`, `js/wallet-manager.js:65`, tabla `referrals` | Escrituras y lecturas con la clave anon sobre tablas sin RLS versionado. (Las donaciones no se tocan: solo se señala.) |
 | V10 | Baja | `redeemable-balance.sql:34, 63` | Define `accrue_dq` y `redeem_dq` como `SECURITY DEFINER` **sin `search_path`**. `01-blindaje.sql:173-209` las redefine bien, pero si alguien vuelve a ejecutar el script viejo después, se pisa el arreglo. Mismo patrón que V8: hay scripts antiguos en `sql/` que deshacen el blindaje. |
-| V11 | Baja | `wrangler.toml` (`[assets] directory="."`) + `.assetsignore` | Es una lista negra: cada archivo nuevo en la raíz se publica. Hoy quedan visibles páginas de prueba como `prueba_kenney.html` y `prueba_modelo.html`. |
+| V11 | ✅ Resuelta (las páginas de prueba están en `.assetsignore` y dan 404) | `wrangler.toml` (`[assets] directory="."`) + `.assetsignore` | Es una lista negra: cada archivo nuevo en la raíz se publica. Hoy quedan visibles páginas de prueba como `prueba_kenney.html` y `prueba_modelo.html`. |
 | V12 | Info | `world.js:154-160` | Si el DO se reinicia, se pierden hasta 60 s de progreso (está documentado y es aceptado). |
 
 ## 8. Encaje de las fases 1-4 (ver el plan presentado en el chat el 17-nov-2026)
@@ -269,12 +269,7 @@ Para saber el estado real, el dueño puede ejecutar `sql/00-diagnostico.sql` (es
     - Servidor: `cc = [tipo, apodo]` en `infoApariencia`, `companeroDe` y `refrescarCompanero` en `criaturas.js`.
     - Cliente: `dibujarCompanero`.
   - **Pruebas:** arnés con `pruebasRankUnico`, `pruebasVecinos2d` y `pruebasCompanero` (1583 bien, 0 mal). En Chrome sin ventana, con `mmo_local`, se probó todo el ciclo de los vecinos y se sacaron fotos de 8 zonas (vertical y horizontal).
-  - **Siguiente:**
-    - pedido diario repetible de los vecinos;
-    - objetos rompibles (vasijas) en las zonas;
-    - más tipos de terreno (agua, escaleras);
-    - criaturas en el 3D;
-    - Hibernation API (V2).
+  - **Siguiente:** hechos después el pedido del día (v437), las vasijas (v438) y la criatura que te sigue en el 3D (v434). Queda: agua y escaleras en el 2D.
 - **v397 (17-nov-2026): ranking fuera del juego y más juegos en la portada** (el dueño: «en Telegram /ranking no sale nada», «en la web no sale ningún ranking», «no hay opción para ver más juegos»).
   - Causa: `/ranking` del bot y el ranking de la portada leían solo `game_scores` del arcade, que está vacío. El ranking real es el del MMO (`ranktodos.js`).
   - `rkTop(n)` y `rankPublico()` en `ranktodos.js`. Ruta pública `GET /mmo/rank` (`world.js` `_fetch`; `worker.js` la cachea 30 s en `caches.default`; añadida a `run_worker_first`; también en `mmo_local`). Devuelve `{ tot, on, nv: top 20 niveles con m/on, sem: top 10 XP de la semana }`. Nada privado: lo mismo que ya se ve dentro.
@@ -353,3 +348,4 @@ Para saber el estado real, el dueño puede ejecutar `sql/00-diagnostico.sql` (es
   - Estados translúcidos o inmóviles con rótulo (`rotuloEstado` en `client.js`); `estiramiento()` para saltar/aterrizar; `camAdelanto` (anticipación de cámara).
   - Dash 2D: `{ t: 'dash' }` → `dash2d` (`world.js`) pone `esqInv` (`DASH2D` en `data.js`); `herir` ya lo respeta y responde `mesq`. Solo golpes de monstruo y balas, nunca zonas ni jugadores.
   - Tráileres: `tools/promo/trailers916.mjs` (servidor propio en :8830, 2D con `?trailer=1`, 3D con GPU) y `montar_t916.py` (reutiliza `montar.py`). Guion en `promo-trailers-9x16.md`.
+- **v447–v449 (8-dic-2026):** Cazador (título y botones táctiles solo en táctil), arcade con avisos de ataque de los enemigos comunes (`dibujarAvisosEnemigos`, `_estela`) y lore de la campaña (`LORE_ARCADE`, `LORE_ARCADE_FIN`, `PEDAZOS_ARCADE` en `js/engine.js`: los 5 jefes guardan los pedazos del Cántaro de `mundo/js/lore.js`).
