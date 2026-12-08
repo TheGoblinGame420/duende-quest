@@ -1986,6 +1986,58 @@ function dibujarAvisosVoladores() {
   }
 }
 
+// Avisos de los enemigos comunes (v448). Antes solo el jefe y los voladores
+// marcaban su ataque: el disparo, la embestida y el kamikaze llegaban sin
+// lectura. Todo es dibujo: no cambia tiempos ni daño.
+function dibujarAvisosEnemigos() {
+  for (const e of enemies) {
+    if (e.muriendo || e.jefe) continue;
+    const mx = e.x, my = e.y + e.h / 2;
+    // DISPARO: se carga una esfera en la boca y se adelanta la linea de tiro.
+    if (((e.isBoss && !e.jefe) || e.isMagmar) && e.shootTimer > 0 && e.shootTimer < 26) {
+      const k = 1 - e.shootTimer / 26, col = e.isMagmar ? '255,110,20' : '255,0,204';
+      cx.save();
+      cx.globalCompositeOperation = 'lighter';
+      const r = 4 + k * 10;
+      const g = cx.createRadialGradient(mx, my, 0, mx, my, r * 2.2);
+      g.addColorStop(0, 'rgba(255,255,255,' + (.5 + k * .5) + ')');
+      g.addColorStop(.35, 'rgba(' + col + ',' + (.45 + k * .4) + ')');
+      g.addColorStop(1, 'rgba(' + col + ',0)');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, r * 2.2, 0, Math.PI * 2); cx.fill();
+      cx.globalCompositeOperation = 'source-over';
+      cx.setLineDash([10, 8]); cx.lineDashOffset = -frame * 2;
+      cx.lineWidth = 2; cx.strokeStyle = 'rgba(' + col + ',' + (.15 + k * .45) + ')';
+      const largo = 120 + k * 260;
+      const rayos = e.isMagmar ? [0, -1 / 5.5, 1 / 5.5] : [0];
+      for (const m of rayos) { cx.beginPath(); cx.moveTo(mx - 6, my); cx.lineTo(mx - largo, my + m * largo); cx.stroke(); }
+      cx.restore();
+    }
+    // EMBESTIDA: flechas en el suelo hacia donde va a salir.
+    if (e.isCharger && e.chargeTimer > 0 && e.chargeTimer < 40) {
+      const k = 1 - e.chargeTimer / 40, dir = e.chargeDir || (PL.x > e.x ? 1 : -1);
+      const y = GROUND - 4, x0 = e.x + e.w / 2 + dir * (e.w / 2 + 10);
+      cx.save();
+      for (let i = 0; i < 4; i++) {
+        const fase = ((frame * .12 + i * .25) % 1);
+        cx.globalAlpha = (.25 + k * .55) * (1 - i * .18) * (.6 + .4 * fase);
+        cx.fillStyle = k > .7 && (frame >> 2) & 1 ? '#ffffff' : '#ff3344';
+        const x = x0 + dir * i * 22;
+        cx.beginPath(); cx.moveTo(x, y - 7); cx.lineTo(x + dir * 12, y); cx.lineTo(x, y + 7); cx.lineTo(x + dir * 5, y); cx.closePath(); cx.fill();
+      }
+      cx.restore();
+    }
+    // KAMIKAZE: anillo de la explosion que late cada vez mas rapido.
+    if (e.isExploder && e.rushDir) {
+      const cxE = e.x + e.w / 2, cyE = e.y + e.h / 2, lat = (Math.sin(frame * (.25 + Math.min(.5, e.spd * .06))) + 1) / 2;
+      cx.save();
+      cx.strokeStyle = 'rgba(255,60,40,' + (.35 + lat * .45) + ')'; cx.lineWidth = 2 + lat * 2;
+      cx.beginPath(); cx.arc(cxE, cyE, e.w * (.75 + lat * .2), 0, Math.PI * 2); cx.stroke();
+      cx.fillStyle = 'rgba(255,40,20,' + (.06 + lat * .1) + ')'; cx.fill();
+      cx.restore();
+    }
+  }
+}
+
 // ── UPDATE ──
 function update() {
   if (frame % 300 === 0) saveProgress();
@@ -2851,6 +2903,7 @@ function draw() {
 
   dibujarAvisosJefe();
   dibujarAvisosVoladores();
+  dibujarAvisosEnemigos();
 
   // Coins
   coins.forEach(c => {
@@ -2968,6 +3021,17 @@ function draw() {
   const _balasEne = [], _balasJug = [];
   bullets.forEach(b => (b.enemy ? _balasEne : _balasJug).push(b));
 
+  // Estela de cometa detras de cada bala enemiga: se lee la direccion de un vistazo.
+  function _estela(b, col) {
+    const sp = Math.hypot(b.vx || 0, b.vy || 0) || 1, ux = (b.vx || 0) / sp, uy = (b.vy || 0) / sp;
+    const ox = b.x + b.w / 2, oy = b.y + b.h / 2, L = Math.min(70, 8 + sp * 7);
+    const g = cx.createLinearGradient(ox, oy, ox - ux * L, oy - uy * L);
+    g.addColorStop(0, 'rgba(' + col + ',.55)'); g.addColorStop(1, 'rgba(' + col + ',0)');
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    cx.strokeStyle = g; cx.lineCap = 'round'; cx.lineWidth = b.h * .8;
+    cx.beginPath(); cx.moveTo(ox, oy); cx.lineTo(ox - ux * L, oy - uy * L); cx.stroke();
+    cx.restore();
+  }
   // Enemy bullets
   _balasEne.forEach(b => {
     cx.save();
@@ -2979,12 +3043,16 @@ function draw() {
       cx.fillStyle = 'rgba(255,120,60,.85)';
       cx.beginPath(); cx.moveTo(b.x, b.y + b.h); cx.lineTo(b.x + b.w / 2, b.y); cx.lineTo(b.x + b.w, b.y + b.h); cx.fill();
     } else if (b.fire) {
+      _estela(b, '255,120,0');
       cx.fillStyle = '#ff6600';
       cx.beginPath(); cx.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, b.h / 2, 0, 0, Math.PI * 2); cx.fill();
       cx.fillStyle = 'rgba(255,200,0,.5)'; cx.beginPath(); cx.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w * .7, b.h * .7, 0, 0, Math.PI * 2); cx.fill();
     } else {
+      _estela(b, '255,0,204');
       cx.fillStyle = '#ff00cc';
       cx.beginPath(); cx.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, b.h / 2, 0, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#ffd6f5';
+      cx.beginPath(); cx.ellipse(b.x + b.w * .42, b.y + b.h / 2, b.w * .2, b.h * .22, 0, 0, Math.PI * 2); cx.fill();
       cx.fillStyle = 'rgba(255,0,204,.3)'; cx.beginPath(); cx.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w, b.h, 0, 0, Math.PI * 2); cx.fill();
     }
     cx.restore();
@@ -3133,8 +3201,12 @@ function draw() {
     cx.font = FS_LIENZO_CHICO + 'px "Press Start 2P"'; cx.textAlign = 'left';
     cx.lineWidth = 3; cx.lineJoin = 'round'; cx.strokeStyle = '#000';
     const txtArma = '🗡 ' + arma.nombre + (nivel ? '   ✦ ' + sellos + '/3   ' + nivel.id : '');
-    cx.strokeText(txtArma, 8, H - 8);
-    cx.fillStyle = arma.color || '#ffe600'; cx.fillText(txtArma, 8, H - 8);
+    // Placa oscura detras: sobre el cesped y la linea del suelo no se leia.
+    const anP = cx.measureText(txtArma).width + 14, alP = FS_LIENZO_CHICO + 10;
+    cx.fillStyle = 'rgba(6,10,14,.62)';
+    if (cx.roundRect) { cx.beginPath(); cx.roundRect(3, H - alP - 3, anP, alP, 5); cx.fill(); } else cx.fillRect(3, H - alP - 3, anP, alP);
+    cx.strokeText(txtArma, 10, H - 8);
+    cx.fillStyle = arma.color || '#ffe600'; cx.fillText(txtArma, 10, H - 8);
     cx.restore();
   }
 
