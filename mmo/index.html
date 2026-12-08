@@ -4,7 +4,7 @@
 <!-- El sitio viejo de Netlify ya no se actualiza: quien llegue ahi pasa al de Cloudflare -->
 <script>/* Enlace de un solo uso de Telegram (?ott=): sale de la barra antes de que ningún otro script lea la dirección (js/llave.js lo canjea). */(function(){try{var m=/[?&]ott=([^&#]*)/.exec(location.search);if(!m)return;var i=/[?&]ir=(mundo|mmo)(&|$)/.exec(location.search);sessionStorage.setItem('dq_ott',m[1]);if(i)sessionStorage.setItem('dq_ott_ir',i[1]);var q=location.search.replace(/([?&])(ott|ir)=[^&#]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&+/,'?').replace(/&&+/g,'&');history.replaceState(history.state,'',location.pathname+(q.length>1?q:'')+location.hash);}catch(e){}})();</script>
 <script>if(/netlify\.app$/.test(location.hostname))location.replace("https://duendequest.com"+location.pathname+location.search+location.hash)</script>
-<script src="/js/origen.js?v=441"></script>
+<script src="/js/origen.js?v=442"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Duende Quest CLASSIC · MMORPG 2D gratis en el navegador</title>
@@ -72,14 +72,14 @@
 })();
 </script>
 <!-- defer se ejecuta en orden y todo antes del modulo client.js -->
-<script src="/js/pwa.js?v=441" defer></script>
+<script src="/js/pwa.js?v=442" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>
-<script src="/js/config.js?v=441" defer></script>
+<script src="/js/config.js?v=442" defer></script>
 <style>
 /* ── Tokens (guia de diseno, oct 2026). Las variables viejas (--verde, --amarillo,
    --rosa, --cian, --rojo) siguen existiendo porque client.js las usa, pero ahora
    apuntan a tonos sobrios. ── */
-@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=441) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
+@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=442) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
 :root{
   --bg:#070c0b;--panel:#0d1614;--panel2:#13201c;--borde:#213832;
   --txt:#ecf7f1;--txt2:#a9bdb3;--txt3:#7f958a;
@@ -766,7 +766,7 @@ body:not(.tactil) .pw .k.lejos{color:#f87171;}   /* tecla en rojo: objetivo fuer
 /* Moviles: ningun boton de ventana se sale de lado; Recoger siempre a la vista aunque el premio sea largo. */
 @media (max-width:520px){.modal .btn{white-space:normal;}}
 @media (max-height:500px){#login-ok{position:sticky;bottom:0;z-index:1;}}
-img[src*="/items/iconos/"]{image-rendering:auto!important;}
+img[src*="/items/iconos/"],img[src*="/iconos/"]{image-rendering:auto!important;}
 </style>
 <!-- tema:inicio (lo escribe tools/tema.mjs desde css/tema.css; no editar aqui) --><style id="dq-tema">:root{--primary:#22e39a;--primary-strong:#0a8457;--primary-deep:#086b47;--primary-soft:#6df5bd;--primary-ink:#03150d;--secondary:#a78bfa;--secondary-strong:#7c4dff;--accent:#f5c84c;--accent-strong:#c9962a;--accent-ink:#1b1305;--bg-deep:#040706;--bg-dark:#070c0b;--surface:#0d1614;--surface-2:#13201c;--surface-3:#1a2b26;--glass:rgba(8,16,14,.86);--glass-soft:rgba(10,22,19,.62);--border:#213832;--border-soft:rgba(109,245,189,.18);--border-gold:rgba(245,200,76,.38);--text:#ecf7f1;--text-2:#a9bdb3;--text-3:#7f958a;--success:#34d399;--warning:#fbbf24;--danger:#ff5d6c;--info:#7dd3fc;--grad-primary:linear-gradient(180deg,#6ff8c0 0%,#1ad68a 100%);--grad-accent:linear-gradient(180deg,#fbe08d 0%,#e8b03a 100%);--grad-brand:linear-gradient(120deg,#22e39a 0%,#f5c84c 100%);--glow-primary:0 0 0 1px rgba(34,227,154,.38),0 8px 24px rgba(16,185,129,.24);--glow-accent:0 0 0 1px rgba(245,200,76,.42),0 8px 24px rgba(245,200,76,.2);--shadow:0 10px 30px rgba(0,0,0,.5)}:root{--bg:var(--bg-dark);--panel:var(--surface);--panel2:var(--surface-2);--borde:var(--border);--txt:var(--text);--txt2:var(--text-2);--txt3:var(--text-3);--pri:var(--primary-strong);--pri2:var(--primary-deep);--pri-txt:var(--primary-soft);--ok:var(--success);--warn:var(--warning);--err:var(--danger);--oro:var(--accent);--oro2:var(--accent-strong);--oro-tinta:var(--accent-ink);--verde:var(--success);--green:var(--success);--amarillo:var(--accent);--yellow:var(--accent);--rosa:var(--secondary);--purple:var(--secondary);--pink:var(--secondary);--cian:var(--primary-soft);--cyan:var(--primary-soft);--rojo:var(--danger);--red:var(--danger);--dark:var(--bg-dark);--card:var(--surface);--sombra:var(--shadow)}</style><!-- tema:fin -->
 </head>
@@ -1247,7 +1247,7 @@ img[src*="/items/iconos/"]{image-rendering:auto!important;}
 <!-- ?v= y el mismo numero en el import de data.js (client.js): subirlos
      juntos en cada cambio del cliente, asi un HTML nuevo nunca se queda con
      un JS o unos datos viejos de la cache. -->
-<script type="module" src="/mmo/js/client.js?v=441"></script>
+<script type="module" src="/mmo/js/client.js?v=442"></script>
 <div id="nuevo3d" role="dialog" aria-label="Nuevo mundo 3D">
   <video src="/assets/video/promo3d.mp4" muted loop playsinline preload="none"></video>
   <div class="t">🌌 NUEVO: Duende Quest Origins, el mundo abierto en 3D</div>

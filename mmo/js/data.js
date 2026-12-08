@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=441';
+import { FIESTAS } from './calendario.js?v=442';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 441;
+export const VERSION = 442;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 186, fecha: '8 dic 2026', items: [
+    '🎨 Más iconos andinos: los materiales (hierba, hierro, cristal, mithril, madera, pescado, pez dorado y la runa), la comida y los elixires (ceviche, sudado, chicha, mazamorra, pescado frito y a la brasa), las tres mazmorras y los paquetes de la tienda tienen dibujo propio.',
+    '🧭 En ORIGINS, los botones de Menú, Chicha y Esquivar también estrenan icono.',
+  ] },
   { n: 185, fecha: '7 dic 2026', items: [
     '🎨 Iconos propios con estilo andino: la Poción es un puyñu de barro, el Escudo un escudo inca con chakana, el Rayo cae de un Apu y la montura es una llama con su manta. También son nuevos los botones del mapa, la chuspa del inventario, la tienda, las criaturas, el sonido (una quena) y, en el 3D, el libro, la suerte y los logros.',
   ] },
@@ -1798,13 +1802,13 @@ export const AURAS = {
   silencio:    { nombre: 'Interrumpido', icono: 'S_Dagger06', mala: true },
   provoca:     { nombre: 'Provocado', icono: 'S_Buff14', mala: true },
   caparazon:   { nombre: 'Caparazón (casi inmune)', icono: 'E_Metal05' },
-  elixirF:     { nombre: 'Elixir de Fuerza (+10% daño)', icono: 'P_Red03' },
-  elixirP:     { nombre: 'Elixir de Piel de Piedra (-10% daño recibido)', icono: 'P_Blue05' },
-  elixirX:     { nombre: 'Elixir de Sabiduría (+10% experiencia de caza)', icono: 'I_Book' },
-  ceviche:     { nombre: 'Ceviche del Duende (+10% oro de caza)', icono: 'I_C_Fish' },
-  sudado:      { nombre: 'Sudado Dorado (+5% daño, -5% daño recibido)', icono: 'I_C_Pie' },
+  elixirF:     { nombre: 'Elixir de Fuerza (+10% daño)', icono: '../iconos/com_fuerza' },
+  elixirP:     { nombre: 'Elixir de Piel de Piedra (-10% daño recibido)', icono: '../iconos/com_piedra' },
+  elixirX:     { nombre: 'Elixir de Sabiduría (+10% experiencia de caza)', icono: '../iconos/com_sabiduria' },
+  ceviche:     { nombre: 'Ceviche del Duende (+10% oro de caza)', icono: '../iconos/com_ceviche' },
+  sudado:      { nombre: 'Sudado Dorado (+5% daño, -5% daño recibido)', icono: '../iconos/com_sudado' },
   bendicion:   { nombre: 'Bendición del Duende (−25% de daño recibido)', icono: 'S_Holy09' },
-  vaso:        { nombre: 'Chicha del Duende (+10% XP de caza y vida poco a poco)', icono: 'I_Bottle02' },
+  vaso:        { nombre: 'Chicha del Duende (+10% XP de caza y vida poco a poco)', icono: '../iconos/com_chicha' },
 };
 
 // ── EQUIPO ──
@@ -2346,19 +2350,19 @@ export function zonaDeNivel(nivel) {
 // del pueblo fabrica consumibles y elixires. Otro motivo para recorrer el
 // mundo, que no depende de matar.
 export const MATERIALES = {
-  hierba:  { nombre: 'Hierba Duende',     icono: 'I_Leaf', donde: 'Plantas verdes de cualquier zona fuera del pueblo', uso: 'Pociones de vida, elixires y la chicha' },
-  mineral: { nombre: 'Mineral de Hierro', icono: 'I_Rock01', donde: 'Vetas de roca de cualquier zona fuera del pueblo', uso: 'Escudos, Elixir de Piel de Piedra y Cristal Arcano (8 minerales = 1 cristal)' },
-  cristal: { nombre: 'Cristal Arcano',    icono: 'I_Crystal01', donde: 'Se refina con la Artesana: 8 Mineral de Hierro', uso: 'Los elixires de 30 minutos (fuerza, piedra y sabiduría)' },
+  hierba:  { nombre: 'Hierba Duende',     icono: '../iconos/mat_hierba', donde: 'Plantas verdes de cualquier zona fuera del pueblo', uso: 'Pociones de vida, elixires y la chicha' },
+  mineral: { nombre: 'Mineral de Hierro', icono: '../iconos/mat_hierro', donde: 'Vetas de roca de cualquier zona fuera del pueblo', uso: 'Escudos, Elixir de Piel de Piedra y Cristal Arcano (8 minerales = 1 cristal)' },
+  cristal: { nombre: 'Cristal Arcano',    icono: '../iconos/mat_cristal', donde: 'Se refina con la Artesana: 8 Mineral de Hierro', uso: 'Los elixires de 30 minutos (fuerza, piedra y sabiduría)' },
   // De nivel alto: en las zonas Nv 30+ las plantas dan Flor de Luna y las
   // vetas Mithril; la Esencia la sueltan los jefes de mazmorra y de banda.
   flor:    { nombre: 'Flor de Luna',      icono: 'S_Magic02', donde: 'Plantas de las zonas de Nv 30 o más (o destilando hierbas)', uso: 'La Chicha Morada del Duende y las runas permanentes' },
-  mithril: { nombre: 'Mithril',           icono: 'E_Metal07', donde: 'Vetas de las zonas de Nv 30 o más', uso: 'Runas permanentes (desde Nv 40)' },
+  mithril: { nombre: 'Mithril',           icono: '../iconos/mat_mithril', donde: 'Vetas de las zonas de Nv 30 o más', uso: 'Runas permanentes (desde Nv 40)' },
   esencia: { nombre: 'Esencia Abisal',    icono: 'S_Shadow06', donde: 'Jefes de mazmorra y de banda de Nv 40 o más (en CLASSIC)', uso: 'Runas permanentes (desde Nv 40)' },
   // De la pesca (PESCA): el pescado en cualquier pesquero, el dorado a veces.
-  pescado:    { nombre: 'Pescado',    icono: 'I_C_RawFish', donde: 'Pescando en el muelle del pueblo o en el pesquero de cada zona', uso: 'Pescado frito (pociones), ceviche (+oro) y la olla de chicha' },
+  pescado:    { nombre: 'Pescado',    icono: '../iconos/mat_pescado', donde: 'Pescando en el muelle del pueblo o en el pesquero de cada zona', uso: 'Pescado frito (pociones), ceviche (+oro) y la olla de chicha' },
   // Talando arboles en ORIGINS (v378): los del Campamento de los Leñadores y algunos de las primeras zonas.
-  madera:     { nombre: 'Madera',     icono: 'I_Madera', donde: 'Talando cualquier árbol fuera del pueblo en ORIGINS (tecla E o botón TALAR junto al tronco)', uso: 'Escudos de tabla, brea de fuego, fogata con pescado y carbón para cristales' },
-  pez_dorado: { nombre: 'Pez Dorado', icono: 'I_FishTail', donde: 'A veces, al pescar (5 %)', uso: 'Sudado Dorado: más daño y menos daño recibido' },
+  madera:     { nombre: 'Madera',     icono: '../iconos/mat_madera', donde: 'Talando cualquier árbol fuera del pueblo en ORIGINS (tecla E o botón TALAR junto al tronco)', uso: 'Escudos de tabla, brea de fuego, fogata con pescado y carbón para cristales' },
+  pez_dorado: { nombre: 'Pez Dorado', icono: '../iconos/mat_pezdorado', donde: 'A veces, al pescar (5 %)', uso: 'Sudado Dorado: más daño y menos daño recibido' },
 };
 // Material raro de las zonas altas: [nivel minimo de la zona, probabilidad]
 // de uno extra por recogida (se tiran los dos).
@@ -2391,24 +2395,24 @@ export const RECETAS = [
   { id: 'pociones', nombre: 'Pociones ×3', icono: 'iconos/pw_pocion', dir: 'items/', pide: { hierba: 3 }, da: { pw: { pocion: 3 } }, desc: 'Tres pociones de vida' },
   { id: 'escudos', nombre: 'Escudos ×2', icono: 'iconos/pw_escudo', dir: 'items/', pide: { mineral: 4 }, da: { pw: { escudo: 2 } }, desc: 'Dos escudos de invulnerabilidad' },
   { id: 'fuego', nombre: 'Pólvora de fuego ×2', icono: 'iconos/pw_fuego', dir: 'items/', pide: { hierba: 2, mineral: 2 }, da: { pw: { fuego: 2 } }, desc: 'Dos golpes de fuego' },
-  { id: 'refinar', nombre: 'Refinar cristal', icono: 'I_Crystal01', pide: { mineral: 8 }, da: { mat: { cristal: 1 } }, desc: '8 minerales se funden en 1 Cristal Arcano' },
-  { id: 'elixirF', nombre: 'Elixir de Fuerza', icono: 'P_Red03', pide: { hierba: 6, cristal: 1 }, da: { elixir: 'elixirF' }, desc: '+10% de daño durante 30 min (persiste al morir)' },
-  { id: 'elixirP', nombre: 'Elixir de Piel de Piedra', icono: 'P_Blue05', pide: { mineral: 6, cristal: 1 }, da: { elixir: 'elixirP' }, desc: 'Recibes un 10% menos de daño durante 30 min' },
+  { id: 'refinar', nombre: 'Refinar cristal', icono: '../iconos/mat_cristal', pide: { mineral: 8 }, da: { mat: { cristal: 1 } }, desc: '8 minerales se funden en 1 Cristal Arcano' },
+  { id: 'elixirF', nombre: 'Elixir de Fuerza', icono: '../iconos/com_fuerza', pide: { hierba: 6, cristal: 1 }, da: { elixir: 'elixirF' }, desc: '+10% de daño durante 30 min (persiste al morir)' },
+  { id: 'elixirP', nombre: 'Elixir de Piel de Piedra', icono: '../iconos/com_piedra', pide: { mineral: 6, cristal: 1 }, da: { elixir: 'elixirP' }, desc: 'Recibes un 10% menos de daño durante 30 min' },
   { id: 'destilar', nombre: 'Destilar Flor de Luna', icono: 'S_Magic02', pide: { hierba: 10, cristal: 1 }, da: { mat: { flor: 1 } }, desc: '10 hierbas y un cristal se destilan en 1 Flor de Luna', oculta: 1, pista: 'Muchas hierbas y un cristal, a la luz de la luna…' },
-  { id: 'elixirX', nombre: 'Elixir de Sabiduría', icono: 'I_Book', pide: { hierba: 4, mineral: 2, cristal: 1 }, da: { elixir: 'elixirX' }, desc: '+10% de experiencia por caza durante 30 min (persiste al morir)' },
+  { id: 'elixirX', nombre: 'Elixir de Sabiduría', icono: '../iconos/com_sabiduria', pide: { hierba: 4, mineral: 2, cristal: 1 }, da: { elixir: 'elixirX' }, desc: '+10% de experiencia por caza durante 30 min (persiste al morir)' },
   // Con lo que se pesca (PESCA).
-  { id: 'frito', nombre: 'Pescado frito ×3', icono: 'I_C_Fish', pide: { pescado: 3 }, da: { pw: { pocion: 3 } }, desc: 'Tres pociones de vida (como las de hierba)' },
-  { id: 'ceviche', nombre: 'Ceviche del Duende', icono: 'I_C_Fish', pide: { pescado: 5, hierba: 2 }, da: { elixir: 'ceviche' }, desc: '+10% de oro por caza durante 30 min (persiste al morir)' },
+  { id: 'frito', nombre: 'Pescado frito ×3', icono: '../iconos/com_frito', pide: { pescado: 3 }, da: { pw: { pocion: 3 } }, desc: 'Tres pociones de vida (como las de hierba)' },
+  { id: 'ceviche', nombre: 'Ceviche del Duende', icono: '../iconos/com_ceviche', pide: { pescado: 5, hierba: 2 }, da: { elixir: 'ceviche' }, desc: '+10% de oro por caza durante 30 min (persiste al morir)' },
   // Recetas andinas (27-oct-2026): la chicha del lore tambien se prepara.
-  { id: 'chichaE', nombre: 'Chicha Morada del Duende', icono: 'I_Bottle02', pide: { hierba: 5, flor: 1 }, da: { elixir: 'chichaE' }, desc: 'La bebida del Cántaro: +10% de oro y +5% de experiencia por caza durante 30 min (persiste al morir)', oculta: 1, pista: 'Hierbas con una flor que solo sale de noche…' },
-  { id: 'vasoOlla', nombre: 'Olla de la casa', icono: 'I_Bottle02', pide: { hierba: 4, pescado: 2 }, da: { vasos: 1 }, desc: 'La receta de Mama Asiri: un vaso de chicha para tomar cuando quieras (+10% XP de caza y vida poco a poco, 20 min)', solo3d: 1 },
-  { id: 'mazamorra', nombre: 'Mazamorra Morada', icono: 'I_C_Pie', pide: { hierba: 4, mineral: 2, pescado: 1 }, da: { pw: { pocion: 5, escudo: 1 } }, desc: 'Postre de maíz morado: 5 pociones y un escudo', oculta: 1, pista: 'Hierbas, piedra y un pescadito para el postre…' },
+  { id: 'chichaE', nombre: 'Chicha Morada del Duende', icono: '../iconos/com_chicha', pide: { hierba: 5, flor: 1 }, da: { elixir: 'chichaE' }, desc: 'La bebida del Cántaro: +10% de oro y +5% de experiencia por caza durante 30 min (persiste al morir)', oculta: 1, pista: 'Hierbas con una flor que solo sale de noche…' },
+  { id: 'vasoOlla', nombre: 'Olla de la casa', icono: '../iconos/com_chicha', pide: { hierba: 4, pescado: 2 }, da: { vasos: 1 }, desc: 'La receta de Mama Asiri: un vaso de chicha para tomar cuando quieras (+10% XP de caza y vida poco a poco, 20 min)', solo3d: 1 },
+  { id: 'mazamorra', nombre: 'Mazamorra Morada', icono: '../iconos/com_mazamorra', pide: { hierba: 4, mineral: 2, pescado: 1 }, da: { pw: { pocion: 5, escudo: 1 } }, desc: 'Postre de maíz morado: 5 pociones y un escudo', oculta: 1, pista: 'Hierbas, piedra y un pescadito para el postre…' },
   // Con madera (v378, solo en ORIGINS: ahi se tala).
   { id: 'tablas', nombre: 'Escudos de tabla ×2', icono: 'iconos/pw_escudo', dir: 'items/', pide: { madera: 4 }, da: { pw: { escudo: 2 } }, desc: 'Dos escudos de invulnerabilidad, de tabla dura', solo3d: 1 },
   { id: 'brea', nombre: 'Brea de fuego ×3', icono: 'iconos/pw_fuego', dir: 'items/', pide: { madera: 3, mineral: 2 }, da: { pw: { fuego: 3 } }, desc: 'Tres golpes de fuego', solo3d: 1 },
-  { id: 'fogata', nombre: 'Pescado a la brasa ×4', icono: 'I_C_Fish', pide: { madera: 2, pescado: 2 }, da: { pw: { pocion: 4 } }, desc: 'Cuatro pociones de vida, asadas en la fogata', solo3d: 1 },
-  { id: 'carbon', nombre: 'Carbón arcano', icono: 'I_Crystal01', pide: { madera: 6, mineral: 2 }, da: { mat: { cristal: 1 } }, desc: '6 maderas y 2 minerales se queman lento en 1 Cristal Arcano', solo3d: 1 },
-  { id: 'sudado', nombre: 'Sudado Dorado', icono: 'I_C_Pie', pide: { pescado: 3, pez_dorado: 1 }, da: { elixir: 'sudado' }, desc: '+5% de daño y -5% de daño recibido durante 30 min (persiste al morir)', oculta: 1, pista: 'Algo con pescado y un pez que brilla…' },
+  { id: 'fogata', nombre: 'Pescado a la brasa ×4', icono: '../iconos/com_fuego', pide: { madera: 2, pescado: 2 }, da: { pw: { pocion: 4 } }, desc: 'Cuatro pociones de vida, asadas en la fogata', solo3d: 1 },
+  { id: 'carbon', nombre: 'Carbón arcano', icono: '../iconos/mat_cristal', pide: { madera: 6, mineral: 2 }, da: { mat: { cristal: 1 } }, desc: '6 maderas y 2 minerales se queman lento en 1 Cristal Arcano', solo3d: 1 },
+  { id: 'sudado', nombre: 'Sudado Dorado', icono: '../iconos/com_sudado', pide: { pescado: 3, pez_dorado: 1 }, da: { elixir: 'sudado' }, desc: '+5% de daño y -5% de daño recibido durante 30 min (persiste al morir)', oculta: 1, pista: 'Algo con pescado y un pez que brilla…' },
 ];
 
 // ── PESCA ──
@@ -2440,7 +2444,7 @@ export function pesqueroDe(mapaId) {
 export const RUNA_NIVEL = 40, RUNA_MAX = 5, RUNA_PCT = 0.02;
 export const RUNAS = {
   fuerza: { nombre: 'Runa de Fuerza', icono: 'S_Buff14',  st: 'atk', desc: 'ataque',  pide: r => ({ mithril: 4 * r, esencia: 2 * r, cristal: r }) },
-  piedra: { nombre: 'Runa de Piedra', icono: 'E_Metal06', st: 'def', desc: 'defensa', pide: r => ({ mithril: 6 * r, esencia: 2 * r }) },
+  piedra: { nombre: 'Runa de Piedra', icono: '../iconos/mat_runa', st: 'def', desc: 'defensa', pide: r => ({ mithril: 6 * r, esencia: 2 * r }) },
   vida:   { nombre: 'Runa de Vida',   icono: 'S_Holy01',  st: 'hp',  desc: 'vida máxima', pide: r => ({ flor: 6 * r, esencia: 2 * r }) },
 };
 // Lo que cuesta subir una runa AL rango r (1..5).
@@ -2625,7 +2629,7 @@ export const premioGesta = (i, nivel) => ({ oro: [100, 250, 500][i] * Math.max(1
 // abre la barrera que guarda. Dan experiencia, oro y equipo (nunca mTON).
 export const MAZMORRAS = {
   madriguera: {
-    nombre: 'Madriguera Goblin', mapa: 'madriguera', nv: [6, 16], icono: 'I_Torch01', sinDesafio: true,
+    nombre: 'Madriguera Goblin', mapa: 'madriguera', nv: [6, 16], icono: '../iconos/maz_madriguera', sinDesafio: true,
     desc: 'La primera mazmorra: los goblins del bosque esconden aquí lo que roban. Ideal para aprender a esquivar las zonas del suelo.',
     packs: [
       { x: 520, k: ['goblin_normal', 'goblin_normal'] }, { x: 900, k: ['goblin_peasant', 'goblin_normal'] }, { x: 1250, k: ['goblin_assassin', 'goblin_peasant', 'goblin_normal'] },
@@ -2635,7 +2639,7 @@ export const MAZMORRAS = {
     jefes: [{ k: 'mz_hongo', x: 1620, muro: 1820 }, { k: 'mz_rana', x: 2800, muro: 3000 }, { k: 'mz_cabecilla', x: 3950, muro: 4200, final: true }],
   },
   catacumbas: {
-    nombre: 'Catacumbas del Duende', mapa: 'catacumbas', nv: [10, 30], icono: 'E_Bones02',
+    nombre: 'Catacumbas del Duende', mapa: 'catacumbas', nv: [10, 30], icono: '../iconos/maz_catacumbas',
     desc: 'Bajo el pueblo duerme un ejército de huesos. Tres guardianes custodian la cripta.',
     packs: [
       { x: 520, k: ['esqueleto', 'esqueleto'] }, { x: 900, k: ['fantasma', 'esqueleto'] }, { x: 1250, k: ['goblin_assassin', 'esqueleto', 'fantasma'] },
@@ -2645,7 +2649,7 @@ export const MAZMORRAS = {
     jefes: [{ k: 'mz_guardian', x: 1620, muro: 1820 }, { k: 'mz_bruja', x: 2800, muro: 3000 }, { k: 'mz_senor', x: 3950, muro: 4200, final: true }],
   },
   fortaleza: {
-    nombre: 'Fortaleza Goblin', mapa: 'fortaleza', nv: [20, 40], icono: 'I_GoldBar',
+    nombre: 'Fortaleza Goblin', mapa: 'fortaleza', nv: [20, 40], icono: '../iconos/maz_fortaleza',
     desc: 'El Rey Goblin guarda aquí todo lo que robó al pueblo. Sus capitanes no lo sueltan sin pelear.',
     packs: [
       { x: 520, k: ['goblin_guard', 'goblin_guard'] }, { x: 900, k: ['goblin_centurion', 'goblin_mage'] }, { x: 1250, k: ['goblin_knight', 'goblin_guard', 'goblin_mage'] },
@@ -3013,7 +3017,7 @@ export const ALAS = {
   fenix:    { nombre: 'Alas de Fénix',        forma: 'pluma',   color: '#fb923c', vuelo: 110, vel: 1.36, nv: 35, precio: 50000, brillo: true, icono: 'S_Fire02' },
   dragon:   { nombre: 'Alas de Dragón',       forma: 'membrana', color: '#7c3aed', vuelo: 130, vel: 1.4,  nv: 45, precio: 120000, icono: 'S_Shadow06' },
   cueva:    { nombre: 'Alas del Rey Goblin',  forma: 'membrana', color: '#ffd84a', vuelo: 100, vel: 1.35, nv: 1,  precio: 0, mazmorras: 5, icono: 'S_Buff14' },
-  duende:   { nombre: 'Alas del Duende',     forma: 'luz',      color: '#22d3ee', vuelo: 120, vel: 1.4,  nv: 1,  usd: 4, brillo: true, premium: true, icono: 'I_Crystal01' },
+  duende:   { nombre: 'Alas del Duende',     forma: 'luz',      color: '#22d3ee', vuelo: 120, vel: 1.4,  nv: 1,  usd: 4, brillo: true, premium: true, icono: '../iconos/tienda_alas' },
   solar:    { nombre: 'Alas Solares',         forma: 'pluma',    color: '#facc15', vuelo: 140, vel: 1.42, nv: 1,  usd: 8, brillo: true, premium: true, icono: 'S_Fire02' },
 };
 // En el Abismo (donde caer es morir) ninguna ala de pago vuela mas ni mas
@@ -3023,14 +3027,14 @@ export const alaDe = (c, abismo) => {
   return abismo && a.premium ? { ...a, vuelo: Math.min(a.vuelo, ALAS.dragon.vuelo), vel: Math.min(a.vel, ALAS.dragon.vel) } : a;
 };
 export const PAQUETES = [
-  { id: 'oro1',  nombre: 'Bolsita de oro',     usd: 1,  oro: 5000,   icono: 'I_GoldCoin',  desc: '5.000 oro' },
-  { id: 'kit',   nombre: 'Kit del aventurero', usd: 3,  pw: { pocion: 20, escudo: 8, rayo: 8, fuego: 8 }, icono: 'I_Chest01', desc: '20 pociones, 8 escudos, 8 rayos y 8 fuegos' },
-  { id: 'oro5',  nombre: 'Saco de oro',        usd: 5,  oro: 30000,  icono: 'I_GoldBar',  desc: '30.000 oro (+20% de regalo)', etiqueta: 'MÁS POPULAR' },
-  { id: 'oro20', nombre: 'Cofre de oro',       usd: 20, oro: 140000, icono: 'I_Chest02', desc: '140.000 oro (+40% de regalo)', etiqueta: 'MEJOR VALOR' },
+  { id: 'oro1',  nombre: 'Bolsita de oro',     usd: 1,  oro: 5000,   icono: '../iconos/tienda_bolsita',  desc: '5.000 oro' },
+  { id: 'kit',   nombre: 'Kit del aventurero', usd: 3,  pw: { pocion: 20, escudo: 8, rayo: 8, fuego: 8 }, icono: '../iconos/tienda_kit', desc: '20 pociones, 8 escudos, 8 rayos y 8 fuegos' },
+  { id: 'oro5',  nombre: 'Saco de oro',        usd: 5,  oro: 30000,  icono: '../iconos/tienda_saco',  desc: '30.000 oro (+20% de regalo)', etiqueta: 'MÁS POPULAR' },
+  { id: 'oro20', nombre: 'Cofre de oro',       usd: 20, oro: 140000, icono: '../iconos/tienda_cofre', desc: '140.000 oro (+40% de regalo)', etiqueta: 'MEJOR VALOR' },
   // Pack de bienvenida: SOLO UNA VEZ por cuenta (el servidor rechaza el pedido
   // si ya tienes alguna compra pagada o entregada). Se entrega a mano como todo.
   // Queda fuera de ORO_POR_USD y de «Te faltan N de oro» (unaVez).
-  { id: 'bienvenida', nombre: 'Pack de bienvenida', usd: 1.99, oro: 15000, pw: { pocion: 10, escudo: 3, rayo: 3, fuego: 3 }, unaVez: true, icono: 'I_Chest01', desc: '15.000 oro, 10 pociones, 3 escudos, 3 rayos y 3 fuegos', etiqueta: 'SOLO 1 VEZ' },
+  { id: 'bienvenida', nombre: 'Pack de bienvenida', usd: 1.99, oro: 15000, pw: { pocion: 10, escudo: 3, rayo: 3, fuego: 3 }, unaVez: true, icono: '../iconos/tienda_bienvenida', desc: '15.000 oro, 10 pociones, 3 escudos, 3 rayos y 3 fuegos', etiqueta: 'SOLO 1 VEZ' },
 ];
 // UN SOLO CATALOGO (24-oct-2026): este archivo manda en todos los precios
 // (web, arcade, Mini App, Stars, SOL y $DUENDE leen o copian de aqui). Las
