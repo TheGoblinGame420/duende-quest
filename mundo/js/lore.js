@@ -205,6 +205,51 @@ export const LORE_MISIONES = [
   'El Dragón Ancestral guarda el último pedazo del Cántaro. Vence y la chicha volverá a correr.',
 ];
 
+// Lo que dice Tito al ENTREGAR cada mision de la cadena (mismo indice que LORE_MISIONES): la historia
+// avanza con lo que hiciste, no solo con lo que falta. Una frase, en su voz (v446). La usan ORIGINS y CLASSIC.
+export const LORE_MISIONES_FIN = [
+  'Las linternas siguen encendidas, causa. Esta noche el pueblo duerme un poco más tranquilo.',
+  'Los muertos vuelven a su descanso. Mama Quilla brilla un pelín más fuerte sobre el bosque.',
+  'Sin sus asesinos, los goblins ya no espían el pueblo desde el Árbol de los Susurros.',
+  '¡Cayó el Sabueso! Su aullido ya no tapa el camino: las Colinas Rojas te esperan.',
+  'Los maizales dejan de arder. Lila dice que con ese maíz tiñe ponchos para todo el invierno.',
+  'La guardia roja se dispersa. Entre sus cosas había un mapa de la huida del Rey… hacia el alba.',
+  'Ningún mensaje llegó al castillo. El Rey no sabe que vamos tras sus pasos.',
+  '¡El Borde del Cántaro! Grumo ya quería venderlo. El Sabio lo guardó bajo siete llaves.',
+  'Los hongos se calman. Cuentan que la selva respiró hondo cuando cayó el último.',
+  'La charca quedó en silencio, y en el silencio se oye algo: la Semilla Madre late cerca.',
+  'Sin tambores, el ejército se desbanda. El Señor de la Guerra se quedó solo con su rabia.',
+  'El Señor de la Guerra cae y la Semilla Madre del maíz morado vuelve al pueblo. Habrá chicha nueva.',
+  'Los magos sueltan los rayos robados. El cielo partido truena un poco menos.',
+  'El Pararrayos Antiguo queda libre. Algo brilla en su punta, entre chispas: la Tapa.',
+  'Los ghouls se apagan como brasas mojadas. El bosque no huele a quemado por primera vez en años.',
+  'La Tapa del Cántaro, aún caliente de relámpagos. Ya van tres pedazos, wawa.',
+  'Los samuráis bajan sus espadas. Uno de ellos susurró: «el oasis aún sabe a chicha».',
+  'El camino al oasis queda libre. Bajo la arena se ve una curva de barro morado.',
+  'Hasta los conejos se calman. Será que en el aire ya se huele chicha.',
+  'El Ángel Caído suelta la Base del Cántaro. Con ella, el Cántaro vuelve a tener dónde pararse.',
+  'Las puertas del castillo se abren de par en par. Adentro huele a chicha robada.',
+  'Los caballeros negros rompen su juramento. Dicen que el Rey nunca les pagó.',
+  'Los huesos de la corona vuelven al polvo. El trono queda sin nadie que lo cuide.',
+  'El Rey Goblin cae. Ahora sabemos su secreto: no quería la chicha, quería apagarnos. No pudo.',
+  'Un rayo de sol cruza las Cumbres del Ocaso. Hace años que nadie veía uno así.',
+  'Las telas de ceniza arden. Los Guardianes del Éter descansan en paz otra vez.',
+  'Siete vidas por gato y les quitaste todas. Grumo apostó a que no podías. Perdió.',
+  'Del Pico Helado bajaste la Panza del Cántaro. Ya pesa como un Cántaro de verdad.',
+  'Los cangrejos de cristal se apartan. Bajo ellos, el barro sagrado brilla morado.',
+  'El agua del Cristal Madre vuelve a ser clara. Se ve el fondo… y algo que se mueve en el lodo.',
+  'Lo que vivía en el lodo ya no estorba. El barro de la Pachamama está al alcance.',
+  'El Rey Cangrejo duerme para siempre. Lila tiene ya barro para pegar los pedazos.',
+  'Las pirañas huyen del faro. Su luz tiembla, pero aguanta.',
+  'Limpiaste el faro de baba. Su luz corta el mar oscuro y muestra una sombra enorme bajo las olas.',
+  'El coro de los espectros se calla. Ahora solo canta el Leviatán, y está muy cerca.',
+  '¡El Pico del Cántaro! El Leviatán lo devolvió al mar y el faro te lo mostró. Ya casi está.',
+  'Las zarigüeyas se esconden. Desde el borde del mundo ya se ven las islas del Éter.',
+  'Las águilas te dejan pasar. Ganaste el cielo, wawa: pocos pueden decir eso.',
+  'La orden del paladín baja sus escudos. Solo queda el Dragón entre tú y el Núcleo.',
+  'El Dragón Ancestral cae. El último pedazo vuelve a casa y el Cántaro Eterno está entero. Amanece.',
+];
+
 // La cadena de Tito en capitulos (40 misiones, un capitulo cada 4: uno por zona, mismo orden).
 // `desde` = indice de LORE_MISIONES donde empieza; `z` = su zona de LORE_ZONAS.
 export const CAPITULOS = [
