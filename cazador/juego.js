@@ -648,7 +648,8 @@ function botonesJuego() {
   botonesTactiles = B;
   if (joy.id === null) { joy.bx = joy.kx = joy.rx; joy.by = joy.ky = joy.ry; }
 }
-let botonesTactiles = [], verTactil = true;   // se esconden si juegas con teclado
+// Con raton y teclado (PC) empiezan escondidos; un toque, o un clic de raton dentro de la partida, los muestra.
+let botonesTactiles = [], verTactil = !(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);   // se esconden si juegas con teclado
 const punteros = new Map();
 const JOY = { id: 'joy' };
 function aLogico(e) {
@@ -699,7 +700,7 @@ function tactil(fuerte) {
   if (!vibrar(fuerte ? 'fuerte' : 'ligero') && navigator.vibrate && !SDK.yt) { try { navigator.vibrate(fuerte ? 16 : 7); } catch (e) {} }
 }
 cv.addEventListener('pointerdown', e => {
-  e.preventDefault(); audio(); cv.focus(); verTactil = true;
+  e.preventDefault(); audio(); cv.focus(); if (e.pointerType !== 'mouse' || pantalla === 'juego') verTactil = true;
   const p = aLogico(e), b = botonEn(p);
   punteros.set(e.pointerId, b);
   if (!b) return;
@@ -2278,7 +2279,8 @@ function armarBotones() {
       botonUI('col', L.coleccion, cx - w3 - 6, c.col, w3, 36, irCol, false, true);
       botonUI('rk', tn('ranking'), cx, c.col, w3, 36, abrirRanking, false, true);
       botonUI('ins', tn('insignias'), cx + w3 + 6, c.col, w3, 36, () => { pantalla = 'insignias'; armarBotones(); }, false, true);
-      if (nube().invitado) botonUI('cuenta', tn('guardar'), W - 56 - 48 - 8 - 62, 6, 124, 24, abrirCuenta, false, true);
+      // Debajo del boton de sonido (a su izquierda tapaba el logo en pantallas 4:3 y en vertical).
+      if (nube().invitado) { if (vertical) botonUI('cuenta', tn('guardar'), cx, c.col + 46, Math.min(bw, W - 40), 30, abrirCuenta, false, true); else botonUI('cuenta', tn('guardar'), W - 8 - 62, SDK.yt ? 6 : 36, 124, 24, abrirCuenta, false, true); }
     } else botonUI('col', L.coleccion, cx, c.col, bw, 38, irCol);
     if (!SDK.yt) botonUI('son', L.sonido + ': ' + (sonido ? L.si : L.no), W - 56, 6, 96, 24, () => {
       sonido = !sonido; try { localStorage.setItem('dq_caz_son', sonido ? '1' : '0'); } catch (e) {}
