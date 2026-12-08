@@ -27,6 +27,7 @@ const CAL = arg('cal', 'media'), SEG = +arg('seg', 8), MOVIL = !!arg('movil', fa
 const ESCENAS = String(arg('escenas', 'pueblo,giro,jugadores,carrera,combate,noche')).split(',');
 const FOTOS = arg('fotos', ''), JSON_OUT = arg('json', ''), PERFIL = +arg('perfil', 0) || (arg('perfil', false) ? 22 : 0);
 const PUERTO = +arg('puerto', 8899);
+const GFXJ = arg('gfx', '');   // --gfx='{"post":false}': opciones avanzadas (dq3_gfx) para medir cuanto cuesta cada una
 let BASE = arg('base', '');
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 
@@ -104,7 +105,7 @@ function perfil(p, cuadros) {
 async function sesion(url, escenas) {
   const nav = await abrirNavegador({ ancho: MOVIL ? 360 : 1280, alto: MOVIL ? 740 : 720, movil: MOVIL, args: GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : [] });
   try {
-    await nav.cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('dq3_calidad','${CAL}');localStorage.setItem('dq3_look_visto','1');localStorage.setItem('dq_bautizo_visto','1')}catch(e){}` });
+    await nav.cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('dq3_calidad','${CAL}');localStorage.setItem('dq3_look_visto','1');localStorage.setItem('dq_bautizo_visto','1');${GFXJ ? `localStorage.setItem('dq3_gfx',${JSON.stringify(GFXJ)});` : ''}}catch(e){}` });
     const t0 = Date.now();
     await nav.ir(BASE + url);
     await nav.esperarA('window.__dq3 && __dq3.yo && window.dqPerf && dqPerf.muestra().cuadros > 3', 180000);

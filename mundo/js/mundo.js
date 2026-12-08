@@ -14,58 +14,59 @@
 import * as THREE from 'three';
 import { esNocheDuendes, TEMPORADAS, temporadaDe, MAPAS, MONSTRUOS, HOJAS, SKINS, CLASES, PODERES, ARMAS, VARA, MISIONES, DIARIA, statsMonstruo, xpParaSubir,
   habsDe, habPorId, costoHab, RECURSOS, GCD_MS, MONTURAS, velMontura, MATERIALES, RECETAS, VASO, precioVaso, APARIENCIA, LOOK_BASE, limpiarLook, ALAS, alaDe,
-  LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, PASE, premioPase, paseMes, HERM_COSTO, HERM_NIVEL, HERM_MAX, HERM_COLORES, GESTA_UMBRALES, GESTA_NOMBRES, GESTA_MIN, CHICHA, RAREZAS, nombreItem, talento, LOGROS, premioAmigo, TINTES, GESTOS, MASCOTAS } from '/mmo/js/data.js?v=444';
-import { iniciarVentanas, talentoPreElegido, TAL_PRE_NIVEL } from './ventanas.js?v=444';
-import { TALENTOS, TALENTO_NIVEL } from '/mmo/js/data.js?v=444';   // meta del talento elegido a Nv 7 en la barra de XP
-import { TALA as TALA_R } from '/mmo/js/data.js?v=444';   // v379: talar cualquier arbol
-import { RUNA_ZONAS as RUNA_ZONAS3, CLASE_FIJA_NV, claseFija } from '/mmo/js/data.js?v=444';   // v412: secretos y clase permanente
-import { EXPEDICION, VERSION, horaFelizTiempos, premioDiaria, BESTIARIO_HITOS, progresoLogro, ESPEC_NIVEL, costoCambioClase, TAREAS_DIA, zonaDeNivel, DEBIL_EMO, statsJugador } from '/mmo/js/data.js?v=444';   // fila 🧭 de las misiones; VERSION: la del cliente frente a la del servidor
-import { diaFiesta, diasFiesta, TEMP_DIAS, premioDiaFiesta, esNochebuena } from '/mmo/js/data.js?v=444';   // tarea del dia de la fiesta en la caja de misiones
-import { waChicha, mesChicha } from '/mmo/js/data.js?v=444';   // WhatsApp de la chicha con el código de reclamo
-import { NOVEDADES, anotarMisSkins } from '/mmo/js/data.js?v=444';
-import { MISTICAS, RAREZAS_MASCOTA, mascotaViaja, GASTOS_DUENDE, MASCOTA_NV_MAX } from '/mmo/js/data.js?v=444';   // mascotas místicas y Huevo Místico
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=444';   // su ventana (la misma de CLASSIC)   // linea «Nuevo» de la tira diaria y aviso tras actualizar
-import { armaDe, armaPara, FACCION_NV } from '/mmo/js/data.js?v=444';
-import { ambienteDe, fiestaDeId } from '/mmo/js/calendario.js?v=444';
-import { crearFiesta3, crearNevada, lookFiesta } from './fiesta3.js?v=444';   // fiestas del Perú: decoración de la plaza y trajes
-import { crearComercio } from '/js/comercio-ui.js?v=444';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en CLASSIC)
-import { iniciarRegalo } from '/mmo/js/regalo.js?v=444';
-import { iniciarAvisoTg, escribirTgPendiente } from '/mmo/js/avisotg.js?v=444';
-import { abrirCuenta, recordarInvitado } from '/js/cuenta.js?v=444';   // cuenta rápida con correo aquí mismo (antes había que ir a CLASSIC)
-import { crearDuende, crearMonstruo, crearNpc, crearMontura, precalentar, LUZ_BORDE, BORDE_DIA, BORDE_K, BORDE_FX, ponerMonstruosPaq } from './modelos.js?v=444';
-import { crearMusica } from './musica.js?v=444';
-import { crearSonidos } from './sonidos.js?v=444';
-import { crearAtmosfera, GRADO_ZONA } from './atmosfera.js?v=444';
-import { construirCueva } from './cueva.js?v=444';
-import { TAPA, transparentar } from './tapa.js?v=444';
-import { construirAbismo } from './abismo.js?v=444';
-import { crearParticulas } from './particulas.js?v=444';
-import { crearCielo } from './cielo.js?v=444';
-import { PERF } from './perf.js?v=444';
-import { cargarKenney, cargarPaquete, piezasCasa, KIT_FX } from './kenney.js?v=444';
-import { construirLugares, faltanPropios } from './lugares.js?v=444';
-import { cargarModelado } from './modelado.js?v=444';
-import { crearRuinas } from './ruinas.js?v=444';   // portal, menhires, arcos, murete, hitos y entradas modelados (assets/3d/dq_ruinas)
-import { texturaSuelo, vestirSuelo, crearSotobosque, generarSotobosque } from './terreno.js?v=444';
-import { vestirKit, crearObra, crearEdificios, animarObra } from './arquitectura.js?v=444';   // piedra, madera y teja procedurales; portal, murete, arcos, antorchas
-import { CORRIENTES, sueloRef, ABISMO, ABISMO_X0, FACCIONES, enAbismo, islaEn, portalBase, VACIO, RANGOS, rangoDe, santuario, PUERTA_NUCLEO, MAQUINA, MAQUINA_DIST, maquinasAbismo, TEMP_ABISMO, FACC_BONO, RECLUTA } from '/mmo/js/abismo3d.js?v=444';
+  LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, PASE, premioPase, paseMes, HERM_COSTO, HERM_NIVEL, HERM_MAX, HERM_COLORES, GESTA_UMBRALES, GESTA_NOMBRES, GESTA_MIN, CHICHA, RAREZAS, nombreItem, talento, LOGROS, premioAmigo, TINTES, GESTOS, MASCOTAS } from '/mmo/js/data.js?v=445';
+import { iniciarVentanas, talentoPreElegido, TAL_PRE_NIVEL } from './ventanas.js?v=445';
+import { TALENTOS, TALENTO_NIVEL } from '/mmo/js/data.js?v=445';   // meta del talento elegido a Nv 7 en la barra de XP
+import { TALA as TALA_R } from '/mmo/js/data.js?v=445';   // v379: talar cualquier arbol
+import { RUNA_ZONAS as RUNA_ZONAS3, CLASE_FIJA_NV, claseFija } from '/mmo/js/data.js?v=445';   // v412: secretos y clase permanente
+import { EXPEDICION, VERSION, horaFelizTiempos, premioDiaria, BESTIARIO_HITOS, progresoLogro, ESPEC_NIVEL, costoCambioClase, TAREAS_DIA, zonaDeNivel, DEBIL_EMO, statsJugador } from '/mmo/js/data.js?v=445';   // fila 🧭 de las misiones; VERSION: la del cliente frente a la del servidor
+import { diaFiesta, diasFiesta, TEMP_DIAS, premioDiaFiesta, esNochebuena } from '/mmo/js/data.js?v=445';   // tarea del dia de la fiesta en la caja de misiones
+import { waChicha, mesChicha } from '/mmo/js/data.js?v=445';   // WhatsApp de la chicha con el código de reclamo
+import { NOVEDADES, anotarMisSkins } from '/mmo/js/data.js?v=445';
+import { MISTICAS, RAREZAS_MASCOTA, mascotaViaja, GASTOS_DUENDE, MASCOTA_NV_MAX } from '/mmo/js/data.js?v=445';   // mascotas místicas y Huevo Místico
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=445';   // su ventana (la misma de CLASSIC)   // linea «Nuevo» de la tira diaria y aviso tras actualizar
+import { armaDe, armaPara, FACCION_NV } from '/mmo/js/data.js?v=445';
+import { ambienteDe, fiestaDeId } from '/mmo/js/calendario.js?v=445';
+import { crearFiesta3, crearNevada, lookFiesta } from './fiesta3.js?v=445';   // fiestas del Perú: decoración de la plaza y trajes
+import { crearComercio } from '/js/comercio-ui.js?v=445';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en CLASSIC)
+import { iniciarRegalo } from '/mmo/js/regalo.js?v=445';
+import { iniciarAvisoTg, escribirTgPendiente } from '/mmo/js/avisotg.js?v=445';
+import { abrirCuenta, recordarInvitado } from '/js/cuenta.js?v=445';   // cuenta rápida con correo aquí mismo (antes había que ir a CLASSIC)
+import { crearDuende, crearMonstruo, crearNpc, crearMontura, precalentar, LUZ_BORDE, BORDE_DIA, BORDE_K, BORDE_FX, ponerMonstruosPaq } from './modelos.js?v=445';
+import { crearMusica } from './musica.js?v=445';
+import { crearSonidos } from './sonidos.js?v=445';
+import { crearAtmosfera, GRADO_ZONA } from './atmosfera.js?v=445';
+import { crearAviso, soltarAviso } from './avisos3.js?v=445';   // avisos de ataque en el suelo (un shader por aviso)
+import { construirCueva } from './cueva.js?v=445';
+import { TAPA, transparentar } from './tapa.js?v=445';
+import { construirAbismo } from './abismo.js?v=445';
+import { crearParticulas } from './particulas.js?v=445';
+import { crearCielo } from './cielo.js?v=445';
+import { PERF } from './perf.js?v=445';
+import { cargarKenney, cargarPaquete, piezasCasa, KIT_FX } from './kenney.js?v=445';
+import { construirLugares, faltanPropios } from './lugares.js?v=445';
+import { cargarModelado } from './modelado.js?v=445';
+import { crearRuinas } from './ruinas.js?v=445';   // portal, menhires, arcos, murete, hitos y entradas modelados (assets/3d/dq_ruinas)
+import { texturaSuelo, vestirSuelo, crearSotobosque, generarSotobosque } from './terreno.js?v=445';
+import { vestirKit, crearObra, crearEdificios, animarObra } from './arquitectura.js?v=445';   // piedra, madera y teja procedurales; portal, murete, arcos, antorchas
+import { CORRIENTES, sueloRef, ABISMO, ABISMO_X0, FACCIONES, enAbismo, islaEn, portalBase, VACIO, RANGOS, rangoDe, santuario, PUERTA_NUCLEO, MAQUINA, MAQUINA_DIST, maquinasAbismo, TEMP_ABISMO, FACC_BONO, RECLUTA } from '/mmo/js/abismo3d.js?v=445';
 const MAQUINAS = maquinasAbismo();
-import { CUEVA, CUEVA_X0, caminable, enCueva } from '/mmo/js/cueva3d.js?v=444';
-import { lugares3d, LUGAR_DIST } from '/mmo/js/mundo3d.js?v=444';   // v376: lugares con nombre de la franja exterior
-import { MUNDO, ZONAS3D, NPCS3D, NPC_DIST, CASAS, SPAWN3D, ARENA3D, horaMundo, esNoche, climaEn, nodos3d, RECOGER_DIST, alturaEn, zonaEn, mezclaEn, pendienteEn, campamentos, cofres3d, COFRE3D_DIST, revivirEn3d, corrientesMundo, secretos3d } from '/mmo/js/mundo3d.js?v=444';
-import { encargosDe, hitoDe, ZONAS_ENC } from '/mmo/js/encargos3d.js?v=444';
-import { dentroForma, ESTADOS_MON, ARQ_NOMBRE, ARQ_PISTA } from '/mmo/js/combate3d.js?v=444';   // formas de peligro, estados del objetivo y arquetipos
-import { SECUNDARIAS, INGREDIENTES, ingredientesDe, secundariaDe, contarPistas } from '/mmo/js/secundarias.js?v=444';
-import { PISTAS } from '/mmo/js/caso.js?v=444';
-import { htmlCaso } from './caso.js?v=444';
-import { crearObjetivos, migrarClavesViejas, granMeta } from './objetivos.js?v=444';
-import { crearRituales } from './rituales.js?v=444';
-import { LORE_ZONAS, LORE_NPC, LORE_NPC_CTX, LORE_HITOS, LORE_NIVEL60, LORE_TEMPORADA, AVENTUREROS, FRASES_AVENTUREROS, LORE_MISIONES, LORE_MONSTRUOS, LORE_TEMPORADA_LEYENDA, CAPITULOS, capituloDe, CAPITULOS_INTRIGA, ganchoCapitulo, finCapitulo, ganchoActual, epilogoDe, RECETA_DE_CASA } from './lore.js?v=444';
-import { VECINOS, VOCES, comentarioNpc } from './vecinos.js?v=444';
-import { iniciarMenu, crearGfx, fusionarGfx, bajarAuto, PRESETS, NIVELES, NOMBRE_NIVEL } from './menu.js?v=444';
-import { iniciarDios3 } from './dios3.js?v=444';   // panel del Modo Dios en el 3D
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=444';
-import { franjaInstalar } from '/js/instalar.js?v=444';   // «Añadir a pantalla de inicio» al llegar con el enlace de Telegram   // tu cuenta de Telegram en Chrome
+import { CUEVA, CUEVA_X0, caminable, enCueva } from '/mmo/js/cueva3d.js?v=445';
+import { lugares3d, LUGAR_DIST } from '/mmo/js/mundo3d.js?v=445';   // v376: lugares con nombre de la franja exterior
+import { MUNDO, ZONAS3D, NPCS3D, NPC_DIST, CASAS, SPAWN3D, ARENA3D, horaMundo, esNoche, climaEn, nodos3d, RECOGER_DIST, alturaEn, zonaEn, mezclaEn, pendienteEn, campamentos, cofres3d, COFRE3D_DIST, revivirEn3d, corrientesMundo, secretos3d } from '/mmo/js/mundo3d.js?v=445';
+import { encargosDe, hitoDe, ZONAS_ENC } from '/mmo/js/encargos3d.js?v=445';
+import { dentroForma, ESTADOS_MON, ARQ_NOMBRE, ARQ_PISTA } from '/mmo/js/combate3d.js?v=445';   // formas de peligro, estados del objetivo y arquetipos
+import { SECUNDARIAS, INGREDIENTES, ingredientesDe, secundariaDe, contarPistas } from '/mmo/js/secundarias.js?v=445';
+import { PISTAS } from '/mmo/js/caso.js?v=445';
+import { htmlCaso } from './caso.js?v=445';
+import { crearObjetivos, migrarClavesViejas, granMeta } from './objetivos.js?v=445';
+import { crearRituales } from './rituales.js?v=445';
+import { LORE_ZONAS, LORE_NPC, LORE_NPC_CTX, LORE_HITOS, LORE_NIVEL60, LORE_TEMPORADA, AVENTUREROS, FRASES_AVENTUREROS, LORE_MISIONES, LORE_MONSTRUOS, LORE_TEMPORADA_LEYENDA, CAPITULOS, capituloDe, CAPITULOS_INTRIGA, ganchoCapitulo, finCapitulo, ganchoActual, epilogoDe, RECETA_DE_CASA } from './lore.js?v=445';
+import { VECINOS, VOCES, comentarioNpc } from './vecinos.js?v=445';
+import { iniciarMenu, crearGfx, fusionarGfx, bajarAuto, PRESETS, NIVELES, NOMBRE_NIVEL } from './menu.js?v=445';
+import { iniciarDios3 } from './dios3.js?v=445';   // panel del Modo Dios en el 3D
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=445';
+import { franjaInstalar } from '/js/instalar.js?v=445';   // «Añadir a pantalla de inicio» al llegar con el enlace de Telegram   // tu cuenta de Telegram en Chrome
 
 const A = '/assets/';
 const PX_M = 34;                       // pixeles del 2D por metro
@@ -367,6 +368,12 @@ function ponerSombras(n) {
   sol.castShadow = si; render.shadowMap.enabled = si; render.shadowMap.needsUpdate = true;
 }
 ponerSombras(GFX.sombras);
+// Sombras a medio ritmo: el mapa de sombras (un segundo dibujo de todo lo que proyecta sombra, ~140 llamadas)
+// se redibuja 1 de cada sombraCada cuadros. El sol casi no se mueve y el encuadre va con su propia matriz,
+// asi que a 30 Hz no se nota; es lo primero que estira la escalera de resolucionDinamica (hasta 3).
+render.shadowMap.autoUpdate = false;
+let sombraCada = 2, sombraTick = 0;
+function tocaSombra() { if (render.shadowMap.enabled && ++sombraTick >= sombraCada) { sombraTick = 0; render.shadowMap.needsUpdate = true; } }
 const solDir = new THREE.Vector3(120, 200, 80);
 // ── POST-PROCESO (solo en alta): resplandor de lo brillante (cristales,
 // magia, portales), viñeta suave y algo mas de color. Se carga aparte: en
@@ -407,6 +414,13 @@ function ajustarBloom() {
 }
 // Se enciende y apaga en vivo (menu de graficos); los modulos se descargan la primera vez.
 let postCargando = false;
+// Antialias del post-proceso (MSAA del buffer intermedio): 4, y la escalera lo baja a 2 y a 0 antes de tocar nada visible.
+let muestrasAct = GFX.aa ? 4 : 0;   // sin antialias elegido, tampoco en el post (antes eran 4 siempre)
+function ponerMuestras(n) {
+  muestrasAct = n;
+  if (!composer) return;
+  for (const rt of [composer.renderTarget1, composer.renderTarget2]) if (rt && rt.samples !== n) { rt.samples = n; rt.dispose(); }
+}
 function ponerPost(si) {
   if (!si) { if (composer) { try { for (const p of composer.passes) if (p.dispose) p.dispose(); composer.dispose(); } catch (e) {} composer = null; gradoU = null; bloomP = null; } document.body.classList.add('sin-post'); return; }
   if (composer || postCargando || PRUEBA_SIN_POST()) return;
@@ -414,7 +428,7 @@ function ponerPost(si) {
   Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass', 'ShaderPass'].map(n => import('three/addons/postprocessing/' + n + '.js'))).then(([E, R, B, O, S]) => {
     if (!GFX.post || postCaido || composer) return;
     const w = innerWidth, h = innerHeight;
-    const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
+    const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: muestrasAct });
     const c = new E.EffectComposer(render, rt);
     c.addPass(new R.RenderPass(escena, camara));
     bloomP = new B.UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.32, 0.45, 0.92); ajustarBloom();
@@ -451,8 +465,16 @@ function resolucionDinamica(ms) {
   const max = Math.min(devicePixelRatio || 1, Q.px), min = Math.min(max, Math.max(0.5, max * 0.6));
   const ref = cuadroRef(), lento = 25 * ref / 16.4, muyLento = Math.max(38, lento + 10);
   lentas = dtProm > lento ? lentas + 1 : 0; buenas = dtProm < ref + 1.2 ? buenas + 1 : 0;
-  if (lentas >= 2 && composer) { postCaido = true; ponerPost(false); lentas = 0; console.info('[3D] post-proceso desactivado por rendimiento'); return; }
-  if (lentas >= 2 && sol.castShadow) { sombrasCaidas = true; ponerSombras(0); lentas = 0; console.info('[3D] sombras desactivadas por rendimiento'); return; }
+  // Escalera de lo que menos se nota a lo que mas: sombras a 1 de cada 3 cuadros, antialias del post 4 → 2 → 0,
+  // sombras de 2048 a 1024, resolucion (abajo, paso a paso) y, solo con la resolucion ya al minimo, quitar el
+  // resplandor y luego las sombras. Asi un PC modesto en Ultra sigue viendose Ultra, solo algo menos nitido.
+  if (lentas >= 2) {
+    if (sol.castShadow && sombraCada < 3) { sombraCada++; lentas = 0; console.info('[3D] sombras cada ' + sombraCada + ' cuadros por rendimiento'); return; }
+    if (composer && muestrasAct > 0) { ponerMuestras(muestrasAct > 2 ? 2 : 0); lentas = 0; console.info('[3D] antialias del post a ' + muestrasAct + ' por rendimiento'); return; }
+    if (sol.castShadow && sol.shadow.mapSize.x > 1024) { ponerSombras(1); lentas = 0; console.info('[3D] sombras a 1024 por rendimiento'); return; }
+    if (pxAct <= min + 0.01 && composer) { postCaido = true; ponerPost(false); lentas = 0; console.info('[3D] post-proceso desactivado por rendimiento'); return; }
+    if (pxAct <= min + 0.01 && sol.castShadow) { sombrasCaidas = true; ponerSombras(0); lentas = 0; console.info('[3D] sombras desactivadas por rendimiento'); return; }
+  }
   // En «Automatico», antes de acortar la vista: si ni con la resolucion al minimo llega, la calidad baja un nivel (en
   // vivo, sin recargar) y este equipo empieza ahi la proxima vez (menu.js, bajarAuto). Pasado el tiron de entrar.
   if (dtProm > muyLento && pxAct <= min + 0.01 && cuadro > 300 && bajarAuto(GFX)) {
@@ -485,7 +507,8 @@ function aplicarGfx(parcial) {
   PARCO = GFX.fx === 0;
   CUADRO_MS = msDeFps(GFX.fps); GFX.cuadroMs = CUADRO_MS;
   ponerVidrio();
-  if ('nivel' in p || 'sombras' in p) sombrasCaidas = false;
+  if ('nivel' in p || 'sombras' in p) { sombrasCaidas = false; sombraCada = 2; }
+  if ('nivel' in p || 'post' in p || 'aa' in p) ponerMuestras(GFX.aa ? 4 : 0);
   if ('nivel' in p || 'post' in p) postCaido = false;
   ponerSombras(sombrasCaidas ? 0 : GFX.sombras);
   ponerPost(GFX.post && !postCaido);
@@ -2888,21 +2911,10 @@ function recibir(m) {
       quitarZona3(m.id);
       if (!Number.isFinite(m.r) || !Number.isFinite(m.x) || !Number.isFinite(m.z) || m.r <= 0.5) break;
       if (m.f === 'k' || m.f === 'l') { zonaForma3(m); break; }   // cono o linea
-      geoZona();
       const y = alturaEn(m.x, m.z) + 0.18;
-      // Disco unitario compartido (plano XZ tras rotateX): se escala en X y Z con el radio.
-      const disco = new THREE.Mesh(GEO_ZONA_DISCO, new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: 0.12, depthWrite: false }));
-      disco.scale.set(m.r, 1, m.r);
-      const borde = new THREE.Mesh(new THREE.RingGeometry(m.r - 0.35, m.r, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: 0.9, depthWrite: false }));
-      disco.position.set(m.x, y, m.z); borde.position.set(m.x, y + 0.01, m.z);
-      // Filo blanco fino: el borde se distingue por luminancia (pantalla con poco brillo o daltonismo), no solo por color.
-      const filo = new THREE.Mesh(new THREE.RingGeometry(Math.max(0.05, m.r - 0.12), m.r + 0.05, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }));
-      filo.position.set(m.x, y + 0.015, m.z);
-      // Anillo interno que crece de 0 a r: marca cuanto falta para el golpe.
-      const anillo = new THREE.Mesh(GEO_ZONA_ANILLO, new THREE.MeshBasicMaterial({ color: 0xffd34a, transparent: true, opacity: 0.85, depthWrite: false }));
-      anillo.position.set(m.x, y + 0.02, m.z); anillo.scale.setScalar(0.01);
-      escena.add(disco, borde, filo, anillo);
-      zonas3.set(m.id, { disco, borde, filo, anillo, x: m.x, z: m.z, r: m.r, ini: performance.now(), ms: Number.isFinite(m.ms) && m.ms > 0 ? m.ms : 1500 });
+      const malla = crearAviso(THREE, { forma: 'c', r: m.r, color: 0xff2a2a });
+      malla.position.set(m.x, y, m.z); escena.add(malla);
+      zonas3.set(m.id, { malla, u: malla.userData.u, x: m.x, z: m.z, r: m.r, y, ini: performance.now(), ms: Number.isFinite(m.ms) && m.ms > 0 ? m.ms : 1500 });
       const dz = Math.hypot(P.x - m.x, P.z - m.z);
       zonaDentro[m.id] = !P.muerto && dz <= m.r;
       if (dz < m.r + 3) { aviso('¡Pisotón! Sal del círculo rojo.', 'err'); vib(dz <= m.r ? 'heavy' : 'medium'); }
@@ -3140,6 +3152,7 @@ function recibir(m) {
     case 'atkNo': sigAtk = performance.now() + (m.ms || 150); if (m.ms && atkRepN < 2) { atkRepN++; atkRepite = true; atkReintento = performance.now() + 700; } impactos = impactos.filter(i => i.t < performance.now() - 1); break;   // golpe descartado (lag o fuera de alcance): se reenvia sin repetir el tajo
     // Un monstruo va a pegarte en ~550-650 ms (m.ms): se agacha y brilla en rojo (retrocede para esquivarlo).
     case 'mpre': { const o = mons.get(m.id); if (!o || o.muereT || !o.fig) break; const ms = Math.min(800, m.ms || PRE_MON_MS); o.preT = performance.now(); o.preMs = ms; if (o.fig.modelo && o.fig.modelo.avisoRojo) o.fig.modelo.avisoRojo(ms);
+      try { const tg = !m.a || m.a === miId ? P : otros.get(m.a); avisoMon3(o, ms, tg && Number.isFinite(tg.x) ? tg : null); } catch (e) {}
       if (m.a && m.a !== miId) break;   // el golpe va a otro jugador (jefes): solo se ve el aviso rojo
       { const dMp = Math.hypot(o.x - P.x, o.z - P.z), ahMp = performance.now();
         if (dMp < 12 && !P.muerto && ahMp - mpreSonT >= 500) {   // grita su propia voz antes de pegarte (v357); sin voz, el sonido de amenaza
@@ -3723,8 +3736,9 @@ function geoZona() {
 }
 function quitarZona3(id, explota) {
   const z = zonas3.get(id); if (!z) return;
+  if (z.malla) { escena.remove(z.malla); soltarAviso(z.malla); if (explota) golpeSuelo3(z); }
   const mallas = [z.disco, z.borde, z.filo, z.anillo].filter(Boolean);
-  escena.remove(...mallas);
+  if (mallas.length) escena.remove(...mallas);
   for (const o of mallas) {
     if (o.geometry && o.geometry !== GEO_ZONA_DISCO && o.geometry !== GEO_ZONA_ANILLO) o.geometry.dispose();
     if (o.material) o.material.dispose();
@@ -3746,26 +3760,56 @@ function quitarZona3(id, explota) {
   if (explota && z.f) { const cerca = Math.hypot(P.x - z.x, P.z - z.z) < z.r + 8; if (cerca) { sacudir = Math.max(sacudir, z.jefe ? 0.45 : 0.2); sfx('explosion', z.jefe ? 0.45 : 0.25); } }
   else if (explota) { onda(z.x, z.z, z.r, '#ff5a2a'); sacudir = 0.5; sfx('explosion', 0.45); }
 }
+// El golpe cae: polvo y chispas sobre la huella (circulo: en todo el borde; cono y linea: a lo largo).
+function golpeSuelo3(z) {
+  if (PARCO || Math.hypot(P.x - z.x, P.z - z.z) > 45) return;
+  try {
+    const y = (z.y || alturaEn(z.x, z.z)) + 0.15, n = MOVIL ? 8 : 14;
+    if (!z.f) {
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; FX.emitir(z.x + Math.sin(a) * z.r * 0.85, y, z.z + Math.cos(a) * z.r * 0.85, { n: 1, color: '#d6b48a', vel: 1.6, vida: 0.7, grav: -0.8, tam: 2, forma: 'humo' }); }
+      FX.emitir(z.x, y + 0.2, z.z, { n: n, color: '#ffb347', vel: 4, vida: 0.5, grav: 6, sube: 2.5, tam: 0.9 });
+    } else {
+      const sx = Math.sin(z.ry), sz = Math.cos(z.ry);
+      for (let i = 1; i <= n; i++) { const k = i / n * z.r; FX.emitir(z.x + sx * k, y, z.z + sz * k, { n: 1, color: '#d6b48a', vel: 1.2, vida: 0.6, grav: -0.8, tam: 1.7, forma: 'humo' }); }
+      FX.emitir(z.x + sx * z.r * 0.5, y + 0.2, z.z + sz * z.r * 0.5, { n: Math.round(n * 0.7), color: '#ffb347', vel: 3.5, vida: 0.45, grav: 6, sube: 2, tam: 0.8 });
+    }
+  } catch (e) {}
+}
+// Golpe normal de un monstruo ('mpre'): huella naranja en el suelo mientras se prepara. Cuerpo a cuerpo,
+// un abanico corto delante; a distancia, la linea del disparo hasta su objetivo. Sigue al monstruo.
+const avisosMon = new Map();
+function avisoMon3(o, ms, tgt) {
+  quitarAvisoMon(o.id);
+  if (!tgt) return;
+  const d = Math.hypot(tgt.x - o.x, tgt.z - o.z);
+  if (d > 30 || Math.hypot(P.x - o.x, P.z - o.z) > 40) return;
+  const lejos = d > 4.2, r = lejos ? Math.max(2, d - 0.3) : clamp(d + 1, 2.2, 3.6);
+  const malla = crearAviso(THREE, lejos ? { forma: 'l', r, w: 0.9, color: 0xff6a1f } : { forma: 'k', r, an: 0.62, color: 0xff6a1f });
+  escena.add(malla);
+  avisosMon.set(o.id, { malla, u: malla.userData.u, o, tgt, lejos, ini: performance.now(), ms });
+}
+function quitarAvisoMon(id) { const a = avisosMon.get(id); if (!a) return; escena.remove(a.malla); soltarAviso(a.malla); avisosMon.delete(id); }
+function moverAvisosMon(t) {
+  const ah = performance.now();
+  for (const [id, a] of avisosMon) {
+    const o = a.o, k = (ah - a.ini) / a.ms;
+    if (k > 1.18 || o.muereT || !mons.has(id)) { quitarAvisoMon(id); continue; }
+    const ry = Math.atan2(a.tgt.x - o.x, a.tgt.z - o.z);
+    a.malla.rotation.y = ry;
+    a.malla.position.set(o.x, Math.max(alturaEn(o.x, o.z), a.lejos ? alturaEn(a.tgt.x, a.tgt.z) : -1e9) + 0.17, o.z);
+    a.u.uProg.value = Math.min(1, k); a.u.uT.value = t / 1000; a.u.uOp.value = k > 1 ? Math.max(0, 1 - (k - 1) / 0.18) : Math.min(1, k * 6);
+  }
+}
 // Formas de peligro que no son el circulo (mmo/js/combate3d.js): cono ('k') y linea ('l').
 // Mismo codigo de color que el pisoton: huella roja, filo blanco y un relleno que avanza hasta el golpe.
 function zonaForma3(m) {
   const ry = Number.isFinite(m.ry) ? m.ry : 0, an = clamp(Number.isFinite(m.an) ? m.an : 0.8, 0.2, 3.1), w = clamp(Number.isFinite(m.w) ? m.w : 2.5, 0.5, 12);
   const sx = Math.sin(ry), sz = Math.cos(ry), cono = m.f === 'k';
   const y = Math.max(alturaEn(m.x, m.z), alturaEn(m.x + sx * m.r * 0.5, m.z + sz * m.r * 0.5), alturaEn(m.x + sx * m.r, m.z + sz * m.r)) + 0.2;
-  const geo = cono ? new THREE.CircleGeometry(1, 20, -Math.PI / 2 - an, an * 2).rotateX(-Math.PI / 2) : new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5);
-  const mat = op => new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide });
-  const borde = new THREE.Mesh(geo, mat(0.2)), disco = new THREE.Mesh(geo, mat(0.3));
-  const pts = [];
-  if (cono) { pts.push(new THREE.Vector3(0, 0, 0)); for (let i = 0; i <= 16; i++) { const a = -an + 2 * an * i / 16; pts.push(new THREE.Vector3(Math.sin(a), 0, Math.cos(a))); } }
-  else pts.push(new THREE.Vector3(-0.5, 0, 0), new THREE.Vector3(0.5, 0, 0), new THREE.Vector3(0.5, 0, 1), new THREE.Vector3(-0.5, 0, 1));
-  const filo = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false }));
-  const ex = cono ? m.r : w;
-  for (const g of [borde, disco, filo]) { g.rotation.y = ry; g.scale.set(ex, 1, m.r); }
-  borde.position.set(m.x, y, m.z); disco.position.set(m.x, y + 0.01, m.z); filo.position.set(m.x, y + 0.02, m.z);
-  disco.scale.set(cono ? 0.05 : w, 1, 0.05);
-  escena.add(borde, disco, filo);
+  const malla = crearAviso(THREE, { forma: cono ? 'k' : 'l', r: m.r, an, w, color: 0xff2a2a });
+  malla.rotation.y = ry; malla.position.set(m.x, y, m.z); escena.add(malla);
   const q = mons.get(m.id), jefe = !!(q && q.j);
-  const z = { disco, borde, filo, anillo: null, f: m.f, x: m.x, z: m.z, r: m.r, ry, an, w, jefe, ini: performance.now(), ms: Number.isFinite(m.ms) && m.ms > 0 ? m.ms : 1200 };
+  const z = { malla, u: malla.userData.u, f: m.f, x: m.x, z: m.z, r: m.r, y, ry, an, w, jefe, ini: performance.now(), ms: Number.isFinite(m.ms) && m.ms > 0 ? m.ms : 1200 };
   zonas3.set(m.id, z);
   const dentro = !P.muerto && dentroForma(z, P.x, P.z);
   if (jefe) zonaDentro[m.id] = dentro; else z.dentro = dentro;
@@ -3967,13 +4011,21 @@ function asedioHtml() {
 // Forma de la estela y del estallido segun el color del proyectil (fuego y sombra humean, magia brilla).
 const FORMA_COLOR = { '#ff7a1a': 'humo', '#c084fc': 'estrella', '#ffe9a8': 'estrella', '#7c3aed': 'humo' };
 const MAT_HALO = new Map();
+const MAT_NUCLEO = new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
 const matHalo = c => { if (!MAT_HALO.has(c)) MAT_HALO.set(c, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })); return MAT_HALO.get(c); };
 function proyectil(de, a, color, forma) {
   const mesh = new THREE.Mesh(GEO_BALA, matBala(color));
   // v415: halo de luz alrededor de la bola (no en calidad baja).
   if (!PARCO) { const h = new THREE.Mesh(GEO_BALA, matHalo(color || '#ffd34d')); h.scale.setScalar(2.3); mesh.add(h); }
+  // v445: nucleo blanco caliente y cola de cometa (se orienta con el vuelo en el bucle).
+  const nu = new THREE.Mesh(GEO_BALA, MAT_NUCLEO); nu.scale.setScalar(0.55); mesh.add(nu);
+  if (!PARCO) { const cola = new THREE.Mesh(GEO_BALA, matHalo(color || '#ffd34d')); cola.scale.set(1.25, 1.25, 4.4); cola.position.z = -0.62; mesh.add(cola); }
   escena.add(mesh);
   const col = color || '#ffd34d', fo = forma || FORMA_COLOR[String(col).toLowerCase()] || 'chispa';
+  // Fogonazo de salida: un destello y unas chispas del color del disparo (solo cerca y fuera de calidad minima).
+  const yS = (de.y || alturaEn(de.x, de.z)) + 1.2;
+  if (!PARCO && Math.hypot(de.x - P.x, de.z - P.z) < 40) { try { FX.emitir(de.x, yS, de.z, { n: 1, color: col, forma: 'destello', vel: 0.2, vida: 0.16, tam: 1.6 }); FX.emitir(de.x, yS, de.z, { n: MOVIL ? 3 : 5, color: col, forma: fo, vel: 2.2, vida: 0.28, grav: 0 }); } catch (e) {} }
+  mesh.position.set(de.x, yS, de.z);
   proyectiles.push({ mesh, de: { x: de.x, z: de.z, y: (de.y || alturaEn(de.x, de.z)) + 1.2 }, a, t: 0, color: col, forma: fo, n: 0 });
 }
 let avisoXP_t = 0;   // cuando se dio el aviso de XP al morir (la pantalla puede repintarse en la misma caida)
@@ -10690,7 +10742,9 @@ function cuadroBucle(t) {
     p.t += dt / 0.28;
     const a = p.a, ay = (a.y || alturaEn(a.x, a.z)) + 1.2;
     const u = Math.min(1, p.t), e = u * u * (3 - 2 * u);   // sale suave y llega con fuerza
+    vProyA.copy(p.mesh.position);
     p.mesh.position.set(lerp(p.de.x, a.x, e), lerp(p.de.y, ay, e) + Math.sin(u * Math.PI) * 0.8, lerp(p.de.z, a.z, e));
+    if (p.mesh.position.distanceToSquared(vProyA) > 1e-6) p.mesh.lookAt(vProyA.multiplyScalar(-1).addScaledVector(p.mesh.position, 2));   // mira hacia donde va: la cola queda detras
     if (p.mesh.children[0]) p.mesh.children[0].scale.setScalar(2.1 + Math.sin(performance.now() * 0.03) * 0.35);
     const bajaP = PARCO, cercaP = Math.hypot(a.x - P.x, a.z - P.z) < 45;
     // Estela: una particula cada 2 cuadros (en calidad baja no hay estela; lejos del duende tampoco).
@@ -10699,7 +10753,7 @@ function cuadroBucle(t) {
       // Impacto con la forma del elemento (tambien en calidad baja, con menos particulas). Sin FX.golpe: el dano ya lo pinta
       // al llegar el aviso del servidor y las curas no deben parecer un golpe.
       if (cercaP) FX.emitir(a.x, ay, a.z, { n: bajaP ? 3 : MOVIL ? 5 : 10, color: p.color, forma: p.forma, vel: 2.6, vida: 0.45, grav: p.forma === 'humo' ? -1 : 3 });
-      if (cercaP && !bajaP) FX.emitir(a.x, ay, a.z, { n: 2, color: p.color, forma: 'destello', vel: 0.4, vida: 0.22, tam: 1.8 });
+      if (cercaP && !bajaP) { FX.emitir(a.x, ay, a.z, { n: 2, color: p.color, forma: 'destello', vel: 0.4, vida: 0.22, tam: 1.8 }); try { onda(a.x, a.z, 1.3, p.color, false, 0.45); } catch (e) {} }
       escena.remove(p.mesh); return false;
     }
     return true;
@@ -10904,7 +10958,8 @@ function cuadroBucle(t) {
     if (e.t >= 1) { escena.remove(e.m); e.m.material.dispose(); return false; }
     return true;
   });
-  for (const [id, z] of zonas3) { const k = clamp((performance.now() - z.ini) / z.ms, 0, 1); if (performance.now() - z.ini > z.ms + 1500) { quitarZona3(id); continue; } const kk = Number.isFinite(k) ? k : 0; z.disco.material.opacity = 0.12 + 0.4 * kk; const sd = Math.max(0.05, kk) * z.r; const sdOk = Number.isFinite(sd) ? sd : 0.01; z.disco.scale.set(sdOk, 1, sdOk); if (z.f === 'l') z.disco.scale.x = z.w; if (z.anillo) { const sa = Math.max(0.01, kk * z.r); z.anillo.scale.setScalar(Number.isFinite(sa) ? sa : 0.01); z.anillo.material.opacity = 0.5 + 0.45 * kk; } }
+  if (avisosMon.size) moverAvisosMon(t);
+  for (const [id, z] of zonas3) { const k = clamp((performance.now() - z.ini) / z.ms, 0, 1); if (performance.now() - z.ini > z.ms + 1500) { quitarZona3(id); continue; } const kk = Number.isFinite(k) ? k : 0; if (z.u) { z.u.uProg.value = kk; z.u.uT.value = t / 1000; continue; } z.disco.material.opacity = 0.12 + 0.4 * kk; const sd = Math.max(0.05, kk) * z.r; const sdOk = Number.isFinite(sd) ? sd : 0.01; z.disco.scale.set(sdOk, 1, sdOk); if (z.f === 'l') z.disco.scale.x = z.w; if (z.anillo) { const sa = Math.max(0.01, kk * z.r); z.anillo.scale.setScalar(Number.isFinite(sa) ? sa : 0.01); z.anillo.material.opacity = 0.5 + 0.45 * kk; } }
   // Sacudida suave (seno con fase, sin ruido): crece algo mas que lineal y con tope, asi los golpes chicos no marean.
   if (sacudir > 0) { sacudir = Math.max(0, Math.min(0.6, sacudir) - dt); const am = sacudir * (0.3 + sacudir * 0.4) * (MENOS_MOV ? 0.15 : 1) * SACUDIDA_K; camara.position.x += Math.sin(t * 0.09) * am; camara.position.y += Math.cos(t * 0.11) * am; }
   alasMesh.visible = (P.vuela || P.planea) && !!yo;
@@ -10941,18 +10996,19 @@ function cuadroBucle(t) {
   guardaNaN();
   vFX.set(P.x, P.y, P.z); FX.actualizar(dt, vFX, lienzo.height);
   empacarSombras();
+  tocaSombra();
   PERF.b();
   if (composer) composer.render(dt); else render.render(escena, camara);
   PERF.c();
 }
-const vFX = new THREE.Vector3();
+const vFX = new THREE.Vector3(), vProyA = new THREE.Vector3();
 
 // Estado visible en la consola para depurar (solo lectura).
-window.__dq3 = { P, mons, otros, get cam() { return camara; }, get camYaw() { return camYaw; }, get camDist() { return camDist; }, get nCuadro() { return cuadro; }, get objetivo() { return objetivo; }, get autoAtk() { return autoAtk; }, get yo() { return yo; }, cuadro: () => bucle(performance.now(), true), recibir,
+window.__dq3 = { P, mons, otros, get miId() { return miId; }, get cam() { return camara; }, get camYaw() { return camYaw; }, get camDist() { return camDist; }, get nCuadro() { return cuadro; }, get objetivo() { return objetivo; }, get autoAtk() { return autoAtk; }, get yo() { return yo; }, cuadro: () => bucle(performance.now(), true), recibir,
   camara: (yaw, pitch) => { camYaw = yaw; if (pitch !== undefined) camPitch = pitch; } };
 // Modo trailer para grabar videos (mundo/js/trailer.js): ?trailer=1 y SOLO en el servidor local.
 if (/[?&]trailer=1(&|$)/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
-  import('./trailer.js?v=444').then(m => m.iniciarTrailer({ P, mons, otros, camara: window.__dq3.camara, get yo() { return yo; }, get camYaw() { return camYaw; }, get camPitch() { return camPitch; }, get objetivo() { return objetivo; },
+  import('./trailer.js?v=445').then(m => m.iniciarTrailer({ P, mons, otros, camara: window.__dq3.camara, get yo() { return yo; }, get camYaw() { return camYaw; }, get camPitch() { return camPitch; }, get objetivo() { return objetivo; },
     listo: () => arteListo && $('carga').style.display === 'none' })).catch(e => console.error('[trailer]', e));
 
 // ── INICIO ──

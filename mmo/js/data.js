@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=444';
+import { FIESTAS } from './calendario.js?v=445';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 444;
+export const VERSION = 445;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 189, fecha: '8 dic 2026', items: [
+    '⚡ ORIGINS corre más fluido en Ultra, sobre todo en PC con gráfica integrada: las sombras se dibujan a medio ritmo (no se nota) y, si tu PC no llega, el juego baja primero lo que menos se ve y deja las sombras y el resplandor para el final.',
+    '🎯 Avisos de ataque nuevos: los pisotones, tajos y embestidas se marcan en el suelo con un borde nítido, un relleno que avanza hasta el golpe y un pulso que se acelera. Y el golpe normal de cada monstruo ahora también se marca: un abanico naranja cuerpo a cuerpo o la línea del disparo.',
+    '✨ Los proyectiles tienen núcleo brillante, cola de cometa, fogonazo al salir y onda al impactar.',
+  ], solo3d: true },
   { n: 188, fecha: '8 dic 2026', items: [
     '⚔️ Las habilidades de las 4 clases tienen iconos andinos nuevos: el champi y el puma del Guerrero, la bola de fuego con el Inti del Mago, la mazorca que cura del Sacerdote y las garras de otorongo del Pícaro, entre otros 31 dibujos.',
   ] },
