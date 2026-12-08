@@ -18,24 +18,24 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=438';
-import { vasijasDe } from './vasijas2d.js?v=438';   // vasijas rompibles de las zonas (v438)
-import { iniciarRegalo } from './regalo.js?v=438';
-import * as vivo from '/js/vivo.js?v=438';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=438';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=438';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=438';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=438';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=438';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=438';
-import { franjaInstalar } from '/js/instalar.js?v=438';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=439';
+import { vasijasDe } from './vasijas2d.js?v=439';   // vasijas rompibles de las zonas (v438)
+import { iniciarRegalo } from './regalo.js?v=439';
+import * as vivo from '/js/vivo.js?v=439';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=439';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=439';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=439';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=439';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=439';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=439';
+import { franjaInstalar } from '/js/instalar.js?v=439';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=438';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=438';
-import { ambienteDe } from './calendario.js?v=438';
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=438';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=438';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=438';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=439';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=439';
+import { ambienteDe } from './calendario.js?v=439';
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=439';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=439';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=439';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -333,7 +333,7 @@ Object.keys(HOJAS).forEach(k => cargar('sh_' + k, A + 'enemigos/sheets/' + k + '
 ['skin_hero', 'skin_tactico', 'skin_necromancer', 'skin_king', 'skin_berserker', 'skin_legendariafull', 'skin_bruja', 'skin_momia', 'skin_frankenstein', 'skin_vampiro', 'skin_esqueleto', 'skin_lobo', 'skin_pirata', ...Object.values(SKINS).filter(s => s.hoja).flatMap(s => [s.img, s.hoja])].forEach(k => cargar(k, A + 'skins/' + k + '.png', false));
 cargar('anim', A + 'skins/duende_anim.png');
 [...new Set(Object.values(MAPAS).map(m => m.fondo))].forEach(f => { cargar('lejos_' + f, A + 'fondos/' + f + '_lejos.png', f === FONDO_PUEBLO); cargar('cerca_' + f, A + 'fondos/' + f + '_cerca.png', f === FONDO_PUEBLO); });
-['item_potion', 'item_shield', 'item_skill', 'skill_fire'].forEach(k => cargar(k, A + 'items/' + k + '.png'));
+['item_skill', 'skill_fire'].forEach(k => cargar(k, A + 'items/' + k + '.png'));
 cargar('katana_comun', A + 'armas/katana_comun_item.png');
 cargar('katana_spark', A + 'armas/katana_spark_item.png');
 cargar('coin', A + 'ui/coin.png');
@@ -6382,6 +6382,7 @@ function lineaChat(nombre, txt, canal, colorNombre) {
   else { d.className = 'sis'; d.textContent = txt; if (canal && COLOR_CANAL[canal]) d.style.color = COLOR_CANAL[canal]; }
   $('chat-log').appendChild(d);
   while ($('chat-log').children.length > 8) $('chat-log').firstChild.remove();
+  setTimeout(() => d.classList.add('viejo'), 12000);   // en el telefono se apaga (CSS) y deja ver el mundo
 }
 
 // ── VENTANAS ──
@@ -7234,5 +7235,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=438').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=439').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

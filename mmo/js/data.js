@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=438';
+import { FIESTAS } from './calendario.js?v=439';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 438;
+export const VERSION = 439;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 183, fecha: '7 dic 2026', items: [
+    '📱 Interfaz más limpia en el celular: el botón del chat ya no se sale de la pantalla, la Poción y el Escudo tienen iconos nuevos (adiós a la lata y al libro), los consumibles agotados se ven apagados con el número en rojo y los mensajes del chat se apagan solos para no tapar a tu duende.',
+  ] },
   { n: 182, fecha: '7 dic 2026', items: [
     '🏺 Vasijas de barro en todas las zonas del 2D: rómpelas a golpes y sueltan oro (y a veces una poción). Vuelven a aparecer al rato, así que siempre hay algo que romper por el camino.',
   ] },
@@ -1768,7 +1771,7 @@ export const FJ = { escudo: 1, fuego: 2, muerto: 4, escudoPoder: 8, renovar: 16,
 export const FM = { raiz: 1, aturdido: 2, oveja: 4, dolor: 8, lanza: 16 };
 // Auras que se ven en los marcos (icono y si es buena o mala).
 export const AURAS = {
-  escudo:      { nombre: 'Escudo (invulnerable)', icono: 'item_shield', dir: 'items/' },
+  escudo:      { nombre: 'Escudo (invulnerable)', icono: 'E_Metal08' },
   fuego:       { nombre: 'Golpes de fuego', icono: 'skill_fire', dir: 'items/' },
   escudoPoder: { nombre: 'Escudo del Apu', icono: 'S_Holy09' },
   almaDebil:   { nombre: 'Alma Debilitada', icono: 'S_Shadow11', mala: true },
@@ -2186,8 +2189,8 @@ export const COMBO_MULT = [1, 1.15, 1.45];
 
 // ── PODERES (los 4 objetos del juego) ──
 export const PODERES = [
-  { id: 'pocion', nombre: 'Poción', plural: 'Pociones',  icono: 'item_potion', precio: 30,  cd: 3000,  tecla: 'Q', desc: 'Cura el 50% de la vida y el 30% del maná' },
-  { id: 'escudo', nombre: 'Escudo', plural: 'Escudos',  icono: 'item_shield', precio: 120, cd: 20000, tecla: 'F', desc: 'Invulnerable 5 segundos' },
+  { id: 'pocion', nombre: 'Poción', plural: 'Pociones',  icono: 'equipo/P_Red01', precio: 30,  cd: 3000,  tecla: 'Q', desc: 'Cura el 50% de la vida y el 30% del maná' },
+  { id: 'escudo', nombre: 'Escudo', plural: 'Escudos',  icono: 'equipo/E_Metal08', precio: 120, cd: 20000, tecla: 'F', desc: 'Invulnerable 5 segundos' },
   { id: 'rayo',   nombre: 'Rayo',   plural: 'Rayos',  icono: 'item_skill',  precio: 350, cd: 15000, tecla: 'G', desc: 'Fulmina a todo lo que esté cerca' },
   { id: 'fuego',  nombre: 'Fuego',  plural: 'Fuegos',  icono: 'skill_fire',  precio: 200, cd: 20000, tecla: 'T', desc: 'Golpes de fuego (+50%) por 8 s' },
 ];
@@ -2379,8 +2382,8 @@ export function nodosDe(mapaId) {
   return [0.16, 0.36, 0.57, 0.8].map((k, i) => ({ i, x: Math.round(m.ancho * k + (i % 2 ? 40 : -40)), tipo: i % 2 ? 'mineral' : 'hierba' }));
 }
 export const RECETAS = [
-  { id: 'pociones', nombre: 'Pociones ×3', icono: 'item_potion', dir: 'items/', pide: { hierba: 3 }, da: { pw: { pocion: 3 } }, desc: 'Tres pociones de vida' },
-  { id: 'escudos', nombre: 'Escudos ×2', icono: 'item_shield', dir: 'items/', pide: { mineral: 4 }, da: { pw: { escudo: 2 } }, desc: 'Dos escudos de invulnerabilidad' },
+  { id: 'pociones', nombre: 'Pociones ×3', icono: 'P_Red01', pide: { hierba: 3 }, da: { pw: { pocion: 3 } }, desc: 'Tres pociones de vida' },
+  { id: 'escudos', nombre: 'Escudos ×2', icono: 'E_Metal08', pide: { mineral: 4 }, da: { pw: { escudo: 2 } }, desc: 'Dos escudos de invulnerabilidad' },
   { id: 'fuego', nombre: 'Pólvora de fuego ×2', icono: 'skill_fire', dir: 'items/', pide: { hierba: 2, mineral: 2 }, da: { pw: { fuego: 2 } }, desc: 'Dos golpes de fuego' },
   { id: 'refinar', nombre: 'Refinar cristal', icono: 'I_Crystal01', pide: { mineral: 8 }, da: { mat: { cristal: 1 } }, desc: '8 minerales se funden en 1 Cristal Arcano' },
   { id: 'elixirF', nombre: 'Elixir de Fuerza', icono: 'P_Red03', pide: { hierba: 6, cristal: 1 }, da: { elixir: 'elixirF' }, desc: '+10% de daño durante 30 min (persiste al morir)' },
@@ -2395,7 +2398,7 @@ export const RECETAS = [
   { id: 'vasoOlla', nombre: 'Olla de la casa', icono: 'I_Bottle02', pide: { hierba: 4, pescado: 2 }, da: { vasos: 1 }, desc: 'La receta de Mama Asiri: un vaso de chicha para tomar cuando quieras (+10% XP de caza y vida poco a poco, 20 min)', solo3d: 1 },
   { id: 'mazamorra', nombre: 'Mazamorra Morada', icono: 'I_C_Pie', pide: { hierba: 4, mineral: 2, pescado: 1 }, da: { pw: { pocion: 5, escudo: 1 } }, desc: 'Postre de maíz morado: 5 pociones y un escudo', oculta: 1, pista: 'Hierbas, piedra y un pescadito para el postre…' },
   // Con madera (v378, solo en ORIGINS: ahi se tala).
-  { id: 'tablas', nombre: 'Escudos de tabla ×2', icono: 'item_shield', dir: 'items/', pide: { madera: 4 }, da: { pw: { escudo: 2 } }, desc: 'Dos escudos de invulnerabilidad, de tabla dura', solo3d: 1 },
+  { id: 'tablas', nombre: 'Escudos de tabla ×2', icono: 'E_Metal08', pide: { madera: 4 }, da: { pw: { escudo: 2 } }, desc: 'Dos escudos de invulnerabilidad, de tabla dura', solo3d: 1 },
   { id: 'brea', nombre: 'Brea de fuego ×3', icono: 'skill_fire', dir: 'items/', pide: { madera: 3, mineral: 2 }, da: { pw: { fuego: 3 } }, desc: 'Tres golpes de fuego', solo3d: 1 },
   { id: 'fogata', nombre: 'Pescado a la brasa ×4', icono: 'I_C_Fish', pide: { madera: 2, pescado: 2 }, da: { pw: { pocion: 4 } }, desc: 'Cuatro pociones de vida, asadas en la fogata', solo3d: 1 },
   { id: 'carbon', nombre: 'Carbón arcano', icono: 'I_Crystal01', pide: { madera: 6, mineral: 2 }, da: { mat: { cristal: 1 } }, desc: '6 maderas y 2 minerales se queman lento en 1 Cristal Arcano', solo3d: 1 },
