@@ -622,6 +622,7 @@ async function pruebas() {
   await pruebasFotoYReconciliacion();
   await pruebasRankUnico();
   await pruebasVecinos2d();
+  await pruebasVasijas();
   await pruebasCompanero();
   await pruebasMascotasMisticas();
   await pruebasGastosDuende();
@@ -4366,6 +4367,55 @@ async function pruebasRankUnico() {
 }
 
 // Vecinos 2D: hablar acepta, cazar en su zona avanza, volver a hablar cobra.
+async function pruebasVasijas() {
+  console.log('Vasijas rompibles del 2D');
+  const { vasijasMapa } = await import('../functions/mmo/vasijas.js');
+  const { VASIJA } = await import('../mmo/js/vasijas2d.js');
+  const V = await import('../mmo/js/vecinos2d.js');
+  const malas = [];
+  for (const id in MAPAS) {
+    const l = vasijasMapa(id);
+    if (esZonaAbierta(id)) {
+      if (l.length < 6) malas.push(id + ' tiene ' + l.length);
+      for (const v of l) {
+        if ((MAPAS[id].portales || []).some(p => Math.abs(p.x - v.x) < 60)) malas.push(id + ' tapa un portal');
+        if (V.vecinosDe(id).some(q => Math.abs(q.x - v.x) < 60)) malas.push(id + ' tapa un vecino');
+      }
+    } else if (l.length) malas.push(id + ' no es zona abierta');
+  }
+  chequear(!malas.length, 'cada zona abierta tiene sus vasijas, sin tapar portales ni vecinos' + (malas.length ? ' (' + malas.join(', ') + ')' : ''));
+  const a = await entrar('Cantarero', 'a5a1');
+  a.c.nivel = 4;
+  mundo.entrarMapa(a, 'noche', 1500);
+  chequear(a.ultimos('vas').length >= 1, 'al entrar a la zona llega el estado de las vasijas');
+  const v = vasijasMapa('noche')[0];
+  const golpe = async x => { a.x = x; a.y = SUELO; a.f = 1; a.atkT = 0; a.muerto = false; a.limpiar(); await a.mandar({ t: 'atk' }); };
+  const oro0 = a.c.oro;
+  await golpe(v.x - 30);
+  const r1 = a.ultimos('vasR')[0], o1 = a.ultimos('vasO')[0];
+  chequear(r1 && r1.l.includes(v.i) && o1 && o1.oro > 0 && a.c.oro === oro0 + o1.oro, 'el golpe rompe la vasija y suelta oro');
+  chequear(o1 && o1.oro <= Math.round(Math.min(4, 7) * VASIJA.oro * 1.3) * VASIJA.porGolpe, 'el oro es poco (según tu nivel)');
+  await golpe(v.x - 30);
+  chequear(!a.ultimos('vasR').some(m => m.l.includes(v.i)), 'una vasija rota no se rompe dos veces');
+  await golpe(v.x - 400);
+  chequear(!a.ultimos('vasR').length, 'lejos de las vasijas el golpe no rompe nada');
+  mundo.entrarMapa(a, 'noche', 1500);
+  const info = a.ultimos('vas').pop();
+  chequear(info && info.l.some(([i, ms]) => i === v.i && ms > 0 && ms <= VASIJA.vuelveMs), 'quien llega ve las vasijas rotas');
+  mundo.vasRotas('noche')[v.i] = Date.now() - 1;
+  await golpe(v.x - 30);
+  chequear(a.ultimos('vasR').some(m => m.l.includes(v.i)), 'pasado el tiempo vuelve a estar entera');
+  a.c.vasDia.n = VASIJA.dia;
+  const v2 = vasijasMapa('noche')[4], oro2 = a.c.oro;
+  await golpe(v2.x - 30);
+  const o2 = a.ultimos('vasO')[0];
+  chequear(a.ultimos('vasR').length === 1 && o2 && o2.oro === 0 && a.c.oro === oro2, 'pasado el tope del día se rompen pero no dan oro');
+  mundo.entrarMapa(a, 'pueblo', 700);
+  await golpe(700);
+  chequear(!a.ultimos('vasR').length && !a.ultimos('vasO').length, 'en el pueblo no hay vasijas');
+  await dejar(a);
+}
+
 async function pruebasVecinos2d() {
   console.log('Vecinos del mundo 2D');
   const D = await import('../mmo/js/data.js');

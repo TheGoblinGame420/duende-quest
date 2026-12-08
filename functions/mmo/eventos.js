@@ -416,6 +416,7 @@ export const Eventos = {
   // Al llegar a un mapa (o al conectarse): sus cofres y la invasion en curso.
   eventosAlEntrar(s, mapaId) {
     this.enviar(s, { t: 'cofres', mapa: mapaId, l: s.k === mapaId ? this.infoCofres(s, mapaId) : [] });
+    if (this.infoVasijas) this.enviar(s, this.infoVasijas(s, mapaId));   // vasijas.js
     this.enviar(s, this.estadoEvento());
   },
 };

@@ -280,7 +280,12 @@ export const Combate = {
     if (s.muerto || this.aura(s, 'bloque') || this.aura(s, 'aturdido')) return;
     const cl = CLASES[s.c.clase];
     this.desmontar(s);
-    if (cl && cl.basico === 'vara') return this.disparoVara(s, m);
+    if (cl && cl.basico === 'vara') {
+      // La vara tambien rompe vasijas: un bastonazo corto delante (una vez cada 400 ms).
+      const t = Date.now();
+      if (t - (s.vasT || 0) > 400) { s.vasT = t; this.romperVasijas(s, s.f > 0 ? s.x - 8 : s.x - 70, s.f > 0 ? s.x + 70 : s.x + 8, s.y - 72, s.y + 8); }
+      return this.disparoVara(s, m);
+    }
     const ahora = Date.now();
     const arma = armaDe(s.c);
     const cd = ATAQUE_CD_MS * arma.cd;
@@ -297,6 +302,7 @@ export const Combate = {
     const x0 = s.f > 0 ? s.x - 8 : s.x - 8 - alcance;
     const x1 = s.f > 0 ? s.x + 8 + alcance : s.x + 8;
     const y0 = s.y - alto, y1 = s.y + 8;
+    this.romperVasijas(s, x0, x1, y0, y1);   // vasijas.js: el mismo golpe rompe los cántaros
     const w = this.mundoDe(s);
     const maxObjetivos = s.c.arma === 'odachi' ? 6 : arma.lejos ? 1 : 4;   // arco y cerbatana: un solo blanco
     const lista = [...w.mons.values()]

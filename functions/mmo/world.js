@@ -33,6 +33,7 @@ import { Vasos } from './vasos.js';
 import { Caso } from './caso.js';
 import { Criaturas } from './criaturas.js';
 import { Vecinos2D } from './vecinos2d.js';
+import { Vasijas } from './vasijas.js';
 import { Eventos3D } from './eventos3d.js';
 import { Temporada } from './temporada.js';
 import { Copias } from './copias.js';
@@ -4344,6 +4345,7 @@ Object.assign(MmoWorld.prototype, Vasos);
 Object.assign(MmoWorld.prototype, Caso);
 // Criaturas (Fase 2): modelo en c.cri, ver functions/mmo/criaturas.js
 Object.assign(MmoWorld.prototype, Criaturas);
+Object.assign(MmoWorld.prototype, Vasijas);   // vasijas rompibles de las zonas 2D (v438)
 Object.assign(MmoWorld.prototype, Vecinos2D);   // vecinos y encargos de las zonas 2D (mundo vivo, Fase 2)
 // Huevo Místico y mascotas místicas (bonos en pets-config.js): functions/mmo/mascotas.js
 Object.assign(MmoWorld.prototype, MascotasMisticas);

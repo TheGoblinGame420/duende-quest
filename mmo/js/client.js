@@ -17,24 +17,25 @@ import {
   GESTA_UMBRALES, GESTA_NOMBRES, GESTA_PUNTOS, GESTA_MIN, premioGesta,
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
-  CAPTURA,
-} from './data.js?v=437';
-import { iniciarRegalo } from './regalo.js?v=437';
-import * as vivo from '/js/vivo.js?v=437';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=437';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=437';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=437';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=437';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=437';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=437';
-import { franjaInstalar } from '/js/instalar.js?v=437';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+  CAPTURA, nodosDe,
+} from './data.js?v=438';
+import { vasijasDe } from './vasijas2d.js?v=438';   // vasijas rompibles de las zonas (v438)
+import { iniciarRegalo } from './regalo.js?v=438';
+import * as vivo from '/js/vivo.js?v=438';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=438';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=438';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=438';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=438';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=438';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=438';
+import { franjaInstalar } from '/js/instalar.js?v=438';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=437';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=437';
-import { ambienteDe } from './calendario.js?v=437';
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=437';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=437';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=437';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=438';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=438';
+import { ambienteDe } from './calendario.js?v=438';
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=438';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=438';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=438';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -437,6 +438,8 @@ const TONOS = {
   red:     [['sine', 900, 260, .2, .06], ['triangle', 500, 180, .16, .03, .04]],
   captura: [['triangle', 523, 523, .09, .1], ['triangle', 784, 784, .09, .1, .09], ['triangle', 1047, 1047, .09, .1, .18], ['sine', 1568, 1568, .35, .06, .27]],
   escapa:  [['square', 330, 110, .22, .05], ['sine', 220, 90, .2, .05, .06]],
+  // Vasija que se rompe: el crujido del barro y un tintineo de pedazos.
+  vasija:  [['square', 240, 70, .11, .07], ['triangle', 1400, 500, .09, .04, .03], ['triangle', 1100, 700, .07, .03, .08]],
   // Huevo Místico: el cascarón que cruje y la fanfarria de la mascota que nace.
   eclosion: [['square', 180, 90, .08, .05], ['sine', 440, 880, .22, .07, .08], ['triangle', 659, 659, .1, .1, .26], ['triangle', 880, 880, .1, .1, .36], ['triangle', 1319, 1319, .12, .1, .46], ['sine', 1760, 1760, .5, .06, .58]],
 };
@@ -1057,6 +1060,7 @@ function recibir(m) {
     case 'chancay': chancayDice = { txt: m.m, hasta: performance.now() + 8000 }; break;
     case 'completada': completada(m); break;
     case 'ev': case 'cofres': case 'cofreA': recibirMundoAbierto(m); break;
+    case 'vas': case 'vasR': case 'vasO': recibirVasijas(m); break;
     case 'quien': quienLista = m.r || []; pintarSocial(); break;
     case 'contactos': contactos = m.l || []; pintarSocial(); break;
     case 'inspeccion': pintarInspeccion(m); break;
@@ -3847,6 +3851,75 @@ function nodoCercano() {
   for (const n of nodos) if (Math.abs(P.x - n.x) < 55) return { tipo: 'nodo', n };
   return null;
 }
+// ── VASIJAS ROMPIBLES (v438) ──
+// Cántaros de barro en el suelo de las zonas: se rompen con el golpe de
+// siempre. Todo lo decide el servidor (functions/mmo/vasijas.js); aquí solo
+// se dibujan (posiciones de mmo/js/vasijas2d.js) y se festeja al romperlas.
+const VASD = { MAPAS, SUELO, nodosDe, pesqueroDe, vecinosDe };
+let vasRotas = {}, vasMapa = '';      // vasRotas: i -> momento (performance.now) en que vuelve entera
+const VAS_COL = [['#b4532a', '#6e2d12', '#e9a56b'], ['#c58a2e', '#7a5214', '#f2cf7c'], ['#8f3b3b', '#552020', '#d98a7a']];
+const vasSpr = [];
+function spriteVasija(n) {
+  if (vasSpr[n]) return vasSpr[n];
+  const c = document.createElement('canvas'); c.width = 24; c.height = 28;
+  const x = c.getContext('2d'), [b, o, l] = VAS_COL[n];
+  x.fillStyle = o; x.beginPath(); x.ellipse(12, 18, 11, 9.5, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = b; x.beginPath(); x.ellipse(12, 17.5, 10, 8.5, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = o; x.fillRect(7, 4, 10, 7); x.fillStyle = b; x.fillRect(8, 5, 8, 6);
+  x.fillStyle = o; x.fillRect(5, 1, 14, 4); x.fillStyle = l; x.fillRect(6, 1, 12, 2);
+  x.fillStyle = 'rgba(0,0,0,.28)'; x.beginPath(); x.ellipse(13.5, 20, 8, 5.5, 0, 0, Math.PI); x.fill();
+  x.fillStyle = '#f3e6cc'; for (let k = 0; k < 5; k++) x.fillRect(4 + k * 3.6, 14 + (k % 2) * 2, 2, 2);
+  x.fillStyle = o; x.fillRect(3, 19, 18, 1);
+  x.globalAlpha = .75; x.fillStyle = l; x.fillRect(5, 11, 2, 6); x.fillRect(9, 6, 1, 4);
+  return (vasSpr[n] = c);
+}
+function recibirVasijas(m) {
+  const ahora = performance.now();
+  if (m.t === 'vas') {
+    vasMapa = m.mapa; vasRotas = {};
+    for (const [i, ms] of m.l) vasRotas[i] = ahora + ms;
+  } else if (m.t === 'vasR') {
+    const l = vasijasDe(mapaId, VASD);
+    for (const i of m.l) {
+      vasRotas[i] = ahora + m.ms;
+      const v = l.find(q => q.i === i);
+      if (!v) continue;
+      const C = VAS_COL[i % 3];
+      for (let k = 0; k < 12; k++) particula(v.x + (Math.random() - .5) * 14, v.y - 10 - Math.random() * 12, k % 3 ? C[0] : C[2], 3);
+    }
+    if (m.p === miId) sacudir = Math.max(sacudir, 2);
+    tono('vasija');
+  } else if (m.t === 'vasO') {
+    if (m.oro) {
+      for (let k = 0; k < Math.min(5, 1 + Math.floor(m.oro / 20)); k++) monedas.push({ x: m.x, y: m.y - 10, vx: (Math.random() - .5) * 4, vy: -3 - Math.random() * 2, t: 0 });
+      flotante(m.x, m.y - 34, '+' + m.oro + ' oro', '#ffe600', 9);
+      sfx('moneda', .3);
+    }
+    if (m.poc) flotante(m.x, m.y - 48, '+' + m.poc + ' poción', '#ff6b9d', 9);
+    if (m.fin) aviso('🏺 Ya rompiste muchas vasijas hoy: se siguen rompiendo, pero el oro vuelve mañana.', 'ok');
+  }
+}
+function dibujarVasijas() {
+  if (vasMapa !== mapaId) return;
+  const l = vasijasDe(mapaId, VASD);
+  if (!l.length) return;
+  const ahora = performance.now();
+  for (const v of l) {
+    const x = Math.round(v.x - camX);
+    if (x < -30 || x > VW + 30) continue;
+    const h = vasRotas[v.i] || 0;
+    if (h > ahora) {   // pedazos en el suelo hasta que vuelva
+      const C = VAS_COL[v.i % 3];
+      g.fillStyle = C[1]; g.fillRect(x - 9, v.y - 3, 5, 3); g.fillRect(x + 4, v.y - 2, 6, 2);
+      g.fillStyle = C[0]; g.fillRect(x - 2, v.y - 4, 4, 4);
+      continue;
+    }
+    const sp = spriteVasija(v.i % 3), vuelta = ahora - h, e = h && vuelta < 300 ? .5 + .5 * vuelta / 300 : 1;
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 10, v.y - 2, 20, 3);
+    g.drawImage(sp, x - 12 * e, v.y + 1 - 28 * e, 24 * e, 28 * e);
+  }
+}
+
 function dibujarNodos() {
   const ahora = performance.now();
   for (const n of nodos) {
@@ -5741,6 +5814,7 @@ function dibujar() {
   dibujarSecretos();
   dibujarCofres();
   dibujarNodos();
+  dibujarVasijas();
   dibujarPesquero();
   dibujarVitrina();
   if (frame % 6 === 0) escalonarEtiquetas();
@@ -7160,5 +7234,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=437').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=438').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));
