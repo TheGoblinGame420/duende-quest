@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=443';
+import { FIESTAS } from './calendario.js?v=444';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -410,22 +410,22 @@ export function recursoMax(clase, nivel) {
 // amenaza: cuanto odio genera su daño (el guerrero hace de tanque).
 export const CLASES = {
   guerrero: {
-    nombre: 'Guerrero', rol: 'Tanque', color: '#c79c6e', recurso: 'ira', icono: 'S_Sword15', basico: 'melee',
+    nombre: 'Guerrero', rol: 'Tanque', color: '#c79c6e', recurso: 'ira', icono: '../iconos/hab_S_Sword15', basico: 'melee',
     mod: { hp: 1.2, def: 1.25, atk: 1, crit: 0 }, amenaza: 2,
     desc: 'Aguanta los golpes y protege al grupo. Gana Ira al pegar y al recibir daño, y la gasta en golpes brutales.',
   },
   mago: {
-    nombre: 'Mago', rol: 'Daño a distancia', color: '#69ccf0', recurso: 'mana', icono: 'S_Fire03', basico: 'vara',
+    nombre: 'Mago', rol: 'Daño a distancia', color: '#69ccf0', recurso: 'mana', icono: '../iconos/hab_S_Fire03', basico: 'vara',
     mod: { hp: 0.85, def: 0.7, atk: 1.12, crit: 0 }, amenaza: 1,
     desc: 'Fuego, escarcha y arcano desde lejos. Frágil, pero nada pega tan fuerte como una Bola de Fuego.',
   },
   sacerdote: {
-    nombre: 'Sacerdote', rol: 'Sanador', color: '#f5f5f5', recurso: 'mana', icono: 'S_Holy03', basico: 'vara',
+    nombre: 'Sacerdote', rol: 'Sanador', color: '#f5f5f5', recurso: 'mana', icono: '../iconos/hab_S_Holy03', basico: 'vara',
     mod: { hp: 0.95, def: 0.9, atk: 1, crit: 0 }, amenaza: 1,
     desc: 'Cura, protege con escudos y devuelve la vida a los caídos. Ningún grupo sobrevive sin uno.',
   },
   picaro: {
-    nombre: 'Pícaro', rol: 'Daño cuerpo a cuerpo', color: '#fff569', recurso: 'energia', icono: 'S_Dagger02', basico: 'melee',
+    nombre: 'Pícaro', rol: 'Daño cuerpo a cuerpo', color: '#fff569', recurso: 'energia', icono: '../iconos/hab_S_Dagger02', basico: 'melee',
     mod: { hp: 1, def: 1, atk: 1.08, crit: 0.05 }, amenaza: 1,
     desc: 'Sigilo, venenos y puntos de combo. Acumula combos con golpes rápidos y remata con Tajo del Otorongo.',
   },
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 443;
+export const VERSION = 444;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 188, fecha: '8 dic 2026', items: [
+    '⚔️ Las habilidades de las 4 clases tienen iconos andinos nuevos: el champi y el puma del Guerrero, la bola de fuego con el Inti del Mago, la mazorca que cura del Sacerdote y las garras de otorongo del Pícaro, entre otros 31 dibujos.',
+  ] },
   { n: 187, fecha: '8 dic 2026', items: [
     '🧭 En ORIGINS, toda la barra estrena iconos andinos: Look, Hermandad, Ranking, Pase, Amigos, Chat, Gestos e Invitar.',
   ], solo3d: true },
@@ -1692,74 +1695,74 @@ export const costoReparacion = nivel => (nivel >= NIVEL_MAX ? 5 * nivel : 0);
 export const MELEE = 105;
 export const HABS = [
   // ── GUERRERO ──
-  { id: 'golpe_heroico', clase: 'guerrero', nombre: 'Golpe del Puma', nv: 1, icono: 'S_Sword15', costo: 15, cd: 0, rango: MELEE, obj: 'enemigo', mult: 3, amenaza: 2.5,
+  { id: 'golpe_heroico', clase: 'guerrero', nombre: 'Golpe del Puma', nv: 1, icono: '../iconos/hab_S_Sword15', costo: 15, cd: 0, rango: MELEE, obj: 'enemigo', mult: 3, amenaza: 2.5,
     desc: 'Un golpe brutal (×3) que genera muchísima amenaza.' },
-  { id: 'carga', clase: 'guerrero', nombre: 'Carga', nv: 4, icono: 'S_Dagger03', costo: 0, genera: 20, cd: 12000, rango: 380, min: 60, obj: 'enemigo', aturde: 1500, gcd: false,
+  { id: 'carga', clase: 'guerrero', nombre: 'Carga', nv: 4, icono: '../iconos/hab_S_Dagger03', costo: 0, genera: 20, cd: 12000, rango: 380, min: 60, obj: 'enemigo', aturde: 1500, gcd: false,
     desc: 'Cargas contra el enemigo, lo aturdes 1,5 s y ganas 20 de Ira.' },
-  { id: 'provocar', clase: 'guerrero', nombre: 'Provocar', nv: 8, icono: 'S_Buff14', costo: 0, cd: 8000, rango: 320, obj: 'enemigo', gcd: false,
+  { id: 'provocar', clase: 'guerrero', nombre: 'Provocar', nv: 8, icono: '../iconos/hab_S_Buff14', costo: 0, cd: 8000, rango: 320, obj: 'enemigo', gcd: false,
     desc: 'Obligas al enemigo a atacarte a ti durante 3 s y te pones primero en su lista de odio.' },
-  { id: 'zurrar', clase: 'guerrero', nombre: 'Zurrar', nv: 12, icono: 'S_Sword07', costo: 10, cd: 12000, rango: MELEE, obj: 'enemigo', mult: 0.6, interrumpe: 4000, gcd: false,
+  { id: 'zurrar', clase: 'guerrero', nombre: 'Zurrar', nv: 12, icono: '../iconos/hab_S_Sword07', costo: 10, cd: 12000, rango: MELEE, obj: 'enemigo', mult: 0.6, interrumpe: 4000, gcd: false,
     desc: 'Un golpe seco que interrumpe el hechizo que el enemigo esté lanzando (y no puede lanzar otro en 4 s).' },
-  { id: 'torbellino', clase: 'guerrero', nombre: 'Torbellino', nv: 14, icono: 'S_Wind02', costo: 25, cd: 6000, radio: 150, obj: 'area', mult: 2.2, amenaza: 1.5,
+  { id: 'torbellino', clase: 'guerrero', nombre: 'Torbellino', nv: 14, icono: '../iconos/hab_S_Wind02', costo: 25, cd: 6000, radio: 150, obj: 'area', mult: 2.2, amenaza: 1.5,
     desc: 'Giras con el arma y golpeas a todo lo que te rodea (×2,2).' },
-  { id: 'grito', clase: 'guerrero', nombre: 'Grito de Batalla', nv: 20, icono: 'S_Buff08', costo: 10, cd: 30000, radio: 500, obj: 'yo', dura: 120000,
+  { id: 'grito', clase: 'guerrero', nombre: 'Grito de Batalla', nv: 20, icono: '../iconos/hab_S_Buff08', costo: 10, cd: 30000, radio: 500, obj: 'yo', dura: 120000,
     desc: '+10% de ataque para ti y los aliados cercanos durante 2 minutos.' },
   { id: 'muro', clase: 'guerrero', nombre: 'Muralla Inca', nv: 28, icono: 'E_Metal06', costo: 0, cd: 45000, obj: 'yo', dura: 8000, reduce: 0.6, gcd: false,
     desc: 'Recibes un 60% menos de daño durante 8 s.' },
-  { id: 'ejecutar', clase: 'guerrero', nombre: 'Ejecutar', nv: 36, icono: 'S_Sword10', costo: 30, cd: 0, rango: MELEE, obj: 'enemigo', mult: 9, bajo: 0.25,
+  { id: 'ejecutar', clase: 'guerrero', nombre: 'Ejecutar', nv: 36, icono: '../iconos/hab_S_Sword10', costo: 30, cd: 0, rango: MELEE, obj: 'enemigo', mult: 9, bajo: 0.25,
     desc: 'Remata a un enemigo con menos del 25% de vida (×9).' },
   // ── MAGO ──
-  { id: 'bola_fuego', clase: 'mago', nombre: 'Bola de Fuego', nv: 1, icono: 'S_Fire03', costo: 7, cd: 0, cast: 1500, rango: 430, obj: 'enemigo', mult: 5.5,
+  { id: 'bola_fuego', clase: 'mago', nombre: 'Bola de Fuego', nv: 1, icono: '../iconos/hab_S_Fire03', costo: 7, cd: 0, cast: 1500, rango: 430, obj: 'enemigo', mult: 5.5,
     desc: 'Lanzas una bola de fuego (×5,5). 1,5 s de lanzamiento.' },
-  { id: 'nova', clase: 'mago', nombre: 'Helada de la Puna', nv: 4, icono: 'S_Ice02', costo: 9, cd: 14000, radio: 160, obj: 'area', mult: 1.5, raiz: 5000,
+  { id: 'nova', clase: 'mago', nombre: 'Helada de la Puna', nv: 4, icono: '../iconos/hab_S_Ice02', costo: 9, cd: 14000, radio: 160, obj: 'area', mult: 1.5, raiz: 5000,
     desc: 'Congelas en el sitio a todo lo cercano 5 s (×1,5). ' },
-  { id: 'misiles', clase: 'mago', nombre: 'Misiles Arcanos', nv: 8, icono: 'S_Magic02', costo: 10, cd: 6000, rango: 430, obj: 'enemigo', mult: 6, golpes: 3,
+  { id: 'misiles', clase: 'mago', nombre: 'Misiles Arcanos', nv: 8, icono: '../iconos/hab_S_Magic02', costo: 10, cd: 6000, rango: 430, obj: 'enemigo', mult: 6, golpes: 3,
     desc: 'Tres misiles al instante (×2 cada uno).' },
-  { id: 'polimorfia', clase: 'mago', nombre: 'Hechizo de Llamita', nv: 14, icono: 'S_Magic01', costo: 6, cd: 0, cast: 1500, rango: 380, obj: 'enemigo', dura: 15000,
+  { id: 'polimorfia', clase: 'mago', nombre: 'Hechizo de Llamita', nv: 14, icono: '../iconos/hab_S_Magic01', costo: 6, cd: 0, cast: 1500, rango: 380, obj: 'enemigo', dura: 15000,
     desc: 'Conviertes al enemigo en llamita 15 s (se rompe si recibe daño). No afecta a jefes.' },
-  { id: 'contrahechizo', clase: 'mago', nombre: 'Corta Conjuro', nv: 16, icono: 'S_Magic11', costo: 8, cd: 20000, rango: 410, obj: 'enemigo', mult: 0.3, interrumpe: 5000, gcd: false,
+  { id: 'contrahechizo', clase: 'mago', nombre: 'Corta Conjuro', nv: 16, icono: '../iconos/hab_S_Magic11', costo: 8, cd: 20000, rango: 410, obj: 'enemigo', mult: 0.3, interrumpe: 5000, gcd: false,
     desc: 'Cortas el hechizo que el enemigo esté lanzando, desde lejos (y no puede lanzar otro en 5 s).' },
-  { id: 'evocacion', clase: 'mago', nombre: 'Respiro del Nevado', nv: 20, icono: 'S_Magic04', costo: 0, cd: 60000, cast: 4000, obj: 'yo', gcd: true,
+  { id: 'evocacion', clase: 'mago', nombre: 'Respiro del Nevado', nv: 20, icono: '../iconos/hab_S_Magic04', costo: 0, cd: 60000, cast: 4000, obj: 'yo', gcd: true,
     desc: 'Te concentras 4 s y recuperas el 60% del maná.' },
-  { id: 'bloque', clase: 'mago', nombre: 'Ataúd de Escarcha', nv: 28, icono: 'S_Ice07', costo: 0, cd: 60000, obj: 'yo', dura: 6000, gcd: false,
+  { id: 'bloque', clase: 'mago', nombre: 'Ataúd de Escarcha', nv: 28, icono: '../iconos/hab_S_Ice07', costo: 0, cd: 60000, obj: 'yo', dura: 6000, gcd: false,
     desc: 'Te encierras en hielo: inmune a todo 6 s, pero no puedes actuar.' },
-  { id: 'meteoros', clase: 'mago', nombre: 'Lluvia de Meteoros', nv: 36, icono: 'S_Fire05', costo: 20, cd: 18000, cast: 2000, radio: 430, obj: 'area', mult: 7, multJefe: 4,
+  { id: 'meteoros', clase: 'mago', nombre: 'Lluvia de Meteoros', nv: 36, icono: '../iconos/hab_S_Fire05', costo: 20, cd: 18000, cast: 2000, radio: 430, obj: 'area', mult: 7, multJefe: 4,
     desc: 'Llueven meteoros sobre todo lo que ves (×7; ×4 a jefes).' },
   // ── SACERDOTE ──
-  { id: 'castigo', clase: 'sacerdote', nombre: 'Castigo', nv: 1, icono: 'S_Light01', costo: 6, cd: 0, cast: 1500, rango: 410, obj: 'enemigo', mult: 5.5,
+  { id: 'castigo', clase: 'sacerdote', nombre: 'Castigo', nv: 1, icono: '../iconos/hab_S_Light01', costo: 6, cd: 0, cast: 1500, rango: 410, obj: 'enemigo', mult: 5.5,
     desc: 'Luz sagrada contra el enemigo (×5,5). 1,5 s de lanzamiento.' },
-  { id: 'sanar', clase: 'sacerdote', nombre: 'Sanar', nv: 1, icono: 'S_Holy03', costo: 10, cd: 0, cast: 1800, rango: 420, obj: 'aliado', cura: 3.2,
+  { id: 'sanar', clase: 'sacerdote', nombre: 'Sanar', nv: 1, icono: '../iconos/hab_S_Holy03', costo: 10, cd: 0, cast: 1800, rango: 420, obj: 'aliado', cura: 3.2,
     desc: 'Curas a un aliado (o a ti) ataque ×3,2. 1,8 s de lanzamiento.' },
-  { id: 'escudo_poder', clase: 'sacerdote', nombre: 'Escudo del Apu', nv: 4, icono: 'S_Holy09', costo: 12, cd: 4000, rango: 420, obj: 'aliado', absorbe: 4, dura: 15000,
+  { id: 'escudo_poder', clase: 'sacerdote', nombre: 'Escudo del Apu', nv: 4, icono: '../iconos/hab_S_Holy09', costo: 12, cd: 4000, rango: 420, obj: 'aliado', absorbe: 4, dura: 15000,
     desc: 'Un escudo que absorbe daño (ataque ×4) durante 15 s. El mismo aliado no puede recibir otro en 12 s.' },
-  { id: 'dolor', clase: 'sacerdote', nombre: 'Maldición del Supay', nv: 8, icono: 'S_Shadow06', costo: 5, cd: 0, rango: 410, obj: 'enemigo', mult: 9, dura: 15000,
+  { id: 'dolor', clase: 'sacerdote', nombre: 'Maldición del Supay', nv: 8, icono: '../iconos/hab_S_Shadow06', costo: 5, cd: 0, rango: 410, obj: 'enemigo', mult: 9, dura: 15000,
     desc: 'Una maldición oscura que hace ataque ×9 en 15 s.' },
-  { id: 'renovar', clase: 'sacerdote', nombre: 'Renovar', nv: 14, icono: 'S_Holy01', costo: 9, cd: 0, rango: 420, obj: 'aliado', cura: 4, dura: 12000,
+  { id: 'renovar', clase: 'sacerdote', nombre: 'Renovar', nv: 14, icono: '../iconos/hab_S_Holy01', costo: 9, cd: 0, rango: 420, obj: 'aliado', cura: 4, dura: 12000,
     desc: 'Curación continua: ataque ×4 repartido en 12 s.' },
-  { id: 'silencio', clase: 'sacerdote', nombre: 'Silencio', nv: 18, icono: 'S_Shadow07', costo: 6, cd: 30000, rango: 400, obj: 'enemigo', mult: 0.3, interrumpe: 5000, gcd: false,
+  { id: 'silencio', clase: 'sacerdote', nombre: 'Silencio', nv: 18, icono: '../iconos/hab_S_Shadow07', costo: 6, cd: 30000, rango: 400, obj: 'enemigo', mult: 0.3, interrumpe: 5000, gcd: false,
     desc: 'Silencias al enemigo: interrumpe su hechizo y no puede lanzar ni disparar en 5 s.' },
-  { id: 'rezo', clase: 'sacerdote', nombre: 'Rezo de la Pachamama', nv: 22, icono: 'S_Holy06', costo: 22, cd: 0, cast: 2500, radio: 480, obj: 'yo', cura: 2.6,
+  { id: 'rezo', clase: 'sacerdote', nombre: 'Rezo de la Pachamama', nv: 22, icono: '../iconos/hab_S_Holy06', costo: 22, cd: 0, cast: 2500, radio: 480, obj: 'yo', cura: 2.6,
     desc: 'Curas a todos los aliados cercanos ataque ×2,6. 2,5 s de lanzamiento.' },
-  { id: 'supresion', clase: 'sacerdote', nombre: 'Calma del Apu', nv: 32, icono: 'S_Holy08', costo: 8, cd: 60000, rango: 420, obj: 'aliado', dura: 8000, reduce: 0.4, gcd: false,
+  { id: 'supresion', clase: 'sacerdote', nombre: 'Calma del Apu', nv: 32, icono: '../iconos/hab_S_Holy08', costo: 8, cd: 60000, rango: 420, obj: 'aliado', dura: 8000, reduce: 0.4, gcd: false,
     desc: 'El aliado recibe un 40% menos de daño durante 8 s.' },
   // Resurreccion: no va en la barra, sale en el boton de accion junto a un
   // aliado caido (como "hablar" o "entrar").
-  { id: 'resurreccion', clase: 'sacerdote', nombre: 'Resurrección', nv: 10, icono: 'S_Holy05', costo: 30, cd: 0, cast: 4000, rango: 160, obj: 'muerto', barra: false,
+  { id: 'resurreccion', clase: 'sacerdote', nombre: 'Resurrección', nv: 10, icono: '../iconos/hab_S_Holy05', costo: 30, cd: 0, cast: 4000, rango: 160, obj: 'muerto', barra: false,
     desc: 'Devuelves la vida a un aliado caído (con la mitad de su vida). Ponte junto a él y pulsa el botón de acción.' },
   // ── PICARO ──
-  { id: 'siniestro', clase: 'picaro', nombre: 'Puñalada Rápida', nv: 1, icono: 'S_Dagger02', costo: 40, cd: 0, rango: MELEE, obj: 'enemigo', mult: 2.6, combo: 1,
+  { id: 'siniestro', clase: 'picaro', nombre: 'Puñalada Rápida', nv: 1, icono: '../iconos/hab_S_Dagger02', costo: 40, cd: 0, rango: MELEE, obj: 'enemigo', mult: 2.6, combo: 1,
     desc: 'Una puñalada rápida (×2,6) que suma 1 punto de combo.' },
-  { id: 'eviscerar', clase: 'picaro', nombre: 'Tajo del Otorongo', nv: 3, icono: 'S_Dagger05', costo: 35, cd: 0, rango: MELEE, obj: 'enemigo', mult: 1.2, porCombo: 1.6, remate: true,
+  { id: 'eviscerar', clase: 'picaro', nombre: 'Tajo del Otorongo', nv: 3, icono: '../iconos/hab_S_Dagger05', costo: 35, cd: 0, rango: MELEE, obj: 'enemigo', mult: 1.2, porCombo: 1.6, remate: true,
     desc: 'Remate: gasta los puntos de combo (×1,2 + ×1,6 por punto). Con 5 puntos, ×9,2.' },
-  { id: 'sigilo', clase: 'picaro', nombre: 'Sigilo', nv: 6, icono: 'S_Buff06', costo: 0, cd: 4000, obj: 'yo', gcd: false,
+  { id: 'sigilo', clase: 'picaro', nombre: 'Sigilo', nv: 6, icono: '../iconos/hab_S_Buff06', costo: 0, cd: 4000, obj: 'yo', gcd: false,
     desc: 'Te vuelves casi invisible: los monstruos no te ven. Tu primer golpe desde el sigilo hace ×2 y da 2 puntos de combo. Solo fuera de combate.' },
-  { id: 'patada', clase: 'picaro', nombre: 'Patada', nv: 10, icono: 'S_Dagger06', costo: 25, cd: 10000, rango: MELEE, obj: 'enemigo', mult: 0.8, interrumpe: 4000, gcd: false,
+  { id: 'patada', clase: 'picaro', nombre: 'Patada', nv: 10, icono: '../iconos/hab_S_Dagger06', costo: 25, cd: 10000, rango: MELEE, obj: 'enemigo', mult: 0.8, interrumpe: 4000, gcd: false,
     desc: 'Interrumpe el hechizo que el enemigo esté lanzando (y no puede volver a lanzarlo en 4 s).' },
-  { id: 'abanico', clase: 'picaro', nombre: 'Lluvia de Cuchillas', nv: 16, icono: 'S_Dagger04', costo: 50, cd: 0, radio: 150, obj: 'area', mult: 2, combo: 1,
+  { id: 'abanico', clase: 'picaro', nombre: 'Lluvia de Cuchillas', nv: 16, icono: '../iconos/hab_S_Dagger04', costo: 50, cd: 0, radio: 150, obj: 'area', mult: 2, combo: 1,
     desc: 'Lanzas cuchillas a todos los enemigos cercanos (×2) y sumas 1 punto de combo.' },
-  { id: 'evasion', clase: 'picaro', nombre: 'Evasión', nv: 24, icono: 'S_Wind05', costo: 0, cd: 40000, obj: 'yo', dura: 10000, esquiva: 0.6, gcd: false,
+  { id: 'evasion', clase: 'picaro', nombre: 'Evasión', nv: 24, icono: '../iconos/hab_S_Wind05', costo: 0, cd: 40000, obj: 'yo', dura: 10000, esquiva: 0.6, gcd: false,
     desc: 'Esquivas el 60% de los golpes durante 10 s.' },
-  { id: 'desvanecer', clase: 'picaro', nombre: 'Paso de Neblina', nv: 34, icono: 'S_Shadow16', costo: 0, cd: 90000, obj: 'yo', gcd: false,
+  { id: 'desvanecer', clase: 'picaro', nombre: 'Paso de Neblina', nv: 34, icono: '../iconos/hab_S_Shadow16', costo: 0, cd: 90000, obj: 'yo', gcd: false,
     desc: 'Desapareces: los monstruos se olvidan de ti y entras en Sigilo aunque estés en combate.' },
 ];
 export const habsDe = clase => HABS.filter(h => h.clase === clase && h.barra !== false);
@@ -1786,24 +1789,24 @@ export const FM = { raiz: 1, aturdido: 2, oveja: 4, dolor: 8, lanza: 16 };
 export const AURAS = {
   escudo:      { nombre: 'Escudo (invulnerable)', icono: 'iconos/pw_escudo', dir: 'items/' },
   fuego:       { nombre: 'Golpes de fuego', icono: 'iconos/pw_fuego', dir: 'items/' },
-  escudoPoder: { nombre: 'Escudo del Apu', icono: 'S_Holy09' },
+  escudoPoder: { nombre: 'Escudo del Apu', icono: '../iconos/hab_S_Holy09' },
   almaDebil:   { nombre: 'Alma Debilitada', icono: 'S_Shadow11', mala: true },
-  renovar:     { nombre: 'Renovar', icono: 'S_Holy01' },
+  renovar:     { nombre: 'Renovar', icono: '../iconos/hab_S_Holy01' },
   muro:        { nombre: 'Muralla Inca', icono: 'E_Metal06' },
-  supresion:   { nombre: 'Calma del Apu', icono: 'S_Holy08' },
-  evasion:     { nombre: 'Evasión', icono: 'S_Wind05' },
-  bloque:      { nombre: 'Ataúd de Escarcha', icono: 'S_Ice07' },
-  sigilo:      { nombre: 'Sigilo', icono: 'S_Buff06' },
-  grito:       { nombre: 'Grito de Batalla', icono: 'S_Buff08' },
-  reposicion:  { nombre: 'Reposicionar', icono: 'S_Wind05' },
-  sostener:    { nombre: 'Sostener', icono: 'S_Holy01' },
+  supresion:   { nombre: 'Calma del Apu', icono: '../iconos/hab_S_Holy08' },
+  evasion:     { nombre: 'Evasión', icono: '../iconos/hab_S_Wind05' },
+  bloque:      { nombre: 'Ataúd de Escarcha', icono: '../iconos/hab_S_Ice07' },
+  sigilo:      { nombre: 'Sigilo', icono: '../iconos/hab_S_Buff06' },
+  grito:       { nombre: 'Grito de Batalla', icono: '../iconos/hab_S_Buff08' },
+  reposicion:  { nombre: 'Reposicionar', icono: '../iconos/hab_S_Wind05' },
+  sostener:    { nombre: 'Sostener', icono: '../iconos/hab_S_Holy01' },
   toxina:      { nombre: 'Toxina', icono: 'S_Shadow11', mala: true },
-  raiz:        { nombre: 'Congelado', icono: 'S_Ice02', mala: true },
-  aturdido:    { nombre: 'Aturdido', icono: 'S_Dagger03', mala: true },
-  oveja:       { nombre: 'Hechizo de Llamita', icono: 'S_Magic01', mala: true },
-  dolor:       { nombre: 'Maldición del Supay', icono: 'S_Shadow06', mala: true },
-  silencio:    { nombre: 'Interrumpido', icono: 'S_Dagger06', mala: true },
-  provoca:     { nombre: 'Provocado', icono: 'S_Buff14', mala: true },
+  raiz:        { nombre: 'Congelado', icono: '../iconos/hab_S_Ice02', mala: true },
+  aturdido:    { nombre: 'Aturdido', icono: '../iconos/hab_S_Dagger03', mala: true },
+  oveja:       { nombre: 'Hechizo de Llamita', icono: '../iconos/hab_S_Magic01', mala: true },
+  dolor:       { nombre: 'Maldición del Supay', icono: '../iconos/hab_S_Shadow06', mala: true },
+  silencio:    { nombre: 'Interrumpido', icono: '../iconos/hab_S_Dagger06', mala: true },
+  provoca:     { nombre: 'Provocado', icono: '../iconos/hab_S_Buff14', mala: true },
   caparazon:   { nombre: 'Caparazón (casi inmune)', icono: 'E_Metal05' },
   elixirF:     { nombre: 'Elixir de Fuerza (+10% daño)', icono: '../iconos/com_fuerza' },
   elixirP:     { nombre: 'Elixir de Piel de Piedra (-10% daño recibido)', icono: '../iconos/com_piedra' },
