@@ -29,12 +29,12 @@
 <link rel="manifest" href="/inicio/manifest.json">
 <link rel="apple-touch-icon" href="/assets/ui/icon-180.png">
 <script>/* Enlace de un solo uso de Telegram (?ott=): sale de la barra antes de que ningún otro script lea la dirección (js/llave.js lo canjea). */(function(){try{var m=/[?&]ott=([^&#]*)/.exec(location.search);if(!m)return;var i=/[?&]ir=(mundo|mmo)(&|$)/.exec(location.search);sessionStorage.setItem('dq_ott',m[1]);if(i)sessionStorage.setItem('dq_ott_ir',i[1]);var q=location.search.replace(/([?&])(ott|ir)=[^&#]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&+/,'?').replace(/&&+/g,'&');history.replaceState(history.state,'',location.pathname+(q.length>1?q:'')+location.hash);}catch(e){}})();</script>
-<script src="/js/pwa.js?v=442" defer></script>
+<script src="/js/pwa.js?v=443" defer></script>
 <link rel="icon" href="/assets/ui/coin.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Press+Start+2P&display=fallback" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Press+Start+2P&display=fallback" rel="stylesheet"></noscript>
 <script>if(/netlify\.app$/.test(location.hostname))location.replace("https://duendequest.com"+location.pathname+location.search+location.hash)</script>
-<script src="/js/origen.js?v=442"></script>
+<script src="/js/origen.js?v=443"></script>
 <script>
 // Red de seguridad de la carga (script clasico: corre aunque el modulo 3D o el CDN fallen).
 // - Errores antes de conectar: se guardan en __errQ y mundo.js los manda al entrar.
@@ -121,33 +121,33 @@
   });
 })();
 </script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "/mmo/js/abismo3d.js": "/mmo/js/abismo3d.js?v=442" } }</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "/mmo/js/abismo3d.js": "/mmo/js/abismo3d.js?v=443" } }</script>
 <!-- Precargas: el navegador baja three.js y los modulos grandes a la vez, sin esperar a descubrir cada import -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
-<link rel="modulepreload" href="/mundo/js/mundo.js?v=442">
-<link rel="modulepreload" href="/mmo/js/data.js?v=442">
-<link rel="modulepreload" href="/mundo/js/modelos.js?v=442">
-<link rel="modulepreload" href="/mundo/js/ventanas.js?v=442">
-<link rel="modulepreload" href="/mundo/js/objetivos.js?v=442">
-<link rel="modulepreload" href="/mmo/js/mundo3d.js?v=442">
-<link rel="modulepreload" href="/mmo/js/abismo3d.js?v=442">
-<link rel="modulepreload" href="/mundo/js/kenney.js?v=442">
-<link rel="modulepreload" href="/mmo/js/regalo.js?v=442">
-<link rel="modulepreload" href="/mmo/js/avisotg.js?v=442">
-<link rel="modulepreload" href="/mundo/js/musica.js?v=442">
-<link rel="modulepreload" href="/mundo/js/sonidos.js?v=442">
-<link rel="modulepreload" href="/mundo/js/cueva.js?v=442">
-<link rel="modulepreload" href="/mundo/js/tapa.js?v=442">
-<link rel="modulepreload" href="/mundo/js/abismo.js?v=442">
-<link rel="modulepreload" href="/mundo/js/particulas.js?v=442">
-<link rel="modulepreload" href="/mmo/js/cueva3d.js?v=442">
-<link rel="modulepreload" href="/mmo/js/encargos3d.js?v=442">
-<link rel="modulepreload" href="/mmo/js/secundarias.js?v=442">
-<link rel="modulepreload" href="/mmo/js/caso.js?v=442">
-<link rel="modulepreload" href="/mundo/js/caso.js?v=442">
-<link rel="modulepreload" href="/mundo/js/lore.js?v=442">
-<link rel="modulepreload" href="/mundo/js/vecinos.js?v=442">
+<link rel="modulepreload" href="/mundo/js/mundo.js?v=443">
+<link rel="modulepreload" href="/mmo/js/data.js?v=443">
+<link rel="modulepreload" href="/mundo/js/modelos.js?v=443">
+<link rel="modulepreload" href="/mundo/js/ventanas.js?v=443">
+<link rel="modulepreload" href="/mundo/js/objetivos.js?v=443">
+<link rel="modulepreload" href="/mmo/js/mundo3d.js?v=443">
+<link rel="modulepreload" href="/mmo/js/abismo3d.js?v=443">
+<link rel="modulepreload" href="/mundo/js/kenney.js?v=443">
+<link rel="modulepreload" href="/mmo/js/regalo.js?v=443">
+<link rel="modulepreload" href="/mmo/js/avisotg.js?v=443">
+<link rel="modulepreload" href="/mundo/js/musica.js?v=443">
+<link rel="modulepreload" href="/mundo/js/sonidos.js?v=443">
+<link rel="modulepreload" href="/mundo/js/cueva.js?v=443">
+<link rel="modulepreload" href="/mundo/js/tapa.js?v=443">
+<link rel="modulepreload" href="/mundo/js/abismo.js?v=443">
+<link rel="modulepreload" href="/mundo/js/particulas.js?v=443">
+<link rel="modulepreload" href="/mmo/js/cueva3d.js?v=443">
+<link rel="modulepreload" href="/mmo/js/encargos3d.js?v=443">
+<link rel="modulepreload" href="/mmo/js/secundarias.js?v=443">
+<link rel="modulepreload" href="/mmo/js/caso.js?v=443">
+<link rel="modulepreload" href="/mundo/js/caso.js?v=443">
+<link rel="modulepreload" href="/mundo/js/lore.js?v=443">
+<link rel="modulepreload" href="/mundo/js/vecinos.js?v=443">
 <!-- Kit 3D de Kenney (mundo/js/kenney.js lo pide con fetch() sin opciones: mismo origen, cors, URL sin ?v=): se baja ya, junto a los modulos.
      El binario: .gz si hay DecompressionStream (como hace kenney.js), si no el normal; asi no se baja dos veces. -->
 <link rel="preload" href="/assets/3d/kenney.json" as="fetch" crossorigin>
@@ -159,7 +159,7 @@
 window.__dqIndice=fetch('/assets/3d/dq_indice.json'+v).then(function(r){return r.ok?r.json():null;}).then(function(ind){if(ind&&ind.paquetes)for(var f in ind.paquetes){var h='?h='+ind.paquetes[f].h;p('/assets/3d/dq_'+f+'.json'+h);p('/assets/3d/dq_'+f+(gz?'.bin.gz':'.bin')+h);}return ind;}).catch(function(){return null;});}catch(e){}})();</script>
 <style>
 /* Iconos propios del juego (tools/iconos/): la fuente "DQ Iconos" dibuja los simbolos y emojis del texto como glifos serios de un solo color. Va primera en --sans y --px; unicode-range la limita a simbolos, asi las letras siguen en la fuente de siempre. */
-@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=442) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
+@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=443) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
 :root{--bg:#070c0b;--panel:rgba(12,27,23,.86);--borde:rgba(109,245,189,.22);--txt:#ecf7f1;--txt2:#a9bdb3;--txt3:#7f958a;--ok:#4ade80;--err:#ff5a6a;--warn:#ffb020;--oro:#ffd84a;--pri:#0a8457;--cian:#7dd3fc;--px:"DQ Iconos","Press Start 2P",monospace;--sans:"DQ Iconos",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--titulo:"DQ Iconos","Cinzel","Trajan Pro",Georgia,"Times New Roman",serif;--oro2:#c9a227;--marco:rgba(201,162,39,.42);}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:var(--sans);touch-action:none;user-select:none;-webkit-user-select:none;}
@@ -1245,19 +1245,19 @@ html body:not(.movil):not(.compacto) .vv-txt{flex:1 1 220px;}
   <button class="bt" id="b-mm" title="Mascotas místicas y Huevo Místico (N)" aria-label="Mascotas místicas" data-l="Místicas"></button>
   <button class="bt" id="b-com" title="Suerte, facción y tratos (B)" aria-label="Suerte y facción" data-l="Suerte"><img class="ico3" src="/assets/items/iconos/hud3_comercio.png" alt=""></button>
   <button class="bt extra" id="b-logros" title="Logros (L)" data-l="Logros"><img class="ico3" src="/assets/items/iconos/hud3_logros.png" alt=""></button>
-  <button class="bt extra" id="b-look" title="Apariencia (cara, cuerpo, altura y pelo)" data-l="Look">👤</button>
+  <button class="bt extra" id="b-look" title="Apariencia (cara, cuerpo, altura y pelo)" data-l="Look"><img class="ico3" src="/assets/items/iconos/hud3_look.png" alt=""></button>
   <button class="bt extra" id="b-mapa" title="Mapa del mundo (M)" data-l="Mapa"><img class="ico3" src="/assets/items/iconos/hud_mapa.png" alt=""></button>
-  <button class="bt extra" id="b-herm" title="Hermandad" data-l="Gremio">🛡️</button>
-  <button class="bt extra" id="b-rank" title="Ranking" data-l="Ranking">🏅</button>
-  <button class="bt" id="b-pase" title="Pase de temporada (premios gratis)" data-l="Pase">🎟️</button>
+  <button class="bt extra" id="b-herm" title="Hermandad" data-l="Gremio"><img class="ico3" src="/assets/items/iconos/hud3_herm.png" alt=""></button>
+  <button class="bt extra" id="b-rank" title="Ranking" data-l="Ranking"><img class="ico3" src="/assets/items/iconos/hud3_rank.png" alt=""></button>
+  <button class="bt" id="b-pase" title="Pase de temporada (premios gratis)" data-l="Pase"><img class="ico3" src="/assets/items/iconos/hud3_pase.png" alt=""></button>
   <button class="bt extra" id="b-son" title="Música y sonido" data-l="Sonido"><img class="ico3" src="/assets/items/iconos/hud_sonido.png" alt=""></button>
-  <button class="bt" id="b-amigos" title="Amigos y jugadores en línea" data-l="Amigos">👥</button>
-  <button class="bt" id="b-chat" title="Chat (Enter)" data-l="Chat">💬</button>
-  <button class="bt" id="b-gestos" title="Gestos y frases rápidas" aria-label="Gestos y frases rápidas" data-l="Gestos">😀</button>
+  <button class="bt" id="b-amigos" title="Amigos y jugadores en línea" data-l="Amigos"><img class="ico3" src="/assets/items/iconos/hud3_amigos.png" alt=""></button>
+  <button class="bt" id="b-chat" title="Chat (Enter)" data-l="Chat"><img class="ico3" src="/assets/items/iconos/hud3_chat.png" alt=""></button>
+  <button class="bt" id="b-gestos" title="Gestos y frases rápidas" aria-label="Gestos y frases rápidas" data-l="Gestos"><img class="ico3" src="/assets/items/iconos/hud3_gestos.png" alt=""></button>
   <button class="bt extra" id="b-ayuda" title="Ajustes y controles (calidad gráfica)" aria-label="Ajustes y controles" data-l="Ajustes">?</button>
   <a class="bt" href="/mmo/" title="CLASSIC (2D): mazmorras, Torre y banda, con tu mismo personaje">2D</a>
   <a class="bt" href="/inicio/" title="Inicio: elige tu juego">⌂</a>
-  <button class="bt" id="b-compartir" title="Invitar a un amigo: cuando llegue a Nv 10, los dos ganan oro" aria-label="Invitar a un amigo">📣<small>+oro</small></button>
+  <button class="bt" id="b-compartir" title="Invitar a un amigo: cuando llegue a Nv 10, los dos ganan oro" aria-label="Invitar a un amigo"><img class="ico3" src="/assets/items/iconos/hud3_compartir.png" alt=""><small>+oro</small></button>
   <button class="bt extra" id="b-chicha" title="Premio real de chicha morada" aria-label="Premio de chicha morada" data-l="Chicha"><img class="ico3" src="/assets/items/iconos/hud3_chicha.png" alt=""></button>
   <button class="bt" id="b-menu" type="button" title="Menú: gráficos, sonido y salir (Esc)" aria-label="Menú del juego" data-l="Menú"><img class="ico3" src="/assets/items/iconos/hud3_ajustes.png" alt=""></button>
   <button class="bt" id="b-mas" title="Más" aria-label="Más"><img class="ico3" src="/assets/items/iconos/hud_mas.png" alt=""></button>
@@ -1439,8 +1439,8 @@ html body:not(.movil):not(.compacto) .vv-txt{flex:1 1 220px;}
 <!-- Telegram: su SDK se carga arriba solo dentro de Telegram (window.__tgListo).
      defer: no frenan el HTML y corren en orden, antes que mundo.js (que usa supabase). -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>
-<script src="/js/config.js?v=442" defer></script>
-<script type="module" src="/mundo/js/mundo.js?v=442"></script>
+<script src="/js/config.js?v=443" defer></script>
+<script type="module" src="/mundo/js/mundo.js?v=443"></script>
 <div id="flash-nv"></div>
 <div id="cartel-nv"></div>
 <div id="aviso-dir" aria-hidden="true"></div>
