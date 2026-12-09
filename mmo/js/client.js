@@ -18,25 +18,26 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=449';
-import { vasijasDe } from './vasijas2d.js?v=449';   // vasijas rompibles de las zonas (v438)
-import { iniciarRegalo } from './regalo.js?v=449';
-import * as vivo from '/js/vivo.js?v=449';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=449';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=449';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=449';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=449';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=449';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=449';
-import { franjaInstalar } from '/js/instalar.js?v=449';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=450';
+import { vasijasDe } from './vasijas2d.js?v=450';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=450';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=450';
+import * as vivo from '/js/vivo.js?v=450';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=450';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=450';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=450';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=450';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=450';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=450';
+import { franjaInstalar } from '/js/instalar.js?v=450';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=449';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=449';
-import { ambienteDe } from './calendario.js?v=449';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=449';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=449';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=449';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=449';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=450';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=450';
+import { ambienteDe } from './calendario.js?v=450';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=450';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=450';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=450';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=450';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -302,7 +303,7 @@ function pedirZona(id) {
   const mp = MAPAS[id];
   if (!mp) return;
   pedir('lejos_' + mp.fondo); pedir('cerca_' + mp.fondo);
-  if (mp.monstruos) for (const k of mp.monstruos) if (MONSTRUOS[k]) pedir('sh_' + MONSTRUOS[k].hoja);
+  if (mp.monstruos) for (const k of mp.monstruos) if (MONSTRUOS[k]) { pedir('sh_' + MONSTRUOS[k].hoja); const ar = arteDe(k, MONSTRUOS[k]); if (ar) pedir('ar_' + ar); }
 }
 // El resto, de a 2 en los ratos libres del navegador; al terminar se
 // preparan sus tintes (antes no se podia: la imagen no estaba).
@@ -331,6 +332,7 @@ function pintarCarga() {
 const HOJAS_PUEBLO = new Set(((MAPAS.pueblo && MAPAS.pueblo.monstruos) || []).filter(k => MONSTRUOS[k]).map(k => MONSTRUOS[k].hoja));
 const FONDO_PUEBLO = MAPAS.pueblo ? MAPAS.pueblo.fondo : null;
 Object.keys(HOJAS).forEach(k => cargar('sh_' + k, A + 'enemigos/sheets/' + k + '.png', HOJAS_PUEBLO.has(k)));
+ARTES.forEach(a => cargar('ar_' + a, A + 'cazador/mon/' + a + '.webp', false));   // arte del duende: se pide por zona
 ['skin_hero', 'skin_tactico', 'skin_necromancer', 'skin_king', 'skin_berserker', 'skin_legendariafull', 'skin_bruja', 'skin_momia', 'skin_frankenstein', 'skin_vampiro', 'skin_esqueleto', 'skin_lobo', 'skin_pirata', ...Object.values(SKINS).filter(s => s.hoja).flatMap(s => [s.img, s.hoja])].forEach(k => cargar(k, A + 'skins/' + k + '.png', false));
 cargar('anim', A + 'skins/duende_anim.png');
 [...new Set(Object.values(MAPAS).map(m => m.fondo))].forEach(f => { cargar('lejos_' + f, A + 'fondos/' + f + '_lejos.png', f === FONDO_PUEBLO); cargar('cerca_' + f, A + 'fondos/' + f + '_cerca.png', f === FONDO_PUEBLO); });
@@ -361,6 +363,22 @@ function tenido(k, hex) {
   return c;
 }
 function blanco(k) { return tenido(k, '#ffffff'); }
+// Tinte para el arte del duende (v450): cambia el tono conservando las luces y
+// sombras del dibujo (modo 'color'), en vez de cubrirlo de color plano.
+function tenidoArte(k, hex) {
+  const key = k + hex + '~';
+  if (_tinte.has(key)) return _tinte.get(key);
+  const src = IMG[k];
+  if (!src || !src.naturalWidth) return src;
+  const c = document.createElement('canvas');
+  c.width = src.naturalWidth; c.height = src.naturalHeight;
+  const x = c.getContext('2d');
+  x.drawImage(src, 0, 0);
+  x.globalCompositeOperation = 'color'; x.globalAlpha = .62; x.fillStyle = hex; x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1; x.drawImage(src, 0, 0);
+  _tinte.set(key, c);
+  return c;
+}
 // Silueta maciza de un color (para el contorno de los monstruos).
 const _silueta = new Map();
 function silueta(k, hex) {
@@ -1832,6 +1850,22 @@ function retratoMon(k) {
   if (_retMon[k]) return _retMon[k];
   const def = MONSTRUOS[k], hoja = def && HOJAS[def.hoja];
   if (!hoja) return '';
+  // Arte del duende (v450): retrato a 96 px, suavizado (no es pixel art de 32 px).
+  const ar = arteDe(k, def);
+  if (ar) {
+    pedir('ar_' + ar);
+    const ia = def.tinte && tiñeArte(k) ? tenidoArte('ar_' + ar, def.tinte) : IMG['ar_' + ar];
+    if (ia && (ia.naturalWidth || ia.width)) {
+      const iw = ia.naturalWidth || ia.width, ih = ia.naturalHeight || ia.height;
+      const c = document.createElement('canvas'); c.width = c.height = 96;
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = true;
+      const e = Math.min(88 / iw, 88 / ih), dw = iw * e, dh = ih * e;
+      x.translate(48, 92); x.scale(miraArte(ar), 1);
+      x.drawImage(ia, -dw / 2, -dh, dw, dh);
+      return (_retMon[k] = c.toDataURL());
+    }
+    return '';
+  }
   pedir('sh_' + def.hoja);
   const img = def.tinte ? tenido('sh_' + def.hoja, def.tinte) : IMG['sh_' + def.hoja];
   if (!img || !(img.naturalWidth || img.width)) return '';
@@ -5220,6 +5254,77 @@ function barraMini(x, y, w, k, color) {
   g.fillStyle = color; g.fillRect(x - w / 2, y, w * Math.max(0, Math.min(1, k)), 4);
 }
 
+// Monstruo con el arte del duende (figura2d.js): la imagen fija se dobla por
+// malla (pasos ligados a lo que avanza, alas, colas, gelatina) y encima va el
+// cuerpo vivo: sube en cada paso, se inclina hacia donde va, gira en vez de
+// voltearse de golpe, se aplasta al recibir un golpe y cae al morir.
+// Devuelve false si no hay arte (o no ha llegado): entonces se usa la hoja.
+function dibujarFiguraMon(o, def, x, alpha, nace, tinte, flash, extra, ahora) {
+  const ar = arteDe(o.k, def);
+  if (!ar) return false;
+  const clave = 'ar_' + ar;
+  const img0 = IMG[clave];
+  if (!img0) { pedir(clave); return false; }
+  if (!img0.naturalWidth) return false;
+  // Velocidad real (de lo interpolado) y fase de la animacion.
+  const dt = Math.min(.1, Math.max(0, (ahora - (o._ft || ahora)) / 1000));
+  const vx = dt > 0 ? (o.x - (o._fx0 === undefined ? o.x : o._fx0)) / dt : 0;
+  o._ft = ahora; o._fx0 = o.x;
+  o._vx = (o._vx || 0) + (vx - (o._vx || 0)) * Math.min(1, dt * 10);
+  const est = estiloArte(ar, def), quieto = (o.fl & FM.aturdido) || (o.fl & FM.raiz);
+  let r = ritmo(est, Math.abs(o._vx), o.alto || 50);
+  if (quieto || o.muereT) r *= est === 'alas' || est === 'cola' ? .25 : 0;
+  o.fase = (o.fase || (o.id % 7) / 7) + r * dt;
+  if (!r) { const f = o.fase % .5; if (f > .01) o.fase += Math.min(.5 - f, dt * 2); }   // termina el paso en vez de congelarse con una pata arriba
+  const fObj = o.f > 0 ? 1 : -1;
+  if (o.fgx === undefined) o.fgx = fObj;
+  o.fgx += (fObj - o.fgx) * Math.min(1, dt * 14);   // gira en vez de voltearse de golpe
+  // Imagen (con tinte) y cuadro de malla
+  const usaTinte = tinte && (tiñeArte(o.k) || o.st === 3 || (o.ex && o.ex.ti));
+  const img = flash ? blanco(clave) : usaTinte ? (o.st === 3 && !def.tinte && !(o.ex && o.ex.ti) ? tenido(clave, tinte) : tenidoArte(clave, tinte)) : img0;
+  const marca = flash ? 'b' : usaTinte ? tinte : '';
+  const cm = flash ? null : cuadroMalla(img, clave + marca, est, o.fase);
+  // Cuerpo vivo
+  const fa = o.fase * Math.PI * 2, mueve = Math.abs(o._vx) > 12;
+  let sx = (extra && extra.sx) || 1, sy = (extra && extra.sy) || 1, yOff = 0, rot = 0;
+  if (!o.muereT && !quieto) {
+    if (def.vuela) { yOff = est === 'alas' ? Math.sin(fa) * 3 - 4 : Math.sin(frame * .05 + o.id) * 4 - 4; rot = Math.max(-.22, Math.min(.22, o._vx / 600)); }
+    else if (mueve && (est === 'camina' || est === 'corre' || est === 'jefe')) {
+      yOff = -Math.abs(Math.sin(fa)) * (est === 'corre' ? 4 : est === 'jefe' ? 2 : 2.5);
+      rot = Math.sin(fa) * .025 + Math.sign(o._vx) * Math.min(.09, Math.abs(o._vx) / 1400);
+    } else if (est === 'gelatina') yOff = -Math.abs(Math.sin(fa)) * 3;
+  }
+  if (quieto) rot = Math.sin(frame * .35) * .08;
+  if (o.muereT) {
+    const k = Math.min(1, (ahora - o.muereT) / 900);
+    sy *= 1 - .45 * k; sx *= 1 + .15 * k; rot += (o.f > 0 ? -1 : 1) * .5 * k; alpha *= 1 - k;
+  }
+  // Medidas: el arte viene recortado al ras; la altura manda y el ancho no se pasa de la caja.
+  const iw = img0.naturalWidth, ih = img0.naturalHeight;
+  let dh = (o.alto || 50) * (def.jefe ? 1 : 1.08) * (0.4 + 0.6 * nace), dw = dh * iw / ih;
+  const tope = (o.w || 40) * 2.6; if (dw > tope) { dh *= tope / dw; dw = tope; }
+  const mira = miraArte(ar) * Math.sign(o.fgx || 1) * (.35 + .65 * Math.abs(o.fgx));
+  g.save();
+  g.globalAlpha = alpha * nace;
+  g.translate(x, o.y + yOff);
+  g.rotate(rot);
+  g.scale(mira * sx, sy);
+  g.imageSmoothingEnabled = true;
+  if (cm) {
+    const k = dw / cm.mw, X = -dw / 2 - cm.px * k, Y = -dh - cm.py * k, W = cm.width * k, H = cm.height * k;
+    if (extra && extra.borde && extra.borde !== CONTORNO) {
+      const sil = siluetaCuadro(cm, extra.borde), d = extra.grosor || 1.5;
+      g.globalAlpha = alpha * nace * (extra.bordeA || .9);
+      for (const [ox, oy] of [[-d, 0], [d, 0], [0, -d], [0, d * .6]]) g.drawImage(sil, X + ox, Y + oy, W, H);
+      g.globalAlpha = alpha * nace;
+    }
+    g.drawImage(cm, X, Y, W, H);
+  } else g.drawImage(img, -dw / 2, -dh, dw, dh);
+  g.imageSmoothingEnabled = false;
+  g.restore();
+  return true;
+}
+
 function dibujarMonstruo(o) {
   interpolar(o);
   // Retroceso visual al recibir un golpe tuyo (se recupera en ~150 ms).
@@ -5280,7 +5385,9 @@ function dibujarMonstruo(o) {
     const vuelo = def.vuela && !o.muereT ? Math.sin(fase * 1.4) * 5 : 0;
     const borde = ligero || o.muereT ? null : def.jefe ? '#ff3cf0' : o.ex ? '#ffd84a' : CONTORNO;
     const extra = { sx, sy, borde, bordeA: def.jefe || o.ex ? .55 + Math.sin(frame * .12) * .25 : .9, grosor: def.jefe || o.ex ? 2.2 : 0 };
-    dibujarHoja(def.hoja, hoja, fila, col, o.alto * (0.4 + 0.6 * nace), x + temblor, o.y + vuelo, o.f, alpha * nace, (o.ex && o.ex.ti) || def.tinte || (o.st === 3 ? '#ff3344' : null), golpeado && !o.muereT && dg < 70, extra);
+    const tinteM = (o.ex && o.ex.ti) || def.tinte || (o.st === 3 ? '#ff3344' : null);
+    if (!dibujarFiguraMon(o, def, x + temblor, alpha, nace, tinteM, golpeado && !o.muereT && dg < 70, extra, ahora))
+      dibujarHoja(def.hoja, hoja, fila, col, o.alto * (0.4 + 0.6 * nace), x + temblor, o.y + vuelo, o.f, alpha * nace, tinteM, golpeado && !o.muereT && dg < 70, extra);
   }
   if (o.muereT) return;
   if (raiz) {
@@ -5472,7 +5579,11 @@ function dibujarCompanero(q, comp, f, pies, otroLado) {
   const sx = p.x - camX;
   if (sx < -60 || sx > VW + 60) return;
   sombra(sx, p.y, 12);
-  dibujarHoja(def.hoja, hm, hm.mov[0], col, alto, sx, p.y - brinco, p.f, 1, def.tinte || null, false);
+  // Con el arte del duende si lo tiene (misma animacion por malla que en el campo).
+  const fig = p.fig || (p.fig = { id: (q.id | 0) + 7, fl: 0, st: 0 });
+  Object.assign(fig, { k: comp[0], x: p.x, y: p.y - brinco, f: p.f, alto, w: alto });
+  if (!dibujarFiguraMon(fig, def, sx, 1, 1, def.tinte || null, false, null, ahora))
+    dibujarHoja(def.hoja, hm, hm.mov[0], col, alto, sx, p.y - brinco, p.f, 1, def.tinte || null, false);
   if (comp[1]) etiqueta(sx, p.y - alto - 10, comp[1], '#fde68a', 6);
 }
 function accesorioClase(clase, x, top, f) {
@@ -7248,6 +7359,7 @@ function bucle(t) {
   // Un dibujo por paso: camara, particulas y textos avanzan dentro de
   // dibujar(), y redibujar sin paso los aceleraba en pantallas de 120 Hz.
   if (!pasos) return;
+  cupoMalla(ligero ? 1 : 3);   // cuadros de malla nuevos que se hornean en este fotograma (figura2d.js)
   // Interpolacion: se dibuja al duende entre su posicion anterior y la
   // actual segun el tiempo que sobra del paso (con fotogramas irregulares a
   // veces avanzaba dos pasos de golpe y se notaba un tirón).
@@ -7275,5 +7387,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=449').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=450').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));
