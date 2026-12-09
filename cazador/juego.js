@@ -508,7 +508,7 @@ let partida = null;           // { id, plan } de la partida en curso, 'pidiendo'
 let misRun = [], resFin = null, rk = null, rkTab = 'sem', insNuevas = [], aviso = null;
 function cargarCuenta() {
   const n = nube(); if (!n) return;
-  n.pedir('cargar').then(j => { if (j && j.ok) { cuenta = j.yo; if (pantalla === 'titulo') armarBotones(); } });
+  n.pedir('cargar').then(j => { if (j && j.ok) { cuenta = j.yo; cargarSkins(); if (pantalla === 'titulo') armarBotones(); } });
 }
 window.addEventListener('caz-nube', () => { if (pantalla !== 'carga') cargarCuenta(); });
 function capCuenta(k) { return Math.max(datos.cap[k] || 0, (cuenta && cuenta.cap[k]) || 0); }
@@ -531,11 +531,16 @@ let items = [], estrellas = [], poder = {}, vuelos = [], envolturas = [], fantas
 let stats = null, tuto = null, poderT = 0, destello = 0, avisoJefe = 0, ligero = false, finT = 0, fundido = 0, vista = '';
 const bump = { pts: 0, cap: 0 };
 
+// Equipo de la tienda (v454): lo que dice el servidor que llevas puesto (czBonos). Sin cuenta o en YouTube, nada.
+const BON0 = { doble: 0, bloqueo: 0, mareo: 0, vida: 0, inv: 0, vel: 0, salto: 0, dash: 0, monedas: 0, lento: 0, esquiva: 0, iman: 0, skin: '' };
+let bon = BON0;
+const bonosCuenta = () => (nube() && cuenta && cuenta.bonos) ? Object.assign({}, BON0, cuenta.bonos) : BON0;
 function nuevoJugador() {
-  return { x: W / 2, y: SUELO(), vx: 0, vy: 0, f: 1, suelo: true, saltos: 0, vidas: 3, inv: 0, atk: 0, atkCd: 0, redCd: 0, herido: 0, muerto: 0, coyote: 0, buffer: 0,
+  return { x: W / 2, y: SUELO(), vx: 0, vy: 0, f: 1, suelo: true, saltos: 0, vidas: 3 + bon.vida, inv: 0, atk: 0, atkCd: 0, redCd: 0, herido: 0, muerto: 0, coyote: 0, buffer: 0,
     dash: 0, dashDir: 1, dashCd: 0, dashAire: false, esquiva: 0, cae: 0, esc: 0, polvoT: 0, estelaT: 0, fantT: 0 };
 }
 function empezar() {
+  bon = bonosCuenta();
   P = nuevoJugador(); mons = []; balas = []; redes = []; parts = []; textos = [];
   puntos = 0; oleada = 0; cola = []; cadena = 0; cadenaT = 0; nuevasCap = {}; recordNuevo = false;
   items = []; estrellas = []; poder = {}; vuelos = []; envolturas = []; fantasmas = []; ondas = [];
@@ -774,9 +779,9 @@ function saltar() {
   if (!P || P.muerto) return;
   // Abajo + salto sobre una plataforma: la atraviesa.
   if ((tecla.arrowdown || tecla.s || boton.baja) && P.suelo && bajar()) return;
-  if (P.suelo || P.coyote > 0) { P.vy = -560; P.suelo = false; P.coyote = 0; P.saltos = 1; P.esc = 0.9; SFX.salto(); polvo(P.x, P.y, 5); }
+  if (P.suelo || P.coyote > 0) { P.vy = -560 * (1 + bon.salto / 200); P.suelo = false; P.coyote = 0; P.saltos = 1; P.esc = 0.9; SFX.salto(); polvo(P.x, P.y, 5); }
   else if (P.saltos < 2) {
-    P.vy = -500; P.saltos = 2; P.esc = 0.8; P.estelaT = 0.26; SFX.salto2();
+    P.vy = -500 * (1 + bon.salto / 200); P.saltos = 2; P.esc = 0.8; P.estelaT = 0.26; SFX.salto2();
     polvo(P.x, P.y, 7, '#cdeccf'); ondas.push({ x: P.x, y: P.y - 4, t: 0, vida: 0.3, r: 22, c: '#cdeccf', plana: 1 });
   }
   else P.buffer = 0.14;
@@ -794,7 +799,7 @@ function bajar() {
 function dash(dir) {
   if (!P || P.muerto || P.dashCd > 0 || (!P.suelo && P.dashAire)) return;
   const d = dir || ((tecla.arrowleft || tecla.a || boton.izq) ? -1 : (tecla.arrowright || tecla.d || boton.der) ? 1 : P.f);
-  P.dash = 0.16; P.dashDir = d; P.f = d; P.dashCd = 0.55; P.esquiva = 0.26; P.fantT = 0;
+  P.dash = 0.16; P.dashDir = d; P.f = d; P.dashCd = 0.55 * (1 - bon.dash / 100); P.esquiva = 0.26 * (1 + bon.esquiva / 100); P.fantT = 0;
   if (!P.suelo) P.dashAire = true;
   SFX.dash(); polvo(P.x, P.y, 6);
   if (stats) { stats.dash++; revisarRetos(); }
@@ -807,7 +812,11 @@ function atacar() {
   let dio = false;
   for (const m of mons) {
     if (m.muere || m.capt || m.nace > 0) continue;
-    if (m.x + m.w / 2 > x1 && m.x - m.w / 2 < x2 && m.y > P.y - 52 && m.y - m.h < P.y + 4) { herirMonstruo(m); dio = true; }
+    if (m.x + m.w / 2 > x1 && m.x - m.w / 2 < x2 && m.y > P.y - 52 && m.y - m.h < P.y + 4) {
+      herirMonstruo(m); dio = true;
+      // Golpe doble del arma: un segundo golpe, pero nunca remata a uno ya mareado (eso le quitaria la captura).
+      if (bon.doble && Math.random() * 100 < bon.doble && !m.muere && !m.capt && !(m.mareo > 0)) { herirMonstruo(m); texto(m.x, m.y - m.h - 12, 'x2', '#ffd84a', 12, 0.6); }
+    }
   }
   if (dio) { SFX.golpe(); congelar = 0.045; if (!P.suelo) P.vy = Math.min(P.vy, 60); }
   else SFX.fallo();
@@ -821,7 +830,7 @@ function lanzarRed() {
   redes.push(Object.assign({}, base, { vx: P.f * 430 + P.vx * 0.3, vy: -90 }));
   if (ancha > 1) redes.push(Object.assign({}, base, { vx: P.f * 390 + P.vx * 0.3, vy: -330 }));
 }
-function duracionMareo() { return tuto && oleada === 1 ? 7 : oleada <= 3 ? 6 : oleada >= 10 ? 4 : 4.5; }
+function duracionMareo() { return (tuto && oleada === 1 ? 7 : oleada <= 3 ? 6 : oleada >= 10 ? 4 : 4.5) * (1 + bon.mareo / 100); }
 function herirMonstruo(m) {
   m.flash = 0.12; m.vx += (m.x < P.x ? -1 : 1) * 120;
   sacudida = Math.max(sacudida, m.jefe ? 4 : 2.5);
@@ -852,7 +861,7 @@ function matarJefe(m) {
   m.muere = 1.2; ganar(2000, m.x, m.y - m.h);
   sacudida = 10; congelar = 0.12; destello = 0.5;
   for (let i = 0; i < 40; i++) chispas(m.x + (Math.random() - 0.5) * 60, m.y - Math.random() * m.h, i % 2 ? '#ffd84a' : '#ffffff', 1);
-  if (P.vidas < 5) { P.vidas++; texto(P.x, P.y - 70, L.vida, '#ff7a9a', 16, 1.2); SFX.vida(); }
+  if (P.vidas < 5 + bon.vida) { P.vidas++; texto(P.x, P.y - 70, L.vida, '#ff7a9a', 16, 1.2); SFX.vida(); }
   soltarEstrellas(m.x, m.y - m.h / 2, 12);
   soltarPoder(m.x, m.y - m.h);
   if (stats) { stats.jefe++; revisarRetos(); }
@@ -895,7 +904,13 @@ function danarJugador(desdeX) {
     texto(P.x, P.y - 60, L.escudoRoto, '#a5f3fc', 14, 1); SFX.escudo();
     return;
   }
-  P.vidas--; P.inv = oleada <= 3 ? 2 : 1.4; P.herido = 0.35; danoOleada = true;
+  if (bon.bloqueo && Math.random() * 100 < bon.bloqueo) {
+    // El escudo del equipo para el golpe: sin perder vida, un empujon corto.
+    P.inv = 0.8; P.vx = (P.x < desdeX ? -1 : 1) * 180; sacudida = 3; congelar = 0.04;
+    chispas(P.x + P.f * 10, P.y - 22, '#e8f4ff', 10); texto(P.x, P.y - 60, L === T.es ? '¡BLOQUEO!' : 'BLOCKED!', '#e8f4ff', 13, 0.8); SFX.escudo();
+    return;
+  }
+  P.vidas--; P.inv = (oleada <= 3 ? 2 : 1.4) + bon.inv; P.herido = 0.35; danoOleada = true;
   P.vx = (P.x < desdeX ? -1 : 1) * 260; P.vy = -280; P.suelo = false;
   sacudida = 7; congelar = 0.08; SFX.dano();
   if (stats) stats.racha = 0;
@@ -1041,7 +1056,7 @@ function actualizarMejoras(dt) {
   for (const s of estrellas) {
     s.t += dt;
     const dx = P.x - s.x, dy = P.y - 18 - s.y, d = Math.hypot(dx, dy) || 1;
-    if (poder.iman > 0 && d < 260 && s.t > 0.25 && !P.muerto) {
+    if ((poder.iman > 0 || bon.iman) && d < 260 && s.t > 0.25 && !P.muerto) {
       const v = 420 + (260 - d) * 2;
       s.vx = dx / d * v; s.vy = dy / d * v; s.x += s.vx * dt; s.y += s.vy * dt;
     } else {
@@ -1050,7 +1065,7 @@ function actualizarMejoras(dt) {
       const p = s.vy > 0 ? sobrePlataforma(s.x, yA, s.y, 4) : null;
       if (p) { s.y = p.y - 0.5; s.vy = s.vy > 120 ? -s.vy * 0.45 : 0; s.vx *= 0.7; }
     }
-    if (!P.muerto && s.t > 0.2 && d < (poder.iman > 0 ? 24 : 20)) {
+    if (!P.muerto && s.t > 0.2 && d < (poder.iman > 0 || bon.iman ? 24 : 20)) {
       s.t = s.vida; puntos += 10; bump.pts = 0.5; sonEstrella();
       if (stats) { stats.est++; if (stats.est % 10 === 0) revisarRetos(); }
       if (!ligero) parts.push({ x: s.x, y: s.y, vx: 0, vy: -40, vida: 0.25, t: 0, color: '#fff6b0', tam: 3 });
@@ -1138,7 +1153,7 @@ function actualizar(dt) {
   } else {
     const quiere = (der ? 1 : 0) - (izq ? 1 : 0);
     if (quiere) P.f = quiere;
-    const obj = quiere * 210;
+    const obj = quiere * 210 * (1 + bon.vel / 100);
     // Arranca rapido, frena seco y gira mas rapido todavia; en el aire, algo menos.
     let acel;
     if (P.suelo) acel = !quiere ? 2600 : P.vx * quiere < 0 ? 3400 : 2200;
@@ -1196,7 +1211,7 @@ function actualizar(dt) {
 
   // Con CAMARA LENTA los monstruos y las rocas van a menos de la mitad.
   const dtM = poder.lento > 0 ? dt * 0.45 : dt;
-  moverMonstruos(dtM);
+  moverMonstruos(dtM * (1 - bon.lento / 100));
   moverRedes(dt);
   moverRocas(dtM);
   actualizarMejoras(dt);
@@ -2017,13 +2032,25 @@ function pintaDuende(img, idx, x, y, f, sx, sy) {
   g.drawImage(img, idx * ANIM.cw, 0, ANIM.cw, ANIM.ch, -ancho / 2, -alto, ancho, alto);
   g.restore();
 }
+// Skin de la tienda: un dibujo de frente (mira a la derecha) que se mueve con las mismas poses (inclinacion,
+// rebote, respiracion). Algo mas alto que el duende normal por los cuernos del casco.
+const SKIN_ALTO = 58 / 200;
+function pintaSkin(img, po, x, y, f, sx, sy) {
+  const r = po.resp || 1, dw = img.width * SKIN_ALTO, dh = img.height * SKIN_ALTO;
+  const extra = po.k === 'ataca' ? 0.12 : po.k === 'red' ? -0.1 : po.k === 'herido' ? -0.08 : 0;
+  g.save(); g.translate(x, y + 2 + po.dy);
+  g.rotate((po.rot + extra) * f); g.scale((f > 0 ? 1 : -1) * sx * (2 - r), sy * r);
+  g.imageSmoothingEnabled = true; g.drawImage(img, -dw / 2, -dh, dw, dh); g.imageSmoothingEnabled = false;
+  g.restore();
+}
 function dibujarDuende() {
   const img = IMG.duende; if (!img || !P) return;
+  const sk = bon.skin && IMG['sk_' + bon.skin] ? 'sk_' + bon.skin : '';
   // Estela del dash / doble salto
   for (const fa of fantasmas) {
-    const ti = fa.po ? tenida('po_' + fa.po.k, fa.c, 1) : tenida('duende', fa.c, 1); if (!ti) break;
+    const ti = sk && fa.po ? tenida(sk, fa.c, 1) : fa.po ? tenida('po_' + fa.po.k, fa.c, 1) : tenida('duende', fa.c, 1); if (!ti) break;
     g.globalAlpha = 0.45 * (1 - fa.t / fa.vida);
-    if (fa.po) pintaPose(ti, fa.po, fa.x, fa.y, fa.f, 1, 1); else pintaDuende(ti, fa.idx, fa.x, fa.y, fa.f, 1, 1);
+    if (sk && fa.po) pintaSkin(ti, fa.po, fa.x, fa.y, fa.f, 1, 1); else if (fa.po) pintaPose(ti, fa.po, fa.x, fa.y, fa.f, 1, 1); else pintaDuende(ti, fa.idx, fa.x, fa.y, fa.f, 1, 1);
   }
   g.globalAlpha = 1;
   const idx = frameDuende(), po = poseDuende();
@@ -2035,12 +2062,13 @@ function dibujarDuende() {
   let sx = 1, sy = 1;
   if (P.esc > 0) { sx = 1 - 0.16 * P.esc; sy = 1 + 0.2 * P.esc; } else if (P.esc < 0) { sx = 1 - 0.3 * P.esc; sy = 1 + 0.24 * P.esc; }
   if (P.dash > 0) { sx *= 1.12; sy *= 0.92; }
-  if (po) { g.globalAlpha = po.al == null ? 1 : po.al; pintaPose(IMG['po_' + po.k], po, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
+  if (po && sk) { g.globalAlpha = po.al == null ? 1 : po.al; pintaSkin(IMG[sk], po, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
+  else if (po) { g.globalAlpha = po.al == null ? 1 : po.al; pintaPose(IMG['po_' + po.k], po, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
   else pintaDuende(img, idx, P.x, P.y, P.f, sx, sy);
   // Invulnerable: brillo que late en vez de desaparecer.
   if ((P.inv > 0 || P.esquiva > 0) && !P.muerto) {
-    const col = P.esquiva > 0 ? '#bdf3ff' : '#ffffff', ti = po ? tenida('po_' + po.k, col, 1) : tenida('duende', col, 1);
-    if (ti) { g.globalAlpha = 0.1 + 0.25 * (0.5 + 0.5 * Math.sin(tiempo * 26)); if (po) pintaPose(ti, po, P.x, P.y, P.f, sx, sy); else pintaDuende(ti, idx, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
+    const col = P.esquiva > 0 ? '#bdf3ff' : '#ffffff', ti = po && sk ? tenida(sk, col, 1) : po ? tenida('po_' + po.k, col, 1) : tenida('duende', col, 1);
+    if (ti) { g.globalAlpha = 0.1 + 0.25 * (0.5 + 0.5 * Math.sin(tiempo * 26)); if (po && sk) pintaSkin(ti, po, P.x, P.y, P.f, sx, sy); else if (po) pintaPose(ti, po, P.x, P.y, P.f, sx, sy); else pintaDuende(ti, idx, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
   }
   // Burbuja del escudo
   if (poder.escudo > 0 && !P.muerto && !(poder.escudo < 3 && Math.floor(tiempo * 8) % 2)) {
@@ -2257,10 +2285,11 @@ function botonUI(id, txt, cx, y, w, h, accion, principal, chico) {
 }
 function pintarBotones() {
   for (const b of botones) {
+    if (b.oculto) continue;
     const r = Math.min(10, b.h / 2), caja = (x, y, w, h) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
     if (b.principal) { g.fillStyle = 'rgba(125,255,168,' + (0.12 + 0.1 * Math.sin(tiempo * 4)).toFixed(2) + ')'; caja(b.x - 4, b.y - 4, b.w + 8, b.h + 8); g.fill(); }
     g.fillStyle = 'rgba(0,0,0,.35)'; caja(b.x, b.y + 3, b.w, b.h); g.fill();
-    g.fillStyle = b.principal ? '#2fbf71' : 'rgba(24,44,34,.88)'; caja(b.x, b.y, b.w, b.h); g.fill();
+    g.fillStyle = b.oro ? '#c9921a' : b.principal ? '#2fbf71' : 'rgba(24,44,34,.88)'; caja(b.x, b.y, b.w, b.h); g.fill();
     g.fillStyle = b.principal ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.06)'; caja(b.x + 2, b.y + 2, b.w - 4, b.h * 0.42); g.fill();
     g.strokeStyle = b.principal ? '#b9ffd5' : 'rgba(255,255,255,.35)'; g.lineWidth = 2; caja(b.x, b.y, b.w, b.h); g.stroke();
     letra(b.txt, b.x + b.w / 2, b.y + b.h / 2 + 1, b.chico ? 11 : b.principal ? 18 : 14, '#ffffff');
@@ -2280,6 +2309,10 @@ function armarBotones() {
       botonUI('rk', tn('ranking'), cx, c.col, w3, 36, abrirRanking, false, true);
       botonUI('ins', tn('insignias'), cx + w3 + 6, c.col, w3, 36, () => { pantalla = 'insignias'; armarBotones(); }, false, true);
       // Debajo del boton de sonido (a su izquierda tapaba el logo en pantallas 4:3 y en vertical).
+      // Tienda: arriba a la izquierda en horizontal; en vertical, bajo la fila (arriba tapaba el logo).
+      const bt = vertical ? botonUI('tienda', tt('tienda'), cx, c.col + (nube().invitado ? 84 : 46), Math.min(bw, W - 40), 30, abrirTienda, false, true)
+        : botonUI('tienda', tt('tienda'), 8 + 62, SDK.yt ? 6 : 36, 124, 24, abrirTienda, false, true);
+      bt.oro = true;
       if (nube().invitado) { if (vertical) botonUI('cuenta', tn('guardar'), cx, c.col + 46, Math.min(bw, W - 40), 30, abrirCuenta, false, true); else botonUI('cuenta', tn('guardar'), W - 8 - 62, SDK.yt ? 6 : 36, 124, 24, abrirCuenta, false, true); }
     } else botonUI('col', L.coleccion, cx, c.col, bw, 38, irCol);
     if (!SDK.yt) botonUI('son', L.sonido + ': ' + (sonido ? L.si : L.no), W - 56, 6, 96, 24, () => {
@@ -2305,6 +2338,8 @@ function armarBotones() {
       botonUI('sig', '▶', W - 38, H - 60, 56, 40, () => { colPag = (colPag + 1) % c.pags; armarBotones(); });
     }
     botones.w0 = W; botones.h0 = H;
+  } else if (pantalla === 'tienda') {
+    botonesTienda();
   } else if (pantalla === 'ranking') {
     botonUI('volver', L.volver, cx, H - 60, Math.min(bw, W - 40), 40, irTitulo, true);
     const w2 = Math.min(150, W / 2 - 20);
@@ -2414,13 +2449,14 @@ function dibujarTitulo() {
   letraAjustada(L.sub, W / 2, subY, 13, '#d8ffe6', W - 20);
   // El duende golpea de vez en cuando al goblin mareado.
   // El duende (retrato) se balancea y cada 2,6 s se inclina a lanzar la red al goblin mareado.
-  const heroe = IMG.heroe, img = IMG.duende;
+  const skT = cuenta && cuenta.eq && cuenta.eq.skin && nube() ? IMG['sk_' + cuenta.eq.skin] : null;
+  const heroe = skT || IMG.heroe, img = IMG.duende;
   if (heroe) {
     const ciclo = tiempo % 2.6, ataca = ciclo > 2.1, k = ataca ? Math.sin((ciclo - 2.1) / 0.5 * Math.PI) : 0;
     const alto = Math.max(c.spr, Math.min(c.spr * (vertical ? 1.45 : 1.15), c.base + 6 - subY - 14)), bob = ataca ? 0 : Math.sin(tiempo * 3) * 1.5, hx = W / 2 - 58 + k * 8, pie = c.base + 6;
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(hx, pie, c.spr * 0.32, 4, 0, 0, Math.PI * 2); g.fill();
     g.save(); g.translate(hx, pie); g.rotate(k * 0.14); g.scale(1 - k * 0.04, 1 + k * 0.04 + Math.sin(tiempo * 3) * 0.012);
-    g.imageSmoothingEnabled = true; g.drawImage(heroe, -alto / 2, -alto + bob, alto, alto); g.imageSmoothingEnabled = false; g.restore();
+    const aw = alto * heroe.width / heroe.height; g.imageSmoothingEnabled = true; g.drawImage(heroe, -aw / 2, -alto + bob, aw, alto); g.imageSmoothingEnabled = false; g.restore();
     if (ataca && ciclo < 2.4) { g.globalAlpha = 0.8; estrella(W / 2 + 40, c.base - c.spr * 0.5, 7, '#ffffff'); g.globalAlpha = 1; }
   } else if (img) {
     const ciclo = tiempo % 2.6, ataca = ciclo > 2.1;
@@ -2621,6 +2657,167 @@ function dibujarInsignias() {
   pintarBotones();
 }
 
+
+// ── Tienda de equipo (v454) ──
+// El catalogo, los precios y lo que tienes los manda el servidor (functions/mmo/cazador.js, CZ_TIENDA): aqui solo se
+// muestran. Las monedas salen de partidas confirmadas; comprar pide cuenta registrada (Telegram o correo confirmado).
+const HUECOS_T = ['skin', 'arma', 'escudo', 'casco', 'camisa', 'pantalon', 'botas'];
+const TT = {
+  es: { tienda: 'TIENDA', monedas: 'monedas', hoy: 'Hoy', skin: 'Skin', arma: 'Espada', escudo: 'Escudo', casco: 'Casco', camisa: 'Camisa', pantalon: 'Pantalón', botas: 'Botas',
+    comprar: 'COMPRAR', seguro: '¿SEGURO?', equipar: 'EQUIPAR', quitar: 'QUITAR', puesto: 'PUESTO', faltan: 'Te faltan', registro: 'CREA TU CUENTA PARA COMPRAR',
+    regNota: 'Para comprar necesitas cuenta registrada: Telegram o correo confirmado.', conjunto: 'Conjunto completo', comoGanar: 'Las monedas se ganan jugando: oleadas, capturas y místicas.',
+    ganaste: 'monedas', cargando: 'Cargando tienda…', sinRed: 'La tienda necesita conexión', comprado: '¡Es tuyo! Ya lo llevas puesto', siempre: 'Imán de estrellas siempre',
+    st: { doble: '% golpe doble', bloqueo: '% bloquear golpes', mareo: '% más tiempo mareados', vida: ' vida al empezar', inv: ' s invencible tras un golpe', vel: '% velocidad', salto: '% salto', dash: '% menos espera del dash', monedas: '% más monedas', lento: '% monstruos más lentos', esquiva: '% más esquiva en el dash' } },
+  en: { tienda: 'SHOP', monedas: 'coins', hoy: 'Today', skin: 'Skin', arma: 'Sword', escudo: 'Shield', casco: 'Helmet', camisa: 'Shirt', pantalon: 'Pants', botas: 'Boots',
+    comprar: 'BUY', seguro: 'SURE?', equipar: 'EQUIP', quitar: 'REMOVE', puesto: 'EQUIPPED', faltan: 'You need', registro: 'CREATE AN ACCOUNT TO BUY',
+    regNota: 'Buying needs a registered account: Telegram or confirmed email.', conjunto: 'Full set', comoGanar: 'Coins are earned by playing: waves, catches and mystics.',
+    ganaste: 'coins', cargando: 'Loading shop…', sinRed: 'The shop needs a connection', comprado: "It's yours! Already equipped", siempre: 'Star magnet always on',
+    st: { doble: '% double hit', bloqueo: '% block hits', mareo: '% longer dizzy', vida: ' life at start', inv: ' s invincible after a hit', vel: '% speed', salto: '% jump', dash: '% faster dash', monedas: '% more coins', lento: '% slower monsters', esquiva: '% longer dash dodge' } },
+};
+const tt = k => (L === T.es ? TT.es : TT.en)[k];
+let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
+function cargarSkins(todas) {
+  const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
+  for (const id of lista) {
+    if (!IMG['sk_' + id]) cargar('sk_' + id, A + 'cazador/skins/' + id + '.webp');
+    if (todas) for (const h of HUECOS_T) if (h !== 'skin' && !IMG['ti_' + id + '_' + h]) cargar('ti_' + id + '_' + h, A + 'cazador/skins/' + id + '_' + h + '.webp');
+  }
+}
+function abrirTienda() {
+  pantalla = 'tienda'; tiConf = ''; armarBotones();
+  const n = nube(); if (!n) return;
+  n.pedir('tienda').then(j => {
+    if (j && j.ok) { tienda = j.tienda; cuenta = j.yo; cargarSkins(true); const i = tienda.sets.findIndex(x => x.id === (cuenta.eq && cuenta.eq.skin)); if (i >= 0 && !tienda.vista) tiSet = i; tienda.vista = 1; }
+    else if (!tienda) tienda = { error: 1 };
+    if (pantalla === 'tienda') armarBotones();
+  });
+}
+function nombrePieza(set, h) { const n = set[L === T.es ? 'es' : 'en']; return h === 'skin' ? tt('skin') + ' ' + n : tt(h) + ' ' + n; }
+function textosStats(set, h) {
+  const st = tienda.stats[h] || {}, out = [];
+  for (const [k, v] of Object.entries(st)) { const x = v[set.t]; if (!x) continue; out.push('+' + x + tt('st')[k]); }
+  return out;
+}
+function textosConjunto(set) {
+  return Object.entries(tienda.conjunto[set.id] || {}).map(([k, v]) => k === 'iman' ? tt('siempre') : '+' + v + tt('st')[k]);
+}
+const tiene = (set, h) => !!(cuenta && cuenta.inv && cuenta.inv.includes(set.id + ':' + h));
+const puesto = (set, h) => !!(cuenta && cuenta.eq && cuenta.eq[h] === set.id);
+function precioDe(set, h) { return tienda.precio[h === 'skin' ? 'skin' : 'pieza'][set.t]; }
+const miles = n => Math.floor(n).toLocaleString(L === T.es ? 'es' : 'en').replace(/,/g, L === T.es ? ' ' : ',');
+function accionTienda() {
+  const n = nube(); if (!n || !tienda || !tienda.sets || tiPide) return;
+  const set = tienda.sets[tiSet], h = tiSel, item = set.id + ':' + h;
+  if (tiene(set, h)) {
+    tiPide = true;
+    n.pedir('equipar', { hueco: h, set: puesto(set, h) ? null : set.id }).then(j => { tiPide = false; if (j && j.ok) { cuenta = j.yo; cargarSkins(); SFX.click(); } else avisar((j && j.m) || tt('sinRed')); armarBotones(); });
+    return;
+  }
+  if (!cuenta || !cuenta.reg) { if (n.invitado) abrirCuenta(); else avisar(tt('regNota')); return; }
+  const pr = precioDe(set, h);
+  if ((cuenta.mon || 0) < pr) { avisar(tt('faltan') + ' ' + miles(pr - cuenta.mon) + ' ' + tt('monedas')); tiConf = ''; armarBotones(); return; }
+  if (tiConf !== item) { tiConf = item; armarBotones(); return; }   // doble toque: nada se compra sin querer
+  tiPide = true; tiConf = '';
+  n.pedir('comprar', { item }).then(j => {
+    tiPide = false;
+    if (j && j.ok) { cuenta = j.yo; cargarSkins(); SFX.record(); vibrar('exito'); avisar(tt('comprado')); for (let i = 0; i < 30; i++) parts.push({ x: W / 2 + (Math.random() - 0.5) * 120, y: H * 0.4, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 300, vida: 0.9, t: 0, color: set.c, tam: 3 }); }
+    else avisar((j && j.m) || tt('sinRed'));
+    armarBotones();
+  });
+}
+// Medidas de la tienda (horizontal: vista a la izquierda y piezas a la derecha; vertical: todo en columna).
+function capaTienda() {
+  if (vertical) {
+    const cw = Math.min(80, (W - 16) / 4 - 4), ch = cw + 16;
+    const vh = Math.min(150, H * 0.2), gy = 108 + vh + 18;
+    return { vx: W / 2, vy: 104, vh, gx: W / 2 - (cw + 4) * 2, gy, cw, ch, cols: 4, dy: gy + (ch + 6) * 2 + 6 };
+  }
+  const cw = Math.min(64, (W - 200) / 7 - 4), ch = cw + 16;
+  return { vx: 92, vy: 96, vh: 150, gx: 184, gy: 96, cw, ch, cols: 7, dy: 96 + ch + 10 };
+}
+function cajaTienda(x, y, w, h, r, fondo, borde) {
+  g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
+  if (fondo) { g.fillStyle = fondo; g.fill(); } if (borde) { g.strokeStyle = borde; g.lineWidth = 2; g.stroke(); }
+}
+function moneda(x, y, r) {
+  g.fillStyle = '#b8860b'; g.beginPath(); g.arc(x, y + 1, r, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#fff3b0'; g.fillRect(x - r * 0.25, y - r * 0.55, r * 0.5, r * 1.1);
+}
+function dibujarTienda() {
+  dibujarFondo();
+  g.fillStyle = 'rgba(5,12,8,.82)'; g.fillRect(0, 0, W, H);
+  if (botones.w0 !== W || botones.h0 !== H) armarBotones();
+  letra(tt('tienda'), vertical ? W / 2 : 16, 22, 20, '#ffe27a', vertical ? 'center' : 'left');
+  if (cuenta) {
+    const t = miles(cuenta.mon || 0), xm = vertical ? W / 2 : W - 14;
+    g.font = '900 16px system-ui, sans-serif'; const tw = g.measureText(t).width;
+    if (vertical) { moneda(W / 2 - tw / 2 - 12, 46, 7); letra(t, W / 2 + 4, 46, 16, '#ffd84a'); }
+    else { letra(t, xm, 20, 16, '#ffd84a', 'right'); moneda(xm - tw - 12, 20, 7); }
+    letra(tt('hoy') + ': +' + miles(cuenta.monHoy || 0) + ' / ' + miles(cuenta.monDia || 0), vertical ? W / 2 : W - 14, vertical ? 64 : 38, 9, '#9fc7b0', vertical ? 'center' : 'right');
+  }
+  if (!tienda || tienda.error || !tienda.sets) {
+    letra(tienda && tienda.error ? tt('sinRed') : tt('cargando'), W / 2, H / 2, 14, '#d8ffe6');
+    pintarBotones(); return;
+  }
+  const c = capaTienda(), set = tienda.sets[tiSet];
+  // Vista de la skin del conjunto, con su brillo y rebote.
+  const sk = IMG['sk_' + set.id];
+  g.save(); g.globalAlpha = 0.25 + 0.1 * Math.sin(tiempo * 2); g.fillStyle = set.c;
+  g.beginPath(); g.ellipse(c.vx, c.vy + c.vh * 0.55, c.vh * 0.42, c.vh * 0.5, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  if (sk) {
+    const h = c.vh, w = h * sk.width / sk.height, bob = Math.sin(tiempo * 2.4) * 2;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(c.vx, c.vy + h + 2, w * 0.32, 5, 0, 0, Math.PI * 2); g.fill();
+    g.save(); g.imageSmoothingEnabled = true; g.drawImage(sk, c.vx - w / 2, c.vy + bob, w, h); g.restore(); g.imageSmoothingEnabled = false;
+  }
+  const n7 = HUECOS_T.filter(h => tiene(set, h)).length;
+  if (!vertical) {
+    letraAjustada(tt('conjunto') + ' ' + n7 + '/7', c.vx, c.vy + c.vh + 18, 10, n7 === 7 ? '#7dffa8' : '#d8ffe6', 170);
+    textosConjunto(set).forEach((t, i) => letraAjustada(t, c.vx, c.vy + c.vh + 32 + i * 12, 9, set.c, 170));
+  }
+  // Piezas
+  HUECOS_T.forEach((h, i) => {
+    const x = c.gx + (i % c.cols) * (c.cw + 4), y = c.gy + Math.floor(i / c.cols) * (c.ch + 6), sel = tiSel === h, mio = tiene(set, h), on = puesto(set, h);
+    cajaTienda(x, y, c.cw, c.ch, 8, sel ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.05)', sel ? set.c : on ? '#7dffa8' : 'rgba(255,255,255,.18)');
+    const ic = h === 'skin' ? IMG['sk_' + set.id] : IMG['ti_' + set.id + '_' + h], m = c.cw - 10;
+    if (ic) { g.save(); g.imageSmoothingEnabled = true; const k = Math.min(m / ic.width, m / ic.height); g.drawImage(ic, x + c.cw / 2 - ic.width * k / 2, y + 5 + m / 2 - ic.height * k / 2, ic.width * k, ic.height * k); g.restore(); g.imageSmoothingEnabled = false; }
+    if (!mio) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x + 5, y + 5, m, m); }
+    if (on) letra('✓', x + c.cw - 10, y + 12, 12, '#7dffa8');
+    letraAjustada(mio ? (on ? tt('puesto') : tt(h).toUpperCase()) : miles(precioDe(set, h)), x + c.cw / 2, y + c.ch - 8, 9, mio ? (on ? '#7dffa8' : '#d8ffe6') : '#ffd84a', c.cw - 4);
+  });
+  // Detalle de la pieza elegida
+  const dx = vertical ? 14 : c.gx, dw = vertical ? W - 28 : W - c.gx - 14;
+  letraAjustada(nombrePieza(set, tiSel), dx, c.dy + 8, 15, set.c, dw, 'left');
+  const lin = textosStats(set, tiSel);
+  if (tiSel === 'skin') lin.push(tt('conjunto') + ': ' + textosConjunto(set).join(' · '));
+  lin.forEach((t, i) => letraAjustada(t, dx, c.dy + 28 + i * 15, 11, '#ffffff', dw, 'left'));
+  if (vertical) letraAjustada(tt('conjunto') + ' ' + n7 + '/7', dx, c.dy + 28 + lin.length * 15 + 4, 10, n7 === 7 ? '#7dffa8' : '#9fc7b0', dw, 'left');
+  if (cuenta && !cuenta.reg) letraAjustada(tt('regNota'), W / 2, H - 64, 9, '#ffe27a', W - 20);
+  else letraAjustada(tt('comoGanar'), W / 2, H - 64, 9, '#9fc7b0', W - 20);
+  for (const p of parts) { g.globalAlpha = 1 - p.t / p.vida; g.fillStyle = p.color; g.fillRect(p.x - p.tam / 2, p.y - p.tam / 2, p.tam, p.tam); }
+  g.globalAlpha = 1;
+  pintarBotones();
+}
+function botonesTienda() {
+  const cx = W / 2, bw = Math.min(220, W - 60);
+  botonUI('volver', L.volver, vertical ? 14 + 52 : 76, H - 52, vertical ? 104 : 130, 38, () => { tiConf = ''; irTitulo(); });
+  if (!tienda || !tienda.sets) { botones.w0 = W; botones.h0 = H; return; }
+  // Pestañas de los conjuntos
+  const tw = Math.min(110, (W - 16) / 4 - 4);
+  tienda.sets.forEach((st, i) => botonUI('set' + i, st[L === T.es ? 'es' : 'en'].toUpperCase(), W / 2 + (i - 1.5) * (tw + 4), vertical ? 74 : 52, tw, 24, () => { tiSet = i; tiConf = ''; armarBotones(); }, i === tiSet, true));
+  // Las piezas: zonas de toque (se dibujan en dibujarTienda)
+  const c = capaTienda();
+  HUECOS_T.forEach((h, i) => { const b = botonUI('p' + h, '', 0, c.gy + Math.floor(i / c.cols) * (c.ch + 6), c.cw, c.ch, () => { tiSel = h; tiConf = ''; armarBotones(); }); b.x = c.gx + (i % c.cols) * (c.cw + 4); b.oculto = true; });
+  const set = tienda.sets[tiSet], h = tiSel, item = set.id + ':' + h;
+  let txt, oro = false;
+  if (tiene(set, h)) txt = puesto(set, h) ? tt('quitar') : tt('equipar');
+  else if (!cuenta || !cuenta.reg) txt = tt('registro');
+  else { txt = (tiConf === item ? tt('seguro') : tt('comprar')) + '  ' + miles(precioDe(set, h)); oro = true; }
+  const b = botonUI('accion', txt, vertical ? 126 + (W - 140) / 2 : W - 14 - Math.min(250, W - 180) / 2, H - 52, vertical ? W - 140 : Math.min(250, W - 180), 38, accionTienda, !oro, txt.length > 16);
+  b.oro = oro && (cuenta.mon || 0) >= precioDe(set, h);
+  botones.w0 = W; botones.h0 = H;
+}
+
 // ── Compartir el resultado: tarjeta cuadrada (1080x1080) hecha en un lienzo aparte ──
 function tarjetaRecord() {
   const S = 1080, c = document.createElement('canvas'); c.width = S; c.height = S;
@@ -2661,7 +2858,7 @@ function dibujarEstadoCuenta() {
   const y = H - 9;
   let t = '', col = '#9fc7b0';
   if (resFin === 'enviando') t = tn('cargando');
-  else if (resFin && resFin.ok) { t = tn('guardado') + (resFin.puesto ? '  ·  ' + tn('puesto') + ' #' + resFin.puesto : ''); col = '#7dffa8'; }
+  else if (resFin && resFin.ok) { t = tn('guardado') + (resFin.puesto ? '  ·  ' + tn('puesto') + ' #' + resFin.puesto : '') + (resFin.monedas ? '  ·  +' + miles(resFin.monedas) + ' ' + tt('ganaste') : ''); col = '#7dffa8'; }
   else if (resFin && resFin.red) t = tn('sinRed');
   else if (resFin) { t = tn('noConf'); col = '#ffb4b4'; }
   if (t) letraAjustada(t, W / 2, y, 9, col, W - 16);
@@ -2695,6 +2892,7 @@ function dibujar() {
   else if (pantalla === 'coleccion') dibujarColeccion();
   else if (pantalla === 'ranking') dibujarRanking();
   else if (pantalla === 'insignias') dibujarInsignias();
+  else if (pantalla === 'tienda') dibujarTienda();
   else {
     g.save();
     if (sacudida > 0) g.translate(Math.round((Math.random() - 0.5) * sacudida), Math.round((Math.random() - 0.5) * sacudida));
@@ -2793,9 +2991,9 @@ async function iniciar() {
       ponerMons(a) { mons = a; }, get voces() { return voces; }, get audioEstado() { return ac ? ac.state : 'sin'; }, paso(n) { for (let i = 0; i < n; i++) actualizar(PASO); dibujar(); }, get balas() { return balas; }, ponerOleada(n) { oleada = n; }, vaciarCola() { cola = []; } };
     Object.assign(window.__caz, { siguienteOleada: nuevaOleada, dash, bajar, soltarPoder, soltarEstrellas, irTitulo, terminar, ponerPausa,
       ponerPoder(k, s) { poder[k] = s || PODERES[k].dur; }, saltarTuto() { tuto = null; datos.tuto = 1; }, ponerTuto(n) { tuto = { paso: n || 1, t: 0 }; },
-      ponerLigero(v) { ligero = !!v; }, hornearMalla, estiloMalla, img(k) { return IMG[k]; }, abrirRanking, tarjetaRecord, ir(p) { pantalla = p; armarBotones(); }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; } });
+      ponerLigero(v) { ligero = !!v; }, hornearMalla, estiloMalla, img(k) { return IMG[k]; }, abrirRanking, tarjetaRecord, ir(p) { pantalla = p; armarBotones(); }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; }, abrirTienda, ponerCuenta(o) { cuenta = Object.assign({}, cuenta, o); cargarSkins(); armarBotones(); }, elegir(set, h) { tiSet = set; tiSel = h; armarBotones(); } });
     const ver = { poder: () => poder, items: () => items, estrellas: () => estrellas, stats: () => stats, tuto: () => tuto, ligero: () => ligero,
-      plataformas: () => plataformas, partida: () => partida, cuenta: () => cuenta, resFin: () => resFin, misRun: () => misRun, insNuevas: () => insNuevas, cadena: () => cadena, cola: () => cola, escVista: () => escVista, W: () => W, AH: () => AH, parts: () => parts, tactiles: () => botonesTactiles, joy: () => joy, escala: () => escala, boton: () => boton };
+      plataformas: () => plataformas, partida: () => partida, cuenta: () => cuenta, resFin: () => resFin, misRun: () => misRun, insNuevas: () => insNuevas, cadena: () => cadena, cola: () => cola, escVista: () => escVista, W: () => W, AH: () => AH, parts: () => parts, tactiles: () => botonesTactiles, joy: () => joy, escala: () => escala, boton: () => boton, bon: () => bon, tienda: () => tienda };
     for (const k in ver) Object.defineProperty(window.__caz, k, { get: ver[k] });
   }
 }

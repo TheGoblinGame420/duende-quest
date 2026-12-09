@@ -64,7 +64,7 @@ export const ChichaWars = {
     } catch (e) { uid = null; }
     if (!uid) return null;
     const prin = this.uidPrincipal ? await this.uidPrincipal(uid) : uid;
-    const r = { uid: prin, nombre: String(nombre).slice(0, 20), cuenta: !prin.startsWith('inv:'), dueno: this.calcularDios ? this.calcularDios({ c: { uid: prin } }, extra) === 'dueno' : false, t: Date.now() };
+    const r = { uid: prin, nombre: String(nombre).slice(0, 20), cuenta: !prin.startsWith('inv:'), registrado: !prin.startsWith('inv:') && (a.k === 'tg' || !!(extra && extra.emailOk)), dueno: this.calcularDios ? this.calcularDios({ c: { uid: prin } }, extra) === 'dueno' : false, t: Date.now() };
     if (this._cwAuth.size > 3000) this._cwAuth.clear();
     this._cwAuth.set(clave, r);
     return r;

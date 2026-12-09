@@ -47,6 +47,8 @@ async function pedir(a, datos = {}) {
   await sdkListo;
   try {
     const au = await auth(); ultimaAuth = au.k;
+    // Con cuenta: las monedas ganadas como invitado en este aparato pasan a la cuenta (solo este navegador tiene el token).
+    if (a === 'cargar' && au.k !== 'inv') { let t = null; try { t = localStorage.getItem('dq_mmo_tok'); } catch (e) {} if (/^[a-f0-9]{32}$/.test(t || '')) datos = { ...datos, inv: t }; }
     const r = await fetch('/mmo/caz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auth: au, a, ...datos }) });
     return await r.json().catch(() => ({ ok: false }));
   } catch (e) { return { ok: false, red: true }; }
@@ -68,7 +70,7 @@ function vibrar(tipo) {
 async function abrirCuenta(alListo) {
   await sdkListo;
   try {
-    const m = await import('/js/cuenta.js?v=453');
+    const m = await import('/js/cuenta.js?v=454');
     m.abrirCuenta({ modo: 'crear', sb: () => sb || window.__dqSb, nota: 'Guarda tu colección, tus insignias y tu puesto en el ranking. Es la misma cuenta de Duende Quest.', alListo });
   } catch (e) { location.href = '/mmo/#cuenta'; }
 }

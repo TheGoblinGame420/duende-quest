@@ -73,6 +73,7 @@ function lunesPeru() {
   const d = new Date(Date.now() - 5 * 3600000); const dia = (d.getUTCDay() + 6) % 7;
   return new Date(d.getTime() - dia * 86400000).toISOString().slice(0, 10);
 }
+async function sha256hex(t) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 const aleatorio = () => { const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0] / 4294967296; };
 
 // Monstruos que salen en la oleada w (lo mismo que siguienteOleada + nuevaOleada del juego, sin la mistica).
@@ -108,7 +109,65 @@ function czPlan(cap) {
   return plan;
 }
 
-function nuevoRegistro() { return { cap: {}, mejor: 0, mejorOla: 0, mejorCombo: 0, partidas: 0, ins: {}, run: null, dia: { d: '', n: 0 } }; }
+// ── Tienda de equipo (v454) ──
+// Monedas de caza: solo salen de partidas confirmadas (czValidar) y se gastan aqui. No se compran con dinero,
+// no se cambian por token ni por oro del MMO. Comprar pide cuenta de verdad: Telegram o correo confirmado.
+// 4 conjuntos (de menos a mas: escarcha, sombra, volcan, solar), cada uno con su skin y 6 piezas.
+// Los numeros de cada pieza los aplica el juego; el servidor solo dice que lleva puesto cada uno (czBonos).
+export const CZ_TIENDA = {
+  diaMax: 8000,   // monedas que se pueden ganar al dia (bots y granjas: el resto del dia ya no suma)
+  sets: [
+    { id: 'escarcha', t: 1, es: 'Escarcha', en: 'Frost', c: '#7dd3fc' },
+    { id: 'sombra', t: 2, es: 'Sombra', en: 'Shadow', c: '#c084fc' },
+    { id: 'volcan', t: 3, es: 'Volcán', en: 'Volcano', c: '#ff8a3d' },
+    { id: 'solar', t: 4, es: 'Solar', en: 'Solar', c: '#ffd84a' },
+  ],
+  piezas: ['arma', 'escudo', 'casco', 'camisa', 'pantalon', 'botas'],
+  precio: { pieza: [0, 3500, 7000, 12000, 20000], skin: [0, 15000, 28000, 45000, 75000] },
+  // Por pieza y nivel del conjunto [-, t1, t2, t3, t4].
+  stats: {
+    arma: { doble: [0, 8, 12, 17, 24] },                     // % de golpe doble
+    escudo: { bloqueo: [0, 6, 10, 14, 20] },                 // % de parar un golpe sin perder vida
+    casco: { mareo: [0, 12, 20, 28, 40] },                   // % mas tiempo mareados (para capturarlos)
+    camisa: { vida: [0, 1, 1, 1, 2], inv: [0, 0, 0.3, 0.6, 0.6] },   // vidas al empezar y segundos de invencibilidad tras un golpe
+    pantalon: { vel: [0, 5, 8, 11, 15] },                    // % de velocidad
+    botas: { salto: [0, 4, 7, 10, 13], dash: [0, 10, 16, 22, 30] },  // % de salto y % menos espera del dash
+    skin: { monedas: [0, 10, 15, 20, 30] },                  // % mas monedas por partida
+  },
+  // Conjunto completo (skin + las 6 piezas del mismo): un poder propio.
+  conjunto: { escarcha: { lento: 15 }, sombra: { esquiva: 60 }, volcan: { doble: 10 }, solar: { vida: 1, iman: 1 } },
+};
+const CZ_SETS = Object.fromEntries(CZ_TIENDA.sets.map(x => [x.id, x]));
+const CZ_HUECOS = [...CZ_TIENDA.piezas, 'skin'];
+export function czPrecio(item) {
+  const [set, hueco] = String(item || '').split(':');
+  const st = CZ_SETS[set];
+  if (!st || !CZ_HUECOS.includes(hueco)) return 0;
+  return CZ_TIENDA.precio[hueco === 'skin' ? 'skin' : 'pieza'][st.t];
+}
+// Suma de lo que lleva puesto: { doble, bloqueo, mareo, vida, inv, vel, salto, dash, monedas, lento, esquiva, iman, skin }.
+export function czBonos(eq) {
+  const b = { doble: 0, bloqueo: 0, mareo: 0, vida: 0, inv: 0, vel: 0, salto: 0, dash: 0, monedas: 0, lento: 0, esquiva: 0, iman: 0, skin: '' };
+  if (!eq) return b;
+  for (const h of CZ_HUECOS) {
+    const st = CZ_SETS[eq[h]]; if (!st) continue;
+    for (const [k, v] of Object.entries(CZ_TIENDA.stats[h])) b[k] += v[st.t];
+  }
+  if (CZ_SETS[eq.skin]) {
+    b.skin = eq.skin;
+    if (CZ_HUECOS.every(h => eq[h] === eq.skin)) for (const [k, v] of Object.entries(CZ_TIENDA.conjunto[eq.skin])) b[k] += v;
+  }
+  b.inv = Math.round(b.inv * 10) / 10;
+  return b;
+}
+// Monedas de una partida confirmada: unas 1500-1800 por hora jugando bien (una pieza de escarcha ~2 h, el conjunto solar ~100 h).
+export function czMonedas(v, bonoPct) {
+  const caps = Object.entries(v.cap).reduce((s, [k, n]) => s + (CZ_NORMALES[k] ? n : 0), 0), mis = Object.keys(v.cap).filter(k => CZ_MISTICAS[k]).reduce((s, k) => s + v.cap[k], 0);
+  const base = 6 * v.ola + 2 * caps + 10 * mis + Math.floor(v.puntos / 600);
+  return Math.floor(base * (1 + (bonoPct || 0) / 100));
+}
+
+function nuevoRegistro() { return { cap: {}, mejor: 0, mejorOla: 0, mejorCombo: 0, partidas: 0, ins: {}, run: null, dia: { d: '', n: 0 }, mon: 0, mdia: { d: '', n: 0 }, inv: [], eq: {} }; }
 
 export const Cazador = {
   async czHttp(request) {
@@ -127,7 +186,40 @@ export const Cazador = {
     const a = String(b.a || '');
     const base = o => json({ ok: true, cuenta: id.cuenta, ...o });
 
-    if (a === 'cargar') return base({ yo: await this.czYo(id, r) });
+    if (a === 'cargar') {
+      // Lo ganado como invitado en este aparato pasa a la cuenta al entrar con ella (una vez; el token del invitado
+      // solo lo tiene ese navegador, asi que nadie puede reclamar el de otro).
+      if (id.cuenta && /^[a-f0-9]{32}$/.test(b.inv || '')) {
+        const claveInv = 'cz:inv:' + (await sha256hex('dq-mmo:' + b.inv)).slice(0, 24);
+        if (claveInv !== clave) {
+          const ri = await this.state.storage.get(claveInv);
+          if (ri && ri.mon > 0) { r.mon = (r.mon || 0) + ri.mon; ri.mon = 0; ri.pasoA = id.uid; await this.state.storage.put({ [claveInv]: ri, [clave]: r }); }
+        }
+      }
+      return base({ yo: await this.czYo(id, r) });
+    }
+    if (a === 'tienda') return base({ yo: await this.czYo(id, r), tienda: CZ_TIENDA });
+    if (a === 'comprar') {
+      const item = String(b.item || ''), precio = czPrecio(item);
+      if (!precio) return json({ ok: false, m: 'Ese objeto no existe.' });
+      if (!id.registrado) return json({ ok: false, registro: true, m: 'Para comprar necesitas una cuenta registrada (Telegram o correo confirmado).' });
+      if (r.inv.includes(item)) return json({ ok: false, m: 'Ya lo tienes.' });
+      if ((r.mon || 0) < precio) return json({ ok: false, m: 'Te faltan ' + (precio - (r.mon || 0)) + ' monedas.' });
+      // Sin esperas entre leer y guardar: el Durable Object no atiende otra peticion en medio (no hay doble gasto).
+      r.mon -= precio; r.inv.push(item);
+      const [set, hueco] = item.split(':'); r.eq[hueco] = set;   // lo nuevo se pone solo
+      (r.compras = r.compras || []).push({ i: item, p: precio, t: Date.now() }); if (r.compras.length > 60) r.compras.shift();
+      await guardar();
+      return base({ yo: await this.czYo(id, r), comprado: item });
+    }
+    if (a === 'equipar') {
+      const hueco = String(b.hueco || ''), set = b.set == null ? '' : String(b.set);
+      if (!CZ_HUECOS.includes(hueco)) return json({ ok: false, m: 'Hueco desconocido.' });
+      if (set && !r.inv.includes(set + ':' + hueco)) return json({ ok: false, m: 'No lo tienes.' });
+      if (set) r.eq[hueco] = set; else delete r.eq[hueco];
+      await guardar();
+      return base({ yo: await this.czYo(id, r) });
+    }
     if (a === 'ranking') return base(await this.czRanking(id));
     if (a === 'empezar') {
       if (r.dia.d !== hoyPeru()) r.dia = { d: hoyPeru(), n: 0 };
@@ -144,6 +236,10 @@ export const Cazador = {
       const v = this.czValidar(run, b);
       if (!v.ok) { await guardar(); return json({ ok: false, m: v.m, motivo: v.motivo }); }
       for (const k in v.cap) r.cap[k] = (r.cap[k] || 0) + v.cap[k];
+      // Monedas de caza, con el bono de la skin puesta y el tope del dia (hora de Lima).
+      if (r.mdia.d !== hoyPeru()) r.mdia = { d: hoyPeru(), n: 0 };
+      const monedas = Math.max(0, Math.min(czMonedas(v, czBonos(r.eq).monedas), CZ_TIENDA.diaMax - r.mdia.n));
+      r.mon = (r.mon || 0) + monedas; r.mdia.n += monedas;
       const record = v.puntos > r.mejor;
       r.mejor = Math.max(r.mejor, v.puntos); r.mejorOla = Math.max(r.mejorOla, v.ola); r.mejorCombo = Math.max(r.mejorCombo, v.combo);
       r.partidas++;
@@ -151,7 +247,7 @@ export const Cazador = {
       for (const ins of CZ_INSIGNIAS) if (!r.ins[ins.id] && ins.ok(r)) { r.ins[ins.id] = Date.now(); nuevas.push(ins.id); }
       await guardar();
       const puesto = await this.czAlRanking(id, v.puntos, v.ola);
-      return base({ record, nuevas, puesto, yo: await this.czYo(id, r) });
+      return base({ record, nuevas, puesto, monedas, yo: await this.czYo(id, r) });
     }
     return json({ ok: false, m: 'Acción desconocida.' });
   },
@@ -225,6 +321,7 @@ export const Cazador = {
 
   // Lo que el juego necesita de la cuenta.
   async czYo(id, r) {
-    return { cap: r.cap, mejor: r.mejor, mejorOla: r.mejorOla, mejorCombo: r.mejorCombo, partidas: r.partidas, ins: r.ins, nombre: await this.czNombre(id) };
+    return { cap: r.cap, mejor: r.mejor, mejorOla: r.mejorOla, mejorCombo: r.mejorCombo, partidas: r.partidas, ins: r.ins, nombre: await this.czNombre(id),
+      mon: r.mon || 0, monHoy: r.mdia && r.mdia.d === hoyPeru() ? r.mdia.n : 0, monDia: CZ_TIENDA.diaMax, inv: r.inv || [], eq: r.eq || {}, bonos: czBonos(r.eq), reg: !!id.registrado };
   },
 };

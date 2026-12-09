@@ -6216,5 +6216,44 @@ async function pruebasCazador() {
   chequear(czMonstruosOla(1) === 3 && czMonstruosOla(5) === 4 && czMonstruosOla(19) === 14 && czMonstruosOla(20) === 7, 'cazador: monstruos por oleada como en el juego');
   r = await pedir('volar');
   chequear(!r.ok, 'cazador: una accion desconocida se rechaza');
+
+  // ── Tienda de equipo (v454) ──
+  const { CZ_TIENDA, czBonos, czPrecio } = await import('../functions/mmo/cazador.js');
+  r = await pedir('cargar');
+  chequear(r.ok && r.yo.mon > 0 && r.yo.monHoy === r.yo.mon && !r.yo.reg, 'tienda: una partida confirmada da monedas (tambien al invitado)');
+  const monInv = r.yo.mon;
+  r = await pedir('comprar', { item: 'escarcha:arma' });
+  chequear(!r.ok && r.registro, 'tienda: un invitado no puede comprar');
+  r = await pedir('tienda');
+  chequear(r.ok && r.tienda.sets.length === 4 && r.tienda.precio.pieza[1] === 3500, 'tienda: el catalogo llega con precios');
+  const tg = { k: 'tg', d: await initDataTg(770001, 'comprador') };
+  r = await pedir('cargar', { inv: tok }, tg);
+  chequear(r.ok && r.cuenta && r.yo.reg && r.yo.mon === monInv, 'tienda: al entrar con cuenta, las monedas del invitado de este aparato pasan a la cuenta');
+  r = await pedir('cargar', { inv: tok }, tg);
+  chequear(r.yo.mon === monInv, 'tienda: el traspaso del invitado no se repite');
+  r = await pedir('comprar', { item: 'escarcha:arma' }, tg);
+  chequear(!r.ok && /faltan/i.test(r.m), 'tienda: sin monedas suficientes no se compra');
+  const claveTg = [...almacen.keys()].find(k => k.startsWith('cz:tg:770001'));
+  const subir = n => { const reg = almacen.get(claveTg); reg.mon = n; almacen.set(claveTg, reg); };
+  subir(500000);
+  r = await pedir('comprar', { item: 'escarcha:arma' }, tg);
+  chequear(r.ok && r.yo.mon === 500000 - 3500 && r.yo.inv.includes('escarcha:arma') && r.yo.eq.arma === 'escarcha' && r.yo.bonos.doble === 8, 'tienda: comprar descuenta, guarda, se pone solo y da su bono');
+  r = await pedir('comprar', { item: 'escarcha:arma' }, tg);
+  chequear(!r.ok && r.yo === undefined, 'tienda: no se compra dos veces lo mismo');
+  r = await pedir('comprar', { item: 'oro:arma' }, tg);
+  chequear(!r.ok, 'tienda: un objeto inventado no existe');
+  r = await pedir('equipar', { hueco: 'casco', set: 'solar' }, tg);
+  chequear(!r.ok, 'tienda: no se puede poner lo que no tienes');
+  r = await pedir('equipar', { hueco: 'arma', set: null }, tg);
+  chequear(r.ok && !r.yo.eq.arma && r.yo.bonos.doble === 0, 'tienda: quitar una pieza quita su bono');
+  for (const h of [...CZ_TIENDA.piezas, 'skin']) r = await pedir('comprar', { item: 'escarcha:' + h }, tg);
+  r = await pedir('equipar', { hueco: 'arma', set: 'escarcha' }, tg);
+  chequear(r.ok && r.yo.bonos.lento === 15 && r.yo.bonos.skin === 'escarcha' && r.yo.bonos.monedas === 10 && r.yo.bonos.vida === 1, 'tienda: el conjunto completo da su poder propio');
+  chequear(czPrecio('solar:skin') === 75000 && czPrecio('nada') === 0 && czBonos({ casco: 'solar' }).mareo === 40, 'tienda: precios y bonos por nivel');
+  // Tope diario de monedas
+  const regT = almacen.get(claveTg); regT.mdia = { d: new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10), n: CZ_TIENDA.diaMax }; almacen.set(claveTg, regT);
+  const e2 = await pedir('empezar', {}, tg); reloj += 10 * 60 * 1000;
+  r = await pedir('fin', { id: e2.id, ola: 3, puntos: 500, cap: { goblin: 2 }, mis: [], combo: 1 }, tg);
+  chequear(r.ok && r.monedas === 0, 'tienda: llegado el tope del dia, la partida ya no da monedas');
   reloj = reloj0;
 }
