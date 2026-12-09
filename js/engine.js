@@ -2667,16 +2667,16 @@ function _partirTexto(txt, ancho) {
 }
 function dibujarLoreCartel() {
   if (!loreCartel || !nivel) return;
-  const T = 300, t = loreCartel.t;
+  const T = 220, t = loreCartel.t;   // v452: mas corto y arriba, para no tapar la pelea
   if (t <= 0) { loreCartel = null; return; }
   const a = Math.min(1, (T - t) / 20, t / 40);
   cx.save();
   cx.globalAlpha = a;
   cx.font = '600 13px system-ui, sans-serif'; cx.textAlign = 'center';
   const lineas = _partirTexto(loreCartel.txt, Math.min(460, W - 60));
-  const b = BIOMES[nivel.bioma], alto = 26 + lineas.length * 17, y0 = Math.round(H * .30);
+  const b = BIOMES[nivel.bioma], alto = 26 + lineas.length * 17, y0 = Math.round(H * .08);
   const ancho = Math.min(500, W - 30);
-  cx.fillStyle = 'rgba(4,6,12,.72)';
+  cx.fillStyle = 'rgba(4,6,12,.5)';
   if (cx.roundRect) { cx.beginPath(); cx.roundRect(W / 2 - ancho / 2, y0, ancho, alto, 8); cx.fill(); } else cx.fillRect(W / 2 - ancho / 2, y0, ancho, alto);
   cx.fillStyle = b.line; cx.fillRect(W / 2 - ancho / 2, y0, ancho, 2);
   cx.font = '9px "Press Start 2P"'; cx.fillText(b.name + ' · ' + nivel.id, W / 2, y0 + 16);
@@ -3471,7 +3471,7 @@ function startGame(opts) {
   nivel = (opts && opts.nivel != null) ? LEVELS[opts.nivel] || null : null;
   ultimoInicio = opts;
   sellos = 0; sellosPuestos = 0; victoriaEn = 0; jefeInvocado = false; jefeOleada = 0;
-  loreCartel = nivel && LORE_ARCADE[nivel.id] ? { txt: LORE_ARCADE[nivel.id], t: 300 } : null;
+  loreCartel = nivel && LORE_ARCADE[nivel.id] ? { txt: LORE_ARCADE[nivel.id], t: 220 } : null;
   arma = ARMAS.base;
   playMusic();
   hideAll();

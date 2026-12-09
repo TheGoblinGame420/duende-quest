@@ -18,26 +18,26 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=451';
-import { vasijasDe } from './vasijas2d.js?v=451';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=451';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=451';
-import * as vivo from '/js/vivo.js?v=451';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=451';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=451';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=451';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=451';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=451';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=451';
-import { franjaInstalar } from '/js/instalar.js?v=451';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=452';
+import { vasijasDe } from './vasijas2d.js?v=452';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=452';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=452';
+import * as vivo from '/js/vivo.js?v=452';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=452';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=452';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=452';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=452';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=452';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=452';
+import { franjaInstalar } from '/js/instalar.js?v=452';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=451';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=451';
-import { ambienteDe } from './calendario.js?v=451';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=451';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=451';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=451';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=451';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=452';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=452';
+import { ambienteDe } from './calendario.js?v=452';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=452';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=452';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=452';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=452';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -203,6 +203,7 @@ const TACTIL = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in win
 // Inventario y botones vivos (js/vivo.js). Con el modo ligero (pocos FPS) se queda sin animaciones.
 vivo.iniciar({ juego: '2d', ligero: () => ligero, tg: () => TG });
 if (TACTIL) document.body.classList.add('tactil');
+let chichaNvVisto = -1, chichaVerHasta = 0;
 const colaAvisoMovil = [];   // aviso() es izada y puede llamarse antes que su seccion: la cola va aqui arriba
 if (TG) document.body.classList.add('tg');
 
@@ -1213,6 +1214,8 @@ function entrarMapa(m) {
   const mp = MAPAS[mapaId];
   pedirZona(mapaId);   // fondos y monstruos de esta zona, antes que el resto diferido
   $('h-mapa').textContent = mp.nombre;
+  // El nombre de la zona se ve unos segundos al entrar y luego se esconde (antes quedaba fijo bajo los botones).
+  { const mn = $('mapa-nom'); if (mn) { mn.classList.add('ver'); clearTimeout(mn._t); mn._t = setTimeout(() => mn.classList.remove('ver'), 6000); } }
   pintarSubMapa();
   if (yo) pintarHud();   // la linea de mision/mazmorra cambia con el mapa
   camX = sinCorte ? P.x - enPantalla : Math.max(0, Math.min(mp.ancho - VW, P.x - VW / 2));
@@ -4314,7 +4317,7 @@ function pintarMundial() {
   const nomM = (MONSTRUOS[mundial.k] || {}).nombre || 'Jefe mundial';
   if (mundial.vivo) { ponTxt(el, nomM + ' en el Coliseo' + (TACTIL ? '' : ' (portal del pueblo)') + extraHf); el.className = 'lista'; return; }
   const ms = mundial.en - performance.now();
-  if (mundial.en && ms > 0) {
+  if (mundial.en && ms > 0 && ms < 300000) {   // la cuenta atras solo en los ultimos 5 min: antes ocupaba una linea fija
     const mm = Math.floor(ms / 60000), ss = Math.floor(ms / 1000) % 60;
     ponTxt(el, nomM + ' en ' + mm + ':' + String(ss).padStart(2, '0') + extraHf);
     el.className = ms < 120000 ? 'lista' : '';
@@ -5409,7 +5412,7 @@ function dibujarMonstruo(o) {
     if (o.hp < o.mx || elegido) barraMini(x, y, w, o.hp / o.mx, '#ff3344');
     // Con el nombre solo cuando esta herido o elegido: todos a la vez llenaban la pantalla.
     // v440, telefono: el nivel solo del que peleas, el elegido o el peligroso (4+ niveles mas): menos texto en pantalla.
-    if (!TACTIL || o.hp < o.mx || elegido || (yo && o.nv >= yo.nivel + 4)) {
+    if (o.hp < o.mx || elegido || (yo && o.nv >= yo.nivel + 4)) {   // v452: tambien en PC
       const tn = spriteTexto(marcaNivel(o.nv) + 'NV' + o.nv + (o.hp < o.mx || elegido ? ' ' + def.nombre : ''), 6, colorNivel(o.nv), false, true);
       g.drawImage(tn, Math.round(x - tn.width / 2), Math.round(y - 4 - 10 - (o.etqNivel || 0) * 12));
     }
@@ -6033,7 +6036,12 @@ function pintarHud() {
   rellenar($('bxp').querySelector('i'), pxp / 100);
   $('bxp').title = 'Experiencia: ' + yo.xp.toLocaleString('es', { useGrouping: 'always' }) + ' / ' + (yo.xpSig || 0).toLocaleString('es', { useGrouping: 'always' }) + ' (' + pxp + '%)';
   {
-    ponTxt($('h-chicha'), textoHudChicha());
+    // La meta de la chicha se ve un rato al entrar y al subir de nivel, y siempre cuando ya hay algo que hacer
+    // (reclamar); el resto del tiempo vive en el inventario (pestaña Chicha), no fija en pantalla.
+    const tc = textoHudChicha();
+    if (yo.nivel !== chichaNvVisto) { chichaNvVisto = yo.nivel; chichaVerHasta = performance.now() + 9000; setTimeout(() => yo && pintarHud(), 9100); }
+    ponTxt($('h-chicha'), tc);
+    ponCss($('h-chicha'), 'display', yo.nivel >= CHICHA.nv60 || performance.now() < chichaVerHasta ? '' : 'none');
   }
   const q = MISIONES[yo.mis ? yo.mis.i : 0];
   const hm = $('h-mision');
@@ -6060,7 +6068,10 @@ function pintarHud() {
   if (T) {
     const hd = T.dia.l.filter(t => t.ok).length, hs = T.sem.l.filter(t => t.ok).length;
     const sig = T.dia.l.find(t => !t.ok);
-    ponTxt($('h-tareas'), 'Diarias ' + hd + '/' + T.dia.l.length + ' · Semana ' + hs + '/' + T.sem.l.length + ' · Cofre semanal ' + Math.min((T.sem && T.sem.pts) || 0, 12) + '/12' + ((yo.secaEp || 0) > 10 ? ' · Épico asegurado en ' + Math.max(1, 26 - yo.secaEp) + ' objetos' : '') + (sig ? ' — ' + sig.txt + ' ' + sig.p + '/' + sig.n : '') + (temporadaYa() ? ' · ' + temporadaYa().cosas.charAt(0).toUpperCase() + temporadaYa().cosas.slice(1) + ' ' + (yo[temporadaYa().campo] || 0) : ''));
+    // En pantalla, una sola linea corta; el detalle completo va en el titulo y en la ventana de misiones (toque).
+    const largo = 'Diarias ' + hd + '/' + T.dia.l.length + ' · Semana ' + hs + '/' + T.sem.l.length + ' · Cofre semanal ' + Math.min((T.sem && T.sem.pts) || 0, 12) + '/12' + ((yo.secaEp || 0) > 10 ? ' · Épico asegurado en ' + Math.max(1, 26 - yo.secaEp) + ' objetos' : '') + (sig ? ' — ' + sig.txt + ' ' + sig.p + '/' + sig.n : '') + (temporadaYa() ? ' · ' + temporadaYa().cosas.charAt(0).toUpperCase() + temporadaYa().cosas.slice(1) + ' ' + (yo[temporadaYa().campo] || 0) : '');
+    ponTxt($('h-tareas'), 'Diarias ' + hd + '/' + T.dia.l.length + ' · Semana ' + hs + '/' + T.sem.l.length);
+    if ($('h-tareas').title !== largo) $('h-tareas').title = largo;
   }
   pendientesHud();
   pintarPoderes();
@@ -6483,15 +6494,18 @@ function colocarJefeBar() {
 }
 function aviso(txt, tipo, ms) {
   const hudA = $('hud');
-  if (hudA && hudA.classList.contains('estrecho') && !document.querySelector('.modal.on, #dq-regalo.on, #dq-avtg.on, .heredar-fondo')) {
+  // Pocos avisos a la vez (1 en el telefono, 2 en PC) y el resto en cola: antes se apilaban hasta 4 cajas en medio
+  // de la pantalla y tapaban la pelea.
+  const maxAv = hudA && hudA.classList.contains('estrecho') ? 1 : 2;
+  if (!document.querySelector('.modal.on, #dq-regalo.on, #dq-avtg.on, .heredar-fondo')) {
     const cz = $('avisos');
-    if (cz && [...cz.children].some(x => x.textContent === sinEmoji(txt))) return;   // con solo 2 huecos, el mismo texto dos veces no aporta
-    if (cz && cz.children.length >= 2) {
+    if (cz && [...cz.children].some(x => x.textContent === sinEmoji(txt))) return;   // el mismo texto dos veces no aporta
+    if (cz && cz.children.length >= maxAv) {
       if (ms) { const v = [...cz.children].find(x => !x.dataset.imp); if (v) v.remove(); }
-      if (cz.children.length >= 2) {
+      if (cz.children.length >= maxAv) {
         if (colaAvisoMovil.some(a => a.txt === txt)) return;
         if (ms) { let i = 0; while (i < colaAvisoMovil.length && colaAvisoMovil[i].ms) i++; colaAvisoMovil.splice(i, 0, { txt, tipo, ms }); }
-        else { if (colaAvisoMovil.length >= 6) return; colaAvisoMovil.push({ txt, tipo, ms }); }
+        else { if (colaAvisoMovil.length >= 4) { const i = colaAvisoMovil.findIndex(a => !a.ms); if (i < 0) return; colaAvisoMovil.splice(i, 1); } colaAvisoMovil.push({ txt, tipo, ms }); }
         return;
       }
     }
@@ -6512,14 +6526,14 @@ function aviso(txt, tipo, ms) {
     if (!capa) { capa = document.createElement('div'); capa.id = 'avisos-modal'; capa.setAttribute('role', 'status'); capa.setAttribute('aria-live', 'polite'); document.body.appendChild(capa); }
   }
   // Duracion segun lo largo del texto (antes la animacion de 3,6 s cortaba los largos).
-  const dur = ms || Math.min(9000, Math.max(hudA && hudA.classList.contains('estrecho') ? 4200 : 3700, String(txt).length * 65));
+  const dur = ms || Math.min(6500, Math.max(2800, String(txt).length * 50));
   d.style.animationDuration = dur + 'ms';
   capa.appendChild(d);
   setTimeout(() => {
     d.remove();
-    if (colaAvisoMovil.length) setTimeout(() => { const cz = $('avisos'); if (colaAvisoMovil.length && cz && cz.children.length < 2) { const s = colaAvisoMovil.shift(); aviso(s.txt, s.tipo, s.ms); } }, 250);
+    if (colaAvisoMovil.length) setTimeout(() => { const cz = $('avisos'); if (colaAvisoMovil.length && cz && cz.children.length < (hudA && hudA.classList.contains('estrecho') ? 1 : 2)) { const s = colaAvisoMovil.shift(); aviso(s.txt, s.tipo, s.ms); } }, 250);
   }, dur);
-  while (capa.children.length > 4) { const v = [...capa.children].find(x => !x.dataset.imp) || capa.firstChild; v.remove(); }
+  while (capa.children.length > (capa.id === 'avisos' ? maxAv : 3)) { const v = [...capa.children].find(x => !x.dataset.imp) || capa.firstChild; v.remove(); }
 }
 
 function lineaChat(nombre, txt, canal, colorNombre) {
@@ -7387,5 +7401,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=451').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=452').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));
