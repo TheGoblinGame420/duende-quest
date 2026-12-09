@@ -34,6 +34,9 @@ MONSTRUOS = {
     'caz_piraha': 'piranha', 'caz_piranha': 'piranha', 'caz_pez_dardo': 'dardo', 'caz_saltarin': 'saltarin',
     'caz_ghoul': 'ghoul', 'caz_nigromante': 'nigromante', 'caz_alma': 'alma', 'caz_acechador': 'acechador',
     'jefe_rey_goblin.png': 'jefe', 'jefe_rey_goblin': 'jefe',
+    # v451: los que faltaban en CLASSIC (Z-Image Turbo, 8-dic-2026)
+    'caz_centurion': 'centurion', 'caz_espectro_marino': 'espectro', 'caz_pez_ogro': 'pez_ogro', 'caz_esqueleto_errante': 'errante',
+    'caz_coloso': 'coloso', 'caz_angel': 'angel', 'caz_dragon': 'dragon', 'caz_senor': 'senor',
 }
 POSES = {'heroe_quieto': 'quieto', 'heroe_corre': 'corre', 'heroe_ataca': 'ataca', 'heroe_red': 'red', 'heroe_herido': 'herido'}
 LADO_MON = 192

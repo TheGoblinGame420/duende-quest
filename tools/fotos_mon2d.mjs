@@ -1,5 +1,6 @@
 // Fotos de los monstruos de CLASSIC con el arte del duende (v450), zona por zona.
 // Necesita el servidor local: node tools/mmo_local.mjs
+// JEFE=1: va al jefe de cada zona en vez del monstruo más cercano.
 // Uso: node tools/fotos_mon2d.mjs <carpeta> [zonas=noche,amanecer,...] [base=http://localhost:8787]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +29,7 @@ for (const z of ZONAS) {
     await dev(`(() => { const s = jug(${J(nombre)}); mundo.entrarMapa(s, ${J(z)}, 700); s.hp = 1e9; return 1; })()`);
     await nav.esperar(2500); await cerrar();
     // Al monstruo vivo más cercano (que no sea jefe), un poco a su izquierda.
-    const mx = await nav.js(`(() => { const l = [...window.__dq.mons.values()].filter(o => !o.muereT); l.sort((a, b) => Math.abs(a.x - 900) - Math.abs(b.x - 900)); return l.length ? Math.round(l[0].x) : 0; })()`);
+    const mx = await nav.js(`(() => { const l = [...window.__dq.mons.values()].filter(o => !o.muereT && (!${process.env.JEFE ? 1 : 0} || o.k.startsWith('jefe_'))); l.sort((a, b) => Math.abs(a.x - 900) - Math.abs(b.x - 900)); return l.length ? Math.round(l[0].x) : 0; })()`);
     if (mx) { await dev(`(() => { const s = jug(${J(nombre)}); mundo.entrarMapa(s, ${J(z)}, ${Math.max(150, mx - 160)}); s.hp = 1e9; return 1; })()`); await nav.esperar(2200); await cerrar(); }
     for (const i of [1, 2]) { await nav.foto(path.join(SALIDA, `${z}-${i}.png`)); await nav.esperar(180); }
     console.log('  ' + z + ': ' + (await nav.js(`[...window.__dq.mons.values()].map(o => o.k).join(',')`)));

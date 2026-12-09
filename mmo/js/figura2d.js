@@ -15,10 +15,13 @@ export const ARTE_HOJA = {
   goblin_normal: 'goblin', esqueleto: 'esqueleto', goblin_assassin: 'asesino', fantasma: 'fantasma',
   hechicero: 'nigromante', goblin_peasant: 'campesino', goblin_guard: 'guardia', goblin_mage: 'mago',
   cangrejo: 'cangrejo', pajaro: 'pajaro', goblin_knight: 'caballero', hongo: 'hongo', rana: 'rana',
-  goblin_battlelord: 'jefe', ghoul_ardiente: 'ghoul', goblin_samurai: 'samurai', lagarto: 'lagarto',
+  goblin_battlelord: 'senor', goblin_lord: 'jefe', ghoul_ardiente: 'ghoul', goblin_samurai: 'samurai', lagarto: 'lagarto',
   serpiente: 'serpiente', conejo: 'conejo', murcielago: 'murcielago', arana: 'arana', hellgato: 'gato',
   saltador: 'saltarin', pulpo: 'pulpo', cosa: 'cosa', pez: 'piranha', pez_dardo: 'dardo', baba: 'baba',
   zarigueya: 'zarigueya', aguila: 'aguila', fantasma_halo: 'alma', hellhound: 'sabueso',
+  // v451: los que faltaban (Z-Image Turbo)
+  goblin_centurion: 'centurion', espectro: 'espectro', pez_grande: 'pez_ogro', esqueleto_capa: 'errante',
+  coloso: 'coloso', angel: 'angel', dragon: 'dragon',
 };
 // Monstruos con arte propio (no el de su hoja): el arte ya trae sus colores,
 // así que NO se tiñen.
@@ -31,7 +34,7 @@ const MIRA = { acechador: -1, gato: -1, sabueso: -1, dardo: -1, piranha: -1, zar
 const ESTILO = {
   serpiente: 'cuello', lagarto: 'repta', piranha: 'nada', dardo: 'nada', arana: 'patitas', cangrejo: 'patitas',
   cristal: 'patitas', pulpo: 'cola', saltarin: 'gelatina', baba: 'gelatina', hongo: 'gelatina', alma: 'cola',
-  fantasma: 'cola', conejo: 'corre', gato: 'corre', sabueso: 'corre', zarigueya: 'corre', asesino: 'corre',
+  fantasma: 'cola', espectro: 'cola', pez_ogro: 'nada', conejo: 'corre', gato: 'corre', sabueso: 'corre', zarigueya: 'corre', asesino: 'corre',
 };
 
 export function arteDe(k, def) {

@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=450';
+import { FIESTAS } from './calendario.js?v=451';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 450;
+export const VERSION = 451;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 195, fecha: '8 dic 2026', items: [
+    '🐉 CLASSIC (2D): ya TODOS los monstruos tienen el arte del duende. Llegan dibujos nuevos para el Goblin Centurión, el Espectro Marino, el Pez Ogro, el Esqueleto Errante y los jefes Coloso de Hueso, Ángel Caído, Dragón Ancestral, Señor de la Guerra y Rey Goblin (también en las mazmorras).',
+  ] },
   { n: 194, fecha: '8 dic 2026', items: [
     '🎨 CLASSIC (2D): los monstruos tienen el arte nuevo del duende, el mismo del Duende Cazador. Más de 30 especies dejan las imágenes genéricas: goblins, esqueletos, magos, ghouls, arañas, pirañas, águilas, almas y más.',
     '🦵 Movimientos fluidos: las patas dan pasos al ritmo de lo que avanzan, las alas aletean, las colas y las babosas ondulan, el cuerpo sube en cada paso y se inclina al correr, giran en vez de voltearse de golpe y se desploman al morir.',
