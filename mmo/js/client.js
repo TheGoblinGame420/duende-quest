@@ -18,26 +18,26 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=452';
-import { vasijasDe } from './vasijas2d.js?v=452';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=452';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=452';
-import * as vivo from '/js/vivo.js?v=452';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=452';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=452';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=452';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=452';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=452';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=452';
-import { franjaInstalar } from '/js/instalar.js?v=452';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=453';
+import { vasijasDe } from './vasijas2d.js?v=453';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=453';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=453';
+import * as vivo from '/js/vivo.js?v=453';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=453';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=453';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=453';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=453';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=453';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=453';
+import { franjaInstalar } from '/js/instalar.js?v=453';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=452';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=452';
-import { ambienteDe } from './calendario.js?v=452';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=452';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=452';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=452';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=452';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=453';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=453';
+import { ambienteDe } from './calendario.js?v=453';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=453';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=453';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=453';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=453';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -1267,11 +1267,38 @@ function agregarMon(d) {
 // cercanos) no se dibuja ni sale en el minimapa (si no, quedaria congelado en pantalla).
 let ultFotoT = 0;
 const fueraDeFoto = q => !!q.snapT && ultFotoT - q.snapT > 1500;
+// Reloj de las fotos (v453): cada foto trae la hora del servidor (k) en que se calcularon las posiciones.
+// Se pasa a la hora local con el desfase minimo visto (la foto que llego mas rapido), asi las muestras quedan
+// separadas 100 ms exactos aunque la red las entregue a saltos; antes se usaba la hora de llegada y cada
+// retraso de red se veia como un tiron. relojJit mide cuanto llegan tarde de media para ajustar el retraso.
+let relojOff = null, relojJit = 20;
+function horaFoto(m, ahora) {
+  if (typeof m.k !== 'number') return ahora;   // servidor viejo: como antes
+  const d = ahora - m.k;
+  if (relojOff === null || d < relojOff || d - relojOff > 1500) relojOff = d;   // >1,5 s: pestaña dormida o reloj cambiado
+  else relojOff += 0.001 * (d - relojOff);   // deriva lenta de los relojes
+  relojJit += 0.05 * (Math.min(300, d - relojOff) - relojJit);
+  return m.k + relojOff;
+}
+// Las muestras siempre en orden de hora (la inicial lleva la hora local de llegada, que puede ser mayor).
+function meterMuestra(b, s) { while (b.length && b[b.length - 1].t >= s.t) b.pop(); b.push(s); if (b.length > 6) b.shift(); }
+// El retraso extra cambia despacio (como mucho 4 ms por cada 100 ms): si saltara de golpe, el tiempo de dibujo
+// iria a tirones y se veria igual que la red mala que queremos tapar.
+const retrasoSuave = { v: 0, t: 0 };
+function retrasoFoto(base) {
+  const ahora = performance.now();
+  if (ahora !== retrasoSuave.t) {
+    const obj = Math.min(160, Math.max(0, relojJit * 1.8 - 5)), paso = Math.min(100, ahora - retrasoSuave.t) * 0.04;
+    retrasoSuave.v += Math.max(-paso, Math.min(paso, obj - retrasoSuave.v)); retrasoSuave.t = ahora;
+  }
+  return base + retrasoSuave.v;
+}
 function snapshot(m) {
-  const t = performance.now();
-  ultFotoT = t;
+  const ahoraL = performance.now();
+  const t = horaFoto(m, ahoraL);
+  ultFotoT = ahoraL;
   for (const r of m.p) {
-    const [id, x, y, f, a, hp, mx, fl, rec, rmx, cp] = r;
+    const [id, x, y, f, a, hp, mx, fl, rec, rmx, cp, edad] = r;
     if (id === miId) {
       P.hp = hp; P.maxHp = mx; P.fl = fl; P.escudo = !!(fl & FJ.escudo); P.fuego = !!(fl & FJ.fuego);
       P.rec = rec || 0; P.recMax = rmx || 0; P.combo = cp || 0;
@@ -1285,11 +1312,15 @@ function snapshot(m) {
     // Los jugadores mandan su posicion cada ~200 ms al correr: la foto repetida
     // no se guarda (si no, se veria anda-para-anda); quieto, se refresca a los 300 ms.
     // Con mucha gente el servidor solo manda a los cercanos: quien vuelve tras un rato aparece donde esta, sin deslizarse.
-    if (o.snapT && t - o.snapT > 1000) o.buf.length = 0;
-    o.snapT = t;
+    if (o.snapT && ahoraL - o.snapT > 1000) o.buf.length = 0;
+    o.snapT = ahoraL;
     const ub = o.buf[o.buf.length - 1];
-    if (!ub || ub.x !== x || ub.y !== y || t - ub.t > 300) { o.buf.push({ t, x, y }); if (o.buf.length > 5) o.buf.shift(); }
-    o.f = f; o.a = a; o.hp = hp; o.mx = mx; o.fl = fl; o.escudo = !!(fl & FJ.escudo); o.fuego = !!(fl & FJ.fuego); o.muerto = !!(fl & FJ.muerto);
+    // Con la edad (v453) la muestra lleva la hora en que el servidor recibio esa posicion, no la del tick: sin el
+    // error de hasta 100 ms que hacia ver al otro jugador avanzar a empujones.
+    const tm = typeof edad === 'number' && typeof m.k === 'number' ? t - edad : t;
+    if (!ub || ub.x !== x || ub.y !== y || ub.f !== f || ub.a !== a || (tm === t && t - ub.t > 300)) meterMuestra(o.buf, { t: tm, x, y, f, a });
+    // v453: la orientacion (f) y la animacion (a) no se ponen aqui: van en la muestra y las aplica interpolar, al ritmo de la posicion.
+    o.hp = hp; o.mx = mx; o.fl = fl; o.escudo = !!(fl & FJ.escudo); o.fuego = !!(fl & FJ.fuego); o.muerto = !!(fl & FJ.muerto);
     o.rec = rec || 0; o.rmx = rmx || 0;
   }
   // Monstruos que entran a la vista: el servidor solo manda los cercanos y los
@@ -1301,13 +1332,13 @@ function snapshot(m) {
     vistos.add(id);
     const o = mons.get(id);
     if (!o) continue;
-    o.buf.push({ t, x, y }); if (o.buf.length > 4) o.buf.shift();
-    o.f = f; if (hp < o.hp) o.golpeT = t; o.hp = hp; o.fl = fl || 0;
-    if (st === 2 && !o.muereT) o.muereT = t;
+    meterMuestra(o.buf, { t, x, y, f });
+    if (hp < o.hp) o.golpeT = ahoraL; o.hp = hp; o.fl = fl || 0;
+    if (st === 2 && !o.muereT) o.muereT = ahoraL;
     o.st = st;
   }
-  for (const [id, o] of mons) if (!vistos.has(id) && (!o.muereT || t - o.muereT > 2000)) { mons.delete(id); aurasM.delete(id); }
-  balas = (m.b || []).map(([id, x, y, vx, vy, jefe]) => ({ id, x, y, vx, vy, jefe, t }));
+  for (const [id, o] of mons) if (!vistos.has(id) && (!o.muereT || ahoraL - o.muereT > 2000)) { mons.delete(id); aurasM.delete(id); }
+  balas = (m.b || []).map(([id, x, y, vx, vy, jefe]) => ({ id, x, y, vx, vy, jefe, t: ahoraL }));
   zonas = (m.z || []).map(([id, x0, x1, act, color, j]) => ({ id, x0, x1, act, color, j }));
   if (jefeVivo && !mons.has(jefeVivo.id)) jefeVivo = null;
   if (objetivo && objetivo.k === 'm' && !mons.has(objetivo.id)) objetivo = null;
@@ -1316,18 +1347,49 @@ function snapshot(m) {
 // Posicion interpolada ~110 ms en el pasado: los otros se ven suaves aunque
 // el servidor solo mande 10 fotos por segundo. Los jugadores van a ~230 ms
 // porque su posicion llega cada ~200 ms (ahorro de mensajes).
+// v453: el retraso se adapta a la red (retrasoFoto) y, si la foto siguiente aun no llego, se sigue la
+// marcha unos 90 ms con la ultima velocidad en vez de quedarse quieto y luego saltar. La orientacion
+// tambien va con retraso (antes el monstruo se daba la vuelta antes de llegar al punto donde gira).
 function interpolar(o, retraso = 110) {
-  const t = performance.now() - retraso;
+  const ahora = performance.now(), t = ahora - retrasoFoto(retraso);
   const b = o.buf;
-  if (b.length === 1 || t <= b[0].t) { o.x = b[0].x; o.y = b[0].y; return; }
-  for (let i = b.length - 1; i > 0; i--) {
-    if (t >= b[i - 1].t) {
-      const a = b[i - 1], c = b[i];
-      const k = Math.min(1, (t - a.t) / Math.max(1, c.t - a.t));
-      o.x = a.x + (c.x - a.x) * k; o.y = a.y + (c.y - a.y) * k;
-      return;
+  if (!b.length) return;
+  // Velocidad en pantalla suavizada (px/ms) de lo que se dibujo el cuadro anterior: la usa la animacion de andar.
+  if (o._ix !== undefined && ahora > o._it) o.vxI = (o.vxI || 0) * .6 + .4 * (o.x - o._ix) / (ahora - o._it);
+  const dtC = o._it ? Math.min(100, ahora - o._it) : 0;
+  o._ix = o.x; o._it = ahora;
+  const giro = s => { if (s.f !== undefined && !(o.atk > 0)) o.f = s.f; if (s.a !== undefined) o.a = s.a; };
+  let nx, ny;
+  const u = b[b.length - 1];
+  if (b.length === 1 || t <= b[0].t) { nx = b[0].x; ny = b[0].y; giro(b[0]); }
+  else if (t > u.t) {
+    const a = b[b.length - 2], dt = Math.max(1, u.t - a.t);
+    // Quieto (jugador en reposo) o mucho rato sin datos: no se inventa marcha.
+    const ext = u.a === 0 || dt > 450 ? 0 : Math.min(t - u.t, retraso >= 200 ? 220 : 90);
+    let vx = (u.x - a.x) / dt, vy = (u.y - a.y) / dt;
+    if (Math.abs(vx) > 1.2) vx = 0;   // teletransporte o portal: sin extrapolar
+    if (Math.abs(vy) > 1.2) vy = 0;
+    nx = u.x + vx * ext; ny = u.y + vy * ext * 0.5;
+    giro(u);
+  } else {
+    for (let i = b.length - 1; i > 0; i--) {
+      if (t >= b[i - 1].t) {
+        const a = b[i - 1], c = b[i];
+        const k = Math.min(1, (t - a.t) / Math.max(1, c.t - a.t));
+        nx = a.x + (c.x - a.x) * k; ny = a.y + (c.y - a.y) * k;
+        giro(k < .5 ? a : c);
+        break;
+      }
     }
   }
+  if (nx === undefined) return;
+  // Los jugadores mandan su posicion a ritmo irregular: un muelle corto (~55 ms) limpia los quiebres de
+  // velocidad que quedan. Un salto grande (portal, reaparecer) se aplica de una.
+  if (retraso >= 200 && dtC && o._sx !== undefined && Math.abs(nx - o._sx) < 160 && Math.abs(ny - o._sy) < 160) {
+    const k = 1 - Math.exp(-dtC / 55);
+    nx = o._sx + (nx - o._sx) * k; ny = o._sy + (ny - o._sy) * k;
+  }
+  o.x = o._sx = nx; o.y = o._sy = ny;
 }
 
 // Colores de los numeros de daño: 0 normal, 1 critico, 2 rayo/chispa,
@@ -5653,7 +5715,8 @@ function dibujarDuende(q, esYo) {
   const herido = (esYo ? P.herido : q.herido) > 0;
   const f = esYo ? P.f : q.f;
   const atk = esYo ? P.atk : q.atk;
-  const anda = esYo ? Math.abs(P.vx) > .5 && P.suelo : q.a === 1;
+  // Los demas: anda si de verdad se desliza en pantalla (velocidad interpolada), no solo por el estado que llego (v453: sin patinar).
+  const anda = esYo ? Math.abs(P.vx) > .5 && P.suelo : q.a !== 2 && (q.vxI !== undefined ? Math.abs(q.vxI) > .03 : q.a === 1);
   const enAire = esYo ? !P.suelo : q.a === 2;
   const fl = esYo ? P.fl : (q.fl || 0);
   const id = esYo ? miId : q.id;
@@ -5973,7 +6036,7 @@ function dibujar() {
   if (frame % 6 === 0) escalonarEtiquetas();
   for (const o of mons.values()) dibujarMonstruo(o);
   dibujarMarcasEspeciales();
-  for (const q of otros.values()) { if (fueraDeFoto(q)) continue; interpolar(q, 230); if (q.atk > 0) q.atk--; if (q.herido > 0) q.herido--; dibujarDuende(q, false); }
+  for (const q of otros.values()) { if (fueraDeFoto(q)) continue; interpolar(q, 260); if (q.atk > 0) q.atk--; if (q.herido > 0) q.herido--; dibujarDuende(q, false); }
   if (yo) dibujarDuende(P, true);
   if (FONDO2D) fondoFrente(VF);
   if (bombas.length) dibujarBombas();
@@ -7401,5 +7464,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=452').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=453').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

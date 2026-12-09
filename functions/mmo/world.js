@@ -4009,7 +4009,7 @@ export class MmoWorld {
     //    (VISTA_2D, tope TOPE_2D, los lejanos una foto si y otra no), mas su grupo y su rival de duelo;
     //  - monstruos: solo los que tiene cerca (monstruosDe). Antes iban todos los del
     //    mapa: gastaba red y dejaba ver vida y posicion de lo que no esta en pantalla.
-    const filasP = new Map(jugadores.map(s => [s.id, JSON.stringify([s.id, Math.round(s.x), Math.round(s.y), s.f, s.a, Math.ceil(s.hp), s.st.maxHp, this.banderasJugador(s, ahora), Math.round(s.rec || 0), s.st.recMax, s.combo || 0])]));
+    const filasP = new Map(jugadores.map(s => [s.id, JSON.stringify([s.id, Math.round(s.x), Math.round(s.y), s.f, s.a, Math.ceil(s.hp), s.st.maxHp, this.banderasJugador(s, ahora), Math.round(s.rec || 0), s.st.recMax, s.combo || 0, Math.min(999, Math.max(0, ahora - (s.movT || ahora)))])]));   // 12.º: hace cuantos ms llego esa posicion (v453, para que los demas la vean suave)
     const filasM = new Map();
     for (const o of w.mons.values()) filasM.set(o.id, JSON.stringify([o.id, Math.round(o.x), Math.round(o.y), o.f, this.codigoEstado(o), Math.max(0, Math.ceil(o.hp)), this.banderasMonstruo(o, ahora)]));
     const cola = { b: w.balas.map(b => [b.id, Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy), b.jefe ? 1 : 0]) };
@@ -4039,7 +4039,7 @@ export class MmoWorld {
       const { ids, nuevos } = this.monstruosDe(s, w);
       const mj = [];
       for (const id of ids) mj.push(filasM.get(id));
-      this.enviar(s, '{"t":"s","p":[' + pTxt + '],"m":[' + mj.join(',') + ']' + (nuevos.length ? ',"mn":' + JSON.stringify(nuevos) : '') + ',' + colaTxt);
+      this.enviar(s, '{"t":"s","k":' + ahora + ',"p":[' + pTxt + '],"m":[' + mj.join(',') + ']' + (nuevos.length ? ',"mn":' + JSON.stringify(nuevos) : '') + ',' + colaTxt);
     }
   }
 
