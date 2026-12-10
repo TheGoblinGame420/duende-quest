@@ -31,6 +31,30 @@ def ajustar(im, lado):
     lienzo.paste(im, ((lado - im.width) // 2, (lado - im.height) // 2), im)
     return lienzo
 
+def pieza_suelta(ruta, lado=128):
+    """Dibujo de Venice sobre blanco -> pieza con fondo transparente, sin halo, centrada en lado x lado."""
+    import numpy as np
+    from scipy import ndimage
+    im = Image.open(ruta).convert('RGB'); R = np.asarray(im).astype(int)
+    lum = R.mean(axis=2); sat = R.max(axis=2) - R.min(axis=2)
+    claro = (lum > 228) & (sat < 28)                       # blanco o casi blanco del fondo
+    et, n = ndimage.label(claro)
+    borde = set(np.unique(np.concatenate([et[0], et[-1], et[:, 0], et[:, -1]]))) - {0}
+    fondo = np.isin(et, list(borde))
+    # Huecos blancos cerrados grandes (entre las dos botas, dentro de un asa) tambien son fondo.
+    for k in range(1, n + 1):
+        if k not in borde and (et == k).sum() > 1500: fondo |= (et == k)
+    A = np.where(fondo, 0, 255).astype('uint8')
+    A = ndimage.binary_opening(A > 0, iterations=1)
+    et2, n2 = ndimage.label(A)
+    if n2 > 1:                                              # fuera motas sueltas
+        tam = ndimage.sum(A, et2, range(1, n2 + 1)); A = np.isin(et2, [j + 1 for j, t in enumerate(tam) if t > tam.max() * 0.04])
+    rgba = im.convert('RGBA'); rgba.putalpha(Image.fromarray((A * 255).astype('uint8')))
+    rgba = rgba.crop(rgba.getbbox()); m = lado - 8; k = m / max(rgba.size)
+    rgba = rgba.resize((max(1, round(rgba.width * k)), max(1, round(rgba.height * k))), Image.LANCZOS)
+    out = Image.new('RGBA', (lado, lado), (0, 0, 0, 0)); out.paste(rgba, ((lado - rgba.width) // 2, (lado - rgba.height) // 2), rgba)
+    return out
+
 for i in IDS:
     src = Image.open(os.path.join(ORIG, i + '.webp')).convert('RGB')
     rec = remove(src, session=ses, post_process_mask=True).convert('RGBA')
@@ -58,9 +82,14 @@ for i in IDS:
     cuerpo = rec.crop(rec.getbbox())
     alto = 200; k = alto / cuerpo.height
     cuerpo.resize((round(cuerpo.width * k), alto), Image.LANCZOS).save(os.path.join(SAL, i + '.webp'), quality=92, method=6)
-    # Iconos de la tienda: la caja exacta de la pieza en la imagen original (con su fondo), centrada en un
-    # cuadrado de 96 px sobre verde oscuro: ninguna pieza sale mordida ni se confunde con la de al lado.
+    # Iconos de la tienda. Si hay dibujo suelto de la pieza (promo/skins_cazador/piezas/<id>_<pieza>.png, fondo
+    # blanco, hecho con Venice), se recorta el blanco desde los bordes y queda transparente. Si no, la caja
+    # exacta de la pieza en la imagen original, centrada en 96 px sobre verde oscuro.
     for p, (x0, y0, x1, y1) in PIEZAS.items():
+        suelta = os.path.join(ORIG, 'piezas', i + '_' + p + '.png')
+        if os.path.exists(suelta):
+            pieza_suelta(suelta).save(os.path.join(SAL, i + '_' + p + '.webp'), quality=92, method=6, lossless=False)
+            continue
         t = src.crop((x0, y0, x1, y1)); k = 96 / max(t.width, t.height)
         t = t.resize((max(1, round(t.width * k)), max(1, round(t.height * k))), Image.LANCZOS)
         ic = Image.new('RGB', (96, 96), (22, 44, 32)); ic.paste(t, ((96 - t.width) // 2, (96 - t.height) // 2))

@@ -1353,6 +1353,7 @@ function confirmarPartida() {
     resFin = j || { ok: false, red: true };
     if (j && j.ok) {
       cuenta = j.yo;
+      if (!tienda) n.pedir('tienda').then(t => { if (t && t.ok && !tienda) { tienda = t.tienda; cargarSkins(true); } });
       insNuevas = (j.nuevas || []).filter(id => INSIGNIAS.some(x => x.id === id));
       if (insNuevas.length) { setTimeout(() => { SFX.reto(); vibrar('exito'); }, 700); }
     }
@@ -2666,12 +2667,12 @@ const TT = {
   es: { tienda: 'TIENDA', monedas: 'monedas', hoy: 'Hoy', skin: 'Skin', arma: 'Espada', escudo: 'Escudo', casco: 'Casco', camisa: 'Camisa', pantalon: 'Pantalón', botas: 'Botas',
     comprar: 'COMPRAR', seguro: '¿SEGURO?', equipar: 'EQUIPAR', quitar: 'QUITAR', puesto: 'PUESTO', faltan: 'Te faltan', registro: 'CREA TU CUENTA PARA COMPRAR',
     regNota: 'Para comprar necesitas cuenta registrada: Telegram o correo confirmado.', conjunto: 'Conjunto completo', comoGanar: 'Las monedas se ganan jugando: oleadas, capturas y místicas.',
-    ganaste: 'monedas', cargando: 'Cargando tienda…', sinRed: 'La tienda necesita conexión', comprado: '¡Es tuyo! Ya lo llevas puesto', siempre: 'Imán de estrellas siempre',
+    ganaste: 'monedas', yaPuedes: 'Ya puedes comprar', conCuenta: 'con cuenta', teFaltan: 'te faltan', cargando: 'Cargando tienda…', sinRed: 'La tienda necesita conexión', comprado: '¡Es tuyo! Ya lo llevas puesto', siempre: 'Imán de estrellas siempre',
     st: { doble: '% golpe doble', bloqueo: '% bloquear golpes', mareo: '% más tiempo mareados', vida: ' vida al empezar', inv: ' s invencible tras un golpe', vel: '% velocidad', salto: '% salto', dash: '% menos espera del dash', monedas: '% más monedas', lento: '% monstruos más lentos', esquiva: '% más esquiva en el dash' } },
   en: { tienda: 'SHOP', monedas: 'coins', hoy: 'Today', skin: 'Skin', arma: 'Sword', escudo: 'Shield', casco: 'Helmet', camisa: 'Shirt', pantalon: 'Pants', botas: 'Boots',
     comprar: 'BUY', seguro: 'SURE?', equipar: 'EQUIP', quitar: 'REMOVE', puesto: 'EQUIPPED', faltan: 'You need', registro: 'CREATE AN ACCOUNT TO BUY',
     regNota: 'Buying needs a registered account: Telegram or confirmed email.', conjunto: 'Full set', comoGanar: 'Coins are earned by playing: waves, catches and mystics.',
-    ganaste: 'coins', cargando: 'Loading shop…', sinRed: 'The shop needs a connection', comprado: "It's yours! Already equipped", siempre: 'Star magnet always on',
+    ganaste: 'coins', yaPuedes: 'You can now buy', conCuenta: 'with an account', teFaltan: 'you need', cargando: 'Loading shop…', sinRed: 'The shop needs a connection', comprado: "It's yours! Already equipped", siempre: 'Star magnet always on',
     st: { doble: '% double hit', bloqueo: '% block hits', mareo: '% longer dizzy', vida: ' life at start', inv: ' s invincible after a hit', vel: '% speed', salto: '% jump', dash: '% faster dash', monedas: '% more coins', lento: '% slower monsters', esquiva: '% longer dash dodge' } },
 };
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
@@ -2700,6 +2701,12 @@ function textosStats(set, h) {
 }
 function textosConjunto(set) {
   return Object.entries(tienda.conjunto[set.id] || {}).map(([k, v]) => k === 'iman' ? tt('siempre') : '+' + v + tt('st')[k]);
+}
+function metaTienda() {
+  if (!tienda || !cuenta || !tienda.sets) return null;
+  let m = null;
+  for (const set of tienda.sets) for (const h of HUECOS_T) if (!tiene(set, h)) { const p = precioDe(set, h); if (p && (!m || p < m.p)) m = { set, h, p }; }
+  return m;
 }
 const tiene = (set, h) => !!(cuenta && cuenta.inv && cuenta.inv.includes(set.id + ':' + h));
 const puesto = (set, h) => !!(cuenta && cuenta.eq && cuenta.eq[h] === set.id);
@@ -2862,6 +2869,14 @@ function dibujarEstadoCuenta() {
   else if (resFin && resFin.red) t = tn('sinRed');
   else if (resFin) { t = tn('noConf'); col = '#ffb4b4'; }
   if (t) letraAjustada(t, W / 2, y, 9, col, W - 16);
+  // Proxima meta de la tienda: lo mas barato que aun no tiene.
+  const meta = resFin && resFin.ok ? metaTienda() : null;
+  if (meta) {
+    const falta = meta.p - (cuenta.mon || 0), ic = meta.h === 'skin' ? IMG['sk_' + meta.set.id] : IMG['ti_' + meta.set.id + '_' + meta.h];
+    const txt = falta <= 0 ? tt('yaPuedes') + ' ' + nombrePieza(meta.set, meta.h) + (cuenta.reg ? '' : ' (' + tt('conCuenta') + ')') : nombrePieza(meta.set, meta.h) + ': ' + tt('teFaltan') + ' ' + miles(falta) + ' ' + tt('monedas');
+    letraAjustada(txt, W / 2 + 9, y - 13, 9, falta <= 0 ? '#ffd84a' : meta.set.c, W - 40);
+    if (ic) { g.font = '900 9px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; const tw = Math.min(W - 40, g.measureText(txt).width), k = 14 / Math.max(ic.width, ic.height); g.save(); g.imageSmoothingEnabled = true; g.drawImage(ic, W / 2 + 9 - tw / 2 - 18, y - 13 - 7, ic.width * k, ic.height * k); g.restore(); g.imageSmoothingEnabled = false; }
+  }
   // Insignias nuevas: franja arriba.
   if (insNuevas.length && finT > 0.8) {
     const k = Math.min(1, (finT - 0.8) / 0.3), alto = 46;
