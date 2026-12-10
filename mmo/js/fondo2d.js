@@ -911,7 +911,7 @@ function pintado(mp) {
   const k = mp.fondo === 'selva2' ? 'selva' : mp.fondo;
   if (!PINTADOS.has(k)) return null;
   let im = _pint.get(k);
-  if (!im) { im = new Image(); im.decoding = 'async'; im.src = '/assets/fondos/hd/' + k + '.webp?v=465'; _pint.set(k, im); }
+  if (!im) { im = new Image(); im.decoding = 'async'; im.src = '/assets/fondos/hd/' + k + '.webp?v=466'; _pint.set(k, im); }
   return im.complete && im.naturalWidth ? im : null;
 }
 export function fondoCielo(v) {

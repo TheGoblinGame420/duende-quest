@@ -288,7 +288,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=465').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=466').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -2110,7 +2110,23 @@ function dibujarFigura(m) {
   // otros 8 cuadros por tinte (96 triangulos cada uno) justo al pegarle a un monstruo nuevo y el juego se trababa.
   const base = cuadroMalla(img0, clave, est, ci);
   const cm = base && img !== img0 ? tenirCuadro(base, m.flash > 0 ? '#ffffff' : m.furioso ? '#ff1133' : '#ff9d00', m.flash > 0 ? 0.85 : m.furioso ? 0.3 : 0.12) : base;
-  if (cm) { const k = dw / cm.mw; g.drawImage(cm, -dw / 2 - cm.px * k, -dh - cm.py * k, cm.width * k, cm.height * k); }
+  if (cm) {
+    const k = dw / cm.mw;
+    // v466: los rapidos (embestidas, dardos, asesinos) dejan dos siluetas detras: se lee la velocidad.
+    if (movil && !ligero && Math.abs(m.vx) > 240) {
+      const a0 = g.globalAlpha, esc = mira * sx || 1;
+      for (let j = 2; j >= 1; j--) { g.globalAlpha = a0 * (j === 1 ? 0.22 : 0.1); g.drawImage(cm, -dw / 2 - cm.px * k - (m.vx * 0.022 * j) / esc, -dh - cm.py * k, cm.width * k, cm.height * k); }
+      g.globalAlpha = a0;
+    }
+    g.drawImage(cm, -dw / 2 - cm.px * k, -dh - cm.py * k, cm.width * k, cm.height * k);
+    // v466: mezcla con el cuadro siguiente segun lo que falta para llegar a el: las patas y alas se mueven
+    // continuas en vez de a 8 saltos por ciclo. Solo si ese cuadro ya esta horneado (no hornea por esto).
+    const fr = ((((m.fase || 0) % 1) + 1) % 1) * ANIM_CUADROS % 1;
+    if (!ligero && img === img0 && fr > 0.08 && movil) {
+      const arr = _malla.get(clave + '|' + est), sig = arr && arr[(ci + 1) % ANIM_CUADROS];
+      if (sig) { const k2 = dw / sig.mw; const a0 = g.globalAlpha; g.globalAlpha = a0 * fr; g.drawImage(sig, -dw / 2 - sig.px * k2, -dh - sig.py * k2, sig.width * k2, sig.height * k2); g.globalAlpha = a0; }
+    }
+  }
   else g.drawImage(img, -dw / 2, -dh, dw, dh);
   g.imageSmoothingEnabled = false;
   g.restore();
@@ -2192,6 +2208,16 @@ function dibujarDuende() {
   }
   g.globalAlpha = 1;
   const idx = frameDuende(), po = poseDuende();
+  // v466: la inclinacion y el rebote siguen a la pose con suavidad (antes saltaban de golpe al pasar de quieto
+  // a correr o a golpear) y al cambiar de pose la anterior se funde unos 90 ms en vez de cortar.
+  const tD = performance.now(), dtD = Math.min(0.05, (tD - (P._tD || tD)) / 1000); P._tD = tD;
+  if (po && !P.muerto) {
+    const kk = 1 - Math.exp(-dtD * (po.k === 'ataca' ? 45 : 20));
+    P._rot = P._rot === undefined ? po.rot : P._rot + (po.rot - P._rot) * kk;
+    P._dy = P._dy === undefined ? po.dy : P._dy + (po.dy - P._dy) * Math.min(1, kk * 1.6);
+    po.rot = P._rot; po.dy = P._dy;
+  }
+  if (po) { if (P._k !== po.k) { P._kAnt = P._k; P._k = po.k; P._kT = 0; } else P._kT = (P._kT || 0) + dtD; }
   // Sombra: se achica y aclara cuanto mas alto salta.
   const ys = plataformaDebajo(P.x, P.y - 1) || P.y, alt = Math.min(1, Math.max(0, ys - P.y) / 160);
   g.fillStyle = 'rgba(0,0,0,' + (0.32 * (1 - alt * 0.6)).toFixed(2) + ')';
@@ -2201,7 +2227,13 @@ function dibujarDuende() {
   if (P.esc > 0) { sx = 1 - 0.16 * P.esc; sy = 1 + 0.2 * P.esc; } else if (P.esc < 0) { sx = 1 - 0.3 * P.esc; sy = 1 + 0.24 * P.esc; }
   if (P.dash > 0) { sx *= 1.12; sy *= 0.92; }
   if (po && sk) { g.globalAlpha = po.al == null ? 1 : po.al; pintaSkin(IMG[sk], po, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
-  else if (po) { g.globalAlpha = po.al == null ? 1 : po.al; pintaPose(IMG['po_' + po.k], po, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
+  else if (po) {
+    const al = po.al == null ? 1 : po.al;
+    g.globalAlpha = al; pintaPose(IMG['po_' + po.k], po, P.x, P.y, P.f, sx, sy);
+    const viejo = P._kAnt && IMG['po_' + P._kAnt];
+    if (viejo && P._kT < 0.09 && !ligero) { g.globalAlpha = al * (1 - P._kT / 0.09) * 0.85; pintaPose(viejo, po, P.x, P.y, P.f, sx, sy); }
+    g.globalAlpha = 1;
+  }
   else pintaDuende(img, idx, P.x, P.y, P.f, sx, sy);
   // Invulnerable: brillo que late en vez de desaparecer.
   if ((P.inv > 0 || P.esquiva > 0) && !P.muerto) {
@@ -2970,7 +3002,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=465';
+const VSK = '?v=466';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {
@@ -3440,6 +3472,30 @@ function dibujar() {
   }
 }
 
+// ── Interpolacion de dibujo (v466) ──
+function entidadesMovil() {
+  const l = pantalla === 'titulo' ? desfile.slice() : mons.slice();
+  if (P) l.push(P);
+  if (compa) l.push(compa);
+  for (const b of balas) l.push(b);
+  for (const r of redes) l.push(r);
+  return l;
+}
+function guardarPrevias() { for (const e of entidadesMovil()) { e._px = e.x; e._py = e.y; } }
+function interpolarDibujo(a) {
+  a = Math.max(0, Math.min(1, a));
+  const guard = [];
+  for (const e of entidadesMovil()) {
+    if (e._px === undefined) continue;
+    const dx = e.x - e._px, dy = e.y - e._py;
+    if (dx * dx + dy * dy > 90 * 90) continue;   // teletransporte (reaparece, cambia de lado): sin estirar
+    guard.push(e, e.x, e.y);
+    e.x = e._px + dx * a; e.y = e._py + dy * a;
+  }
+  return guard;
+}
+function restaurarDibujo(gd) { for (let i = 0; i < gd.length; i += 3) { gd[i].x = gd[i + 1]; gd[i].y = gd[i + 2]; } }
+
 // ── Bucle con paso fijo de 60 Hz ──
 let ultimo = 0, acum = 0, primer = false, rafId = 0;
 // Modo ligero automatico: si en partida va por debajo de ~40 FPS dos tandas seguidas.
@@ -3456,9 +3512,13 @@ function bucle(t) {
   medirFps(dt);
   if (!pausado) {
     acum += dt;
-    while (acum >= PASO) { actualizar(PASO); acum -= PASO; }
+    while (acum >= PASO) { guardarPrevias(); actualizar(PASO); acum -= PASO; }
   }
+  // v466: se dibuja ENTRE los dos ultimos pasos de fisica (acum / PASO). Con el paso fijo de 60 Hz, en pantallas
+  // de 90/120/144 Hz o con un cuadro lento, todo avanzaba a saltitos; asi se ve continuo.
+  const interp = !pausado && pantalla !== 'carga' ? interpolarDibujo(acum / PASO) : null;
   dibujar();
+  if (interp) restaurarDibujo(interp);
   if (pantalla !== 'carga' && (pantalla !== 'juego' || pausado || entreOleadas > 0)) { _mallaHasta = performance.now() + (ligero ? 3 : 6); hornearPrevio(); }
   if (!primer) { primer = true; SDK.primerCuadro(); }
 }

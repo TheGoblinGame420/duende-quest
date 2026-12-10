@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=465';
+import { FIESTAS } from './calendario.js?v=466';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 465;
+export const VERSION = 466;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 210, fecha: '10 dic 2026', items: [
+    'Duende Cazador más fluido: todo se dibuja entre cuadros, así que el duende y los monstruos se mueven suaves también en pantallas de 90, 120 y 144 Hz. Las patas y alas se animan sin saltos, el duende pasa de una pose a otra con suavidad y los monstruos rápidos dejan una estela.',
+  ] },
   { n: 209, fecha: '10 dic 2026', items: [
     'Ataques en área desde el principio: el Torbellino del Guerrero llega al Nv 3 y la Lluvia de Cuchillas del Pícaro al Nv 5. El Sacerdote estrena el Estallido del Inti (Nv 5, tecla 9): daña a todo lo cercano y te cura por cada enemigo alcanzado.',
     'Los ataques en área se ven: una onda de choque marca justo hasta dónde llegan. La Lluvia de Meteoros deja caer meteoros de verdad y el Rayo sacude el suelo.',
