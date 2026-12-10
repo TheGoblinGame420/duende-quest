@@ -18,27 +18,27 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=461';
-import { vasijasDe } from './vasijas2d.js?v=461';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=461';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=461';
-import * as vivo from '/js/vivo.js?v=461';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=461';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=461';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=461';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=461';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=461';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=461';
-import { franjaInstalar } from '/js/instalar.js?v=461';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=462';
+import { vasijasDe } from './vasijas2d.js?v=462';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=462';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=462';
+import * as vivo from '/js/vivo.js?v=462';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=462';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=462';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=462';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=462';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=462';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=462';
+import { franjaInstalar } from '/js/instalar.js?v=462';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=461';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=461';
-import { ambienteDe } from './calendario.js?v=461';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=461';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=461';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=461';
-import { crearPase } from '/js/pase-ui.js?v=461';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=461';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=462';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=462';
+import { ambienteDe } from './calendario.js?v=462';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=462';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=462';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=462';
+import { crearPase } from '/js/pase-ui.js?v=462';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=462';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -243,7 +243,8 @@ function ajustarVista() {
   VW = vertical ? 400 : 800;
   const esc = $('escena');
   const aw = esc.clientWidth, ah = esc.clientHeight;
-  OY = vertical ? Math.max(0, Math.min(330, Math.floor(ah / (aw / VW)) - VH)) : 0;
+  // v462: en horizontal tambien (antes quedaban franjas negras arriba y abajo en pantallas 4:3 o 16:10).
+  OY = Math.max(0, Math.min(vertical ? 330 : 160, Math.floor(ah / (aw / VW)) - VH));
   cv.width = VW; cv.height = VH + OY;
   g.imageSmoothingEnabled = false;
   const k = Math.min(aw / VW, ah / (VH + OY));
@@ -1088,6 +1089,7 @@ function recibir(m) {
     case 'completada': completada(m); break;
     case 'ev': case 'cofres': case 'cofreA': recibirMundoAbierto(m); break;
     case 'vas': case 'vasR': case 'vasO': recibirVasijas(m); break;
+    case 'lluvia': case 'estrA': recibirLluvia(m); break;   // v462
     case 'quien': quienLista = m.r || []; pintarSocial(); break;
     case 'contactos': contactos = m.l || []; pintarSocial(); break;
     case 'inspeccion': pintarInspeccion(m); break;
@@ -3263,14 +3265,12 @@ function revisarNovedades() {
   if (visto >= ult) return;
   if (yo.nivel < 3 && (yo.kills || 0) < 20) { guardar(); return; }
   if (!itemsNovClassic(NOVEDADES[0]).length) { guardar(); return; }   // parche solo de ORIGINS (3D): no abrir sola
-  let n = 0;
-  const t = setInterval(() => {
-    if (castYo) ultCastT = performance.now();
-    const seguro = !MAPAS[mapaId].zona && !P.muerto && !castYo && performance.now() - ultCastT > 15000;
-    if (seguro && !document.querySelector('.modal.on') && performance.now() - ventanaAutoT > 3000) { clearInterval(t); ventanaAutoT = performance.now(); abrirNovedades(); guardar(); }
-    else if (++n > 450) clearInterval(t);
-  }, 2000);
+  // v462: ya no se abre sola (al entrar salian ventanas en cadena). Punto rojo en «Menú» → «Novedades».
+  const bn = $('b-nov'); if (bn) bn.classList.add('nuevo');
+  novPendiente = guardar;
 }
+let novPendiente = null;
+{ const bn = $('b-nov'); if (bn) bn.onclick = () => { bn.classList.remove('nuevo'); if (novPendiente) { novPendiente(); novPendiente = null; } abrirNovedades(); }; }
 // Calendario: lo que pasa a su hora (en la hora local del jugador).
 function htmlCalendario() {
   const ahora = Date.now();
@@ -4034,6 +4034,108 @@ function recibirVasijas(m) {
     if (m.fin) aviso('🏺 Ya rompiste muchas vasijas hoy: se siguen rompiendo, pero el oro vuelve mañana.', 'ok');
   }
 }
+// ── MUNDO VIVO (v462) ──
+// 1) Lluvia de estrellas: el servidor (functions/mmo/estrellas2d.js) decide donde caen y paga el oro. Aqui se
+//    dibujan cayendo, brillan en el suelo y se piden solas al pasar cerca ({ t: 'estr', id }).
+let lluvia = null;   // { mapa, fin, l: [{ i, x, y, t0, pide }], n, max }
+function recibirLluvia(m) {
+  const ahora = performance.now();
+  if (m.t === 'lluvia') {
+    if (!m.on) { lluvia = null; return; }
+    const ya = lluvia && lluvia.mapa === m.mapa ? lluvia : null;
+    lluvia = { mapa: m.mapa, fin: ahora + (m.ms || 0), n: ya ? ya.n : 0, max: ya ? ya.max : 0,
+      l: (m.l || []).map(([i, x, y], k) => ({ i, x, y, t0: ya ? 0 : ahora + k * 140, pide: 0 })) };
+    return;
+  }
+  if (!lluvia) return;
+  const e = lluvia.l.find(x => x.i === m.id);
+  if (e) {
+    for (let k = 0; k < (ligero ? 5 : 12); k++) particula(e.x, e.y - 10, k % 2 ? '#ffe680' : '#ffffff', 2.4);
+    flotante(e.x, e.y - 30, '+' + m.oro + ' oro', '#ffd84a', 11);
+    lluvia.l = lluvia.l.filter(x => x !== e);
+  }
+  lluvia.n = m.n; lluvia.max = m.max;
+  sfx('moneda', .35);
+  if (m.n >= m.max) aviso('🌠 Recogiste todas las estrellas que podías de esta lluvia.', 'ok', 4000);
+}
+function dibujarLluvia() {
+  if (!lluvia || lluvia.mapa !== mapaId) return;
+  const ahora = performance.now();
+  if (ahora > lluvia.fin) { lluvia = null; return; }
+  for (const e of lluvia.l) {
+    const x = e.x - camX;
+    const k = Math.min(1, Math.max(0, (ahora - e.t0) / 900));   // 0 → 1 mientras cae
+    if (k <= 0) continue;
+    if (x > -30 && x < VW + 30) {
+      const y = (k < 1 ? -OY - 40 + (e.y + OY + 40) * k * k : e.y - 12 + Math.sin(ahora / 300 + e.i) * 3);
+      if (k < 1) { g.strokeStyle = 'rgba(255,230,128,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 18 * (1 - k) - 10, y - 30); g.lineTo(x, y); g.stroke(); }
+      const r = 7 + Math.sin(ahora / 200 + e.i) * 1.2;
+      g.globalAlpha = .35; g.fillStyle = '#ffe680'; g.beginPath(); g.arc(x, y, r * 2.2, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      g.fillStyle = '#fff3b0'; g.beginPath();
+      for (let p = 0; p < 10; p++) { const a = -Math.PI / 2 + p * Math.PI / 5, rr = p % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      g.closePath(); g.fill(); g.strokeStyle = '#e0a800'; g.lineWidth = 1; g.stroke();
+    }
+    // Al pasar cerca se pide sola (el servidor revisa la distancia).
+    if (k >= 1 && !P.muerto && Math.abs(P.x - e.x) < 46 && Math.abs(P.y - e.y) < 80 && ahora - e.pide > 1500 && (!lluvia.max || lluvia.n < lluvia.max)) { e.pide = ahora; enviarPos(true); mandar({ t: 'estr', id: e.i }); }
+  }
+  // Rotulo arriba con el tiempo que queda
+  const s = Math.ceil((lluvia.fin - ahora) / 1000);
+  const txt = '🌠 Lluvia de estrellas · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + (lluvia.max ? ' · ' + lluvia.n + '/' + lluvia.max : '');
+  g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center';
+  const w = g.measureText(txt).width + 18;
+  g.fillStyle = 'rgba(20,16,40,.72)'; g.beginPath(); g.roundRect ? g.roundRect(VW / 2 - w / 2, -OY + 44, w, 20, 10) : g.rect(VW / 2 - w / 2, -OY + 44, w, 20); g.fill();
+  g.fillStyle = '#ffe680'; g.fillText(txt, VW / 2, -OY + 58);
+}
+// 2) Aldea viva: aldeanos que pasean y conversan, y gallinas que picotean. Solo se dibujan (no son del servidor);
+//    salen igual para todos porque dependen de la hora. Te saludan por tu nombre al pasar.
+const ALDEANOS = [
+  { hoja: 'goblin_peasant', x0: 300, r: 160, v: .13, f: ['¡Qué rica la chicha de hoy!', '¿Viste al jefe del Coliseo?', 'Dicen que hay un Cuy Dorado...', 'Mi abuela vio un dragón.'] },
+  { hoja: 'goblin_normal', x0: 1300, r: 200, v: .1, f: ['¡A cazar se ha dicho!', 'Las cavernas dan miedo de noche.', 'Necesito más pociones.', '¿Vas a la Torre?'] },
+  { hoja: 'goblin_mage', x0: 2050, r: 150, v: .09, f: ['Las runas brillan hoy.', 'Busco ingredientes raros.', '¡Cuidado con el Bosque Nocturno!'] },
+  { hoja: 'goblin_peasant', x0: 2600, r: 220, v: .12, f: ['Vendí todo mi maíz.', '¡Hoy hay Hora Feliz!', 'Mi gallina se escapó otra vez.'] },
+];
+const GALLINAS = [430, 470, 1520, 1560, 2380];
+const _saludo = new Map();
+function dibujarAldea(mp) {
+  if (mapaId !== 'pueblo' || ligero) return;
+  const t = performance.now() / 1000, ancho = mp.ancho || 3000;
+  ALDEANOS.forEach((a, i) => {
+    const hoja = HOJAS[a.hoja]; if (!hoja) return;
+    // Pasea con pausas: la fase lenta decide si anda o se queda charlando.
+    const fase = t * a.v + i * 1.7, anda = Math.sin(fase * 2.3) > -.35;
+    const px = Math.max(80, Math.min(ancho - 80, a.x0 + Math.sin(fase) * a.r)), dir = Math.cos(fase) >= 0 ? 1 : -1;
+    const x = px - camX;
+    if (x < -60 || x > VW + 60) return;
+    sombra(x, SUELO, 16);
+    const col = hoja.mov[1] + (anda ? Math.floor(frame / 8) % hoja.mov[2] : 0);
+    const cerca = Math.abs(P.x - px) < 90;
+    dibujarHoja(a.hoja, hoja, hoja.mov[0], col, 50, x, SUELO, anda ? dir : (P.x > px ? 1 : -1), 1, null, false);
+    // Globo: te saluda al pasar (una vez cada 25 s) o comenta algo de vez en cuando.
+    const ult = _saludo.get(i) || 0;
+    if (cerca && yo && t - ult > 25) _saludo.set(i, t);
+    let txt = null;
+    if (t - (_saludo.get(i) || -99) < 3) txt = '¡Hola, ' + (yo ? yo.nombre : 'duende') + '!';
+    else if (!anda && Math.floor(t / 4 + i) % 3 === 0) txt = a.f[Math.floor(t / 12 + i) % a.f.length];
+    if (txt) burbuja(x, SUELO - 58, txt);
+  });
+  GALLINAS.forEach((gx, i) => {
+    const px = gx + Math.sin(t * .4 + i * 2) * 30, x = px - camX;
+    if (x < -20 || x > VW + 20) return;
+    // Huye un poco si pasas corriendo al lado.
+    const huye = Math.abs(P.x - px) < 40 ? Math.sign(px - P.x) * 14 : 0, cx = x + huye;
+    const pica = Math.sin(t * 5 + i * 3) > .6, d = Math.cos(t * .4 + i * 2) >= 0 ? 1 : -1, y = SUELO;
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(cx, y, 7, 2, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f4efe6'; g.beginPath(); g.ellipse(cx, y - 7, 7, 5.5, 0, 0, Math.PI * 2); g.fill();          // cuerpo
+    g.beginPath(); g.ellipse(cx - d * 6, y - 9, 3, 4, 0, 0, Math.PI * 2); g.fill();                           // cola
+    const hx = cx + d * (pica ? 7 : 5), hy = y - (pica ? 5 : 13);
+    g.beginPath(); g.arc(hx, hy, 3.2, 0, Math.PI * 2); g.fill();                                              // cabeza
+    g.fillStyle = '#e23b3b'; g.fillRect(hx - 1, hy - 5, 3, 2.5);                                              // cresta
+    g.fillStyle = '#f2a93b'; g.fillRect(hx + d * 2.5 - (d < 0 ? 2 : 0), hy - .5, 2.5, 1.5);                   // pico
+    g.fillStyle = '#111'; g.fillRect(hx + d * 1, hy - 1.5, 1, 1);
+    g.fillStyle = '#f2a93b'; g.fillRect(cx - 2, y - 2, 1, 2); g.fillRect(cx + 2, y - 2, 1, 2);                // patas
+  });
+}
+
 function dibujarVasijas() {
   if (vasMapa !== mapaId) return;
   const l = vasijasDe(mapaId, VASD);
@@ -5275,7 +5377,7 @@ function dibujarNPCs(mp) {
     dibujarHoja(n.hoja, hoja, hoja.mov[0], col, 62, x, SUELO + Math.sin(frame * .05) * 1, P.x > n.x ? 1 : -1, 1, null, false);
     gorroNpc(g, fiestaA.npc, x, SUELO - 62 * CABEZA + Math.sin(frame * .05), P.x > n.x ? 1 : -1, performance.now());
     const activo = cerca && cerca.tipo === 'npc' && cerca.n === n;
-    if (x > -10 && x < VW + 10 && (!TACTIL || activo || Math.abs(P.x - n.x) < 220)) etiqueta(x, SUELO - 72, n.nombre, activo ? '#ffe600' : '#00ff88', 7);   // telefono: el nombre al acercarte
+    if (x > -10 && x < VW + 10 && (activo || Math.abs(P.x - n.x) < 220)) etiqueta(x, SUELO - 72, n.nombre, activo ? '#ffe600' : '#00ff88', 7);   // telefono: el nombre al acercarte
     // Icono sobre el NPC (pack RPG): moneda la tienda, medalla el ranking, frasco la artesana.
     const icoNpc = { tienda: 'I_GoldCoin', ranking: 'Ac_Medal01', artesania: 'P_Green01' }[n.tipo];
     if (icoNpc) { const im = IMG['ico_' + icoNpc]; if (im && im.naturalWidth) g.drawImage(im, x - 9, SUELO - 104 + Math.sin(frame * .1) * 3, 18, 18); }
@@ -5402,6 +5504,13 @@ function dibujarMonstruo(o) {
   const def = MONSTRUOS[o.k];
   const hoja = HOJAS[def.hoja];
   const ahora = performance.now();
+  // v462: rutina. Si lleva un rato quieto y no hay nadie cerca, se queda dormido (Zzz) hasta que alguien se acerque.
+  if (o._qx === undefined || Math.abs(o.x - o._qx) > 3 || o.golpeT > o._qt) { o._qx = o.x; o._qt = ahora; }
+  if (!o.muereT && !def.jefe && !o.ex && ahora - o._qt > 5000 && Math.abs(P.x - o.x) > 260) {
+    g.font = 'bold 10px system-ui, sans-serif'; g.textAlign = 'center';
+    for (let z = 0; z < 3; z++) { const k = ((ahora / 1400) + z / 3) % 1; g.globalAlpha = 1 - k; g.fillStyle = '#cfe3ff'; g.fillText('z', x + 8 + k * 12, o.y - (o.alto || 40) - 4 - k * 18); }
+    g.globalAlpha = 1;
+  }
   const elegido = objetivo && objetivo.k === 'm' && objetivo.id === o.id;
   let fila = hoja.mov[0], col = hoja.mov[1] + Math.floor(frame / 6) % hoja.mov[2], alpha = 1;
   const golpeado = ahora - o.golpeT < 260;
@@ -6033,6 +6142,8 @@ function dibujar() {
   dibujarCofres();
   dibujarNodos();
   dibujarVasijas();
+  dibujarAldea(mp);
+  dibujarLluvia();
   dibujarPesquero();
   dibujarVitrina();
   if (frame % 6 === 0) escalonarEtiquetas();
@@ -6170,6 +6281,12 @@ function pendientesHud() {
 function abrirMision() { if (!yo) return; abrir('m-mision'); if (temporadaYa()) mandar({ t: 'tiendaTemp' }); pintarMision(); }   // saldo de la tienda de la fiesta
 // Tocar la mision o las tareas del seguimiento (derecha) abre el registro.
 $('seguimiento').addEventListener('click', e => { if (e.target.closest('#h-mision,#h-tareas,#h-cobrar')) { if (e.target.closest('#h-cobrar')) sfx('boton', .4); abrirMision(); } });
+// v462: el cuadro de misiones se pliega (solo queda la mision y «Cobrar»). Se recuerda en este navegador.
+{ const sg = $('seguimiento'), b = document.createElement('span'); b.className = 'plegar'; b.setAttribute('role', 'button');
+  const poner = si => { sg.classList.toggle('plegado', si); b.textContent = si ? '▸ más' : '▾ menos'; try { localStorage.setItem('dq_mmo_pleg', si ? '1' : '0'); } catch (e) {} };
+  let ini = false; try { ini = localStorage.getItem('dq_mmo_pleg') === '1'; } catch (e) {}
+  b.onclick = e => { e.stopPropagation(); poner(!sg.classList.contains('plegado')); };
+  sg.appendChild(b); poner(ini); }
 // Tienda de la fiesta (data TEMPORADAS[].tienda): se paga SOLO con el objeto
 // del evento; el servidor valida (world.js tiendaTemp). Plegada tras su boton.
 let ttemp = null, ttAbierta = false, ttPend = null;
@@ -7466,6 +7583,6 @@ inicio();
 requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
-if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=461').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, get mapaId() { return mapaId; } };
+if (TRAILER) import('./trailer.js?v=462').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

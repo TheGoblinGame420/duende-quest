@@ -134,6 +134,7 @@ export const Eventos = {
       else this.proxEvento = ahora + EVENTO_REINTENTO_MS;
     }
     for (const k in porClave) if (esZonaAbierta(k)) { this.tickRaro(k, ahora); this.tickCuy2d(k, ahora); }
+    if (this.tickLluvia) this.tickLluvia(ahora, porClave);   // estrellas2d.js (v462)
   },
 
   // ── INVASIONES ──
@@ -418,5 +419,6 @@ export const Eventos = {
     this.enviar(s, { t: 'cofres', mapa: mapaId, l: s.k === mapaId ? this.infoCofres(s, mapaId) : [] });
     if (this.infoVasijas) this.enviar(s, this.infoVasijas(s, mapaId));   // vasijas.js
     this.enviar(s, this.estadoEvento());
+    if (this.infoLluvia && this.lluvia) this.enviar(s, this.infoLluvia(s));
   },
 };

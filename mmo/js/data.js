@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=461';
+import { FIESTAS } from './calendario.js?v=462';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 461;
+export const VERSION = 462;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,15 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 206, fecha: '10 dic 2026', items: [
+    'Pantalla más limpia: arriba solo Mapa, Inventario, Tienda y Menú; el resto está ordenado con su nombre dentro del Menú.',
+    'Al entrar ya no se abren ventanas en cadena: las novedades esperan con un punto rojo en el Menú.',
+    'El cuadro de misiones es más pequeño y se puede plegar.',
+    'Los nombres de los NPC solo salen cuando estás cerca: ya no se tapan entre ellos.',
+    '¡Lluvia de estrellas! De vez en cuando caen estrellas en una zona: pasa por encima y ganas oro.',
+    'El pueblo está vivo: aldeanos que pasean, conversan y te saludan por tu nombre, y gallinas que picotean.',
+    'El día y la noche siguen la hora de Perú, y los monstruos tranquilos se quedan dormidos (Zzz).',
+  ] },
   { n: 205, fecha: '10 dic 2026', items: [
     'Duende Cazador: ahora eliges la zona antes de jugar. Empiezas en la Selva y vencer al jefe de una zona abre la siguiente. Cada zona tiene récord y estrellas (★ al vencer a su jefe).',
     'Cada zona tiene su propio jefe: Rey Goblin, Rey Lagarto, Reina Araña, Gran Nigromante y Gran Sabueso del Apu.',

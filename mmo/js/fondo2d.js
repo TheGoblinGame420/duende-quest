@@ -3,7 +3,7 @@
 // Todo es PROCEDURAL (sin imágenes): cielo, cordillera y bosque en capas con
 // bruma, suelo con textura (tierra, empedrado, losas, arena, nieve), árboles,
 // rocas, menhires con runas, ruinas, casas de piedra y madera, antorchas con
-// halo, niebla baja, viñeta y ciclo de día y noche con la hora del teléfono.
+// halo, niebla baja, viñeta y ciclo de día y noche con la hora de Perú.
 //
 // Rendimiento: lo estático se hornea UNA vez en lienzos (cielo, 2 capas de
 // 1024 px en mosaico, y el mundo por trozos de 512 px con suelo + decorado +
@@ -67,7 +67,7 @@ function nocheAhora() {
   _nocheT = t;
   let h;
   if (typeof window.dqHora2d === 'number') h = window.dqHora2d;
-  else { const d = new Date(); h = d.getHours() + d.getMinutes() / 60; }
+  else { const d = new Date(Date.now() - 5 * 3600000); h = d.getUTCHours() + d.getUTCMinutes() / 60; }   // hora de Lima (UTC-5, sin horario de verano): igual para todos
   const s = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   const n = h < 12 ? 1 - s(5, 7.5, h) : s(17, 19.5, h);
   _noche = Math.round(n * 5) / 5;
@@ -911,7 +911,7 @@ function pintado(mp) {
   const k = mp.fondo === 'selva2' ? 'selva' : mp.fondo;
   if (!PINTADOS.has(k)) return null;
   let im = _pint.get(k);
-  if (!im) { im = new Image(); im.decoding = 'async'; im.src = '/assets/fondos/hd/' + k + '.webp?v=461'; _pint.set(k, im); }
+  if (!im) { im = new Image(); im.decoding = 'async'; im.src = '/assets/fondos/hd/' + k + '.webp?v=462'; _pint.set(k, im); }
   return im.complete && im.naturalWidth ? im : null;
 }
 export function fondoCielo(v) {

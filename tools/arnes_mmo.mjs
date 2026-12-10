@@ -2107,6 +2107,34 @@ async function pruebasMundoAbierto() {
   const ganado = h3.c.oro - oro0;
   chequear(ganado > 0 && h3.ultimos('cofreA').length === 1, 'cerca, el cofre se abre y da oro (' + ganado + ')');
   chequear(((almacen.get('c:' + h3.c.uid) || {}).cofres || {})['selva:' + cf.i], 'se guarda al momento (un reinicio no lo reabre)');
+  { // Lluvia de estrellas (v462)
+    const { LLUVIA } = await import('../functions/mmo/estrellas2d.js');
+    const oroL = h3.c.oro;
+    mundo.lluvia = null; mundo.evento = null;
+    const ll = mundo.empezarLluvia('selva');
+    chequear(ll && ll.l.length >= LLUVIA.base && h3.ultimos('lluvia').some(x => x.on && x.l.length === ll.l.length), 'lluvia: empieza en la zona y a quien está allí le llegan las estrellas');
+    chequear(!mundo.empezarLluvia('selva'), 'lluvia: no hay dos a la vez');
+    const e = ll.l[0];
+    h3.x = e.x + 300; h3.y = SUELO; let o0 = h3.c.oro;
+    await h3.mandar({ t: 'estr', id: e.i });
+    chequear(h3.c.oro === o0, 'lluvia: de lejos no se recoge');
+    h3.x = e.x + 10;
+    await h3.mandar({ t: 'estr', id: e.i });
+    const gan = h3.c.oro - o0;
+    chequear(gan > 0 && gan < 1000 && h3.ultimos('estrA').some(x => x.id === e.i), 'lluvia: cerca, la estrella da oro (' + gan + ')');
+    o0 = h3.c.oro;
+    await h3.mandar({ t: 'estr', id: e.i });
+    chequear(h3.c.oro === o0, 'lluvia: la misma estrella no se recoge dos veces');
+    await h3.mandar({ t: 'estr', id: 'x' });
+    chequear(h3.c.oro === o0, 'lluvia: un id que no es número se ignora');
+    avanzar(LLUVIA.ms + 1000);
+    mundo.tickLluvia(Date.now(), {});
+    chequear(!mundo.lluvia && h3.ultimos('lluvia').some(x => !x.on), 'lluvia: a los 90 s se acaba');
+    const e2 = ll.l[1]; h3.x = e2.x; o0 = h3.c.oro;
+    await h3.mandar({ t: 'estr', id: e2.i });
+    chequear(h3.c.oro === o0, 'lluvia: acabada, ya no da oro');
+    h3.c.oro = oroL;
+  }
   oro0 = h3.c.oro;
   avanzar(1000);
   await h3.mandar({ t: 'cofre', id: cf.i });

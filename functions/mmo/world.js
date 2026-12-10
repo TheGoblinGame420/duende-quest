@@ -34,6 +34,7 @@ import { Caso } from './caso.js';
 import { Criaturas } from './criaturas.js';
 import { Vecinos2D } from './vecinos2d.js';
 import { Vasijas } from './vasijas.js';
+import { Estrellas2d } from './estrellas2d.js';
 import { Eventos3D } from './eventos3d.js';
 import { Temporada } from './temporada.js';
 import { Copias } from './copias.js';
@@ -556,6 +557,7 @@ export class MmoWorld {
       case 'hermUnirse': return this.hermUnirse(s, m);
       case 'hermAbiertas': return this.hermAbiertas(s);
       case 'cofre': return this.abrirCofre(s, m);
+      case 'estr': return this.tomarEstrella(s, m);   // estrellas2d.js
       case 'recolectar': return this.recolectar(s, m);
       case 'pescar': return this.pescar(s);
       case 'tirar': return this.tirar(s);
@@ -4347,7 +4349,8 @@ Object.assign(MmoWorld.prototype, Vasos);
 Object.assign(MmoWorld.prototype, Caso);
 // Criaturas (Fase 2): modelo en c.cri, ver functions/mmo/criaturas.js
 Object.assign(MmoWorld.prototype, Criaturas);
-Object.assign(MmoWorld.prototype, Vasijas);   // vasijas rompibles de las zonas 2D (v438)
+Object.assign(MmoWorld.prototype, Vasijas);
+Object.assign(MmoWorld.prototype, Estrellas2d);   // lluvia de estrellas del 2D (v462)   // vasijas rompibles de las zonas 2D (v438)
 Object.assign(MmoWorld.prototype, Vecinos2D);   // vecinos y encargos de las zonas 2D (mundo vivo, Fase 2)
 // Huevo Místico y mascotas místicas (bonos en pets-config.js): functions/mmo/mascotas.js
 Object.assign(MmoWorld.prototype, MascotasMisticas);

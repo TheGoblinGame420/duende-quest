@@ -4,7 +4,7 @@
 <!-- El sitio viejo de Netlify ya no se actualiza: quien llegue ahi pasa al de Cloudflare -->
 <script>/* Enlace de un solo uso de Telegram (?ott=): sale de la barra antes de que ningún otro script lea la dirección (js/llave.js lo canjea). */(function(){try{var m=/[?&]ott=([^&#]*)/.exec(location.search);if(!m)return;var i=/[?&]ir=(mundo|mmo)(&|$)/.exec(location.search);sessionStorage.setItem('dq_ott',m[1]);if(i)sessionStorage.setItem('dq_ott_ir',i[1]);var q=location.search.replace(/([?&])(ott|ir)=[^&#]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&+/,'?').replace(/&&+/g,'&');history.replaceState(history.state,'',location.pathname+(q.length>1?q:'')+location.hash);}catch(e){}})();</script>
 <script>if(/netlify\.app$/.test(location.hostname))location.replace("https://duendequest.com"+location.pathname+location.search+location.hash)</script>
-<script src="/js/origen.js?v=461"></script>
+<script src="/js/origen.js?v=462"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Duende Quest CLASSIC · MMORPG 2D gratis en el navegador</title>
@@ -72,14 +72,14 @@
 })();
 </script>
 <!-- defer se ejecuta en orden y todo antes del modulo client.js -->
-<script src="/js/pwa.js?v=461" defer></script>
+<script src="/js/pwa.js?v=462" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>
-<script src="/js/config.js?v=461" defer></script>
+<script src="/js/config.js?v=462" defer></script>
 <style>
 /* ── Tokens (guia de diseno, oct 2026). Las variables viejas (--verde, --amarillo,
    --rosa, --cian, --rojo) siguen existiendo porque client.js las usa, pero ahora
    apuntan a tonos sobrios. ── */
-@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=461) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
+@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=462) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
 :root{
   --bg:#070c0b;--panel:#0d1614;--panel2:#13201c;--borde:#213832;
   --txt:#ecf7f1;--txt2:#a9bdb3;--txt3:#7f958a;
@@ -770,6 +770,24 @@ body:not(.tactil) .pw .k.lejos{color:#f87171;}   /* tecla en rojo: objetivo fuer
 @media (max-width:520px){.modal .btn{white-space:normal;}}
 @media (max-height:500px){#login-ok{position:sticky;bottom:0;z-index:1;}}
 img[src*="/items/iconos/"],img[src*="/iconos/"]{image-rendering:auto!important;}
+/* v462: interfaz limpia en PC. Arriba solo Mapa, Inventario, Tienda y «Menú»; lo demás en el menú, con icono y nombre.
+   Las novedades ya no se abren solas: un punto en «Menú» y en «Novedades». El cuadro de misiones es más discreto y se pliega. */
+#hud:not(.estrecho) #b-mas{display:inline-flex;align-items:center;gap:6px;padding:0 10px;width:auto;}
+#hud:not(.estrecho) #b-mas::after{content:'Menú';position:static;font:700 12px var(--sans);color:#e3efe9;background:none;}
+#hud:not(.estrecho) #botones:not(.abierto)>.bt:not(#b-mapa):not(#b-inv):not(#b-tienda):not(#b-mas):not(#b-elige):not(#b-dios){display:none;}
+#hud:not(.estrecho) #botones.abierto{z-index:70;width:min(470px,calc(100% - 16px));gap:6px 8px;padding:6px;background:rgba(15,27,24,.98);border:1px solid var(--borde);border-radius:10px;box-shadow:var(--sombra);}
+#hud:not(.estrecho) #botones.abierto::before{content:'';order:1;flex:0 0 100%;height:0;}
+#hud:not(.estrecho) #botones.abierto>.bt:not(#b-mapa):not(#b-inv):not(#b-tienda):not(#b-mas):not(#b-elige){order:2;flex:1 1 calc(33% - 8px);width:auto;height:42px;min-width:0;display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;padding:0 10px;box-sizing:border-box;}
+#hud:not(.estrecho) #botones.abierto>button.bt:not(#b-mapa):not(#b-inv):not(#b-tienda):not(#b-mas):not(#b-elige)::after{content:attr(aria-label);position:static;font:600 12px/1.2 var(--sans);color:#e3efe9;background:none;padding:0;text-align:left;}
+#hud:not(.estrecho) #botones.abierto>.bt .bt-txt{display:none;}
+#hud:not(.estrecho) #botones.abierto>a.bt:not(.bt3d)::after{content:attr(aria-label);position:static;font:600 12px/1.2 var(--sans);color:#e3efe9;background:none;padding:0;}
+#botones .bt.nuevo::before,#botones:not(.abierto):has(.bt.nuevo) #b-mas::before,#botones:not(.abierto):has(#b-pase[data-n]:not([data-n=""])) #b-mas::before{content:'';position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#ff5d6c;box-shadow:0 0 6px #ff5d6c;z-index:2;}
+#b-mas{position:relative;}
+#seguimiento .plegar{pointer-events:auto;cursor:pointer;font:700 10px var(--sans);color:var(--txt2);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:1px 7px;margin-top:3px;display:inline-block;}
+#seguimiento.plegado #h-tareas,#seguimiento.plegado #h-mundial,#seguimiento.plegado #h-evento,#seguimiento.plegado #h-chicha{display:none;}
+#hud:not(.estrecho) #h-tareas{font-size:11.5px;}
+#hud:not(.estrecho) #h-chicha{font-size:7.5px;opacity:.85;}
+#hud:not(.estrecho) #seguimiento{max-width:214px;padding:5px 8px;background:rgba(9,21,17,.5);}
 </style>
 <!-- tema:inicio (lo escribe tools/tema.mjs desde css/tema.css; no editar aqui) --><style id="dq-tema">:root{--primary:#22e39a;--primary-strong:#0a8457;--primary-deep:#086b47;--primary-soft:#6df5bd;--primary-ink:#03150d;--secondary:#a78bfa;--secondary-strong:#7c4dff;--accent:#f5c84c;--accent-strong:#c9962a;--accent-ink:#1b1305;--bg-deep:#040706;--bg-dark:#070c0b;--surface:#0d1614;--surface-2:#13201c;--surface-3:#1a2b26;--glass:rgba(8,16,14,.86);--glass-soft:rgba(10,22,19,.62);--border:#213832;--border-soft:rgba(109,245,189,.18);--border-gold:rgba(245,200,76,.38);--text:#ecf7f1;--text-2:#a9bdb3;--text-3:#7f958a;--success:#34d399;--warning:#fbbf24;--danger:#ff5d6c;--info:#7dd3fc;--grad-primary:linear-gradient(180deg,#6ff8c0 0%,#1ad68a 100%);--grad-accent:linear-gradient(180deg,#fbe08d 0%,#e8b03a 100%);--grad-brand:linear-gradient(120deg,#22e39a 0%,#f5c84c 100%);--glow-primary:0 0 0 1px rgba(34,227,154,.38),0 8px 24px rgba(16,185,129,.24);--glow-accent:0 0 0 1px rgba(245,200,76,.42),0 8px 24px rgba(245,200,76,.2);--shadow:0 10px 30px rgba(0,0,0,.5)}:root{--bg:var(--bg-dark);--panel:var(--surface);--panel2:var(--surface-2);--borde:var(--border);--txt:var(--text);--txt2:var(--text-2);--txt3:var(--text-3);--pri:var(--primary-strong);--pri2:var(--primary-deep);--pri-txt:var(--primary-soft);--ok:var(--success);--warn:var(--warning);--err:var(--danger);--oro:var(--accent);--oro2:var(--accent-strong);--oro-tinta:var(--accent-ink);--verde:var(--success);--green:var(--success);--amarillo:var(--accent);--yellow:var(--accent);--rosa:var(--secondary);--purple:var(--secondary);--pink:var(--secondary);--cian:var(--primary-soft);--cyan:var(--primary-soft);--rojo:var(--danger);--red:var(--danger);--dark:var(--bg-dark);--card:var(--surface);--sombra:var(--shadow)}</style><!-- tema:fin -->
 </head>
@@ -829,6 +847,7 @@ img[src*="/items/iconos/"],img[src*="/iconos/"]{image-rendering:auto!important;}
         <button class="bt" id="b-tienda" title="Tienda: skins, alas y packs" aria-label="Tienda"><img class="ico-bt" src="/assets/items/iconos/hud_tienda.png" alt=""><span class="bt-txt">TIENDA</span></button>
         <button class="bt" id="b-wallet" title="mTON y retiros" aria-label="mTON"><img class="ico-bt" src="/assets/items/equipo/I_Sapphire.png" alt=""></button>
         <button class="bt" id="b-rank" title="Ranking" aria-label="Ranking"><img class="ico-bt" src="/assets/items/equipo/Ac_Medal01.png" alt=""></button>
+        <button class="bt" id="b-nov" title="Novedades y calendario" aria-label="Novedades"><svg class="ico-bt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v13H7l-3 3z"/><path d="M8 9h8M8 13h5"/></svg></button>
         <button class="bt extra" id="b-ayuda" title="Guía del juego" aria-label="Guía"><img class="ico-bt" src="/assets/items/equipo/I_Book.png" alt=""></button>
         <button class="bt" id="b-cuenta" title="Mi cuenta: guarda tu progreso" aria-label="Mi cuenta"><svg class="ico-bt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></button>
         <a class="bt bt3d" href="/mundo/" title="Duende Quest Origins: el mundo abierto 3D con tu mismo personaje" aria-label="Mundo 3D" style="text-decoration:none;font:800 12px var(--sans)">🌌 3D</a>
@@ -1259,7 +1278,7 @@ img[src*="/items/iconos/"],img[src*="/iconos/"]{image-rendering:auto!important;}
 <!-- ?v= y el mismo numero en el import de data.js (client.js): subirlos
      juntos en cada cambio del cliente, asi un HTML nuevo nunca se queda con
      un JS o unos datos viejos de la cache. -->
-<script type="module" src="/mmo/js/client.js?v=461"></script>
+<script type="module" src="/mmo/js/client.js?v=462"></script>
 <div id="nuevo3d" role="dialog" aria-label="Nuevo mundo 3D">
   <video src="/assets/video/promo3d.mp4" muted loop playsinline preload="none"></video>
   <div class="t">🌌 NUEVO: Duende Quest Origins, el mundo abierto en 3D</div>
