@@ -66,7 +66,7 @@ export function avanzarRetosC(c, tipo, v = 1) {
   }
   return hechos;
 }
-export const infoPaseC = c => { const pa = paseDeC(c); return { mes: pa.mes, p: pa.p, cob: pa.cob, cobD: pa.cobD, r: pa.r, ro: pa.ro, dor: paseDorado(pa) }; };
+export const infoPaseC = c => { const pa = paseDeC(c); return { mes: pa.mes, p: pa.p, cob: pa.cob, cobD: pa.cobD, r: pa.r, ro: pa.ro, vip: pa.vip ? 1 : 0, dor: paseDorado(pa) }; };
 // Premio sin sesion: lo que va al personaje (oro, poderes, color, mascota, titulo) y lo del Cazador aparte.
 // Los objetos (item) necesitan la sesion (bolsa llena, avisos): sin ella no se cobran (lo dice puedeSinSesion).
 export function premioSinSesion(pr) { return !pr.item; }
@@ -117,7 +117,7 @@ export const Pase = {
     this.actualizarYo(s);
   },
   avisarNivelPase(s, antes, ahora) {
-    if (ahora > antes) this.enviar(s, { t: 'toast', ok: true, m: `🎟️ Pase de temporada: nivel ${ahora}.${ahora >= PASE.oroNv && antes < PASE.oroNv ? ' ¡Se abrió la pista Dorada!' : ''} Cobra en ${s.m3 ? 'el botón 🎟' : 'el botón 🎟 o el registro de misiones (L)'}.` });
+    if (ahora > antes) this.enviar(s, { t: 'toast', ok: true, m: `🎟️ Pase de temporada: nivel ${ahora}. Cobra en ${s.m3 ? 'el botón 🎟' : 'el botón 🎟 o el registro de misiones (L)'}.` });
   },
   puntoPase(s, n) {
     const c = s && s.c;
@@ -156,7 +156,7 @@ export const Pase = {
     } else {
       const n = m.n | 0, d = !!m.d;
       if (n < 1 || n > PASE.niveles) return;
-      if (d && !dor) return this.no(s, `La pista Dorada se abre al nivel ${PASE.oroNv} del pase o con ${PASE.oroRetos} retos cumplidos.`);
+      if (d && !dor) return this.no(s, 'La pista Dorada es de pago: pídela con el botón Comprar del pase (WhatsApp).');
       if ((d ? pa.cobD : pa.cob).includes(n)) return this.no(s, 'Ya cobraste ese nivel del pase.');
       if (nv < n) return this.no(s, 'Aún no llegas a ese nivel del pase.');
       lista.push([n, d]);

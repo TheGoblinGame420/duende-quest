@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=462';
+import { FIESTAS } from './calendario.js?v=463';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 462;
+export const VERSION = 463;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 207, fecha: '10 dic 2026', items: [
+    'Pase de temporada: la pista Gratis sigue siendo para todos. La pista Dorada ahora se compra: toca «Comprar Pase Dorado» y pídela por WhatsApp; El Duende la activa en tu duende.',
+    'Si ya habías cobrado algo de la pista Dorada este mes, la conservas hasta fin de mes.',
+  ] },
   { n: 206, fecha: '10 dic 2026', items: [
     'Pantalla más limpia: arriba solo Mapa, Inventario, Tienda y Menú; el resto está ordenado con su nombre dentro del Menú.',
     'Al entrar ya no se abren ventanas en cadena: las novedades esperan con un punto rojo en el Menú.',
@@ -3285,8 +3289,8 @@ export const MUNDIALES = ['jefe_mundial', 'mundial_tormenta', 'mundial_coloso'];
 export const mundialDe = t => MUNDIALES[Math.floor(t / 1800000) % MUNDIALES.length];
 
 // ── PASE DE TEMPORADA (gratis, se renueva cada mes de Lima) ──
-// v458: 30 niveles y dos pistas, las dos GRATIS. La Dorada se abre jugando
-// (nivel PASE.oroNv del pase o PASE.oroRetos retos cumplidos). Suman puntos el
+// v458: 30 niveles y dos pistas. Desde la v463 la Dorada se compra (paseDorado,
+// entrega manual del dueño con el Modo Dios); la gratis sigue igual. Suman puntos el
 // MMO 2D, el 3D y el Duende Cazador (misma cuenta). Cada 75 puntos, un nivel.
 // Retos de temporada: 6 por semana del mes (3 del MMO y 3 del Cazador); los
 // de semanas pasadas siguen abiertos hasta fin de mes. Sin compra y sin mTON.
@@ -3361,7 +3365,11 @@ export function retosDelMes(mes = paseMes()) {
 // Retos abiertos ahora (los de esta semana y los anteriores del mes).
 export const retosAbiertos = (t = Date.now()) => retosDelMes(paseMes(t)).filter(r => r.sem <= paseSemana(t));
 // ¿Pista Dorada abierta? pa = c.pase.
-export const paseDorado = pa => !!pa && (Math.floor((pa.p || 0) / PASE.porNivel) >= PASE.oroNv || (pa.ro || []).length >= PASE.oroRetos);
+// v463 (dueño): la pista Dorada se COMPRA. Se pide por WhatsApp (PASE_WSP) y el dueño la activa con el Modo Dios
+// (pa.vip). Quien ya había cobrado algo de la Dorada este mes la conserva hasta fin de mes.
+export const paseDorado = pa => !!pa && (!!pa.vip || (pa.cobD || []).length > 0);
+export const PASE_WSP = '51900877863';
+export const paseWspUrl = nombre => 'https://wa.me/' + PASE_WSP + '?text=' + encodeURIComponent('Hola, quiero comprar el Pase Dorado de Duende Quest' + (nombre ? '. Mi duende: ' + nombre : '') + '.');
 // Pista gratis. czmon = monedas de caza (van a la cuenta del Cazador).
 export function premioPase(n, nivel) {
   const oro = k => Math.round(k * Math.max(1, nivel));

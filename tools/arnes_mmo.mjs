@@ -2832,8 +2832,23 @@ async function pruebasPaseDorado() {
   const pa = mundo.paseDe(j.c);
   pa.p = 3 * D.PASE.porNivel; pa.ro = [];
   j.limpiar(); await j.mandar({ t: 'pase', n: 1, d: 1 });
-  chequear(j.ultimos('no').some(x => /Dorada se abre/.test(x.m)) && !pa.cobD.includes(1), 'la Dorada está cerrada antes del nivel 10 o 5 retos');
-  pa.p = 12 * D.PASE.porNivel;
+  chequear(j.ultimos('no').some(x => /Dorada es de pago/.test(x.m)) && !pa.cobD.includes(1), 'la Dorada está cerrada sin comprarla');
+  pa.p = 12 * D.PASE.porNivel; pa.ro = ['a', 'b', 'c', 'd', 'e', 'f'];
+  j.limpiar(); await j.mandar({ t: 'pase', n: 5, d: 1 });
+  chequear(!pa.cobD.length, 'v463: ni el nivel 12 ni 6 retos abren la Dorada (es de pago)');
+  chequear(/wa\.me\/51900877863\?text=.*Pase%20Dorado.*Dorado87/.test(D.paseWspUrl('Dorado87')), 'v463: el botón Comprar abre el WhatsApp del dueño con el nombre del duende');
+  { // Solo el dueño la activa con el Modo Dios
+    const antesA = mundo.env.ADMIN_TG_ID;
+    const z = await entrarTg('Mirón88', 88088);
+    z.dios = 'mod'; await z.mandar({ t: 'dios', a: 'paseDorado', p: j.id });
+    chequear(!pa.vip, 'v463: un moderador no puede activar el Pase Dorado');
+    mundo.env.ADMIN_TG_ID = '88088'; z.dios = 'dueno'; z.diosT = [];
+    await z.mandar({ t: 'dios', a: 'paseDorado', p: j.id });
+    mundo.env.ADMIN_TG_ID = antesA;
+    chequear(pa.vip && j.ultimos('toast').some(x => /Pase Dorado está activo/.test(x.m)) && mundo.infoPase(j.c).dor, 'v463: el dueño activa el Pase Dorado desde el Modo Dios y al jugador le llega el aviso');
+    z.dios = null; await dejar(z);
+  }
+  pa.ro = [];
   await j.mandar({ t: 'pase', n: 5, d: 1 });
   chequear(pa.cobD.includes(5) && j.c.tintes.includes('inti'), 'Dorada 5: el color Oro de Inti');
   await j.mandar({ t: 'pase', n: 3, d: 1 });

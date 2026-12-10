@@ -288,7 +288,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=462').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=463').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -2970,7 +2970,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=462';
+const VSK = '?v=463';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {
@@ -3127,13 +3127,13 @@ function botonesTienda() {
 const TP = {
   es: { pase: 'PASE', titulo: 'PASE DE TEMPORADA', nivel: 'Nivel', quedan: 'Quedan', dias: 'días', gratis: 'GRATIS', dorada: 'DORADA', cerrada: 'cerrada',
     premios: 'PREMIOS', retos: 'RETOS', todo: 'COBRAR TODO', cobrar: 'COBRAR', ptsPara: 'pts para el nivel', completo: '¡Pase completo!',
-    abreDor: n => 'La Dorada se abre gratis en el nivel ' + n[0] + ' o con ' + n[1] + ' retos (llevas ' + n[2] + ')',
+    abreDor: () => 'La Dorada es de pago: toca COMPRAR y pídela por WhatsApp', comprar: 'COMPRAR DORADA',
     sinDuende: 'Tus puntos se guardan. Para cobrar, entra una vez a Duende Quest y crea tu duende.', cumplido: 'Cumplido', unaPartida: 'en una partida',
     cargando: 'Cargando pase…', sinRed: 'El pase necesita conexión', retoMas: 'Cada reto: +', sumaPase: 'al pase', retoOk: 'Reto cumplido', mmo: 'MMO', caz: 'CAZADOR',
     comoPts: 'Cada partida suma de 2 a 20 puntos (hasta 90 al día). Los retos del MMO se hacen en duendequest.com.' },
   en: { pase: 'PASS', titulo: 'SEASON PASS', nivel: 'Level', quedan: '', dias: 'days left', gratis: 'FREE', dorada: 'GOLDEN', cerrada: 'locked',
     premios: 'REWARDS', retos: 'CHALLENGES', todo: 'CLAIM ALL', cobrar: 'CLAIM', ptsPara: 'pts to level', completo: 'Pass complete!',
-    abreDor: n => 'Golden track unlocks free at level ' + n[0] + ' or with ' + n[1] + ' challenges (' + n[2] + ' done)',
+    abreDor: () => 'The Golden track is paid: tap BUY to ask on WhatsApp', comprar: 'BUY GOLDEN',
     sinDuende: 'Your points are saved. To claim, enter Duende Quest once and create your goblin.', cumplido: 'Done', unaPartida: 'in one run',
     cargando: 'Loading pass…', sinRed: 'The pass needs a connection', retoMas: 'Each challenge: +', sumaPase: 'to the pass', retoOk: 'Challenge done', mmo: 'MMO', caz: 'CATCHER',
     comoPts: 'Each run gives 2 to 20 points (up to 90 a day). MMO challenges are played at duendequest.com.' },
@@ -3312,6 +3312,7 @@ function botonesPase() {
     }
   }
   const k = paseListos(pa);
+  if (!k && paseTab === 'premios' && !pa.dor && !pa.sin) { const b = botonUI('pcomp', tp('comprar'), vertical ? 126 + (W - 140) / 2 : W - 14 - Math.min(250, W - 180) / 2, H - 52, vertical ? W - 140 : Math.min(250, W - 180), 38, () => { const u = 'https://wa.me/51900877863?text=' + encodeURIComponent('Hola, quiero comprar el Pase Dorado de Duende Quest' + (pa.nom ? '. Mi duende: ' + pa.nom : '') + '.'); try { window.open(u, '_blank', 'noopener'); } catch (e) { location.href = u; } }, false, true); b.oro = true; }
   if (k && paseTab === 'premios') { const b = botonUI('ptodo', tp('todo') + ' (' + k + ')', vertical ? 126 + (W - 140) / 2 : W - 14 - Math.min(250, W - 180) / 2, H - 52, vertical ? W - 140 : Math.min(250, W - 180), 38, () => cobrarPase({ todo: 1 }), false, true); b.oro = true; }
   botones.w0 = W; botones.h0 = H;
 }

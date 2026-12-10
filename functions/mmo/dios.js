@@ -29,7 +29,7 @@
 // "El Duende"...) quedan reservados. Antes un invitado podia entrar con el
 // nombre de cualquiera.
 // ═══════════════════════════════════════════════════════
-import { MAPAS, SKINS, MONSTRUOS, MUNDIALES, limpiarNombre } from '../../mmo/js/data.js';
+import { MAPAS, SKINS, MONSTRUOS, MUNDIALES, limpiarNombre, paseMes } from '../../mmo/js/data.js';
 import { getEnv } from '../api/lib.js';
 import { riesgoEstafa, riesgoContacto, RE_GROSERIA } from './social.js';
 const RE_GROSERIA_1 = new RegExp(RE_GROSERIA.source, 'i');
@@ -59,7 +59,7 @@ export const claveNombre = n => String(n || '').normalize('NFD').replace(/[̀-ͯ
 const ORO_MAX_DAR = 10000000;
 const MODOS = ['inv', 'golpe', 'vel'];
 // Lo que solo puede hacer el dueño (mueve economia o copias).
-const SOLO_DUENO = new Set(['oro', 'skin', 'mundial3', 'copias', 'copiaYa', 'restaurarPj', 'restaurarMundo', 'subirCopia', 'entregar', 'anular']);
+const SOLO_DUENO = new Set(['oro', 'skin', 'paseDorado', 'mundial3', 'copias', 'copiaYa', 'restaurarPj', 'restaurarMundo', 'subirCopia', 'entregar', 'anular']);
 // Acciones sobre otro jugador: un mod no las usa contra un admin.
 const SOBRE_OTRO = new Set(['traer', 'oro', 'skin', 'renombrar', 'expulsar', 'silenciar', 'banear']);
 // v416 (hardening): tope de acciones del panel, espera entre anuncios y doble confirmacion en el
@@ -351,6 +351,16 @@ export const Dios = {
         this.registrarMod(s, `${m.quitar ? 'quitó' : 'dio'} skin ${m.id} a ${c.nombre}`);
         return ok(`🎭 ${m.quitar ? 'Quitaste' : 'Diste'} ${SKINS[m.id].nombre} a ${c.nombre}.`);
       }
+      case 'paseDorado': {   // v463: el dueño activa la pista Dorada que le pagaron (pago manual, por WhatsApp)
+        if (!objetivo || s.dios !== 'dueno') return;
+        const pa = this.paseDe(objetivo.c);
+        pa.vip = !m.quitar;
+        objetivo.sucio = true;
+        this.actualizarYo(objetivo); await this.guardar(objetivo);
+        if (!m.quitar) this.enviar(objetivo, { t: 'toast', ok: true, imp: 1, m: '🎟️ ¡Tu Pase Dorado está activo! Ya puedes cobrar la pista Dorada de este mes.' });
+        this.registrarMod(s, `${m.quitar ? 'quitó' : 'dio'} pase dorado a ${objetivo.c.nombre}`);
+        return ok(`🎟️ ${objetivo.c.nombre}: Pase Dorado ${m.quitar ? 'quitado' : 'activado'} (${pa.mes}).`);
+      }
       case 'renombrar': {
         if (!objetivo) return;
         const antes = objetivo.c.nombre;
@@ -526,7 +536,7 @@ export const Dios = {
     const ahora = Date.now();
     const jugadores = [...this.sesiones.values()].filter(x => x.c).map(x => ({
       p: x.id, n: x.c.nombre, lv: x.c.nivel, mapa: x.c.mapa, inst: x.k.includes('#') ? 1 : 0,
-      tipo: x.c.uid.split(':')[0], skins: x.c.skins, oro: x.c.oro, mute: this.silenciado(x) > ahora ? 1 : 0, gm: x.dios ? 1 : 0, dn: x.dios === 'dueno' ? 1 : 0, m3: x.m3 ? 1 : 0, yo: x === s ? 1 : 0,
+      tipo: x.c.uid.split(':')[0], skins: x.c.skins, oro: x.c.oro, pd: x.c.pase && x.c.pase.vip && x.c.pase.mes === paseMes() ? 1 : 0, mute: this.silenciado(x) > ahora ? 1 : 0, gm: x.dios ? 1 : 0, dn: x.dios === 'dueno' ? 1 : 0, m3: x.m3 ? 1 : 0, yo: x === s ? 1 : 0,
     }));
     const dueno = this.esDueno(s);
     // Los pedidos (pagos) solo los ve el dueño.

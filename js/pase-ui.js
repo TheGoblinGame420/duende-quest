@@ -11,9 +11,9 @@
 //   PA.listos(yo)               premios por cobrar (para el globito del botón)
 // Sin emojis como marca: CLASSIC los quita de sus ventanas (limpiarEmojis).
 // ═══════════════════════════════════════════════════════
-import { PASE, TEMPORADA, paseMes, premioPase, premioPaseD, paseDorado, retosAbiertos, TINTES } from '/mmo/js/data.js?v=462';
+import { PASE, TEMPORADA, paseMes, premioPase, premioPaseD, paseDorado, paseWspUrl, retosAbiertos, TINTES } from '/mmo/js/data.js?v=463';
 
-const V = '?v=462';
+const V = '?v=463';
 const CSS = `
 .dqp{font:500 13px/1.45 var(--sans,system-ui,sans-serif);color:var(--text-2,#a9bdb3)}
 .dqp-cab{position:relative;border-radius:14px;overflow:hidden;min-height:112px;padding:14px 16px;margin:0 0 12px;background:#2a1a08 center/cover no-repeat;border:1px solid rgba(245,184,46,.45);box-shadow:inset 0 -60px 60px -20px rgba(0,0,0,.75)}
@@ -43,7 +43,7 @@ const CSS = `
 .dqp-c.listo::before{content:'COBRAR';position:absolute;bottom:-1px;left:-1px;right:-1px;padding:2px 0;border-radius:0 0 12px 12px;background:#f5c84c;color:#1b1305;font:900 9.5px var(--sans,system-ui,sans-serif);letter-spacing:.6px}
 .dqp-c.hito{border-width:2px}
 .dqp-c.aqui{outline:2px dashed rgba(255,224,138,.65);outline-offset:2px}
-.dqp-cand{margin:-2px 0 8px;padding:8px 10px;border-radius:10px;background:rgba(245,184,46,.1);border:1px dashed rgba(245,184,46,.45);font:700 12px var(--sans,system-ui,sans-serif);color:#ffd77a}
+.dqp-cand{margin:-2px 0 8px;padding:8px 10px;border-radius:10px;background:rgba(245,184,46,.1);border:1px dashed rgba(245,184,46,.45);font:700 12px var(--sans,system-ui,sans-serif);color:#ffd77a}.dqp-comprar{display:block;margin-top:8px;padding:9px 12px;border-radius:9px;background:linear-gradient(180deg,#ffd76a,#e0a400);color:#2a1a00;font-weight:800;text-align:center;text-decoration:none;font-size:14px}.dqp-comprar:hover{filter:brightness(1.08)}
 @keyframes dqp-late{50%{box-shadow:0 0 0 1px #f5c84c,0 0 24px 2px rgba(245,200,76,.8)}}
 .dqp h4{margin:12px 0 6px;font:900 14px var(--sans,system-ui,sans-serif);color:var(--text,#ecf7f1)}
 .dqp-retos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
@@ -108,7 +108,7 @@ export function crearPase({ mandar, sfx, vib }) {
       <div class="dqp-nv"><div class="dqp-num">${nv}</div><div style="flex:1"><div class="dqp-barra"><i style="width:${nv >= PASE.niveles ? 100 : Math.round(resto / PASE.porNivel * 100)}%"></i></div>
       <div class="dqp-mini">${nv >= PASE.niveles ? '¡Pase completo!' : `${resto} / ${PASE.porNivel} puntos para el nivel ${nv + 1} de ${PASE.niveles}`} · ${(pa.ro || []).length} reto${(pa.ro || []).length === 1 ? '' : 's'} cumplido${(pa.ro || []).length === 1 ? '' : 's'}</div></div></div>
       <button class="dqp-todo" data-todo ${k ? '' : 'disabled'}>${k ? `Cobrar todo (${k})` : 'Nada por cobrar ahora'}</button>`;
-    if (!dor) h += `<div class="dqp-cand">Pista Dorada cerrada: se abre GRATIS al llegar al nivel ${PASE.oroNv} del pase o al cumplir ${PASE.oroRetos} retos (llevas ${(pa.ro || []).length}). Trae la armadura ${esc(TEMPORADA.skin.nombre)} del Cazador, el color Oro de Inti y títulos.</div>`;
+    if (!dor) h += `<div class="dqp-cand">Pista Dorada cerrada: es de pago. Trae la armadura ${esc(TEMPORADA.skin.nombre)} del Cazador, el color Oro de Inti y títulos. Pídela por WhatsApp: El Duende te dice el precio y la activa en tu duende.<a class="dqp-comprar" href="${esc(paseWspUrl(yo.nombre))}" target="_blank" rel="noopener">Comprar Pase Dorado</a></div>`;
     let g = '', d = '';
     for (let n = 1; n <= PASE.niveles; n++) { g += celda(n, premioPase(n, yo.nivel || 1), false, pa, nv, dor); d += celda(n, premioPaseD(n, yo.nivel || 1), true, pa, nv, dor); }
     h += `<div class="dqp-pista"><span class="dqp-et g">GRATIS</span><div class="dqp-fila">${g}</div><span class="dqp-et d">DORADA${dor ? '' : ' (cerrada)'}</span><div class="dqp-fila">${d}</div></div>`;
@@ -123,7 +123,7 @@ export function crearPase({ mandar, sfx, vib }) {
         <p>${esc(r.desc)}${r.modo === 'cazador' && !ok ? ' <a href="/cazador/" target="_blank" rel="noopener">Jugar</a>' : ''}</p>
         <div class="dqp-barra"><i style="width:${Math.round(v / r.n * 100)}%"></i></div><div class="dqp-mini">${ok ? 'Cumplido' : `${num(v)} / ${num(r.n)}${r.max ? ' (en una partida)' : ''}`}</div></div>`;
     }
-    h += `</div><details><summary>¿Cómo gano puntos?</summary>Misión diaria +${PASE.puntos.diaria}, misión semanal +${PASE.puntos.semanal}, bono de misiones +${PASE.puntos.bono}, entrar cada día +${PASE.puntos.login}, jefe mundial +${PASE.puntos.mundial}, mazmorra +${PASE.puntos.mazmorra}, cada reto +${PASE.puntos.reto}, y cada partida del Duende Cazador de 2 a 20 (hasta ${PASE.czDia} al día). Si vas por detrás del ritmo del mes, lo normal cuenta doble. Todo es gratis: nada del pase se compra. Lo que dejes sin cobrar al acabar el mes se cobra solo al volver.</details></div>`;
+    h += `</div><details><summary>¿Cómo gano puntos?</summary>Misión diaria +${PASE.puntos.diaria}, misión semanal +${PASE.puntos.semanal}, bono de misiones +${PASE.puntos.bono}, entrar cada día +${PASE.puntos.login}, jefe mundial +${PASE.puntos.mundial}, mazmorra +${PASE.puntos.mazmorra}, cada reto +${PASE.puntos.reto}, y cada partida del Duende Cazador de 2 a 20 (hasta ${PASE.czDia} al día). Si vas por detrás del ritmo del mes, lo normal cuenta doble. La pista gratis es para todos; la Dorada se compra. Lo que dejes sin cobrar al acabar el mes se cobra solo al volver.</details></div>`;
     cont.innerHTML = h;
     const pista = cont.querySelector('.dqp-pista');
     if (pista) pista.scrollLeft = scroll != null ? scroll : Math.max(0, (nv - 1) * 98 - 40);

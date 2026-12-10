@@ -431,7 +431,7 @@ export const Cazador = {
     const premios = []; for (let n = 1; n <= PASE.niveles; n++) premios.push(pz(n));
     const retos = retosAbiertos().map(x => ({ id: x.id, modo: x.modo, titulo: x.titulo, desc: x.desc, n: x.n, sem: x.sem }));
     const pm = paseMes(), fin = Date.UTC(+pm.slice(0, 4), +pm.slice(5, 7), 1, 5);
-    return { ...info, sin, niveles: PASE.niveles, porNivel: PASE.porNivel, oroNv: PASE.oroNv, oroRetos: PASE.oroRetos, czDia: PASE.czDia, reto: PASE.puntos.reto,
+    return { ...info, sin, nom: c ? c.nombre : '', niveles: PASE.niveles, porNivel: PASE.porNivel, oroNv: PASE.oroNv, oroRetos: PASE.oroRetos, czDia: PASE.czDia, reto: PASE.puntos.reto,
       premios, retos, semana: paseSemana(), fin, temp: { nombre: TEMPORADA.nombre, lema: TEMPORADA.lema } };
   },
   // Cobrar desde el Cazador: con el duende conectado, igual que dentro del juego; sin conectar, todo menos los objetos.
@@ -448,7 +448,7 @@ export const Cazador = {
     }
     let saltados = 0;
     const ok = lista.filter(([n, d]) => { const pr = d ? premioPaseD(n, c.nivel) : premioPase(n, c.nivel); if (premioSinSesion(pr)) return true; saltados++; return false; });
-    if (!ok.length) return { ok: false, m: saltados ? 'Ese premio trae un objeto para tu bolsa: cóbralo dentro de Duende Quest.' : (m.d && !dor ? `La pista Dorada se abre al nivel ${PASE.oroNv} o con ${PASE.oroRetos} retos.` : 'No hay nada que cobrar ahí.') };
+    if (!ok.length) return { ok: false, m: saltados ? 'Ese premio trae un objeto para tu bolsa: cóbralo dentro de Duende Quest.' : (m.d && !dor ? 'La pista Dorada es de pago: pídela con el botón Comprar (WhatsApp).' : 'No hay nada que cobrar ahí.') };
     for (const [n, d] of ok) (d ? pa.cobD : pa.cob).push(n);
     for (const [n, d] of ok) {
       const pr = d ? premioPaseD(n, c.nivel) : premioPase(n, c.nivel);
