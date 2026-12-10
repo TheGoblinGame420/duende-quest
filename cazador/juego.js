@@ -198,7 +198,17 @@ const INSIGNIAS = [
   { id: 'pionero', c: '#34d399', s: 'estrella', es: ['Pionero', 'Juega antes de feb. 2027'], en: ['Pioneer', 'Play before Feb 2027'] },
 ];
 const INS_CON_IMAGEN = ['primera', 'cazador10', 'coleccion', 'mistica', 'misticas5', 'misticas10', 'jefe', 'ola10', 'ola20', 'combo5', 'puntos50k', 'pionero'];
-const ORDEN_TIPOS = Object.keys(TIPOS);   // primero los normales, al final las misticas
+const ORDEN_TIPOS = Object.keys(TIPOS);
+// Zonas (v459, pedido del dueño): cada escena tiene sus propios enemigos. Cada 5 oleadas cambia la zona.
+// Respeta el «desde» de cada especie (el servidor lo valida); todas las especies salen en alguna zona.
+const ZONAS = {
+  selva:    { es: 'Selva Esmeralda', en: 'Emerald Jungle', t: ['goblin', 'hongo', 'campesino', 'rana', 'pajaro', 'serpiente', 'conejo', 'saltarin'] },
+  desierto: { es: 'Desierto de las Huacas', en: 'Huaca Desert', t: ['lagarto', 'cangrejo', 'escudero', 'guardia', 'asesino', 'samurai', 'zarigueya', 'bomba', 'aguila', 'chaman', 'esqueleto'] },
+  cavernas: { es: 'Cavernas de Cristal', en: 'Crystal Caverns', t: ['arana', 'baba', 'cosa', 'mago', 'pulpo', 'dardo', 'piranha', 'murcielago', 'cristal', 'ghoul', 'caballero'] },
+  noche:    { es: 'Valle de la Luna', en: 'Moon Valley', t: ['esqueleto', 'pajaro', 'fantasma', 'alma', 'espectro', 'murcielago', 'nigromante', 'sabueso', 'acechador'] },
+  cumbres:  { es: 'Cumbres del Apu', en: 'Apu Peaks', t: ['aguila', 'guardia', 'samurai', 'caballero', 'murcielago', 'espectro', 'sabueso', 'gato'] },
+};
+const zonaDe = ol => ESCENAS[Math.floor(Math.max(0, ol - 1) / 5) % ESCENAS.length];   // primero los normales, al final las misticas
 const ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres'];
 
 // ── Imagenes ──
@@ -232,7 +242,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=458').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=459').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -581,7 +591,9 @@ function nuevaOleada() {
 function siguienteOleada() {
   oleada++; danoOleada = false;
   const jefe = oleada % 5 === 0;
-  const disp = ORDEN_TIPOS.filter(k => TIPOS[k].desde <= oleada && TIPOS[k].rar !== 'mistica');
+  const todos = ORDEN_TIPOS.filter(k => TIPOS[k].desde <= oleada && TIPOS[k].rar !== 'mistica');
+  const zona = ZONAS[zonaDe(oleada)], dz = zona ? todos.filter(k => zona.t.includes(k)) : [];
+  const disp = dz.length >= 2 ? dz : todos;   // la zona manda; si aún tiene muy pocos, se completa con los de siempre
   const n = jefe ? 2 + Math.floor(oleada / 5) : Math.min(14, 3 + oleada);
   cola = [];
   // Las raras salen menos (peso 0,4 frente a 1).
@@ -608,6 +620,7 @@ function siguienteOleada() {
   if (jefe) cola.unshift('JEFE');
   esperaSpawn = 1.2;
   texto(W / 2, AH * 0.38, jefe ? L.jefe : L.oleada + ' ' + oleada, jefe ? '#ff5577' : '#ffe27a', 26, 1.8);
+  if ((oleada - 1) % 5 === 0 && zona) texto(W / 2, AH * 0.38 + 30, (L === T.es ? 'Zona: ' + zona.es : 'Zone: ' + zona.en), '#8ff0c4', 15, 2.4);
   (jefe ? SFX.jefe : SFX.oleada)();
 }
 function crearMonstruo(k) {
@@ -1392,7 +1405,7 @@ let escVista = null, escAnt = null, escT = 0, nivelVer = 0, vin = null;
 const capas = new Map(), _grad = new Map(), _spr = new Map();
 function escenaActual() {
   if (pantalla === 'titulo' || pantalla === 'coleccion' || pantalla === 'carga') return ESCENAS[Math.floor(tiempo / 8) % ESCENAS.length];
-  return ESCENAS[Math.floor(Math.max(0, oleada - 1) / 5) % ESCENAS.length];
+  return zonaDe(oleada);
 }
 function gradiente(clave, crear) { let gr = _grad.get(clave); if (!gr) { gr = crear(); _grad.set(clave, gr); } return gr; }
 // Al cambiar de escena (cada 5 oleadas, o en la portada) se funde una con otra.
@@ -2742,7 +2755,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=458';
+const VSK = '?v=459';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {
