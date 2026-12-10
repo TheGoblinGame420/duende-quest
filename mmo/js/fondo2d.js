@@ -902,12 +902,34 @@ function trozo(m, v, i, esNoche) {
 
 // ── Lo que llama el cliente, en este orden, antes de dibujar a nadie ──
 // v = { g, mp, id, camX, VW, VH, OY, SUELO, frame, ligero }
+// Paisaje lejano pintado (v458, Venice con ideas de Gemini): uno por estilo, ya hecho sin costuras (espejo)
+// y oscurecido como lejania. Reemplaza al cielo y los montes dibujados; en mazmorras sigue el dibujado.
+const PINTADOS = new Set(['selva', 'desierto', 'cavernas', 'noche', 'cumbres', 'amanecer', 'amanecer2', 'tormenta', 'tormenta2', 'abismo', 'acantilados']);
+const _pint = new Map();
+function pintado(mp) {
+  if (!mp || mp.instancia) return null;
+  const k = mp.fondo === 'selva2' ? 'selva' : mp.fondo;
+  if (!PINTADOS.has(k)) return null;
+  let im = _pint.get(k);
+  if (!im) { im = new Image(); im.decoding = 'async'; im.src = '/assets/fondos/hd/' + k + '.webp?v=458'; _pint.set(k, im); }
+  return im.complete && im.naturalWidth ? im : null;
+}
 export function fondoCielo(v) {
   const m = mapa(v), g = v.g, n = Math.max(nocheAhora(), m.e.nmin || 0);
-  g.drawImage(cielo(m, v, n), 0, -v.OY);
-  let x = -Math.floor((((v.camX * .22) % CAPA_W) + CAPA_W) % CAPA_W);
-  const yl = v.SUELO + 6 - m.lejos.height;
-  g.drawImage(m.lejos, x, yl); if (x + CAPA_W < v.VW) g.drawImage(m.lejos, x + CAPA_W, yl);
+  const pi = pintado(v.mp);
+  if (pi) {
+    const alto = v.SUELO + 14 + v.OY, ancho = Math.ceil(pi.naturalWidth * alto / pi.naturalHeight);
+    let x = -Math.floor((((v.camX * .1) % ancho) + ancho) % ancho);
+    const suave = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true;
+    for (; x < v.VW; x += ancho) g.drawImage(pi, x, -v.OY, ancho, alto);
+    g.imageSmoothingEnabled = suave;
+  } else {
+    g.drawImage(cielo(m, v, n), 0, -v.OY);
+    const x = -Math.floor((((v.camX * .22) % CAPA_W) + CAPA_W) % CAPA_W);
+    const yl = v.SUELO + 6 - m.lejos.height;
+    g.drawImage(m.lejos, x, yl); if (x + CAPA_W < v.VW) g.drawImage(m.lejos, x + CAPA_W, yl);
+  }
+  let x;
   x = -Math.floor((((v.camX * .5) % CAPA_W) + CAPA_W) % CAPA_W);
   const yc = v.SUELO + 4 - m.cerca.height;
   g.drawImage(m.cerca, x, yc); if (x + CAPA_W < v.VW) g.drawImage(m.cerca, x + CAPA_W, yc);

@@ -17,6 +17,8 @@ import { TAREAS_DIA, TAREAS_SEMANA, premioTarea, zonaDeNivel, hoyUTC, semanaUTC,
 const SOLO_2D = new Set(['torre']);
 // Medidor semanal: puntos para abrir cada uno de los 3 cofres de la semana.
 const SEMANA_COFRES = [4, 8, 12];
+// Lo que de progresoTarea cuenta tambien para los retos de temporada del pase.
+const RETO_TIPOS = new Set(['caza', 'jefe', 'mazmorra', 'mundial', 'pescar', 'cofre', 'invasion']);
 // Hash entero pequeño y estable (para elegir las tareas del dia).
 function hash(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
 function elegir(lista, n, semilla, nivel) {
@@ -91,6 +93,7 @@ export const Tareas = {
     if (s.m3 && this.progresoEncargo) this.progresoEncargo(s, tipo, o);   // encargos de zona de ORIGINS
     if (s.m3 && this.progresoSecundaria) this.progresoSecundaria(s, tipo, o);   // misiones secundarias
     if (!s.m3 && this.progresoVecinos) this.progresoVecinos(s, tipo, o);   // encargos de los vecinos 2D
+    if (this.progresoReto && RETO_TIPOS.has(tipo)) this.progresoReto(s, tipo, o);   // retos de temporada (pase.js)
     const { dia, sem } = this.tareasDe(c);
     let cambio = false, acabada = false;
     const revisar = (bloque, defs, semanal) => {
@@ -167,6 +170,7 @@ export const Tareas = {
   cobrarTarea(s, def, semanal) {
     const c = s.c;
     if (this.puntoPase) this.puntoPase(s, semanal ? PASE.puntos.semanal : PASE.puntos.diaria);
+    if (!semanal && this.progresoReto) this.progresoReto(s, 'diaria');   // retos de temporada
     const pr = premioTarea(c.nivel, semanal);
     c.oro += pr.oro;
     this.sumarXp(s, pr.xp);   // en el nivel maximo va a la maestria

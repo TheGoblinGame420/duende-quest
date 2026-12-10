@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=457';
+import { FIESTAS } from './calendario.js?v=458';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 457;
+export const VERSION = 458;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,13 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 202, fecha: '9 dic 2026', items: [
+    'Pase de temporada «Eco del Cántaro Roto»: 30 niveles, uno solo para CLASSIC, ORIGINS y el Duende Cazador. Botón del pase en la barra.',
+    'Dos caminos gratis: el normal y el Dorado, que se abre al nivel 10 del pase o al cumplir 5 retos.',
+    '6 retos nuevos cada semana (3 del MMO y 3 del Cazador). Las partidas del Cazador también suben el pase.',
+    'Premios cruzados: armadura «Sol de los Andes» y sus 6 piezas para el Cazador, monedas de caza, objetos épicos y legendarios, títulos y el color de nombre Oro de Inti.',
+    'Fondos pintados nuevos en las 10 zonas de CLASSIC y en las 5 escenas del Cazador.',
+  ] },
   { n: 201, fecha: '9 dic 2026', items: [
     'Duende Cazador más fluido: ya no se traba al pegarle a un monstruo nuevo y el fondo cuesta mucho menos de pintar.',
     'En celulares lentos el juego baja solo la calidad cuando nota tirones.',
@@ -3230,6 +3237,8 @@ Object.assign(TINTES, {
   aurora: { nombre: 'Aurora',           color: '#5eead4', nv: 40, precio: 80000, amb: true },
   // No se vende: se gana con 30 dias de racha (RACHA_HITOS).
   brasa:  { nombre: 'Brasa Eterna',     color: '#ff8a3d', nv: 1, precio: 0, racha: 30 },
+  // No se vende: nivel 5 de la pista Dorada del pase (v458).
+  inti:   { nombre: 'Oro de Inti',      color: '#f5b82e', nv: 1, precio: 0, pase: true },
 });
 Object.assign(MASCOTAS, {
   hongo_dorado:  { nombre: 'Hongo Dorado',    hoja: 'hongo',    alto: 24, nv: 15, precio: 60000,  tinte: '#facc15', amb: true },
@@ -3251,28 +3260,123 @@ export const enOfertaAmbulante = (k, id) => ambulanteActivo() && ambulanteOferta
 export const MUNDIALES = ['jefe_mundial', 'mundial_tormenta', 'mundial_coloso'];
 export const mundialDe = t => MUNDIALES[Math.floor(t / 1800000) % MUNDIALES.length];
 
-// ── PASE DE TEMPORADA (gratis, se renueva cada mes UTC) ──
-// Jugar da puntos (misiones diarias y semanales, su bono, mazmorras y jefe
-// mundial); cada 75 puntos, un nivel con premio que se cobra a mano en el
-// registro de misiones (L). Al nivel 20, una mascota que no se vende. Sin
-// compra y sin mTON.
-export const PASE = { niveles: 20, porNivel: 75, puntos: { diaria: 10, semanal: 30, bono: 15, mazmorra: 6, mundial: 10, torre: 4, exped: 3, login: 8 } };
+// ── PASE DE TEMPORADA (gratis, se renueva cada mes de Lima) ──
+// v458: 30 niveles y dos pistas, las dos GRATIS. La Dorada se abre jugando
+// (nivel PASE.oroNv del pase o PASE.oroRetos retos cumplidos). Suman puntos el
+// MMO 2D, el 3D y el Duende Cazador (misma cuenta). Cada 75 puntos, un nivel.
+// Retos de temporada: 6 por semana del mes (3 del MMO y 3 del Cazador); los
+// de semanas pasadas siguen abiertos hasta fin de mes. Sin compra y sin mTON.
+// Premios de tipo 'cz' (monedas y piezas del Cazador) van a la cuenta del Cazador.
+export const PASE = { niveles: 30, porNivel: 75, ritmo: 75, oroNv: 10, oroRetos: 5, czDia: 90,
+  puntos: { diaria: 10, semanal: 30, bono: 15, mazmorra: 6, mundial: 10, torre: 4, exped: 3, login: 8, reto: 45 } };
 export const paseMes = (t = Date.now()) => new Date(t + DIA_DESFASE_MS).toISOString().slice(0, 7);   // mes de Lima
+// Semana del mes de Lima (1 a 5): dias 1-7, 8-14, 15-21, 22-28, 29-31.
+export const paseSemana = (t = Date.now()) => Math.min(5, Math.floor((+new Date(t + DIA_DESFASE_MS).toISOString().slice(8, 10) - 1) / 7) + 1);
+// Puntos del pase por una partida confirmada del Cazador (tope diario PASE.czDia).
+export const pasePuntosCaz = ola => Math.max(2, Math.min(20, 2 + Math.floor(ola)));
+const fmtOro = n => n.toLocaleString('es', { useGrouping: 'always' });
+export const TEMPORADA = {
+  nombre: 'Eco del Cántaro Roto',
+  lema: 'Los apus rugen, la red vibra y el cielo exige un héroe.',
+  lore: 'El Cántaro sagrado estalló sobre las cumbres andinas y liberó bestias que hoy rondan huacas y valles. Un pequeño duende con red dorada debe unir el ritmo de los apus y el vuelo del cóndor para recomponer su magia.',
+  frases: [
+    '¡Se partió el Cántaro y hasta las llamas miran arriba buscando un duende valiente!',
+    'Si ves una red brillando de oro entre las piedras, no corras: ¡es el pase en marcha!',
+    'Ayer tres criaturas saltaron la pirca y el duende las atrapó antes de que tiraran la olla.',
+    'Los abuelos dicen que los apus despiertan cuando suena el eco de la temporada.',
+    '¡Qué tal puntería con esa red! Ni el cóndor baja tan rápido cuando huele fiesta.',
+    'El pueblo anda alborotado: cada oleada que aguantas nos da un respiro en la plaza.',
+    'Dicen que la armadura dorada brilla tanto que alumbra el camino de vuelta al valle.',
+    'Si juntas suficientes retos, hasta el más tímido del barrio se cree héroe andino.',
+  ],
+  skin: { id: 'inti', nombre: 'Sol de los Andes', piezas: { arma: 'Red Tejida al Sol', escudo: 'Rodela de Inti', casco: 'Chullo Solar Dorado', camisa: 'Unku de Rayos', pantalon: 'Calzas del Cóndor', botas: 'Ojotas de Cumbre' } },
+};
+// Retos (textos: Gemini, revisados). tipo = lo que cuenta; 'max' = el mejor de una sola partida.
+// Los del MMO valen en CLASSIC y ORIGINS salvo 'captura' (criaturas: solo CLASSIC).
+export const RETOS = [
+  { id: 'caza_huaca', modo: 'mmo', tipo: 'caza', n: 65, titulo: 'Limpieza en la Huaca', desc: 'Derrota 65 monstruos de tu nivel.' },
+  { id: 'jefe_apu', modo: 'mmo', tipo: 'jefe', n: 2, titulo: 'Reto al Guardián del Apu', desc: 'Derrota 2 jefes de zona.' },
+  { id: 'mazmorra_eco', modo: 'mmo', tipo: 'mazmorra', n: 2, titulo: 'Túneles del Cántaro', desc: 'Completa 2 mazmorras.' },
+  { id: 'mundial_condor', modo: 'mmo', tipo: 'mundial', n: 1, titulo: 'Sombra Sobre el Valle', desc: 'Pelea contra el jefe mundial y cobra su premio.' },
+  { id: 'captura_llama', modo: 'mmo', tipo: 'captura', n: 3, titulo: 'Lazo de Llama Traviesa', desc: 'Captura 3 criaturas en CLASSIC (tecla C o la red).' },
+  { id: 'pescar_laguna', modo: 'mmo', tipo: 'pescar', n: 12, titulo: 'Calma en la Laguna', desc: 'Pesca 12 peces.' },
+  { id: 'cofre_sendero', modo: 'mmo', tipo: 'cofre', n: 4, titulo: 'Tesoros del Sendero', desc: 'Abre 4 cofres del mundo.' },
+  { id: 'invasion_niebla', modo: 'mmo', tipo: 'invasion', n: 2, titulo: 'Freno a la Niebla', desc: 'Defiende 2 invasiones.' },
+  { id: 'diaria_amanecer', modo: 'mmo', tipo: 'diaria', n: 6, titulo: 'Recados del Amanecer', desc: 'Completa 6 misiones diarias.' },
+  { id: 'caza_viento', modo: 'mmo', tipo: 'caza', n: 110, titulo: 'Paso Ligero de Duende', desc: 'Derrota 110 monstruos de tu nivel.' },
+  { id: 'jefe_barro', modo: 'mmo', tipo: 'jefe', n: 4, titulo: 'Choque de Titán de Barro', desc: 'Derrota 4 jefes de zona.' },
+  { id: 'mazmorra_sol', modo: 'mmo', tipo: 'mazmorra', n: 4, titulo: 'Camino del Sol Oculto', desc: 'Completa 4 mazmorras.' },
+  { id: 'captura_brumas', modo: 'mmo', tipo: 'captura', n: 5, titulo: 'Cazador de Brumas', desc: 'Captura 5 criaturas en CLASSIC.' },
+  { id: 'cofre_nubes', modo: 'mmo', tipo: 'cofre', n: 6, titulo: 'Botín Sobre las Nubes', desc: 'Abre 6 cofres del mundo.' },
+  { id: 'diaria_guardian', modo: 'mmo', tipo: 'diaria', n: 9, titulo: 'Rutina del Guardián', desc: 'Completa 9 misiones diarias.' },
+  { id: 'czcap_red', modo: 'cazador', tipo: 'czcap', n: 45, titulo: 'Red en el Aire', desc: 'Captura 45 monstruos en el Duende Cazador.' },
+  { id: 'czola_10', modo: 'cazador', tipo: 'czola', n: 10, max: 1, titulo: 'Primera Decena Firme', desc: 'Llega a la oleada 10 en una partida del Cazador.' },
+  { id: 'czmis_chispa', modo: 'cazador', tipo: 'czmis', n: 2, titulo: 'Destello en la Red', desc: 'Captura 2 criaturas místicas en el Cazador.' },
+  { id: 'czpart_5', modo: 'cazador', tipo: 'czpart', n: 5, titulo: 'Calentando la Red', desc: 'Juega 5 partidas del Duende Cazador.' },
+  { id: 'czpts_45k', modo: 'cazador', tipo: 'czpts', n: 45000, max: 1, titulo: 'Lluvia de Puntos', desc: 'Haz 45 000 puntos en una partida del Cazador.' },
+  { id: 'czcombo_4', modo: 'cazador', tipo: 'czcombo', n: 4, max: 1, titulo: 'Racha de Chispas', desc: 'Logra un combo x4 en el Cazador.' },
+  { id: 'czcap_valle', modo: 'cazador', tipo: 'czcap', n: 95, titulo: 'Cosecha de Bestias', desc: 'Captura 95 monstruos en el Cazador.' },
+  { id: 'czola_18', modo: 'cazador', tipo: 'czola', n: 18, max: 1, titulo: 'Muralla Ante la Oleada', desc: 'Llega a la oleada 18 en una partida del Cazador.' },
+  { id: 'czmis_reliquia', modo: 'cazador', tipo: 'czmis', n: 4, titulo: 'Caza de lo Insólito', desc: 'Captura 4 criaturas místicas en el Cazador.' },
+  { id: 'czpart_9', modo: 'cazador', tipo: 'czpart', n: 9, titulo: 'Turno de Red Abierta', desc: 'Juega 9 partidas del Duende Cazador.' },
+  { id: 'czpts_95k', modo: 'cazador', tipo: 'czpts', n: 95000, max: 1, titulo: 'Marca de Cumbre', desc: 'Haz 95 000 puntos en una partida del Cazador.' },
+  { id: 'czcombo_5', modo: 'cazador', tipo: 'czcombo', n: 5, max: 1, titulo: 'Combo de Trueno', desc: 'Logra un combo x5 en el Cazador.' },
+  { id: 'czcap_tormenta', modo: 'cazador', tipo: 'czcap', n: 120, titulo: 'Maestro de la Red', desc: 'Captura 120 monstruos en el Cazador.' },
+  { id: 'czola_24', modo: 'cazador', tipo: 'czola', n: 24, max: 1, titulo: 'Resistencia de Cóndor', desc: 'Llega a la oleada 24 en una partida del Cazador.' },
+  { id: 'czmis_leyenda', modo: 'cazador', tipo: 'czmis', n: 5, titulo: 'Eco de Criatura Mítica', desc: 'Captura 5 criaturas místicas en el Cazador.' },
+];
+const _hashP = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
+// Orden de los retos del mes: cada mes se barajan; la semana k abre 3 del MMO y 3 del Cazador.
+export function retosDelMes(mes = paseMes()) {
+  const barajar = (l, sem) => { const a = l.slice(); let h = _hashP(sem); for (let i = a.length - 1; i > 0; i--) { h = _hashP(String(h)); const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const m = barajar(RETOS.filter(r => r.modo === 'mmo'), mes + 'M'), z = barajar(RETOS.filter(r => r.modo === 'cazador'), mes + 'Z');
+  const out = [];
+  for (let k = 0; k < 5; k++) out.push(...m.slice(k * 3, k * 3 + 3).map(r => ({ ...r, sem: k + 1 })), ...z.slice(k * 3, k * 3 + 3).map(r => ({ ...r, sem: k + 1 })));
+  return out;
+}
+// Retos abiertos ahora (los de esta semana y los anteriores del mes).
+export const retosAbiertos = (t = Date.now()) => retosDelMes(paseMes(t)).filter(r => r.sem <= paseSemana(t));
+// ¿Pista Dorada abierta? pa = c.pase.
+export const paseDorado = pa => !!pa && (Math.floor((pa.p || 0) / PASE.porNivel) >= PASE.oroNv || (pa.ro || []).length >= PASE.oroRetos);
+// Pista gratis. czmon = monedas de caza (van a la cuenta del Cazador).
 export function premioPase(n, nivel) {
   const oro = k => Math.round(k * Math.max(1, nivel));
-  if (n === PASE.niveles) return { mascota: 'duende_pase', oro: oro(600), txt: 'la mascota Duendecillo Dorado y ' + oro(600).toLocaleString('es', { useGrouping: 'always' }) + ' de oro' };
-  if (n === 10) return { item: 2, oro: oro(300), txt: 'un objeto épico y ' + oro(300).toLocaleString('es', { useGrouping: 'always' }) + ' de oro' };
-  if (n % 5 === 0) return { item: 1, oro: oro(200), txt: 'un objeto raro y ' + oro(200).toLocaleString('es', { useGrouping: 'always' }) + ' de oro' };
+  if (n === PASE.niveles) return { mascota: 'duende_pase', oro: oro(700), txt: 'la mascota Duendecillo Dorado y ' + fmtOro(oro(700)) + ' de oro' };
+  if (n === 10 || n === 20) return { item: 2, oro: oro(300), txt: 'un objeto épico y ' + fmtOro(oro(300)) + ' de oro' };
+  if (n % 5 === 0) return { item: 1, oro: oro(200), txt: 'un objeto raro y ' + fmtOro(oro(200)) + ' de oro' };
+  if (n % 4 === 2) return { czmon: 250 + 25 * n, txt: fmtOro(250 + 25 * n) + ' monedas de caza', cz: 1 };
   if (n % 3 === 0) return { pw: { pocion: 5, escudo: 2 }, txt: '5 pociones y 2 escudos' };
   if (n % 3 === 2) return { pw: { rayo: 2, fuego: 2 }, txt: '2 rayos y 2 fuegos' };
-  return { oro: oro(60 + 15 * n), txt: oro(60 + 15 * n).toLocaleString('es', { useGrouping: 'always' }) + ' de oro' };
+  return { oro: oro(60 + 15 * n), txt: fmtOro(oro(60 + 15 * n)) + ' de oro' };
+}
+// Pista Dorada: armadura «Sol de los Andes» del Cazador por piezas, color de nombre, títulos y más.
+const _PZ = { 3: 'botas', 6: 'pantalon', 9: 'camisa', 12: 'casco', 18: 'escudo', 21: 'arma', 30: 'skin' };
+export function premioPaseD(n, nivel) {
+  const oro = k => Math.round(k * Math.max(1, nivel)), sk = TEMPORADA.skin;
+  if (_PZ[n]) {
+    const h = _PZ[n], nom = h === 'skin' ? 'la armadura ' + sk.nombre : sk.piezas[h];
+    return n === PASE.niveles ? { czitem: sk.id + ':' + h, titulo: 'paseD30', txt: nom + ' (Cazador) y el título «Guardián del Cántaro»', cz: 1 }
+      : { czitem: sk.id + ':' + h, txt: nom + ' (pieza del Cazador)', cz: 1 };
+  }
+  if (n === 5) return { tinte: 'inti', txt: 'el color de nombre Oro de Inti' };
+  if (n === 15) return { item: 2, titulo: 'paseD15', txt: 'un objeto épico y el título «Hijo del Sol»' };
+  if (n === 10 || n === 25) return { item: 2, oro: oro(400), txt: 'un objeto épico y ' + fmtOro(oro(400)) + ' de oro' };
+  if (n === 20) return { item: 3, txt: 'un objeto legendario' };
+  if (n % 4 === 1) return { czmon: 500 + 50 * n, txt: fmtOro(500 + 50 * n) + ' monedas de caza', cz: 1 };
+  if (n % 4 === 3) return { pw: { pocion: 8, escudo: 3, rayo: 3 }, txt: '8 pociones, 3 escudos y 3 rayos' };
+  if (n % 4 === 2) return { item: 1, oro: oro(150), txt: 'un objeto raro y ' + fmtOro(oro(150)) + ' de oro' };
+  return { oro: oro(120 + 20 * n), txt: fmtOro(oro(120 + 20 * n)) + ' de oro' };
 }
 MASCOTAS.duende_pase = { nombre: 'Duendecillo Dorado', hoja: 'goblin_normal', alto: 26, nv: 1, precio: 0, tinte: '#facc15', pase: true };
 // Solo pescando (PESCA.mascota por captura; segura a las mascotaSeguro capturas).
 MASCOTAS.pececito = { nombre: 'Pececito Dorado', hoja: 'pez', alto: 22, nv: 1, precio: 0, tinte: '#facc15', vuela: true, pesca: true };
 LOGROS.push(
   { id: 'pase10', titulo: 'Aventurero del Pase', desc: 'Llega al nivel 10 del pase de temporada', oro: 2000, cond: c => (c.paseMax || 0) >= 10 },
-  { id: 'pase20', titulo: 'Leyenda del Pase',    desc: 'Completa los 20 niveles del pase de temporada', oro: 5000, cond: c => (c.paseMax || 0) >= 20 },
+  { id: 'pase20', titulo: 'Leyenda del Pase',    desc: 'Llega al nivel 20 del pase de temporada', oro: 5000, cond: c => (c.paseMax || 0) >= 20 },
+  // Pista Dorada del pase (v458): los dos primeros se dan al cobrar su nivel; el tercero, con 20 retos de temporada.
+  { id: 'paseD15', titulo: 'Hijo del Sol',          desc: 'Cobra el nivel 15 de la pista Dorada del pase', oro: 1500, cond: c => (c.paseDMax || 0) >= 15 },
+  { id: 'paseD30', titulo: 'Guardián del Cántaro',  desc: 'Cobra el nivel 30 de la pista Dorada del pase', oro: 6000, cond: c => (c.paseDMax || 0) >= 30 },
+  { id: 'retos20', titulo: 'Azote de las Huacas',   desc: 'Cumple 20 retos de temporada (en total)', oro: 3000, cond: c => (c.retosTot || 0) >= 20 },
 );
 // Ayni (ayuda mutua): c.ayni lo suman social.js ayniCaza y combate.js al levantar a otro;
 // c.gratitud, los 🙏 «gracias» recibidos (social.js gesto: 1 por par y dia, 10 al dia).

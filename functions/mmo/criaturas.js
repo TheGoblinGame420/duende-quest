@@ -89,6 +89,7 @@ export const Criaturas = {
     w.mons.delete(o.id);
     this.aClave(s.k, { t: 'md', id: o.id, pr: [], fuera: 1 });
     this.darCriatura(s, o.k, nvMon);
+    if (this.progresoReto) this.progresoReto(s, 'captura');   // retos de temporada
     this.enviar(s, { t: 'toast', m: '¡Capturaste a ' + MONSTRUOS[o.k].nombre + ' (Nv ' + nvMon + ')!', ok: true });
   },
 

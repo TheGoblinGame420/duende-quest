@@ -66,6 +66,9 @@ export const CZ_INSIGNIAS = [
   { id: 'pionero',    es: 'Pionero',              en: 'Pioneer',            ok: r => r.mejor > 0 && Date.now() < CZ.pionerosHasta },
 ];
 
+import { PASE, TEMPORADA, premioPase, premioPaseD, paseDorado, pasePuntosCaz, retosAbiertos, paseMes, paseSemana } from '../../mmo/js/data.js';
+import { paseDeC, sumarPaseC, avanzarRetosC, infoPaseC, premioSinSesion } from './pase.js';
+
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const hoyPeru = () => new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
 // Lunes de esta semana (hora de Lima): clave del ranking semanal.
@@ -121,6 +124,8 @@ export const CZ_TIENDA = {
     { id: 'sombra', t: 2, es: 'Sombra', en: 'Shadow', c: '#c084fc' },
     { id: 'volcan', t: 3, es: 'Volcán', en: 'Volcano', c: '#ff8a3d' },
     { id: 'solar', t: 4, es: 'Solar', en: 'Solar', c: '#ffd84a' },
+    // No se vende: pieza a pieza en la pista Dorada del pase de temporada (v458).
+    { id: 'inti', t: 4, es: 'Sol de los Andes', en: 'Andean Sun', c: '#f5b82e', pase: 1 },
   ],
   piezas: ['arma', 'escudo', 'casco', 'camisa', 'pantalon', 'botas'],
   precio: { pieza: [0, 3500, 7000, 12000, 20000], skin: [0, 15000, 28000, 45000, 75000] },
@@ -135,14 +140,14 @@ export const CZ_TIENDA = {
     skin: { monedas: [0, 10, 15, 20, 30] },                  // % mas monedas por partida
   },
   // Conjunto completo (skin + las 6 piezas del mismo): un poder propio.
-  conjunto: { escarcha: { lento: 15 }, sombra: { esquiva: 60 }, volcan: { doble: 10 }, solar: { vida: 1, iman: 1 } },
+  conjunto: { escarcha: { lento: 15 }, sombra: { esquiva: 60 }, volcan: { doble: 10 }, solar: { vida: 1, iman: 1 }, inti: { doble: 6, iman: 1 } },
 };
 const CZ_SETS = Object.fromEntries(CZ_TIENDA.sets.map(x => [x.id, x]));
 const CZ_HUECOS = [...CZ_TIENDA.piezas, 'skin'];
 export function czPrecio(item) {
   const [set, hueco] = String(item || '').split(':');
   const st = CZ_SETS[set];
-  if (!st || !CZ_HUECOS.includes(hueco)) return 0;
+  if (!st || st.pase || !CZ_HUECOS.includes(hueco)) return 0;   // las del pase no se compran
   return CZ_TIENDA.precio[hueco === 'skin' ? 'skin' : 'pieza'][st.t];
 }
 // Suma de lo que lleva puesto: { doble, bloqueo, mareo, vida, inv, vel, salto, dash, monedas, lento, esquiva, iman, skin }.
@@ -221,6 +226,12 @@ export const Cazador = {
       return base({ yo: await this.czYo(id, r) });
     }
     if (a === 'ranking') return base(await this.czRanking(id));
+    if (a === 'pase') return base({ pase: await this.czPaseVer(id, r) });
+    if (a === 'paseCobrar') {
+      const out = await this.czPaseCobrar(id, b);
+      if (!out.ok) return json(out);
+      return base({ pase: await this.czPaseVer(id, (await this.state.storage.get(clave)) || r), m: out.m, yo: await this.czYo(id, (await this.state.storage.get(clave)) || r) });
+    }
     if (a === 'empezar') {
       if (r.dia.d !== hoyPeru()) r.dia = { d: hoyPeru(), n: 0 };
       if (++r.dia.n > CZ.partidasDia) return json({ ok: false, m: 'Llegaste al máximo de partidas de hoy.' });
@@ -245,9 +256,11 @@ export const Cazador = {
       r.partidas++;
       const nuevas = [];
       for (const ins of CZ_INSIGNIAS) if (!r.ins[ins.id] && ins.ok(r)) { r.ins[ins.id] = Date.now(); nuevas.push(ins.id); }
+      let pase = null;
+      try { pase = await this.czPase(id, v, r); } catch (e) { console.error('[CZ pase]', e); }
       await guardar();
       const puesto = await this.czAlRanking(id, v.puntos, v.ola);
-      return base({ record, nuevas, puesto, monedas, yo: await this.czYo(id, r) });
+      return base({ record, nuevas, puesto, monedas, pase, yo: await this.czYo(id, r) });
     }
     return json({ ok: false, m: 'Acción desconocida.' });
   },
@@ -320,6 +333,96 @@ export const Cazador = {
   },
 
   // Lo que el juego necesita de la cuenta.
+  // ── Pase de temporada desde el Cazador ──
+  // Una partida confirmada suma al pase (tope diario PASE.czDia) y a los retos del Cazador. El pase vive en el
+  // personaje (c:<uid>); quien aun no tiene duende lo junta en r.pp y se le pasa al crear su duende (czPaseUnir).
+  async czPase(id, v, r) {
+    const caps = Object.entries(v.cap).reduce((t, [k, n]) => t + (CZ_NORMALES[k] ? n : 0), 0);
+    const mis = Object.entries(v.cap).reduce((t, [k, n]) => t + (CZ_MISTICAS[k] ? n : 0), 0);
+    const aplicar = cc => {
+      const pa = paseDeC(cc), hoy = hoyPeru();
+      if (!pa.cz || pa.cz.d !== hoy) pa.cz = { d: hoy, n: 0 };
+      const p = Math.max(0, Math.min(pasePuntosCaz(v.ola), PASE.czDia - pa.cz.n)); pa.cz.n += p;
+      const [antes] = sumarPaseC(cc, p);
+      const hechos = [...avanzarRetosC(cc, 'czpart', 1), ...avanzarRetosC(cc, 'czcap', caps), ...avanzarRetosC(cc, 'czmis', mis),
+        ...avanzarRetosC(cc, 'czola', v.ola), ...avanzarRetosC(cc, 'czpts', v.puntos), ...avanzarRetosC(cc, 'czcombo', v.combo)];
+      const nv = Math.min(PASE.niveles, Math.floor(cc.pase.p / PASE.porNivel));
+      return { p, nv, sube: nv > antes, retos: hechos.map(x => x.titulo) };
+    };
+    const { s, c } = await this.pjDe(id.uid);
+    if (s && s.c) {
+      const o = aplicar(s.c);
+      s.sucio = true;
+      for (const t of o.retos) this.enviar(s, { t: 'toast', ok: true, m: `🏆 Reto cumplido en el Cazador: «${t}».` });
+      if (o.retos.length) this.revisarLogros(s);
+      this.enviar(s, { t: 'pase', pase: this.infoPase(s.c) });
+      return o;
+    }
+    if (c) { const o = aplicar(c); await this.state.storage.put('c:' + id.uid, c); return o; }
+    const sin = { pase: r.pp, retosTot: r.ppTot || 0 };
+    const o = aplicar(sin);
+    r.pp = sin.pase; r.ppTot = sin.retosTot;
+    o.sinDuende = 1;
+    return o;
+  },
+  // Al entrar al MMO: lo ganado en el Cazador antes de tener duende pasa a su pase (solo si es del mismo mes).
+  async czPaseUnir(s) {
+    const c = s.c, clave = 'cz:' + c.uid;
+    const r = await this.state.storage.get(clave);
+    if (!r || !r.pp) return;
+    const pp = r.pp; r.pp = null;
+    if (pp.mes === paseMes()) {
+      const pa = paseDeC(c);
+      pa.p = Math.min(PASE.niveles * PASE.porNivel, pa.p + (pp.p || 0));
+      for (const [k, v] of Object.entries(pp.r || {})) pa.r[k] = Math.max(pa.r[k] || 0, v);
+      for (const k of pp.ro || []) if (!pa.ro.includes(k)) { pa.ro.push(k); delete pa.r[k]; }
+      c.retosTot = (c.retosTot || 0) + (r.ppTot || 0);
+      s.sucio = true;
+      this.enviar(s, { t: 'pase', pase: this.infoPase(c) });
+    }
+    r.ppTot = 0;
+    await this.state.storage.put(clave, r);
+  },
+  async czPaseVer(id, r) {
+    const { c } = await this.pjDe(id.uid);
+    const sin = !c, cc = c || { pase: r.pp };
+    const info = infoPaseC(cc), nivel = c ? c.nivel : 1;
+    // Cada premio: texto, dibujo (ico) y si va al Cazador (cz) o trae un objeto de bolsa (it: se cobra dentro del MMO).
+    const ico = pr => pr.czitem ? 'pz:' + pr.czitem : pr.tinte ? 'tinte' : pr.mascota ? 'mascota' : pr.titulo && !pr.item ? 'titulo' : pr.item ? 'item' + pr.item : pr.czmon ? 'monedas' : pr.pw ? 'pociones' : 'oro';
+    const uno = pr => ({ t: pr.txt, ico: ico(pr), cz: pr.cz ? 1 : 0, it: pr.item ? 1 : 0 });
+    const pz = n => [uno(premioPase(n, nivel)), uno(premioPaseD(n, nivel))];
+    const premios = []; for (let n = 1; n <= PASE.niveles; n++) premios.push(pz(n));
+    const retos = retosAbiertos().map(x => ({ id: x.id, modo: x.modo, titulo: x.titulo, desc: x.desc, n: x.n, sem: x.sem }));
+    const pm = paseMes(), fin = Date.UTC(+pm.slice(0, 4), +pm.slice(5, 7), 1, 5);
+    return { ...info, sin, niveles: PASE.niveles, porNivel: PASE.porNivel, oroNv: PASE.oroNv, oroRetos: PASE.oroRetos, czDia: PASE.czDia, reto: PASE.puntos.reto,
+      premios, retos, semana: paseSemana(), fin, temp: { nombre: TEMPORADA.nombre, lema: TEMPORADA.lema } };
+  },
+  // Cobrar desde el Cazador: con el duende conectado, igual que dentro del juego; sin conectar, todo menos los objetos.
+  async czPaseCobrar(id, b) {
+    const { s, c } = await this.pjDe(id.uid);
+    if (!c) return { ok: false, m: 'Entra una vez a Duende Quest (CLASSIC u ORIGINS) para crear tu duende y cobrar el pase.' };
+    const m = b.todo ? { todo: 1 } : { n: b.n | 0, d: b.d ? 1 : 0 };
+    if (s && s.c) { await this.cobrarPase(s, m); return { ok: true, m: 'Cobrado.' }; }
+    const pa = paseDeC(c), nv = Math.min(PASE.niveles, Math.floor(pa.p / PASE.porNivel)), dor = paseDorado(pa);
+    const lista = [];
+    for (let i = 1; i <= nv; i++) {
+      if (m.todo || (m.n === i && !m.d)) if (!pa.cob.includes(i)) lista.push([i, false]);
+      if (m.todo || (m.n === i && m.d)) if (dor && !pa.cobD.includes(i)) lista.push([i, true]);
+    }
+    let saltados = 0;
+    const ok = lista.filter(([n, d]) => { const pr = d ? premioPaseD(n, c.nivel) : premioPase(n, c.nivel); if (premioSinSesion(pr)) return true; saltados++; return false; });
+    if (!ok.length) return { ok: false, m: saltados ? 'Ese premio trae un objeto para tu bolsa: cóbralo dentro de Duende Quest.' : (m.d && !dor ? `La pista Dorada se abre al nivel ${PASE.oroNv} o con ${PASE.oroRetos} retos.` : 'No hay nada que cobrar ahí.') };
+    for (const [n, d] of ok) (d ? pa.cobD : pa.cob).push(n);
+    for (const [n, d] of ok) {
+      const pr = d ? premioPaseD(n, c.nivel) : premioPase(n, c.nivel);
+      this.darPremioC(c, pr, null);
+      if (d) c.paseDMax = Math.max(c.paseDMax || 0, n); else c.paseMax = Math.max(c.paseMax || 0, n);
+      if (pr.cz) await this.czDarPremio(c.uid, pr);
+    }
+    await this.state.storage.put('c:' + id.uid, c);
+    return { ok: true, m: `Cobraste ${ok.length} premio${ok.length > 1 ? 's' : ''}.` + (saltados ? ` ${saltados} con objetos esperan dentro de Duende Quest.` : '') };
+  },
+
   async czYo(id, r) {
     return { cap: r.cap, mejor: r.mejor, mejorOla: r.mejorOla, mejorCombo: r.mejorCombo, partidas: r.partidas, ins: r.ins, nombre: await this.czNombre(id),
       mon: r.mon || 0, monHoy: r.mdia && r.mdia.d === hoyPeru() ? r.mdia.n : 0, monDia: CZ_TIENDA.diaMax, inv: r.inv || [], eq: r.eq || {}, bonos: czBonos(r.eq), reg: !!id.registrado };

@@ -231,7 +231,8 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
   }
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/' + e + '_lejos.png')); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+// Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=458').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -516,7 +517,7 @@ let partida = null;           // { id, plan } de la partida en curso, 'pidiendo'
 let misRun = [], resFin = null, rk = null, rkTab = 'sem', insNuevas = [], aviso = null;
 function cargarCuenta() {
   const n = nube(); if (!n) return;
-  n.pedir('cargar').then(j => { if (j && j.ok) { cuenta = j.yo; cargarSkins(); if (pantalla === 'titulo') armarBotones(); } });
+  n.pedir('cargar').then(j => { if (j && j.ok) { cuenta = j.yo; cargarSkins(); if (pantalla === 'titulo') armarBotones(); n.pedir('pase').then(t => { if (t && t.ok) { paseC = t.pase; cargarIconosPase(); if (pantalla === 'titulo') armarBotones(); } }); } });
 }
 window.addEventListener('caz-nube', () => { if (pantalla !== 'carga') cargarCuenta(); });
 function capCuenta(k) { return Math.max(datos.cap[k] || 0, (cuenta && cuenta.cap[k]) || 0); }
@@ -1364,6 +1365,9 @@ function confirmarPartida() {
       if (!tienda) n.pedir('tienda').then(t => { if (t && t.ok && !tienda) { tienda = t.tienda; cargarSkins(true); } });
       insNuevas = (j.nuevas || []).filter(id => INSIGNIAS.some(x => x.id === id));
       if (insNuevas.length) { setTimeout(() => { SFX.reto(); vibrar('exito'); }, 700); }
+      // Pase: retos cumplidos con esta partida y el estado nuevo (para el globito del boton).
+      if (j.pase && j.pase.retos && j.pase.retos.length) setTimeout(() => { avisar(tp('retoOk') + ': ' + j.pase.retos.join(' · ')); SFX.reto(); }, insNuevas.length ? 2600 : 900);
+      if (j.pase) n.pedir('pase').then(t => { if (t && t.ok) paseC = t.pase; });
     }
     if (pantalla === 'fin') armarBotones();
   });
@@ -1414,12 +1418,14 @@ function dibujarEscena(e) {
   const px = P && pantalla !== 'titulo' ? P.x - W / 2 : Math.sin(tiempo * 0.12) * 80;
   g.fillStyle = pal.cielo; g.fillRect(0, 0, W, AH);
   if (f) {
-    const fw = Math.ceil(f.width * AH / f.height);
+    const fw = Math.ceil(f.width * AH / f.height), suave = g.imageSmoothingEnabled;
+    if (f.width > 900) g.imageSmoothingEnabled = true;   // el pintado se escala suave; el pixel art viejo, no
     for (let x = -Math.round(modulo(tiempo * 2 + px * 0.04, fw)); x < W; x += fw) g.drawImage(f, x, 0, fw, AH);
+    g.imageSmoothingEnabled = suave;
   }
   // Oscurecer lo lejano + la luz de arriba: un solo lienzo ya pintado (antes, dos pasadas a pantalla completa).
   g.drawImage(veloFondo(e, pal, 'a', null), 0, 0, W, AH);
-  astros(pal);
+  astros(pal, f && f.width > 900);   // con el paisaje pintado, su luna/sol ya viene en la imagen
   silueta(pal.forma, px * 0.1 + tiempo * 4, AH * 0.74, AH * 0.3, pal.medio);
   if (c) {
     const s = (AH * 0.45) / c.height, cw = Math.ceil(c.width * s);
@@ -1470,7 +1476,7 @@ function cercaSuave(e) {
   x.fillStyle = gr; x.fillRect(0, 0, c.width, c.height);
   return (_cerca[e] = c);
 }
-function astros(pal) {
+function astros(pal, pintado) {
   if (pal.rayos) {
     // Haces de luz entre las hojas / del atardecer.
     for (let i = 0; i < 4; i++) {
@@ -1479,7 +1485,7 @@ function astros(pal) {
       g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 22, 0); g.lineTo(x + 22 + AH * 0.32, AH * 0.8); g.lineTo(x - 40 + AH * 0.32, AH * 0.8); g.closePath(); g.fill();
     }
   }
-  if (pal.luna || pal.sol) {
+  if ((pal.luna || pal.sol) && !pintado) {
     const x = pal.luna ? W * 0.8 : W * 0.2, y = pal.luna ? AH * 0.15 : AH * 0.3, r = pal.luna ? 15 : 22;
     g.fillStyle = gradiente('astro' + (pal.luna ? 1 : 0) + W + AH, () => {
       const gr = g.createRadialGradient(x, y, r * 0.6, x, y, r * 4);
@@ -2366,6 +2372,9 @@ function armarBotones() {
       const bt = vertical ? botonUI('tienda', tt('tienda'), cx, c.col + (nube().invitado ? 84 : 46), Math.min(bw, W - 40), 30, abrirTienda, false, true)
         : botonUI('tienda', tt('tienda'), 8 + 62, SDK.yt ? 6 : 36, 124, 24, abrirTienda, false, true);
       bt.oro = true;
+      // Pase de temporada: al lado de la tienda (en vertical, la tienda y el pase comparten la fila).
+      if (vertical) { bt.w = (bt.w - 6) / 2; const bp = botonUI('pase', tp('pase') + (paseListos(paseC) ? ' (' + paseListos(paseC) + ')' : ''), 0, bt.y, bt.w, bt.h, abrirPase, false, true); bp.x = bt.x + bt.w + 6; bp.oro = true; }
+      else { const bp = botonUI('pase', tp('pase') + (paseListos(paseC) ? ' (' + paseListos(paseC) + ')' : ''), 8 + 62, (SDK.yt ? 6 : 36) + 30, 124, 24, abrirPase, false, true); bp.oro = true; }
       if (nube().invitado) { if (vertical) botonUI('cuenta', tn('guardar'), cx, c.col + 46, Math.min(bw, W - 40), 30, abrirCuenta, false, true); else botonUI('cuenta', tn('guardar'), W - 8 - 62, SDK.yt ? 6 : 36, 124, 24, abrirCuenta, false, true); }
     } else botonUI('col', L.coleccion, cx, c.col, bw, 38, irCol);
     if (!SDK.yt) botonUI('son', L.sonido + ': ' + (sonido ? L.si : L.no), W - 56, 6, 96, 24, () => {
@@ -2393,6 +2402,8 @@ function armarBotones() {
     botones.w0 = W; botones.h0 = H;
   } else if (pantalla === 'tienda') {
     botonesTienda();
+  } else if (pantalla === 'pase') {
+    botonesPase();
   } else if (pantalla === 'ranking') {
     botonUI('volver', L.volver, cx, H - 60, Math.min(bw, W - 40), 40, irTitulo, true);
     const w2 = Math.min(150, W / 2 - 20);
@@ -2493,13 +2504,14 @@ function dibujarTitulo() {
   pintarLosa(g, { x: Math.round(W / 2 - 104), y: Math.round(c.base + 6), w: 208 }, PAL[escVista] || PAL.selva, rng(7));
   let subY = y + 32;
   if (IMG.logo && L === T.es) {
-    const lh = vertical ? Math.min(118, H * 0.15) : 58, lw = lh * IMG.logo.width / IMG.logo.height, p = 1 + Math.sin(tiempo * 2) * 0.015;
+    const lh = vertical ? Math.min(118, H * 0.15) : Math.min(58, (W - 290) * IMG.logo.height / IMG.logo.width), lw = lh * IMG.logo.width / IMG.logo.height,   // en horizontal cabe entre TIENDA/PASE y SONIDO/GUARDAR
+    p = 1 + Math.sin(tiempo * 2) * 0.015;
     const ly = vertical ? y + 6 : y - 9;
     g.save(); g.translate(W / 2, ly); g.scale(p, p); g.imageSmoothingEnabled = true;
     g.drawImage(IMG.logo, -lw / 2, -lh / 2, lw, lh); g.imageSmoothingEnabled = false; g.restore();
     subY = ly + lh / 2 + 10;
-  } else tituloBrillante(L.titulo, W / 2, y, vertical ? 30 : 38);
-  letraAjustada(L.sub, W / 2, subY, 13, '#d8ffe6', W - 20);
+  } else tituloBrillante(L.titulo, W / 2, y, vertical ? 30 : Math.max(20, Math.min(38, (W - 290) / (L.titulo.length * 0.62))));
+  letraAjustada(L.sub, W / 2, subY, 13, '#d8ffe6', vertical ? W - 20 : W - 290);
   // El duende golpea de vez en cuando al goblin mareado.
   // El duende (retrato) se balancea y cada 2,6 s se inclina a lanzar la red al goblin mareado.
   const skT = cuenta && cuenta.eq && cuenta.eq.skin && nube() ? IMG['sk_' + cuenta.eq.skin] : null;
@@ -2730,7 +2742,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=457';
+const VSK = '?v=458';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {
@@ -2759,7 +2771,7 @@ function textosConjunto(set) {
 function metaTienda() {
   if (!tienda || !cuenta || !tienda.sets) return null;
   let m = null;
-  for (const set of tienda.sets) for (const h of HUECOS_T) if (!tiene(set, h)) { const p = precioDe(set, h); if (p && (!m || p < m.p)) m = { set, h, p }; }
+  for (const set of tienda.sets) if (!set.pase) for (const h of HUECOS_T) if (!tiene(set, h)) { const p = precioDe(set, h); if (p && (!m || p < m.p)) m = { set, h, p }; }
   return m;
 }
 const tiene = (set, h) => !!(cuenta && cuenta.inv && cuenta.inv.includes(set.id + ':' + h));
@@ -2769,6 +2781,7 @@ const miles = n => Math.floor(n).toLocaleString(L === T.es ? 'es' : 'en').replac
 function accionTienda() {
   const n = nube(); if (!n || !tienda || !tienda.sets || tiPide) return;
   const set = tienda.sets[tiSet], h = tiSel, item = set.id + ':' + h;
+  if (set.pase && !tiene(set, h)) { abrirPase(); return; }   // no se vende: se gana en la pista Dorada del pase
   if (tiene(set, h)) {
     tiPide = true;
     n.pedir('equipar', { hueco: h, set: puesto(set, h) ? null : set.id }).then(j => { tiPide = false; if (j && j.ok) { cuenta = j.yo; cargarSkins(); SFX.click(); } else avisar((j && j.m) || tt('sinRed')); armarBotones(); });
@@ -2844,7 +2857,7 @@ function dibujarTienda() {
     if (ic) { g.save(); g.imageSmoothingEnabled = true; const k = Math.min(m / ic.width, m / ic.height); g.drawImage(ic, x + c.cw / 2 - ic.width * k / 2, y + 5 + m / 2 - ic.height * k / 2, ic.width * k, ic.height * k); g.restore(); g.imageSmoothingEnabled = false; }
     if (!mio) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x + 5, y + 5, m, m); }
     if (on) letra('✓', x + c.cw - 10, y + 12, 12, '#7dffa8');
-    letraAjustada(mio ? (on ? tt('puesto') : tt(h).toUpperCase()) : miles(precioDe(set, h)), x + c.cw / 2, y + c.ch - 8, 9, mio ? (on ? '#7dffa8' : '#d8ffe6') : '#ffd84a', c.cw - 4);
+    letraAjustada(mio ? (on ? tt('puesto') : tt(h).toUpperCase()) : set.pase ? tp('pase') : miles(precioDe(set, h)), x + c.cw / 2, y + c.ch - 8, 9, mio ? (on ? '#7dffa8' : '#d8ffe6') : '#ffd84a', c.cw - 4);
   });
   // Detalle de la pieza elegida
   const dx = vertical ? 14 : c.gx, dw = vertical ? W - 28 : W - c.gx - 14;
@@ -2864,18 +2877,214 @@ function botonesTienda() {
   botonUI('volver', L.volver, vertical ? 14 + 52 : 76, H - 52, vertical ? 104 : 130, 38, () => { tiConf = ''; irTitulo(); });
   if (!tienda || !tienda.sets) { botones.w0 = W; botones.h0 = H; return; }
   // Pestañas de los conjuntos
-  const tw = Math.min(110, (W - 16) / 4 - 4);
-  tienda.sets.forEach((st, i) => botonUI('set' + i, st[L === T.es ? 'es' : 'en'].toUpperCase(), W / 2 + (i - 1.5) * (tw + 4), vertical ? 74 : 52, tw, 24, () => { tiSet = i; tiConf = ''; armarBotones(); }, i === tiSet, true));
+  const ns = tienda.sets.length, tw = Math.min(110, (W - 16) / ns - 4);
+  tienda.sets.forEach((st, i) => { const b = botonUI('set' + i, st[L === T.es ? 'es' : 'en'].toUpperCase(), W / 2 + (i - (ns - 1) / 2) * (tw + 4), vertical ? 74 : 52, tw, 24, () => { tiSet = i; tiConf = ''; armarBotones(); }, i === tiSet, true); if (st.pase && i !== tiSet) b.oro = true; });
   // Las piezas: zonas de toque (se dibujan en dibujarTienda)
   const c = capaTienda();
   HUECOS_T.forEach((h, i) => { const b = botonUI('p' + h, '', 0, c.gy + Math.floor(i / c.cols) * (c.ch + 6), c.cw, c.ch, () => { tiSel = h; tiConf = ''; armarBotones(); }); b.x = c.gx + (i % c.cols) * (c.cw + 4); b.oculto = true; });
   const set = tienda.sets[tiSet], h = tiSel, item = set.id + ':' + h;
   let txt, oro = false;
   if (tiene(set, h)) txt = puesto(set, h) ? tt('quitar') : tt('equipar');
+  else if (set.pase) txt = tp('titulo');
   else if (!cuenta || !cuenta.reg) txt = tt('registro');
   else { txt = (tiConf === item ? tt('seguro') : tt('comprar')) + '  ' + miles(precioDe(set, h)); oro = true; }
   const b = botonUI('accion', txt, vertical ? 126 + (W - 140) / 2 : W - 14 - Math.min(250, W - 180) / 2, H - 52, vertical ? W - 140 : Math.min(250, W - 180), 38, accionTienda, !oro, txt.length > 16);
-  b.oro = oro && (cuenta.mon || 0) >= precioDe(set, h);
+  b.oro = (oro && (cuenta.mon || 0) >= precioDe(set, h)) || (set.pase && !tiene(set, h));
+  botones.w0 = W; botones.h0 = H;
+}
+
+// ── Pase de temporada (v458) ──
+// Es el mismo pase del MMO (functions/mmo/pase.js): el servidor manda el estado, los premios y los retos
+// (a:'pase') y cobra (a:'paseCobrar'). Aqui solo se dibuja. Las partidas confirmadas suman puntos y retos.
+const TP = {
+  es: { pase: 'PASE', titulo: 'PASE DE TEMPORADA', nivel: 'Nivel', quedan: 'Quedan', dias: 'días', gratis: 'GRATIS', dorada: 'DORADA', cerrada: 'cerrada',
+    premios: 'PREMIOS', retos: 'RETOS', todo: 'COBRAR TODO', cobrar: 'COBRAR', ptsPara: 'pts para el nivel', completo: '¡Pase completo!',
+    abreDor: n => 'La Dorada se abre gratis en el nivel ' + n[0] + ' o con ' + n[1] + ' retos (llevas ' + n[2] + ')',
+    sinDuende: 'Tus puntos se guardan. Para cobrar, entra una vez a Duende Quest y crea tu duende.', cumplido: 'Cumplido', unaPartida: 'en una partida',
+    cargando: 'Cargando pase…', sinRed: 'El pase necesita conexión', retoMas: 'Cada reto: +', sumaPase: 'al pase', retoOk: 'Reto cumplido', mmo: 'MMO', caz: 'CAZADOR',
+    comoPts: 'Cada partida suma de 2 a 20 puntos (hasta 90 al día). Los retos del MMO se hacen en duendequest.com.' },
+  en: { pase: 'PASS', titulo: 'SEASON PASS', nivel: 'Level', quedan: '', dias: 'days left', gratis: 'FREE', dorada: 'GOLDEN', cerrada: 'locked',
+    premios: 'REWARDS', retos: 'CHALLENGES', todo: 'CLAIM ALL', cobrar: 'CLAIM', ptsPara: 'pts to level', completo: 'Pass complete!',
+    abreDor: n => 'Golden track unlocks free at level ' + n[0] + ' or with ' + n[1] + ' challenges (' + n[2] + ' done)',
+    sinDuende: 'Your points are saved. To claim, enter Duende Quest once and create your goblin.', cumplido: 'Done', unaPartida: 'in one run',
+    cargando: 'Loading pass…', sinRed: 'The pass needs a connection', retoMas: 'Each challenge: +', sumaPase: 'to the pass', retoOk: 'Challenge done', mmo: 'MMO', caz: 'CATCHER',
+    comoPts: 'Each run gives 2 to 20 points (up to 90 a day). MMO challenges are played at duendequest.com.' },
+};
+const tp = k => (L === T.es ? TP.es : TP.en)[k];
+let paseC = null, paseTab = 'premios', pasePag = -1, retoPag = 0, pasePide = false;
+const ICO_PASE = { monedas: 'pase/monedas.webp', pociones: 'pase/pociones.webp', titulo: 'pase/titulo.webp', mascota: 'pase/mascota.webp', banner: 'pase/banner.webp',
+  item1: 'cofres/cofre_comun.png', item2: 'cofres/cofre_epico.png', item3: 'cofres/cofrelegendario.png', oro: 'items/equipo/I_GoldCoin.png' };
+function cargarIconosPase() {
+  for (const [k, r] of Object.entries(ICO_PASE)) if (!IMG['pa_' + k]) cargar('pa_' + k, A + r + VSK);
+  for (const h of HUECOS_T) { const k = h === 'skin' ? 'sk_inti' : 'ti_inti_' + h; if (!IMG[k]) cargar(k, A + 'cazador/skins/' + (h === 'skin' ? 'inti' : 'inti_' + h) + '.webp' + VSK); }
+}
+const paseNv = pa => Math.min(pa.niveles, Math.floor(pa.p / pa.porNivel));
+function paseListos(pa) {
+  if (!pa || !pa.premios) return 0;
+  const nv = paseNv(pa); let k = 0;
+  for (let i = 1; i <= nv; i++) { if (!pa.cob.includes(i)) k++; if (pa.dor && !pa.cobD.includes(i)) k++; }
+  return k;
+}
+function abrirPase() {
+  pantalla = 'pase'; armarBotones();
+  const n = nube(); if (!n) return;
+  cargarIconosPase();
+  n.pedir('pase').then(j => {
+    if (j && j.ok) { paseC = j.pase; if (pasePag < 0) pasePag = Math.floor(Math.max(0, paseNv(paseC) - 1) / porPagPase()); }
+    else if (!paseC) paseC = { error: 1 };
+    if (pantalla === 'pase') armarBotones();
+  });
+}
+const porPagPase = () => vertical ? 3 : Math.max(4, Math.min(8, Math.floor((W - 100) / 100)));
+function cobrarPase(o) {
+  const n = nube(); if (!n || pasePide) return;
+  pasePide = true;
+  n.pedir('paseCobrar', o).then(j => {
+    pasePide = false;
+    if (j && j.ok) { paseC = j.pase; if (j.yo) { cuenta = j.yo; cargarSkins(); } SFX.record(); vibrar('exito'); avisar(j.m || '');
+      for (let i = 0; i < 26; i++) parts.push({ x: W / 2 + (Math.random() - 0.5) * 160, y: H * 0.45, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 300, vida: 0.9, t: 0, color: '#f5b82e', tam: 3 }); }
+    else avisar((j && j.m) || tp('sinRed'));
+    armarBotones();
+  });
+}
+// Medidas: cabecera, pista (2 filas: gratis y dorada) y pie.
+function capaPase() {
+  const bh = vertical ? 92 : 70, top = bh + 78, k = porPagPase(), gap = 6;
+  const cw = Math.min(104, (W - 96 - (k - 1) * gap) / k), ch = Math.min(vertical ? 130 : 112, (H - top - 110) / 2 - 18);
+  const x0 = W / 2 - (k * cw + (k - 1) * gap) / 2;
+  return { top, k, gap, cw, ch, x0, yG: top + 14, yD: top + 14 + ch + 24 };
+}
+function dibujoPremio(pr, x, y, t, apagado) {
+  const ico = pr.ico || 'oro';
+  let im = null;
+  if (ico.startsWith('pz:')) { const h = ico.split(':')[2]; im = h === 'skin' ? IMG.sk_inti : IMG['ti_inti_' + h]; }
+  else if (ico === 'tinte') { g.fillStyle = apagado ? '#6b6250' : '#f5b82e'; g.beginPath(); g.arc(x, y, t * 0.36, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.stroke(); return; }
+  else im = IMG['pa_' + ico];
+  if (!im) { moneda(x, y, t * 0.3); return; }
+  const k = t / Math.max(im.width, im.height);
+  g.save(); g.imageSmoothingEnabled = true; if (apagado) g.globalAlpha *= 0.45;
+  g.drawImage(im, x - im.width * k / 2, y - im.height * k / 2, im.width * k, im.height * k); g.restore(); g.imageSmoothingEnabled = false;
+}
+function celdaPase(pa, n, d, x, y, w, h) {
+  const pr = pa.premios[n - 1][d ? 1 : 0], nv = paseNv(pa), abierto = !d || pa.dor;
+  const cob = (d ? pa.cobD : pa.cob).includes(n), listo = abierto && n <= nv && !cob, lejos = !abierto || n > nv;
+  const late = listo ? 0.5 + 0.5 * Math.sin(tiempo * 5) : 0;
+  if (listo) { g.save(); g.globalAlpha = 0.25 + 0.25 * late; cajaTienda(x - 3, y - 3, w + 6, h + 6, 12, '#f5c84c'); g.restore(); }
+  cajaTienda(x, y, w, h, 10, d ? 'rgba(60,40,8,.92)' : 'rgba(18,34,27,.92)', listo ? '#f5c84c' : n === nv + 1 ? 'rgba(255,224,138,.7)' : d ? 'rgba(245,184,46,.35)' : 'rgba(255,255,255,.16)');
+  letra(String(n), x + 12, y + 11, 10, n <= nv ? '#ffe08a' : '#9fc7b0');
+  dibujoPremio(pr, x + w / 2, y + h * 0.42, Math.min(w, h) * 0.5, lejos || cob);
+  pr.t = pr.t || '';
+  letraAjustada(pr.t.length > 26 ? pr.t.slice(0, 25) + '…' : pr.t, x + w / 2, y + h - (listo ? 24 : 11), 8, cob ? '#7f958a' : '#e8f5ee', w - 6);
+  if (cob) letra('✓', x + w - 11, y + 11, 13, '#7dffa8');
+  if (listo) { cajaTienda(x + 3, y + h - 17, w - 6, 14, 6, '#f5c84c'); letra(tp('cobrar'), x + w / 2, y + h - 10, 9, '#1b1305', 'center', '#f5c84c'); }
+  if (pr.cz && d && !cob) { g.fillStyle = '#7dffa8'; g.fillRect(x + w - 9, y + h - (listo ? 23 : 8), 4, 4); }
+}
+function dibujarPase() {
+  dibujarFondo();
+  g.fillStyle = 'rgba(8,8,4,.84)'; g.fillRect(0, 0, W, H);
+  if (botones.w0 !== W || botones.h0 !== H) armarBotones();
+  const pa = paseC;
+  // Cabecera con el estandarte de la temporada.
+  const bh = vertical ? 92 : 70, bn = IMG.pa_banner;
+  g.save();
+  if (bn) { g.imageSmoothingEnabled = true; const k = Math.max(W / bn.width, bh / bn.height); g.drawImage(bn, W / 2 - bn.width * k / 2, bh / 2 - bn.height * k / 2, bn.width * k, bn.height * k); }
+  else { g.fillStyle = '#3a2608'; g.fillRect(0, 0, W, bh); }
+  const gr = g.createLinearGradient(0, 0, 0, bh); gr.addColorStop(0, 'rgba(0,0,0,.25)'); gr.addColorStop(1, 'rgba(0,0,0,.8)'); g.fillStyle = gr; g.fillRect(0, 0, W, bh);
+  g.restore(); g.imageSmoothingEnabled = false;
+  g.fillStyle = '#f5b82e'; g.fillRect(0, bh - 2, W, 2);
+  if (!pa || pa.error || !pa.premios) {
+    letra(tp('titulo'), W / 2, bh / 2, 18, '#ffe08a');
+    letra(pa && pa.error ? tp('sinRed') : tp('cargando'), W / 2, H / 2, 14, '#d8ffe6');
+    pintarBotones(); return;
+  }
+  const dias = Math.max(0, Math.ceil((pa.fin - Date.now()) / 86400000));
+  letraAjustada(pa.temp.nombre.toUpperCase(), vertical ? W / 2 : 16, vertical ? 26 : 22, vertical ? 17 : 18, '#ffe08a', W - 130, vertical ? 'center' : 'left');
+  letraAjustada(pa.temp.lema, vertical ? W / 2 : 16, vertical ? 48 : 44, 9, '#f3e7c8', W - 30, vertical ? 'center' : 'left');
+  letra((tp('quedan') ? tp('quedan') + ' ' : '') + dias + ' ' + tp('dias'), W - 12, vertical ? 72 : 16, 9, '#fca5a5', 'right');
+  // Nivel y barra.
+  const nv = paseNv(pa), resto = pa.p % pa.porNivel, yb = bh + 18;
+  g.fillStyle = '#9a6512'; g.beginPath(); g.arc(30, yb + 2, 18, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#f5b82e'; g.beginPath(); g.arc(30, yb, 18, 0, Math.PI * 2); g.fill();
+  letra(String(nv), 30, yb + 1, 15, '#2a1702', 'center', '#ffe08a');
+  const bx = 56, bw2 = W - bx - 14;
+  cajaTienda(bx, yb - 6, bw2, 10, 5, 'rgba(0,0,0,.5)');
+  const fr = nv >= pa.niveles ? 1 : resto / pa.porNivel;
+  if (fr > 0) cajaTienda(bx, yb - 6, Math.max(10, bw2 * fr), 10, 5, '#f5b82e');
+  letraAjustada(nv >= pa.niveles ? tp('completo') : resto + ' / ' + pa.porNivel + ' ' + tp('ptsPara') + ' ' + (nv + 1) + ' · ' + pa.ro.length + ' ' + tp('retos').toLowerCase(), bx, yb + 13, 9, '#d8ffe6', bw2, 'left');
+  if (paseTab === 'premios') {
+    const c = capaPase();
+    letra(tp('gratis'), c.x0, c.yG - 8, 10, '#9ff0c9', 'left');
+    letra(tp('dorada') + (pa.dor ? '' : ' (' + tp('cerrada') + ')'), c.x0, c.yD - 8, 10, '#ffd77a', 'left');
+    for (let i = 0; i < c.k; i++) {
+      const n = pasePag * c.k + i + 1; if (n > pa.niveles) break;
+      const x = c.x0 + i * (c.cw + c.gap);
+      celdaPase(pa, n, false, x, c.yG, c.cw, c.ch);
+      celdaPase(pa, n, true, x, c.yD, c.cw, c.ch);
+    }
+    const yn = c.yD + c.ch + 14;
+    if (pa.sin) letraAjustada(tp('sinDuende'), W / 2, yn, 9, '#ffe27a', W - 20);
+    else if (!pa.dor) letraAjustada(tp('abreDor')([pa.oroNv, pa.oroRetos, pa.ro.length]), W / 2, yn, 9, '#ffd77a', W - 20);
+    else letraAjustada(tp('comoPts'), W / 2, yn, 9, '#9fc7b0', W - 20);
+  } else {
+    // Retos: primero los del Cazador sin cumplir.
+    const lista = retosOrden(pa), alto = vertical ? 54 : 44, y0 = bh + 62, porP = Math.max(1, Math.floor((H - y0 - 64) / (alto + 6)));
+    retoPag = Math.min(retoPag, Math.max(0, Math.ceil(lista.length / porP) - 1));
+    lista.slice(retoPag * porP, retoPag * porP + porP).forEach((r, i) => {
+      const y = y0 + i * (alto + 6), ok = pa.ro.includes(r.id), v = ok ? r.n : Math.min(r.n, pa.r[r.id] || 0), x = 12, w = W - 24;
+      cajaTienda(x, y, w, alto, 10, ok ? 'rgba(16,80,56,.55)' : 'rgba(18,34,27,.9)', ok ? 'rgba(125,255,168,.6)' : r.modo === 'cazador' ? 'rgba(245,184,46,.45)' : 'rgba(255,255,255,.16)');
+      letraAjustada(r.titulo, x + 10, y + 12, 12, '#ffffff', w - 110, 'left');
+      letra(r.modo === 'cazador' ? tp('caz') : tp('mmo'), x + w - 10, y + 12, 9, r.modo === 'cazador' ? '#ffd77a' : '#8ff0c4', 'right');
+      letraAjustada(r.desc, x + 10, y + (vertical ? 29 : 27), 9, '#c9dccf', w - 20, 'left');
+      const pw = w - 120, py = y + alto - 10;
+      cajaTienda(x + 10, py - 3, pw, 6, 3, 'rgba(0,0,0,.5)');
+      if (v > 0) cajaTienda(x + 10, py - 3, Math.max(6, pw * v / r.n), 6, 3, ok ? '#7dffa8' : '#f5b82e');
+      letra(ok ? tp('cumplido') : miles(v) + ' / ' + miles(r.n), x + w - 10, py, 9, ok ? '#7dffa8' : '#d8ffe6', 'right');
+    });
+    letraAjustada(tp('retoMas') + pa.reto + ' ' + tp('sumaPase') + ' · ' + tp('comoPts'), W / 2, H - 62, 8, '#9fc7b0', W - 20);
+  }
+  for (const p of parts) { g.globalAlpha = 1 - p.t / p.vida; g.fillStyle = p.color; g.fillRect(p.x - p.tam / 2, p.y - p.tam / 2, p.tam, p.tam); }
+  g.globalAlpha = 1;
+  pintarBotones();
+}
+function retosOrden(pa) {
+  const val = r => (pa.ro.includes(r.id) ? 2 : 0) + (r.modo === 'cazador' ? 0 : 1);
+  return pa.retos.slice().sort((a, b) => val(a) - val(b) || b.sem - a.sem);
+}
+function botonesPase() {
+  const cx = W / 2;
+  botonUI('volver', L.volver, vertical ? 14 + 52 : 76, H - 52, vertical ? 104 : 130, 38, irTitulo);
+  const pa = paseC;
+  if (!pa || !pa.premios) { botones.w0 = W; botones.h0 = H; return; }
+  const bh = vertical ? 92 : 70, tw = Math.min(130, W / 2 - 20);
+  botonUI('tpr', tp('premios'), cx - tw / 2 - 4, bh + 42, tw, 24, () => { paseTab = 'premios'; armarBotones(); }, paseTab === 'premios', true);
+  botonUI('tre', tp('retos'), cx + tw / 2 + 4, bh + 42, tw, 24, () => { paseTab = 'retos'; armarBotones(); }, paseTab === 'retos', true);
+  // (la fila de pestañas va bajo la barra: se corre la barra si choca)
+  if (paseTab === 'premios') {
+    const c = capaPase(), pags = Math.ceil(pa.niveles / c.k);
+    pasePag = Math.max(0, Math.min(pags - 1, pasePag));
+    botonUI('pant', '◀', c.x0 / 2, c.yD - 32, 32, 40, () => { pasePag = (pasePag + pags - 1) % pags; armarBotones(); });
+    botonUI('psig', '▶', W - c.x0 / 2, c.yD - 32, 32, 40, () => { pasePag = (pasePag + 1) % pags; armarBotones(); });
+    for (let i = 0; i < c.k; i++) {
+      const n = pasePag * c.k + i + 1; if (n > pa.niveles) break;
+      const x = c.x0 + i * (c.cw + c.gap);
+      for (const d of [false, true]) {
+        const b = botonUI('pc' + n + (d ? 'd' : ''), '', 0, d ? c.yD : c.yG, c.cw, c.ch, () => {
+          const nv = paseNv(pa), cob = (d ? pa.cobD : pa.cob).includes(n);
+          if (n <= nv && !cob && (!d || pa.dor)) cobrarPase({ n, d: d ? 1 : 0 });
+          else avisar('Nv ' + n + (d ? ' · ' + tp('dorada') : '') + ': ' + pa.premios[n - 1][d ? 1 : 0].t);
+        });
+        b.x = x; b.oculto = true;
+      }
+    }
+  } else {
+    const alto = vertical ? 54 : 44, y0 = bh + 62, porP = Math.max(1, Math.floor((H - y0 - 64) / (alto + 6))), pags = Math.max(1, Math.ceil(pa.retos.length / porP));
+    if (pags > 1) {
+      botonUI('rant', '◀', W - 120, H - 52, 44, 38, () => { retoPag = (retoPag + pags - 1) % pags; armarBotones(); });
+      botonUI('rsig', '▶', W - 70, H - 52, 44, 38, () => { retoPag = (retoPag + 1) % pags; armarBotones(); });
+    }
+  }
+  const k = paseListos(pa);
+  if (k && paseTab === 'premios') { const b = botonUI('ptodo', tp('todo') + ' (' + k + ')', vertical ? 126 + (W - 140) / 2 : W - 14 - Math.min(250, W - 180) / 2, H - 52, vertical ? W - 140 : Math.min(250, W - 180), 38, () => cobrarPase({ todo: 1 }), false, true); b.oro = true; }
   botones.w0 = W; botones.h0 = H;
 }
 
@@ -2919,7 +3128,7 @@ function dibujarEstadoCuenta() {
   const y = H - 9;
   let t = '', col = '#9fc7b0';
   if (resFin === 'enviando') t = tn('cargando');
-  else if (resFin && resFin.ok) { t = tn('guardado') + (resFin.puesto ? '  ·  ' + tn('puesto') + ' #' + resFin.puesto : '') + (resFin.monedas ? '  ·  +' + miles(resFin.monedas) + ' ' + tt('ganaste') : ''); col = '#7dffa8'; }
+  else if (resFin && resFin.ok) { t = tn('guardado') + (resFin.puesto ? '  ·  ' + tn('puesto') + ' #' + resFin.puesto : '') + (resFin.monedas ? '  ·  +' + miles(resFin.monedas) + ' ' + tt('ganaste') : '') + (resFin.pase && resFin.pase.p ? '  ·  +' + resFin.pase.p + ' ' + tp('sumaPase') : ''); col = '#7dffa8'; }
   else if (resFin && resFin.red) t = tn('sinRed');
   else if (resFin) { t = tn('noConf'); col = '#ffb4b4'; }
   if (t) letraAjustada(t, W / 2, y, 9, col, W - 16);
@@ -2963,6 +3172,7 @@ function dibujar() {
   else if (pantalla === 'ranking') dibujarRanking();
   else if (pantalla === 'insignias') dibujarInsignias();
   else if (pantalla === 'tienda') dibujarTienda();
+  else if (pantalla === 'pase') dibujarPase();
   else {
     g.save();
     if (sacudida > 0) g.translate(Math.round((Math.random() - 0.5) * sacudida), Math.round((Math.random() - 0.5) * sacudida));
@@ -3063,9 +3273,9 @@ async function iniciar() {
       ponerMons(a) { mons = a; }, get voces() { return voces; }, get audioEstado() { return ac ? ac.state : 'sin'; }, paso(n) { for (let i = 0; i < n; i++) actualizar(PASO); dibujar(); }, get balas() { return balas; }, ponerOleada(n) { oleada = n; }, vaciarCola() { cola = []; } };
     Object.assign(window.__caz, { siguienteOleada: nuevaOleada, dash, bajar, soltarPoder, soltarEstrellas, irTitulo, terminar, ponerPausa,
       ponerPoder(k, s) { poder[k] = s || PODERES[k].dur; }, saltarTuto() { tuto = null; datos.tuto = 1; }, ponerTuto(n) { tuto = { paso: n || 1, t: 0 }; },
-      ponerLigero(v) { ligero = !!v; }, hornearMalla, estiloMalla, img(k) { return IMG[k]; }, abrirRanking, tarjetaRecord, ir(p) { pantalla = p; armarBotones(); }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; }, abrirTienda, ponerCuenta(o) { cuenta = Object.assign({}, cuenta, o); cargarSkins(); armarBotones(); }, elegir(set, h) { tiSet = set; tiSel = h; armarBotones(); } });
+      ponerLigero(v) { ligero = !!v; }, hornearMalla, estiloMalla, img(k) { return IMG[k]; }, abrirRanking, tarjetaRecord, ir(p) { pantalla = p; armarBotones(); }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; }, abrirTienda, abrirPase, ponerPase(o) { paseC = o; armarBotones(); }, ponerCuenta(o) { cuenta = Object.assign({}, cuenta, o); cargarSkins(); armarBotones(); }, elegir(set, h) { tiSet = set; tiSel = h; armarBotones(); } });
     const ver = { poder: () => poder, items: () => items, estrellas: () => estrellas, stats: () => stats, tuto: () => tuto, ligero: () => ligero,
-      plataformas: () => plataformas, partida: () => partida, cuenta: () => cuenta, resFin: () => resFin, misRun: () => misRun, insNuevas: () => insNuevas, cadena: () => cadena, cola: () => cola, escVista: () => escVista, W: () => W, AH: () => AH, parts: () => parts, tactiles: () => botonesTactiles, joy: () => joy, escala: () => escala, boton: () => boton, bon: () => bon, tienda: () => tienda };
+      plataformas: () => plataformas, partida: () => partida, cuenta: () => cuenta, resFin: () => resFin, misRun: () => misRun, insNuevas: () => insNuevas, cadena: () => cadena, cola: () => cola, escVista: () => escVista, W: () => W, AH: () => AH, parts: () => parts, tactiles: () => botonesTactiles, joy: () => joy, escala: () => escala, boton: () => boton, bon: () => bon, tienda: () => tienda, pase: () => paseC };
     for (const k in ver) Object.defineProperty(window.__caz, k, { get: ver[k] });
   }
 }

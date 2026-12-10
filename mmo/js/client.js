@@ -18,26 +18,27 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=457';
-import { vasijasDe } from './vasijas2d.js?v=457';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=457';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=457';
-import * as vivo from '/js/vivo.js?v=457';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=457';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=457';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=457';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=457';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=457';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=457';
-import { franjaInstalar } from '/js/instalar.js?v=457';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=458';
+import { vasijasDe } from './vasijas2d.js?v=458';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=458';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=458';
+import * as vivo from '/js/vivo.js?v=458';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=458';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=458';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=458';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=458';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=458';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=458';
+import { franjaInstalar } from '/js/instalar.js?v=458';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=457';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=457';
-import { ambienteDe } from './calendario.js?v=457';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=457';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=457';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=457';   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=457';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=458';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=458';
+import { ambienteDe } from './calendario.js?v=458';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=458';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=458';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=458';
+import { crearPase } from '/js/pase-ui.js?v=458';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=458';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -1091,7 +1092,7 @@ function recibir(m) {
     case 'contactos': contactos = m.l || []; pintarSocial(); break;
     case 'inspeccion': pintarInspeccion(m); break;
     case 'tiendaTemp': ttemp = m.tp ? m : null; if ($('m-mision').classList.contains('on')) pintarMision(); break;   // tienda de la fiesta
-    case 'pase': if (yo) { yo.pase = m.pase; if ($('m-mision').classList.contains('on')) pintarMision(); } break;
+    case 'pase': if (yo) { yo.pase = m.pase; if ($('m-mision').classList.contains('on')) pintarMision(); pintarPaseV(); } break;
     case 'gesto': if (GESTOS[m.id]) { gestos.set(m.p, { id: m.id, t: performance.now() }); if (GESTOS[m.id].frase) burbujas.set(m.p, { txt: GESTOS[m.id].frase, hasta: performance.now() + 2600 }); if (m.p === miId) sfx('boton', .25); } break;
     case 'on': online = m.n; if (m.h) jugaronHoy = m.h; pintarSubMapa(); break;
     // Año Nuevo en vivo (hora de Lima): el saludo llega como 'toast'; aqui solo la vibracion de fiesta.
@@ -2181,6 +2182,7 @@ $('cri-lista').addEventListener('click', e => {
   }
 });
 $('b-cri').onclick = abrirCriaturas;
+$('b-pase').onclick = abrirPase;
 $('b-elige').onclick = () => abrirClases(false);
 
 // ── MASCOTAS MÍSTICAS Y HUEVO MÍSTICO ──
@@ -6157,7 +6159,7 @@ function pendientesHud() {
   if (!el || !yo) return;
   let n = 0;
   const pa = yo.pase;
-  if (pa) { const nv = Math.min(PASE.niveles, Math.floor(pa.p / PASE.porNivel)); n += Math.max(0, nv - (pa.cob || []).filter(k => k <= nv).length); }
+  if (pa) { const k = paseUI().listos(yo); n += k; const b = $('b-pase'), t = k ? String(k) : ''; if (b && b.dataset.n !== t) b.dataset.n = t; }
   if (yo.exped && Date.now() >= yo.exped.fin) n++;
   const txt = n ? `🎁 Cobrar (${n})` : '';
   if (el.textContent !== txt) el.textContent = txt;
@@ -6275,7 +6277,7 @@ function sugerencias() {
   const ex = yo.exped;
   if (ex && Date.now() >= ex.fin) l.push('🧭 Tu expedición volvió: recógela aquí abajo.');
   const pa = yo.pase;
-  if (pa) { const nv = Math.min(PASE.niveles, Math.floor(pa.p / PASE.porNivel)), sin = nv - (pa.cob || []).filter(n => n <= nv).length; if (sin > 0) l.push(`🎟️ Cobra ${sin} premio${sin > 1 ? 's' : ''} del pase (más abajo).`); }
+  if (pa) { const sin = paseUI().listos(yo); if (sin > 0) l.push(`🎟️ Cobra ${sin} premio${sin > 1 ? 's' : ''} del pase (botón del pase, en la barra).`); }
   if (yo.bovedaOpc && yo.bovedaOpc.length) l.push('🗝️ Elige tu objeto de la Bóveda semanal (portal de mazmorras).');
   const msM = mundial.en ? mundial.en - performance.now() : 0;
   if (yo.nivel >= 5 && mundial.vivo) l.push('El jefe mundial está en el Coliseo. Todos los niveles reciben premio.');
@@ -6331,19 +6333,20 @@ function cajaExpedicion() {
   }
   return h + '</div>';
 }
+// ── PASE DE TEMPORADA (ventana m-pase, js/pase-ui.js) ──
+let PA = null;
+const paseUI = () => PA || (PA = crearPase({ mandar, sfx: () => sfx('moneda', .4), vib: () => { try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} } }));
+function abrirPase() { if (!yo) return; abrir('m-pase'); pintarPaseV(); }
+function pintarPaseV() {
+  const b = $('b-pase');
+  if (b && yo) { const k = paseUI().listos(yo); const t = k ? String(k) : ''; if (b.dataset.n !== t) b.dataset.n = t; }
+  if (yo && $('m-pase').classList.contains('on')) paseUI().pintar($('pase-v'), yo);
+}
+// En el registro de misiones, solo el resumen: la pista completa va en su ventana.
 function cajaPase() {
   if (!yo || !yo.pase) return '';
-  const pa = yo.pase, nv = Math.floor(pa.p / PASE.porNivel), tope = PASE.niveles * PASE.porNivel;
-  const mes = new Date(pa.mes + '-01T00:00:00Z').toLocaleDateString('es', { month: 'long', timeZone: 'UTC' });
-  let h = `<div class="mis-caja"><b>Pase de temporada de ${esc(mes)}</b>`;
-  h += `<p style="font-size:12px;color:var(--txt2)">Nivel ${nv} de ${PASE.niveles} · ${pa.p >= tope ? 'completo' : (pa.p % PASE.porNivel) + '/' + PASE.porNivel + ' puntos para el siguiente'}. Puntos: misión diaria ${PASE.puntos.diaria}, semanal ${PASE.puntos.semanal}, mazmorra ${PASE.puntos.mazmorra}, jefe mundial ${PASE.puntos.mundial}, cofre de la Torre ${PASE.puntos.torre}, expedición ${PASE.puntos.exped}. Gratis; empieza de cero cada mes.</p>`;
-  h += `<div class="mis-barra"><i style="width:${pa.p >= tope ? 100 : Math.round((pa.p % PASE.porNivel) / PASE.porNivel * 100)}%"></i></div>`;
-  h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px">';
-  for (let n = 1; n <= PASE.niveles; n++) {
-    const pr = premioPase(n, yo.nivel), cob = pa.cob.includes(n), listo = nv >= n && !cob;
-    h += `<div style="border:1px solid ${listo ? 'var(--ok)' : 'var(--borde)'};border-radius:8px;padding:6px;font-size:12px;${cob ? 'opacity:.5' : ''}"><b style="display:inline;color:var(--txt)">Nv ${n}</b> · ${esc(pr.txt)}${listo ? `<br><button class="btn" data-pase="${n}" style="margin-top:4px;padding:4px 10px">Cobrar</button>` : cob ? ' ✓' : ''}</div>`;
-  }
-  return h + '</div></div>';
+  const pa = yo.pase, nv = Math.min(PASE.niveles, Math.floor(pa.p / PASE.porNivel)), k = paseUI().listos(yo);
+  return `<div class="mis-caja"><b>Pase de temporada: nivel ${nv} de ${PASE.niveles}</b><p style="font-size:12px;color:var(--txt2)">Dos pistas gratis, retos semanales del MMO y del Duende Cazador. ${k ? `<b style="color:var(--oro)">Tienes ${k} premio${k > 1 ? 's' : ''} por cobrar.</b>` : ''}</p><button class="btn" data-abrepase style="margin-top:4px">Abrir el pase</button></div>`;
 }
 // Mision muy por encima de tu nivel (jefes 5+ porque se pelean en grupo, el
 // resto 4+): que diga donde subir antes, si no el jugador se queda pegado a
@@ -6364,7 +6367,7 @@ function pintarMision() {
   const cuerpo = $('mision-cuerpo');
   const conectarDiaria = () => { const b = $('b-diaria'); if (b) b.onclick = () => { sfx('boton', .3); mandar({ t: 'mision', diaria: true }); }; };
   const conectarPase = () => {
-    cuerpo.querySelectorAll('[data-pase]').forEach(b => b.onclick = () => { sfx('moneda', .4); mandar({ t: 'pase', n: +b.dataset.pase }); });
+    cuerpo.querySelectorAll('[data-abrepase]').forEach(b => b.onclick = () => { sfx('boton', .4); abrirPase(); });
     cuerpo.querySelectorAll('[data-exped]').forEach(b => b.onclick = () => { sfx('boton', .4); mandar({ t: 'exped', h: +b.dataset.exped, d: b.dataset.d }); });
     cuerpo.querySelectorAll('[data-exdest]').forEach(b => b.onclick = () => { sfx('boton', .3); try { localStorage.setItem('dq_exped', b.dataset.exdest); } catch (e) {} pintarMision(); });
     const be = $('b-exped'); if (be) be.onclick = () => { sfx('moneda', .5); mandar({ t: 'exped', recoger: 1 }); };
@@ -6726,7 +6729,7 @@ function pintarTienda() {
   } else if (tabTienda === 'tinte') {
     for (const [id, tn] of Object.entries(TINTES)) {
       const tiene = (yo.tintes || []).includes(id);
-      if ((tn.amb || tn.racha || tn.temp) && !tiene) continue;   // los del ambulante, en su pestaña; el de racha no se vende; los de fiesta, en su tienda
+      if ((tn.amb || tn.racha || tn.temp || tn.pase) && !tiene) continue;   // los del ambulante, en su pestaña; el de racha no se vende; los de fiesta, en su tienda
       const muestra = tn.color === 'arcoiris' ? 'background:linear-gradient(90deg,#f43f5e,#facc15,#34d399,#38bdf8,#c084fc)' : 'background:' + tn.color;
       const ico = `<div style="width:40px;height:40px;border-radius:8px;${muestra}"></div>`;
       const acc = tiene ? (yo.tinte === id ? '<span class="precio" style="color:var(--ok)">✓ En uso</span>' : `<button class="btn sec" data-comprar="tinte" data-id="${id}">Usar</button>`)
@@ -7464,5 +7467,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta };
-if (TRAILER) import('./trailer.js?v=457').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=458').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

@@ -609,6 +609,7 @@ async function pruebas() {
   await pruebasAmbulante();
   await pruebasMundiales();
   await pruebasPase();
+  await pruebasPaseDorado();
   await pruebasPesca();
   await pruebasTorre();
   await pruebasTorreGrupo();
@@ -2795,6 +2796,51 @@ async function pruebasPesca() {
   await dejar(j);
 }
 
+async function pruebasPaseDorado() {
+  console.log('Pase: pista Dorada y retos de temporada (v458)');
+  const D = await import('../mmo/js/data.js');
+  const j = await entrar('Dorado', '87');
+  ponerNivel(j, 25, 'guerrero'); await aMapa(j, 'pueblo', 900);
+  const pa = mundo.paseDe(j.c);
+  pa.p = 3 * D.PASE.porNivel; pa.ro = [];
+  j.limpiar(); await j.mandar({ t: 'pase', n: 1, d: 1 });
+  chequear(j.ultimos('no').some(x => /Dorada se abre/.test(x.m)) && !pa.cobD.includes(1), 'la Dorada está cerrada antes del nivel 10 o 5 retos');
+  pa.p = 12 * D.PASE.porNivel;
+  await j.mandar({ t: 'pase', n: 5, d: 1 });
+  chequear(pa.cobD.includes(5) && j.c.tintes.includes('inti'), 'Dorada 5: el color Oro de Inti');
+  await j.mandar({ t: 'pase', n: 3, d: 1 });
+  const reg = almacen.get('cz:' + j.c.uid);
+  chequear(pa.cobD.includes(3) && reg && reg.inv.includes('inti:botas') && reg.eq.botas === 'inti', 'Dorada 3: la pieza del Cazador llega a su cuenta y se pone sola');
+  j.limpiar(); await j.mandar({ t: 'pase', todo: 1 });
+  chequear(pa.cob.length === 12 && pa.cobD.length === 12, 'cobrar todo: las dos pistas hasta el nivel alcanzado');
+  j.limpiar(); await j.mandar({ t: 'pase', todo: 1 });
+  chequear(j.ultimos('no').some(x => /No tienes premios/.test(x.m)), 'cobrar todo dos veces no da nada');
+  // Retos: uno abierto se cumple y suma al pase sin el empujon.
+  const abiertos = D.retosAbiertos();
+  chequear(abiertos.length >= 6 && abiertos.filter(r => r.modo === 'mmo').length === abiertos.filter(r => r.modo === 'cazador').length, 'retos abiertos: mitad MMO y mitad Cazador (' + abiertos.length + ')');
+  const rm = abiertos.find(r => r.modo === 'mmo' && r.tipo !== 'caza');
+  const p0 = pa.p; j.limpiar();
+  for (let i = 0; i < rm.n; i++) mundo.progresoReto(j, rm.tipo);
+  chequear(pa.ro.includes(rm.id) && pa.p === p0 + D.PASE.puntos.reto && j.ultimos('toast').some(x => /Reto cumplido/.test(x.m)), 'un reto del MMO se cumple y suma ' + D.PASE.puntos.reto);
+  for (let i = 0; i < 3; i++) mundo.progresoReto(j, rm.tipo);
+  chequear(pa.p === p0 + D.PASE.puntos.reto && j.c.retosTot === 1, 'un reto cumplido no vuelve a sumar');
+  const meses = new Set(D.retosDelMes('2027-01').map(r => r.id));
+  chequear(meses.size === 30 && D.retosDelMes('2027-01').filter(r => r.sem === 1).length === 6, 'cada mes reparte los 30 retos, 6 por semana');
+  chequear(D.retosDelMes('2027-01').map(r => r.id).join() !== D.retosDelMes('2027-02').map(r => r.id).join(), 'el orden de los retos cambia cada mes');
+  // Mes nuevo: lo de la Dorada sin cobrar tambien se cobra solo.
+  pa.p = 14 * D.PASE.porNivel;
+  pa.mes = '2000-01';
+  mundo.paseDe(j.c);
+  chequear(j.c.pasePend && j.c.pasePend.ld.length === 2 && j.c.pasePend.l.length === 2, 'mes nuevo: lo pendiente de las dos pistas queda para cobrarse solo');
+  await mundo.cobrarPasePendiente(j);
+  chequear(!j.c.pasePend && j.c.paseDMax >= 14, 'y se cobra al entrar');
+  // El color del pase no se vende.
+  await j.mandar({ t: 'comprar', k: 'tinte', id: 'inti' });
+  const k = await entrar('SinColor', '86'); ponerNivel(k, 30, 'mago'); k.c.oro = 1e6; await aMapa(k, 'pueblo', 900);
+  await k.mandar({ t: 'comprar', k: 'tinte', id: 'inti' });
+  chequear(!(k.c.tintes || []).includes('inti'), 'el color Oro de Inti no se vende');
+}
+
 async function pruebasPase() {
   console.log('Pase de temporada (mensual, gratis)');
   const D = await import('../mmo/js/data.js');
@@ -2824,7 +2870,7 @@ async function pruebasPase() {
     chequear(yoD.xp === 5 && yoD.xpSig === D.MAESTRIA_XP && yoD.mae === 2, 'la barra de XP muestra la maestría');
     ponerNivel(j, nv0, 'guerrero'); }
   // Lo que quedo sin cobrar del mes anterior se cobra solo.
-  { const oroA = j.c.oro; j.c.pase = { mes: '2000-01', p: 3 * D.PASE.porNivel, cob: [1] }; j.limpiar(); mundo.cobrarPasePendiente(j);
+  { const oroA = j.c.oro; j.c.pase = { mes: '2000-01', p: 3 * D.PASE.porNivel, cob: [1] }; j.limpiar(); await mundo.cobrarPasePendiente(j);
     chequear(oroA >= 0 && j.ultimos('toast').some(x => /Cobramos por ti 2 premios/.test(x.m)) && j.c.pase.mes === D.paseMes(), 'el pase del mes pasado se cobra solo al entrar'); }
   // Un cambio gratis de tarea al dia
   { const T = mundo.tareasDe(j.c).dia; const antes = T.l[0].id; T.l[0].ok = false; j.limpiar(); await j.mandar({ t: 'cambiarTarea', i: 0 });
@@ -2834,13 +2880,13 @@ async function pruebasPase() {
   // Hasta el 20: la mascota que no se vende y el logro.
   mundo.puntoPase(j, 10000);
   for (let n = 2; n <= D.PASE.niveles; n++) await j.mandar({ t: 'pase', n });
-  chequear(j.c.mascotas.includes('duende_pase') && j.c.logros.includes('pase20'), 'al 20: la mascota Duendecillo Dorado y el logro');
+  chequear(j.c.mascotas.includes('duende_pase') && j.c.logros.includes('pase20'), 'al 30: la mascota Duendecillo Dorado y el logro');
   const k = await entrar('Comprante', '89'); ponerNivel(k, 30, 'mago'); k.c.oro = 1e6; await aMapa(k, 'pueblo', 900);
   await k.mandar({ t: 'comprar', k: 'mascota', id: 'duende_pase' });
   chequear(!(k.c.mascotas || []).includes('duende_pase'), 'la mascota del pase no se vende');
   // Mes nuevo: de cero.
   j.c.pase.mes = '2000-01';
-  chequear(mundo.paseDe(j.c).p === 0 && j.c.paseMax === 20, 'cada mes empieza de cero (el logro queda)');
+  chequear(mundo.paseDe(j.c).p === 0 && j.c.paseMax === D.PASE.niveles, 'cada mes empieza de cero (el logro queda)');
   // Puntos de una mazmorra completada.
   ponerNivel(j, 20); await aMapa(j, 'pueblo', 800);
   await j.mandar({ t: 'mazmorra', id: 'catacumbas' });
@@ -6157,6 +6203,7 @@ async function pruebasRankTodos() {
 // Duende Cazador (functions/mmo/cazador.js): partida repartida por el servidor, misticas del plan,
 // revision de lo que cuenta el cliente, coleccion de la cuenta, insignias y ranking.
 async function pruebasCazador() {
+  const D0 = await import('../mmo/js/data.js');
   const { CZ_NORMALES, CZ_MISTICAS, CZ_INSIGNIAS, czMonstruosOla } = await import('../functions/mmo/cazador.js');
   const fs = await import('node:fs');
   const reloj0 = reloj;   // al final se deja el reloj como estaba (otras pruebas dependen de la hora)
@@ -6192,13 +6239,13 @@ async function pruebasCazador() {
   let p = null;
   for (let i = 0; i < 30 && !p; i++) { const e = await pedir('empezar'); if (e.plan.slice(0, 6).some(Boolean)) p = e; }
   const mis = p.plan.slice(0, 6).find(Boolean);
-  const otra = Object.keys(CZ_MISTICAS).find(k => k !== mis);
+  const otra = Object.keys(CZ_MISTICAS).find(k => !p.plan.slice(0, 6).includes(k));
   reloj += 10 * 60 * 1000;
   const fin = o => pedir('fin', { id: p.id, ola: 6, puntos: 9000, cap: { goblin: 3, hongo: 2, [mis]: 1 }, mis: [mis], combo: 3, ...o });
   r = await fin({ mis: [otra] });
   chequear(!r.ok && r.motivo === 'mistica', 'cazador: una mistica que el servidor no puso no se acepta');
   // (la partida rechazada queda cerrada: se pide otra con el mismo plan de prueba)
-  const reabrir = async () => { const e = await pedir('empezar'); const reg = almacen.get(r.uidClave || [...almacen.keys()].find(k => k.startsWith('cz:inv:'))); reg.run.plan = p.plan; almacen.set([...almacen.keys()].find(k => k.startsWith('cz:inv:')), reg); p = { ...p, id: e.id }; reloj += 10 * 60 * 1000; };
+  const reabrir = async () => { const e = await pedir('empezar'); const kz = [...almacen.keys()].find(k => k.startsWith('cz:inv:') && almacen.get(k).run && almacen.get(k).run.id === e.id); const reg = almacen.get(kz); reg.run.plan = p.plan; almacen.set(kz, reg); p = { ...p, id: e.id }; reloj += 10 * 60 * 1000; };
   await reabrir(); r = await fin({ cap: { gato: 1 } });
   chequear(!r.ok && r.motivo === 'especie', 'cazador: una especie que aun no sale en esa oleada no se acepta');
   await reabrir(); r = await fin({ cap: { goblin: 500 } });
@@ -6209,6 +6256,8 @@ async function pruebasCazador() {
   chequear(r.ok && r.yo.cap.goblin === 3 && r.yo.cap.hongo === 2 && r.yo.cap[mis] === 1 && r.yo.mejor === 9000 && r.yo.mejorOla === 6, 'cazador: una partida posible se guarda en la cuenta');
   chequear(['primera', 'mistica', 'jefe'].every(i => r.nuevas.includes(i)) && !r.nuevas.includes('ola10') && r.yo.ins.primera, 'cazador: gana las insignias que cumple y no otras');
   chequear(r.puesto >= 1, 'cazador: entra al ranking semanal');
+  chequear(r.pase && r.pase.p > 0, 'cazador: la partida suma al pase (' + (r.pase && r.pase.p) + ')');
+  { const v = await pedir('pase'); chequear(v.ok && v.pase.premios.length === D0.PASE.niveles && v.pase.retos.length >= 6 && v.pase.temp.nombre, 'cazador: ve el pase, sus premios y los retos abiertos'); }
   const r2 = await fin({});
   chequear(!r2.ok, 'cazador: la misma partida no suma dos veces');
   r = await pedir('ranking');
@@ -6225,7 +6274,7 @@ async function pruebasCazador() {
   r = await pedir('comprar', { item: 'escarcha:arma' });
   chequear(!r.ok && r.registro, 'tienda: un invitado no puede comprar');
   r = await pedir('tienda');
-  chequear(r.ok && r.tienda.sets.length === 4 && r.tienda.precio.pieza[1] === 3500, 'tienda: el catalogo llega con precios');
+  chequear(r.ok && r.tienda.sets.length === 5 && r.tienda.precio.pieza[1] === 3500 && czPrecio('inti:arma') === 0, 'tienda: el catalogo llega con precios');
   const tg = { k: 'tg', d: await initDataTg(770001, 'comprador') };
   r = await pedir('cargar', { inv: tok }, tg);
   chequear(r.ok && r.cuenta && r.yo.reg && r.yo.mon === monInv, 'tienda: al entrar con cuenta, las monedas del invitado de este aparato pasan a la cuenta');

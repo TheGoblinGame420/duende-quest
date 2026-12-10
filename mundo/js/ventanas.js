@@ -25,9 +25,9 @@ import {
   temporadaDe, TEMPORADAS, TEMP_DIAS, premioDiaFiesta, esNochebuena, diaFiesta, diasFiesta,
   ESPECIES, MAPAS, MONSTRUOS, BESTIARIO_HITOS, premioBestiario, DEBIL_EMO,
   skinVisible,
-} from '/mmo/js/data.js?v=457';
-import { LORE_MONSTRUOS } from './lore.js?v=457';
-import * as vivo from '/js/vivo.js?v=457';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+} from '/mmo/js/data.js?v=458';
+import { LORE_MONSTRUOS } from './lore.js?v=458';
+import * as vivo from '/js/vivo.js?v=458';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
 
 const A = '/assets/';
 const TACTIL = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -683,7 +683,7 @@ function htmlTintes(y) {
   let h = '<div class="vv-lista">';
   for (const [id, tn] of Object.entries(TINTES)) {
     const tiene = (y.tintes || []).includes(id);
-    if ((tn.amb || tn.racha || tn.temp) && !tiene) continue;   // los del ambulante, en su pestaña; el de racha no se vende; los de fiesta, en su tienda
+    if ((tn.amb || tn.racha || tn.temp || tn.pase) && !tiene) continue;   // los del ambulante, en su pestaña; el de racha no se vende; los de fiesta, en su tienda
     const acc = tiene ? (y.tinte === id ? etq('✓ En uso', 'vv-ok') : btn('Usar', 'comprar', { k: 'tinte', id }, 'sec')) : precioYBoton(y, tn.precio, 'tinte', id, tn.nv);
     h += tarjeta(muestraTinte(tn), `<span style="color:${tn.color === 'arcoiris' ? '#facc15' : tn.color}">${esc(tn.nombre)}</span>`, 'Color de tu nombre sobre tu duende en ORIGINS y CLASSIC: lo ven todos. Solo estética.', acc);
   }

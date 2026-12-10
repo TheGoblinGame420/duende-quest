@@ -957,6 +957,7 @@ export class MmoWorld {
     this.porUid.set(uid, s);
     const login = this.procesarLogin(s);
     if (this.cobrarPasePendiente) this.cobrarPasePendiente(s);
+    if (this.czPaseUnir) this.czPaseUnir(s).catch(e => console.error('[CZ pase unir]', e));   // lo del Cazador antes de tener duende
     this.cobrarLigaSem(s);   // liga semanal (oro/plata/bronce) de la semana que cerro
     this.temporadaA(); this.cobrarTemporada(s);   // premios de la temporada del Abismo que cerro
     // XP de descanso por el tiempo fuera (c.salida se pone al guardar).
@@ -3379,6 +3380,7 @@ export class MmoWorld {
         if (typeof m.id !== 'string' || !Object.hasOwn(TINTES, m.id)) return;
         const tn = TINTES[m.id];
         if (!c.tintes.includes(m.id)) {
+          if (tn.pase) return this.enviar(s, { t: 'toast', m: 'Ese color no se vende: es un premio de la pista Dorada del pase de temporada.' });
           if (tn.racha) return this.enviar(s, { t: 'toast', m: `Ese color no se vende: se gana entrando ${tn.racha} días seguidos.` });
           if (tn.temp) return this.enviar(s, { t: 'toast', m: 'Ese color se canjea en la tienda de la fiesta, con el objeto del evento.' });
           if (tn.amb &&!enOfertaAmbulante('tinte', m.id)) return this.enviar(s, { t: 'toast', m: 'Ese color solo lo trae el Mercader ambulante algunos fines de semana.' });
