@@ -2135,6 +2135,40 @@ async function pruebasMundoAbierto() {
     chequear(h3.c.oro === o0, 'lluvia: acabada, ya no da oro');
     h3.c.oro = oroL;
   }
+  { // Caravana del mercader y horda (v464)
+    const { CARAVANA } = await import('../functions/mmo/caravana2d.js');
+    const oroC = h3.c.oro;
+    mundo.caravana = null; mundo.evento = null; mundo.lluvia = null;
+    const cv = mundo.empezarCaravana('selva');
+    chequear(cv && cv.hp === cv.max && h3.ultimos('car').some(x => x.on && x.mapa === 'selva' && x.x0 === cv.x0), 'caravana: empieza en la zona y avisa a los jugadores');
+    chequear(!mundo.empezarCaravana('selva') && !mundo.empezarCaravana('pueblo'), 'caravana: no hay dos a la vez');
+    const porK = { selva: [h3] };
+    h3.x = cv.x + 600; h3.y = SUELO;
+    const x0 = cv.x; avanzar(2000); mundo.moverCaravana(cv, Date.now(), porK);
+    chequear(cv.x > x0, 'caravana: sin asaltantes avanza sola');
+    avanzar(5000); mundo.moverCaravana(cv, Date.now(), porK);
+    const asal = mundo.asaltantesVivos(cv);
+    chequear(asal.length >= 2 && asal.every(o => o.ex.car === cv.id && /Asaltante/.test(o.ex.nom)), 'caravana: sale una horda de asaltantes (' + asal.length + ')');
+    asal[0].x = cv.x + 20;
+    const hp0 = cv.hp, xa = cv.x; avanzar(1000); mundo.moverCaravana(cv, Date.now(), porK);
+    chequear(cv.para && cv.x === xa && cv.hp < hp0, 'caravana: con un asaltante encima se detiene y pierde vida');
+    chequear(mundo.metaAsaltante(asal[1]) !== null || Math.abs(asal[1].x - cv.x) <= 40, 'caravana: los asaltantes sin rival van a por la carreta');
+    for (const o of asal) mundo.danar(o, o.hp + 1, h3);
+    chequear((cv.ayuda.get(h3.c.uid) || 0) >= asal.length, 'caravana: matar asaltantes cuenta como ayuda');
+    cv.x = cv.x1; cv.jefe = 1;
+    const xp0 = h3.c.xp, nv0 = h3.c.nivel, o1 = h3.c.oro;
+    avanzar(500); mundo.moverCaravana(cv, Date.now(), porK);
+    chequear(!mundo.caravana && h3.c.oro > o1 && (h3.c.xp !== xp0 || h3.c.nivel !== nv0) && h3.ultimos('toast').some(x => /Caravana a salvo/.test(x.m)), 'caravana: al llegar, quien la defendió cobra oro y XP');
+    chequear(h3.c.caravanas === 1 && h3.ultimos('car').some(x => !x.on && x.fin === 'llego'), 'caravana: se cuenta y se avisa el final');
+    // Si la carreta cae no hay premio
+    const cv2 = mundo.empezarCaravana('selva');
+    cv2.hp = 1; avanzar(5000); mundo.moverCaravana(cv2, Date.now(), porK);
+    const a2 = mundo.asaltantesVivos(cv2); a2[0].x = cv2.x;
+    for (const o of a2) mundo.danar(o, Math.max(1, Math.floor(o.hp / 4)), h3);
+    const o2 = h3.c.oro; avanzar(1000); mundo.moverCaravana(cv2, Date.now(), porK);
+    chequear(!mundo.caravana && h3.c.oro === o2 && mundo.asaltantesVivos(cv2).length === 0 && h3.ultimos('car').some(x => !x.on && x.fin === 'cayo'), 'caravana: si la horda la destruye, no hay premio y la horda se va');
+    h3.c.oro = oroC; h3.c.caravanas = 0;
+  }
   oro0 = h3.c.oro;
   avanzar(1000);
   await h3.mandar({ t: 'cofre', id: cf.i });

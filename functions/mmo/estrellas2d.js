@@ -27,8 +27,8 @@ export const Estrellas2d = {
     const ll = this.lluvia;
     if (ll) { if (ahora >= ll.fin) this.terminarLluvia(); return; }
     if (ahora < this.proxLluvia) return;
-    const ocupada = this.evento && this.evento.mapa;
-    const zonas = Object.keys(porClave).filter(k => esZonaAbierta(k) && k !== ocupada && porClave[k].length);
+    const ocupada = this.evento && this.evento.mapa, conCar = this.caravana && this.caravana.mapa;
+    const zonas = Object.keys(porClave).filter(k => esZonaAbierta(k) && k !== ocupada && k !== conCar && porClave[k].length);
     if (!zonas.length) { this.proxLluvia = ahora + 60000; return; }
     this.empezarLluvia(zonas[Math.floor(Math.random() * zonas.length)], ahora);
   },

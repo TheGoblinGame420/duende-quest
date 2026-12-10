@@ -18,27 +18,27 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=463';
-import { vasijasDe } from './vasijas2d.js?v=463';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=463';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=463';
-import * as vivo from '/js/vivo.js?v=463';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=463';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=463';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=463';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=463';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=463';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=463';
-import { franjaInstalar } from '/js/instalar.js?v=463';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=464';
+import { vasijasDe } from './vasijas2d.js?v=464';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=464';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=464';
+import * as vivo from '/js/vivo.js?v=464';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=464';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=464';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=464';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=464';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=464';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=464';
+import { franjaInstalar } from '/js/instalar.js?v=464';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=463';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=463';
-import { ambienteDe } from './calendario.js?v=463';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=463';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=463';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=463';
-import { crearPase } from '/js/pase-ui.js?v=463';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=463';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=464';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=464';
+import { ambienteDe } from './calendario.js?v=464';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=464';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=464';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=464';
+import { crearPase } from '/js/pase-ui.js?v=464';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=464';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -1090,6 +1090,7 @@ function recibir(m) {
     case 'ev': case 'cofres': case 'cofreA': recibirMundoAbierto(m); break;
     case 'vas': case 'vasR': case 'vasO': recibirVasijas(m); break;
     case 'lluvia': case 'estrA': recibirLluvia(m); break;   // v462
+    case 'car': recibirCaravana(m); break;   // v464
     case 'quien': quienLista = m.r || []; pintarSocial(); break;
     case 'contactos': contactos = m.l || []; pintarSocial(); break;
     case 'inspeccion': pintarInspeccion(m); break;
@@ -4086,6 +4087,80 @@ function dibujarLluvia() {
   g.fillStyle = 'rgba(20,16,40,.72)'; g.beginPath(); g.roundRect ? g.roundRect(VW / 2 - w / 2, -OY + 44, w, 20, 10) : g.rect(VW / 2 - w / 2, -OY + 44, w, 20); g.fill();
   g.fillStyle = '#ffe680'; g.fillText(txt, VW / 2, -OY + 58);
 }
+// 1b) Caravana del mercader (v464): el servidor (functions/mmo/caravana2d.js) la mueve, decide su vida y paga.
+//     Aqui solo se dibuja (carreta, llama y mercader) suavizando entre estados.
+let caravana = null;   // { mapa, x, xv, x1, hp, max, para, fin }
+function recibirCaravana(m) {
+  if (!m.on) {
+    if (caravana && m.mapa === mapaId && caravana.mapa === mapaId) {
+      for (let k = 0; k < (ligero ? 6 : 16); k++) particula(caravana.xv, SUELO - 30, m.fin === 'llego' ? (k % 2 ? '#ffd84a' : '#a3e635') : '#9ca3af', 3);
+    }
+    caravana = null; return;
+  }
+  const ya = caravana && caravana.mapa === m.mapa ? caravana : null;
+  caravana = { mapa: m.mapa, x: m.x, xv: ya ? ya.xv : m.x, x0: m.x0 != null ? m.x0 : m.x, x1: m.x1, hp: m.hp, max: m.max, para: !!m.para, fin: performance.now() + (m.ms || 0), golpe: ya && m.hp < ya.hp ? performance.now() : (ya ? ya.golpe : 0) };
+}
+function dibujarCaravana() {
+  const cv = caravana;
+  if (!cv || cv.mapa !== mapaId) return;
+  const ahora = performance.now();
+  cv.xv += (cv.x - cv.xv) * 0.08;
+  const x = cv.xv - camX, y = SUELO;
+  if (x > -140 && x < VW + 140) {
+    const rueda = cv.xv / 14, paso = cv.para ? 0 : Math.sin(ahora / 160);
+    const sac = ahora - cv.golpe < 200 ? (Math.random() - .5) * 4 : 0;
+    g.save(); g.translate(x + sac, y);
+    // sombra
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(10, 2, 70, 6, 0, 0, Math.PI * 2); g.fill();
+    // carreta: caja de madera con toldo a rayas andinas
+    g.fillStyle = '#7c4a21'; g.fillRect(-44, -34, 70, 22);
+    g.fillStyle = '#5b3416'; g.fillRect(-44, -16, 70, 4);
+    const rayas = ['#b4532a', '#e3b25b', '#0f766e', '#b4532a', '#e3b25b'];
+    for (let i = 0; i < 5; i++) { g.fillStyle = rayas[i]; g.beginPath(); g.moveTo(-46 + i * 14.8, -34); g.lineTo(-46 + (i + 1) * 14.8, -34); g.lineTo(-40 + (i + 1) * 13, -58 + Math.abs(i - 2) * 2); g.lineTo(-40 + i * 13, -58 + Math.abs(i - 2.5) * 2); g.closePath(); g.fill(); }
+    // sacos y vasijas encima
+    g.fillStyle = '#d6b27a'; g.beginPath(); g.ellipse(-30, -36, 7, 5, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#c2410c'; g.beginPath(); g.ellipse(14, -38, 5, 7, 0, 0, Math.PI * 2); g.fill();
+    // ruedas que giran
+    for (const rx of [-30, 14]) {
+      g.save(); g.translate(rx, -8); g.rotate(rueda);
+      g.strokeStyle = '#3b2410'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = 2; for (let r = 0; r < 4; r++) { g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(r * Math.PI / 2) * 9, Math.sin(r * Math.PI / 2) * 9); g.stroke(); }
+      g.restore();
+    }
+    // vara hacia la llama
+    g.strokeStyle = '#5b3416'; g.lineWidth = 3; g.beginPath(); g.moveTo(26, -20); g.lineTo(46, -24); g.stroke();
+    // llama (cuerpo, cuello largo, orejas, patas que caminan)
+    g.fillStyle = '#f5efe3';
+    g.beginPath(); g.ellipse(58, -28, 15, 9, 0, 0, Math.PI * 2); g.fill();
+    g.fillRect(66, -56, 7, 28);
+    g.beginPath(); g.ellipse(73, -56, 8, 5, 0, 0, Math.PI * 2); g.fill();
+    g.fillRect(66, -66, 2, 8); g.fillRect(70, -66, 2, 8);
+    g.fillStyle = '#b4532a'; g.fillRect(48, -34, 18, 5);   // manta
+    g.fillStyle = '#e3b25b'; g.fillRect(48, -30, 18, 2);
+    g.fillStyle = '#222'; g.fillRect(75, -58, 2, 2);
+    g.strokeStyle = '#e8e0cf'; g.lineWidth = 3;
+    for (const [px, k] of [[48, 1], [52, -1], [64, -1], [68, 1]]) { g.beginPath(); g.moveTo(px, -21); g.lineTo(px + paso * 3 * k, 0); g.stroke(); }
+    // mercader sentado (sombrero de ala ancha)
+    g.fillStyle = '#1e3a8a'; g.fillRect(-4, -50, 10, 14);
+    g.fillStyle = '#e0b48a'; g.beginPath(); g.arc(1, -55, 5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3b2410'; g.fillRect(-7, -60, 16, 3); g.fillRect(-3, -66, 8, 6);
+    g.restore();
+    // vida y nombre
+    const bw = 90, fr = Math.max(0, cv.hp / cv.max);
+    g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x - bw / 2 + 10, y - 84, bw, 7);
+    g.fillStyle = fr > .5 ? '#22c55e' : fr > .25 ? '#f59e0b' : '#ef4444'; g.fillRect(x - bw / 2 + 11, y - 83, (bw - 2) * fr, 5);
+    g.font = 'bold 10px system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillStyle = '#fff3b0'; g.fillText(cv.para ? '¡La asaltan!' : 'Caravana del mercader', x + 10, y - 89);
+  }
+  // Rotulo arriba: avance, vida y flecha si esta fuera de pantalla
+  const av = Math.round(Math.max(0, Math.min(1, (cv.x - cv.x0) / Math.max(1, cv.x1 - cv.x0))) * 100);
+  const lejos = x < -140 ? ' ◀' : x > VW + 140 ? ' ▶' : '';
+  const txt = '🦙 Protege la caravana · ' + av + '% del camino · vida ' + Math.round(cv.hp / cv.max * 100) + '%' + lejos;
+  g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center';
+  const w = g.measureText(txt).width + 18, ty = -OY + (lluvia && lluvia.mapa === mapaId ? 68 : 44);
+  g.fillStyle = 'rgba(15,42,30,.78)'; g.beginPath(); g.roundRect ? g.roundRect(VW / 2 - w / 2, ty, w, 20, 10) : g.rect(VW / 2 - w / 2, ty, w, 20); g.fill();
+  g.fillStyle = cv.para ? '#fca5a5' : '#bef264'; g.fillText(txt, VW / 2, ty + 14);
+}
 // 2) Aldea viva: aldeanos que pasean y conversan, y gallinas que picotean. Solo se dibujan (no son del servidor);
 //    salen igual para todos porque dependen de la hora. Te saludan por tu nombre al pasar.
 const ALDEANOS = [
@@ -6145,6 +6220,7 @@ function dibujar() {
   dibujarVasijas();
   dibujarAldea(mp);
   dibujarLluvia();
+  dibujarCaravana();
   dibujarPesquero();
   dibujarVitrina();
   if (frame % 6 === 0) escalonarEtiquetas();
@@ -7584,6 +7660,6 @@ inicio();
 requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
-if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=463').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
+if (TRAILER) import('./trailer.js?v=464').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

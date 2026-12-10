@@ -11,9 +11,9 @@
 //   PA.listos(yo)               premios por cobrar (para el globito del botón)
 // Sin emojis como marca: CLASSIC los quita de sus ventanas (limpiarEmojis).
 // ═══════════════════════════════════════════════════════
-import { PASE, TEMPORADA, paseMes, premioPase, premioPaseD, paseDorado, paseWspUrl, retosAbiertos, TINTES } from '/mmo/js/data.js?v=463';
+import { PASE, TEMPORADA, paseMes, premioPase, premioPaseD, paseDorado, paseWspUrl, retosAbiertos, TINTES } from '/mmo/js/data.js?v=464';
 
-const V = '?v=463';
+const V = '?v=464';
 const CSS = `
 .dqp{font:500 13px/1.45 var(--sans,system-ui,sans-serif);color:var(--text-2,#a9bdb3)}
 .dqp-cab{position:relative;border-radius:14px;overflow:hidden;min-height:112px;padding:14px 16px;margin:0 0 12px;background:#2a1a08 center/cover no-repeat;border:1px solid rgba(245,184,46,.45);box-shadow:inset 0 -60px 60px -20px rgba(0,0,0,.75)}

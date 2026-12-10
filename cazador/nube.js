@@ -70,7 +70,7 @@ function vibrar(tipo) {
 async function abrirCuenta(alListo) {
   await sdkListo;
   try {
-    const m = await import('/js/cuenta.js?v=463');
+    const m = await import('/js/cuenta.js?v=464');
     m.abrirCuenta({ modo: 'crear', sb: () => sb || window.__dqSb, nota: 'Guarda tu colección, tus insignias y tu puesto en el ranking. Es la misma cuenta de Duende Quest.', alListo });
   } catch (e) { location.href = '/mmo/#cuenta'; }
 }

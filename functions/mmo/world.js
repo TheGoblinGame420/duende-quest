@@ -35,6 +35,7 @@ import { Criaturas } from './criaturas.js';
 import { Vecinos2D } from './vecinos2d.js';
 import { Vasijas } from './vasijas.js';
 import { Estrellas2d } from './estrellas2d.js';
+import { Caravana2d } from './caravana2d.js';
 import { Eventos3D } from './eventos3d.js';
 import { Temporada } from './temporada.js';
 import { Copias } from './copias.js';
@@ -4224,6 +4225,10 @@ export class MmoWorld {
       if (Math.abs(o.x - o.casaX) > 60) { o.f = o.casaX > o.x ? 1 : -1; vx = o.f * o.vel * 1.35 * 60 * dt; }
       if (o.hp < o.max) { o.hp = o.max; o.dano.clear(); }
       if (o.furia) { o.furia = false; o.atk = Math.round(o.atk / 1.5); }
+    } else if (!golpeado && !obj && o.ex && o.ex.car && this.metaAsaltante(o) !== null) {
+      // Asaltante de la caravana (caravana2d.js): sin nadie a quien pegar, va a por la carreta.
+      const mx = this.metaAsaltante(o);
+      o.f = mx > o.x ? 1 : -1; vx = o.f * o.vel * 1.1 * 60 * dt;
     } else if (!golpeado && !obj) {
       // Pasear: tramos cortos a un lado y pausas.
       if (ahora >= o.pasoEn) { o.dir = Math.random() < 0.35 ? 0 : (Math.random() < 0.5 ? -1 : 1); o.pasoEn = ahora + rnd(1200, 3200); }
@@ -4350,6 +4355,7 @@ Object.assign(MmoWorld.prototype, Caso);
 // Criaturas (Fase 2): modelo en c.cri, ver functions/mmo/criaturas.js
 Object.assign(MmoWorld.prototype, Criaturas);
 Object.assign(MmoWorld.prototype, Vasijas);
+Object.assign(MmoWorld.prototype, Caravana2d);   // caravana del mercader y horda (v464)
 Object.assign(MmoWorld.prototype, Estrellas2d);   // lluvia de estrellas del 2D (v462)   // vasijas rompibles de las zonas 2D (v438)
 Object.assign(MmoWorld.prototype, Vecinos2D);   // vecinos y encargos de las zonas 2D (mundo vivo, Fase 2)
 // Huevo Místico y mascotas místicas (bonos en pets-config.js): functions/mmo/mascotas.js

@@ -129,12 +129,13 @@ export const Eventos = {
       this.marcha = null;
       this.empezarEvento(mc.mapa, ahora, mc.etapa);
     } else if (!this.marcha && ahora >= this.proxEvento) {
-      const zonas = Object.keys(porClave).filter(k => esZonaAbierta(k) && porClave[k].length);
+      const zonas = Object.keys(porClave).filter(k => esZonaAbierta(k) && porClave[k].length && !(this.caravana && this.caravana.mapa === k));
       if (zonas.length) this.empezarEvento(azar(zonas), ahora);
       else this.proxEvento = ahora + EVENTO_REINTENTO_MS;
     }
     for (const k in porClave) if (esZonaAbierta(k)) { this.tickRaro(k, ahora); this.tickCuy2d(k, ahora); }
     if (this.tickLluvia) this.tickLluvia(ahora, porClave);   // estrellas2d.js (v462)
+    if (this.tickCaravana) this.tickCaravana(ahora, porClave);   // caravana2d.js (v464)
   },
 
   // ── INVASIONES ──
@@ -323,6 +324,7 @@ export const Eventos = {
     const ex = o.ex;
     if (ex.cuy) return this.premioCuy(o);   // secretos.js
     if (ex.raro) return this.premioRaro(o);
+    if (ex.car) return this.alMorirAsaltante(o);   // caravana2d.js
     const ev = this.evento;
     if (!ev || ex.ev !== ev.id) return;
     this.anotarParticipantes(ev, o);
@@ -420,5 +422,6 @@ export const Eventos = {
     if (this.infoVasijas) this.enviar(s, this.infoVasijas(s, mapaId));   // vasijas.js
     this.enviar(s, this.estadoEvento());
     if (this.infoLluvia && this.lluvia) this.enviar(s, this.infoLluvia(s));
+    if (this.infoCaravana && this.caravana) this.enviar(s, this.infoCaravana());
   },
 };
