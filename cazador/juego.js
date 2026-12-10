@@ -2677,11 +2677,13 @@ const TT = {
 };
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
+// La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
+const VSK = '?v=456';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {
-    if (!IMG['sk_' + id]) cargar('sk_' + id, A + 'cazador/skins/' + id + '.webp');
-    if (todas) for (const h of HUECOS_T) if (h !== 'skin' && !IMG['ti_' + id + '_' + h]) cargar('ti_' + id + '_' + h, A + 'cazador/skins/' + id + '_' + h + '.webp');
+    if (!IMG['sk_' + id]) cargar('sk_' + id, A + 'cazador/skins/' + id + '.webp' + VSK);
+    if (todas) for (const h of HUECOS_T) if (h !== 'skin' && !IMG['ti_' + id + '_' + h]) cargar('ti_' + id + '_' + h, A + 'cazador/skins/' + id + '_' + h + '.webp' + VSK);
   }
 }
 function abrirTienda() {
