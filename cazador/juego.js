@@ -205,7 +205,7 @@ const ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres'];
 const IMG = {};
 const ANIM = { cw: 172, ch: 140, pie: 0.6857, reposo: [1, 2, 3], camina: [4, 5, 6, 7, 8, 9], ataca: [10, 11, 12, 13, 14], herido: [15, 16, 17], muere: [19, 20, 21] };
 function cargar(k, src) {
-  return new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = () => res(); i.src = src; });
+  return new Promise(res => { const i = new Image(); i.onload = () => { const ok = () => { IMG[k] = i; res(); }; i.decode ? i.decode().then(ok, ok) : ok(); }; i.onerror = () => res(); i.src = src; });
 }
 const cargas = [cargar('duende', A + 'skins/duende_anim.png'), cargar('heroe', A + 'cazador/heroe.webp')];   // heroe: retrato de la portada (Venice, 6-dic-2026)
 for (const k in HOJAS) if (!HOJAS[k].de) cargas.push(cargar('sh_' + k, A + 'enemigos/sheets/' + k + '.png'));
@@ -251,7 +251,7 @@ const g = cv.getContext('2d', { alpha: false });
 let W = 640, H = 360, AH = 360, CTRL = 0, escala = 1, vertical = false;
 let plataformas = [];
 function medir() {
-  const vw = window.innerWidth || 640, vh = window.innerHeight || 360, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vw = window.innerWidth || 640, vh = window.innerHeight || 360, dpr = ligero ? 1 : Math.min(2, window.devicePixelRatio || 1);
   vertical = vw < vh;
   if (!vertical) { H = 360; W = Math.round(Math.min(800, Math.max(480, 360 * vw / vh))); CTRL = 0; }
   else { W = 360; H = Math.round(Math.min(820, Math.max(560, 360 * vh / vw))); CTRL = 132; }
@@ -264,6 +264,14 @@ function medir() {
   g.imageSmoothingEnabled = false;
   construirNivel();
   botonesJuego();
+}
+// Modo ligero: el lienzo pasa a 1x sin rehacer el nivel (las plataformas y los monstruos siguen igual).
+function bajarResolucion() {
+  const vw = window.innerWidth || 640, vh = window.innerHeight || 360;
+  if ((window.devicePixelRatio || 1) <= 1) return;
+  escala = Math.min(vw / W, vh / H);
+  cv.width = Math.round(W * escala); cv.height = Math.round(H * escala);
+  g.setTransform(escala, 0, 0, escala, 0, 0); g.imageSmoothingEnabled = false;
 }
 function construirNivel() {
   const G = AH - 26;
@@ -1409,22 +1417,18 @@ function dibujarEscena(e) {
     const fw = Math.ceil(f.width * AH / f.height);
     for (let x = -Math.round(modulo(tiempo * 2 + px * 0.04, fw)); x < W; x += fw) g.drawImage(f, x, 0, fw, AH);
   }
-  if (pal.oscuroLejos) { g.fillStyle = pal.oscuroLejos; g.fillRect(0, 0, W, AH); }
-  g.fillStyle = gradiente('luz' + e + AH, () => { const gr = g.createLinearGradient(0, 0, 0, AH * 0.7); gr.addColorStop(0, pal.luz + '.24)'); gr.addColorStop(1, pal.luz + '0)'); return gr; });
-  g.fillRect(0, 0, W, AH * 0.7);
+  // Oscurecer lo lejano + la luz de arriba: un solo lienzo ya pintado (antes, dos pasadas a pantalla completa).
+  g.drawImage(veloFondo(e, pal, 'a', null), 0, 0, W, AH);
   astros(pal);
   silueta(pal.forma, px * 0.1 + tiempo * 4, AH * 0.74, AH * 0.3, pal.medio);
   if (c) {
     const s = (AH * 0.45) / c.height, cw = Math.ceil(c.width * s);
     const yc = AH - c.height * s - 20;
     for (let x = -Math.round(modulo(tiempo * 6 + px * 0.16, cw)); x < W; x += cw) g.drawImage(c, x, yc, cw, c.height * s);
-    if (pal.oscuro) { g.fillStyle = pal.oscuro; g.fillRect(0, 0, W, AH); }
-    // Una franja de niebla tapa el borde de arriba de la capa cercana.
-    g.fillStyle = gradiente('bc' + e + AH, () => { const gr = g.createLinearGradient(0, yc - 14, 0, yc + 34); gr.addColorStop(0, pal.niebla + '0)'); gr.addColorStop(0.45, pal.niebla + '.16)'); gr.addColorStop(1, pal.niebla + '0)'); return gr; });
-    g.fillRect(0, yc - 14, W, 48);
-  } else if (pal.oscuro) { g.fillStyle = pal.oscuro; g.fillRect(0, 0, W, AH); }
-  g.fillStyle = gradiente('nb' + e + AH, () => { const gr = g.createLinearGradient(0, AH * 0.5, 0, AH); gr.addColorStop(0, pal.niebla + '0)'); gr.addColorStop(1, pal.niebla + '.3)'); return gr; });
-  g.fillRect(0, AH * 0.5, W, AH * 0.5);
+  }
+  // Oscuro + franja de niebla sobre la capa cercana + niebla de abajo + el tono final: un solo lienzo
+  // (antes eran 4 o 5 pasadas a pantalla completa en cada cuadro, lo que mas cuesta en un celular).
+  g.drawImage(veloFondo(e, pal, 'b', c ? AH - c.height * (AH * 0.45) / c.height - 20 : null), 0, 0, W, AH);
   if (!ligero) {
     g.fillStyle = pal.niebla + '.07)';
     for (let i = 0; i < 3; i++) {
@@ -1432,8 +1436,27 @@ function dibujarEscena(e) {
       g.beginPath(); g.ellipse(x + w / 2, AH * (0.62 + i * 0.1), w / 2, 9 + i * 4, 0, 0, Math.PI * 2); g.fill();
     }
   }
-  g.fillStyle = 'rgba(4,10,8,.14)'; g.fillRect(0, 0, W, AH);
   if (!ligero) ambiente(pal.amb);
+}
+// Velos fijos del fondo pintados una vez por escena y tamaño (a media resolucion: son degradados suaves).
+const _velo = new Map();
+function veloFondo(e, pal, cual, yc) {
+  const k = e + cual + W + 'x' + AH + (yc == null ? '' : '|' + Math.round(yc));
+  let c = _velo.get(k); if (c) return c;
+  if (_velo.size > 24) _velo.clear();
+  c = document.createElement('canvas'); c.width = Math.ceil(W / 2); c.height = Math.ceil(AH / 2);
+  const x = c.getContext('2d'); x.scale(0.5, 0.5);
+  const lin = (y0, y1, paradas) => { const gr = x.createLinearGradient(0, y0, 0, y1); for (const [o, col] of paradas) gr.addColorStop(o, col); return gr; };
+  if (cual === 'a') {
+    if (pal.oscuroLejos) { x.fillStyle = pal.oscuroLejos; x.fillRect(0, 0, W, AH); }
+    x.fillStyle = lin(0, AH * 0.7, [[0, pal.luz + '.24)'], [1, pal.luz + '0)']]); x.fillRect(0, 0, W, AH * 0.7);
+  } else {
+    if (pal.oscuro) { x.fillStyle = pal.oscuro; x.fillRect(0, 0, W, AH); }
+    if (yc != null) { x.fillStyle = lin(yc - 14, yc + 34, [[0, pal.niebla + '0)'], [0.45, pal.niebla + '.16)'], [1, pal.niebla + '0)']]); x.fillRect(0, yc - 14, W, 48); }
+    x.fillStyle = lin(AH * 0.5, AH, [[0, pal.niebla + '0)'], [1, pal.niebla + '.3)']]); x.fillRect(0, AH * 0.5, W, AH * 0.5);
+    x.fillStyle = 'rgba(4,10,8,.14)'; x.fillRect(0, 0, W, AH);
+  }
+  _velo.set(k, c); return c;
 }
 // La capa cercana con el borde de arriba difuminado (se hace una vez por escena).
 const _cerca = {};
@@ -1798,7 +1821,7 @@ function dibujarCriatura(m) {
 const ANIM_CUADROS = 8, MALLA_C = 6, MALLA_F = 8, ANIM_MAX = 150;
 const MALLA_MON = { serpiente: 'cuello', lagarto: 'repta', piranha: 'nada', dardo: 'nada', arana: 'patitas', cangrejo: 'patitas',
   cristal: 'patitas', pulpo: 'cola', saltarin: 'gelatina', baba: 'gelatina', hongo: 'gelatina', alma: 'cola', fantasma: 'cola' };
-const _malla = new Map(); let _mallaCupo = 0;
+const _malla = new Map(); let _mallaCupo = 0, _mallaHasta = 0;
 function andaDe(m) {
   const d = TIPOS[m.k] || {};
   return m.mistica ? d.anda : m.jefe ? 'camina' : ANDA_MON[m.k] || (m.vuela ? 'vuela' : d.salta ? 'salta' : d.vel >= 100 ? 'corre' : 'camina');
@@ -1873,8 +1896,35 @@ function cuadroMalla(img, clave, est, i) {
   const k = clave + '|' + est; let arr = _malla.get(k);
   if (!arr) { arr = new Array(ANIM_CUADROS); _malla.set(k, arr); }
   if (arr[i]) return arr[i];
-  if (_mallaCupo <= 0) return null;
+  // Tope por TIEMPO (no por cantidad): en un celular lento un horneado cuesta varios ms.
+  if (_mallaCupo <= 0 || performance.now() > _mallaHasta) return null;
   _mallaCupo--; arr[i] = hornearMalla(img, est, i / ANIM_CUADROS); return arr[i];
+}
+// Horneado previo en ratos libres (portada, entre oleadas, pausa): los monstruos de las proximas oleadas,
+// de los que salen antes a los que salen despues, ya llegan con su animacion lista.
+let _previa = null;
+function hornearPrevio() {
+  if (!_previa) {
+    _previa = [];
+    const tipos = CON_IMAGEN.filter(k => TIPOS[k] || k === 'jefe').sort((a, b) => ((TIPOS[a] || {}).desde || 99) - ((TIPOS[b] || {}).desde || 99));
+    for (const k of tipos) { const m = k === 'jefe' ? { k: 'goblin', jefe: 1 } : { k, vuela: (TIPOS[k] || {}).vuela }; for (let i = 0; i < ANIM_CUADROS; i++) _previa.push([m, i]); }
+  }
+  while (_previa.length && performance.now() < _mallaHasta) {
+    const [m, i] = _previa[0], img = IMG[claveFigura(m)];
+    if (img) { _mallaCupo = 1; cuadroMalla(img, claveFigura(m), estiloMalla(m), i); }
+    _previa.shift();
+  }
+}
+// Copia teñida de un cuadro ya horneado (chico: un drawImage y un fillRect), en cache por cuadro.
+const _tinteCuadro = new WeakMap();
+function tenirCuadro(c, color, fuerza) {
+  let m = _tinteCuadro.get(c); if (!m) { m = {}; _tinteCuadro.set(c, m); }
+  const k = color + fuerza; if (m[k]) return m[k];
+  const t = document.createElement('canvas'); t.width = c.width; t.height = c.height;
+  const x = t.getContext('2d'); x.drawImage(c, 0, 0);
+  x.globalCompositeOperation = 'source-atop'; x.globalAlpha = fuerza; x.fillStyle = color; x.fillRect(0, 0, t.width, t.height);
+  t.mw = c.mw; t.mh = c.mh; t.px = c.px; t.py = c.py;
+  return (m[k] = t);
 }
 // Fase de la animacion (va con la distancia recorrida: las patas no patinan) y reacciones con tiempo.
 function animarFigura(m, dt) {
@@ -1971,8 +2021,10 @@ function dibujarFigura(m) {
   g.imageSmoothingEnabled = true;
   // Cuadro de la malla (con el mismo tinte que la imagen); si aun no esta horneado, la imagen tal cual.
   const ci = Math.floor((((m.fase || 0) % 1) + 1) % 1 * ANIM_CUADROS) % ANIM_CUADROS;
-  const tinte = img === img0 ? '' : m.flash > 0 ? 'b' : m.furioso ? 'f' : 'j';
-  const cm = cuadroMalla(img, clave + tinte, est, ci);
+  // Con tinte (golpe, furia, jefe) se tiñe el cuadro ya horneado de la imagen normal: antes se horneaban
+  // otros 8 cuadros por tinte (96 triangulos cada uno) justo al pegarle a un monstruo nuevo y el juego se trababa.
+  const base = cuadroMalla(img0, clave, est, ci);
+  const cm = base && img !== img0 ? tenirCuadro(base, m.flash > 0 ? '#ffffff' : m.furioso ? '#ff1133' : '#ff9d00', m.flash > 0 ? 0.85 : m.furioso ? 0.3 : 0.12) : base;
   if (cm) { const k = dw / cm.mw; g.drawImage(cm, -dw / 2 - cm.px * k, -dh - cm.py * k, cm.width * k, cm.height * k); }
   else g.drawImage(img, -dw / 2, -dh, dw, dh);
   g.imageSmoothingEnabled = false;
@@ -2678,7 +2730,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=456';
+const VSK = '?v=457';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {
@@ -2900,6 +2952,7 @@ function dibujarPausa() {
 }
 function dibujar() {
   _mallaCupo = ligero ? 1 : 4;   // cuadros de animacion nuevos que se hornean en este cuadro
+  _mallaHasta = performance.now() + (ligero ? 2 : 4);   // y sin pasar de unos ms
   if (pantalla !== vista) { if (vista && vista !== 'carga' && pantalla !== 'fin') fundido = 1; vista = pantalla; }
   g.fillStyle = '#0b1a12'; g.fillRect(0, 0, W, H);
   if (pantalla === 'carga') {
@@ -2949,11 +3002,12 @@ function dibujar() {
 // ── Bucle con paso fijo de 60 Hz ──
 let ultimo = 0, acum = 0, primer = false, rafId = 0;
 // Modo ligero automatico: si en partida va por debajo de ~40 FPS dos tandas seguidas.
-const fps = { n: 0, t: 0, malas: 0 };
+// Tambien si va a tirones: mas del 12 % de los cuadros tardan el doble (en celulares lentos la media engaña).
+const fps = { n: 0, t: 0, malas: 0, lentos: 0 };
 function medirFps(dt) {
   if (pantalla !== 'juego' || pausado || ligero || dt > 0.1) return;
-  fps.n++; fps.t += dt;
-  if (fps.t >= 3) { if (fps.n / fps.t < 40) { if (++fps.malas >= 2) ligero = true; } else fps.malas = 0; fps.n = 0; fps.t = 0; }
+  fps.n++; fps.t += dt; if (dt > 0.026) fps.lentos++;
+  if (fps.t >= 3) { const tirones = fps.lentos / fps.n > 0.12; fps.lentos = 0; if (fps.n / fps.t < 40 || tirones) { if (++fps.malas >= 2) { ligero = true; bajarResolucion(); } } else fps.malas = 0; fps.n = 0; fps.t = 0; }
 }
 function bucle(t) {
   rafId = requestAnimationFrame(bucle);
@@ -2964,6 +3018,7 @@ function bucle(t) {
     while (acum >= PASO) { actualizar(PASO); acum -= PASO; }
   }
   dibujar();
+  if (pantalla !== 'carga' && (pantalla !== 'juego' || pausado || entreOleadas > 0)) { _mallaHasta = performance.now() + (ligero ? 3 : 6); hornearPrevio(); }
   if (!primer) { primer = true; SDK.primerCuadro(); }
 }
 
