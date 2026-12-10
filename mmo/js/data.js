@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=464';
+import { FIESTAS } from './calendario.js?v=465';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -72,7 +72,7 @@ export const HOJAS = {
 // Las estadisticas salen de stats(nivel) salvo que se indiquen; alto = altura
 // en pantalla del dibujo (no de la caja de choque).
 // Debilidades por tipo de daño: el golpe del tipo justo hace ×1,3 (solo a monstruos).
-export const TIPO_HAB = { bola_fuego: 'fuego', meteoros: 'fuego', nova: 'hielo', castigo: 'luz', dolor: 'sombra', chispa: 'rayo',
+export const TIPO_HAB = { bola_fuego: 'fuego', meteoros: 'fuego', estallido: 'luz', nova: 'hielo', castigo: 'luz', dolor: 'sombra', chispa: 'rayo',
   golpe_heroico: 'luz', torbellino: 'fuego', eviscerar: 'sombra', abanico: 'hielo' };   // Guerrero y Pícaro también ven ¡DÉBIL! (solo ORIGINS: CLASSIC no lee TIPO_HAB)
 export const DEBIL_EMO = { fuego: '🔥', hielo: '❄️', luz: '✨', sombra: '🌑', rayo: '⚡' };
 export const MONSTRUOS = {
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 464;
+export const VERSION = 465;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 209, fecha: '10 dic 2026', items: [
+    'Ataques en área desde el principio: el Torbellino del Guerrero llega al Nv 3 y la Lluvia de Cuchillas del Pícaro al Nv 5. El Sacerdote estrena el Estallido del Inti (Nv 5, tecla 9): daña a todo lo cercano y te cura por cada enemigo alcanzado.',
+    'Los ataques en área se ven: una onda de choque marca justo hasta dónde llegan. La Lluvia de Meteoros deja caer meteoros de verdad y el Rayo sacude el suelo.',
+    'Tu duende se mueve con más vida: se inclina al correr, se lanza hacia delante al golpear, da una voltereta en el doble salto, levanta polvo al caer de alto y deja una estela en el dash.',
+  ] },
   { n: 208, fecha: '10 dic 2026', items: [
     'Nuevo evento en las zonas: la Caravana del mercader. Una carreta con su llama cruza la zona y una horda sale a asaltarla. Si la proteges hasta el otro lado, el mercader te paga oro y XP (y un objeto si defendiste mucho). Cuidado con el Cabecilla de la horda.',
   ] },
@@ -1794,7 +1799,7 @@ export const HABS = [
     desc: 'Obligas al enemigo a atacarte a ti durante 3 s y te pones primero en su lista de odio.' },
   { id: 'zurrar', clase: 'guerrero', nombre: 'Zurrar', nv: 12, icono: '../iconos/hab_S_Sword07', costo: 10, cd: 12000, rango: MELEE, obj: 'enemigo', mult: 0.6, interrumpe: 4000, gcd: false,
     desc: 'Un golpe seco que interrumpe el hechizo que el enemigo esté lanzando (y no puede lanzar otro en 4 s).' },
-  { id: 'torbellino', clase: 'guerrero', nombre: 'Torbellino', nv: 14, icono: '../iconos/hab_S_Wind02', costo: 25, cd: 6000, radio: 150, obj: 'area', mult: 2.2, amenaza: 1.5,
+  { id: 'torbellino', clase: 'guerrero', nombre: 'Torbellino', nv: 3, icono: '../iconos/hab_S_Wind02', costo: 25, cd: 6000, radio: 150, obj: 'area', mult: 2.2, amenaza: 1.5,
     desc: 'Giras con el arma y golpeas a todo lo que te rodea (×2,2).' },
   { id: 'grito', clase: 'guerrero', nombre: 'Grito de Batalla', nv: 20, icono: '../iconos/hab_S_Buff08', costo: 10, cd: 30000, radio: 500, obj: 'yo', dura: 120000,
     desc: '+10% de ataque para ti y los aliados cercanos durante 2 minutos.' },
@@ -1836,6 +1841,9 @@ export const HABS = [
     desc: 'Curas a todos los aliados cercanos ataque ×2,6. 2,5 s de lanzamiento.' },
   { id: 'supresion', clase: 'sacerdote', nombre: 'Calma del Apu', nv: 32, icono: '../iconos/hab_S_Holy08', costo: 8, cd: 60000, rango: 420, obj: 'aliado', dura: 8000, reduce: 0.4, gcd: false,
     desc: 'El aliado recibe un 40% menos de daño durante 8 s.' },
+  // v465: daño en area temprano para el sacerdote (antes no tenia ninguno). Va al final para no mover las teclas.
+  { id: 'estallido', clase: 'sacerdote', nombre: 'Estallido del Inti', nv: 5, icono: 'S_Thunder03', costo: 12, cd: 8000, radio: 150, obj: 'area', mult: 2, curaPor: 0.5, curaMax: 3,
+    desc: 'Un estallido de luz que daña a todo lo cercano (×2) y te cura un poco por cada enemigo alcanzado (hasta 3).' },
   // Resurreccion: no va en la barra, sale en el boton de accion junto a un
   // aliado caido (como "hablar" o "entrar").
   { id: 'resurreccion', clase: 'sacerdote', nombre: 'Resurrección', nv: 10, icono: '../iconos/hab_S_Holy05', costo: 30, cd: 0, cast: 4000, rango: 160, obj: 'muerto', barra: false,
@@ -1849,7 +1857,7 @@ export const HABS = [
     desc: 'Te vuelves casi invisible: los monstruos no te ven. Tu primer golpe desde el sigilo hace ×2 y da 2 puntos de combo. Solo fuera de combate.' },
   { id: 'patada', clase: 'picaro', nombre: 'Patada', nv: 10, icono: '../iconos/hab_S_Dagger06', costo: 25, cd: 10000, rango: MELEE, obj: 'enemigo', mult: 0.8, interrumpe: 4000, gcd: false,
     desc: 'Interrumpe el hechizo que el enemigo esté lanzando (y no puede volver a lanzarlo en 4 s).' },
-  { id: 'abanico', clase: 'picaro', nombre: 'Lluvia de Cuchillas', nv: 16, icono: '../iconos/hab_S_Dagger04', costo: 50, cd: 0, radio: 150, obj: 'area', mult: 2, combo: 1,
+  { id: 'abanico', clase: 'picaro', nombre: 'Lluvia de Cuchillas', nv: 5, icono: '../iconos/hab_S_Dagger04', costo: 50, cd: 0, radio: 150, obj: 'area', mult: 2, combo: 1,
     desc: 'Lanzas cuchillas a todos los enemigos cercanos (×2) y sumas 1 punto de combo.' },
   { id: 'evasion', clase: 'picaro', nombre: 'Evasión', nv: 24, icono: '../iconos/hab_S_Wind05', costo: 0, cd: 40000, obj: 'yo', dura: 10000, esquiva: 0.6, gcd: false,
     desc: 'Esquivas el 60% de los golpes durante 10 s.' },

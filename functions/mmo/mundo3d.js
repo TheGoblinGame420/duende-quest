@@ -1998,7 +1998,7 @@ export const Mundo3D = {
         this.ponerAuraMon(obj, 'provoca', 3000, { sid: s.id });
         break;
       }
-      case 'torbellino': case 'abanico':
+      case 'torbellino': case 'abanico': case 'estallido':
         for (const o of vivos()) if (dist(o, s.p) <= radio + 0.6) g(pegar(o, h.mult, h.amenaza));
         if (h.combo && golpes.length) this.sumarCombo(s, h.combo);
         break;

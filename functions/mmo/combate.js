@@ -594,6 +594,12 @@ export const Combate = {
         this.ponerAura(obj, 'renovar', h.dura, { de: s.id, cura: Math.round(s.st.atk * h.cura / 4), prox: ahora + 3000 });
         break;
       case 'rezo': for (const a of this.aliadosCerca(s, h.radio)) this.curar(s, a, s.st.atk * h.cura); break;
+      case 'estallido': {
+        let n = 0;
+        for (const o of vivos()) if (enRadio(o, h.radio) && g(pegar(o, h.mult))) n++;
+        if (n) this.curar(s, s, s.st.atk * h.curaPor * Math.min(n, h.curaMax));
+        break;
+      }
       case 'supresion': this.ponerAura(obj, 'supresion', h.dura); break;
       case 'resurreccion': this.resucitar(obj, s); break;
       // Picaro

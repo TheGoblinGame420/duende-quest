@@ -632,6 +632,7 @@ async function pruebas() {
   await pruebasHandoff();
   await pruebasCriaturas();
   await pruebasCaptura();
+  await pruebasArea();
   await pruebasCazador();
   await pruebas3d();
   await pruebasHabs3d();
@@ -5299,6 +5300,34 @@ async function pruebasCriaturas() {
 }
 
 // Fase 3 (17-nov-2026): captura autoritativa (criaturas.js, capturar).
+async function pruebasArea() {
+  console.log('Daño en área temprano (v465)');
+  const D = await import('../mmo/js/data.js');
+  const temprana = { guerrero: 'torbellino', mago: 'nova', picaro: 'abanico', sacerdote: 'estallido' };
+  for (const [cl, id] of Object.entries(temprana)) {
+    const h = D.habPorId(id);
+    chequear(h && h.clase === cl && h.obj === 'area' && h.nv <= 5 && D.habsDe(cl).includes(h), cl + ': tiene daño en área desde el Nv ' + (h && h.nv));
+    chequear(D.habsDe(cl).length <= 9, cl + ': la barra cabe en las teclas 1-9');
+  }
+  const sa = await entrar('Solecito', 'f1');
+  await sa.mandar({ t: 'clase', id: 'sacerdote' });
+  ponerNivel(sa, 6, 'sacerdote');
+  await aMapa(sa, 'noche', 700); limpiarMapa(sa);
+  const cerca = [monstruo(sa, D.MAPAS.noche.monstruos[0], 40, { hpX: 50 }), monstruo(sa, D.MAPAS.noche.monstruos[0], -90, { hpX: 50 })];
+  const lejos = monstruo(sa, D.MAPAS.noche.monstruos[0], 400, { hpX: 50 });
+  sa.hp = Math.round(sa.st.maxHp * 0.5); const hp0 = sa.hp;
+  avanzar(2000); sa.limpiar();
+  await sa.mandar({ t: 'hab', id: 'estallido' });
+  chequear(cerca.every(o => o.hp < o.max) && lejos.hp === lejos.max, 'Estallido del Inti: daña a los dos de cerca y no al lejano');
+  chequear(sa.hp > hp0, 'Estallido del Inti: cura al sacerdote por los enemigos alcanzados');
+  const ev = sa.ultimos('hb').find(x => x.id === 'estallido');
+  chequear(ev && ev.h.length === 2, 'Estallido del Inti: el cliente recibe los 2 golpes para pintarlos');
+  const r1 = sa.rec, v1 = cerca[0].hp; avanzar(1500);
+  await sa.mandar({ t: 'hab', id: 'estallido' });
+  chequear(sa.rec >= r1 && cerca[0].hp === v1, 'Estallido del Inti: respeta su recarga de 8 s');
+  await dejar(sa);
+}
+
 async function pruebasCaptura() {
   console.log('Captura de criaturas');
   const D = await import('../mmo/js/data.js');

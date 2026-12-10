@@ -18,27 +18,27 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=464';
-import { vasijasDe } from './vasijas2d.js?v=464';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=464';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=464';
-import * as vivo from '/js/vivo.js?v=464';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=464';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=464';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=464';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=464';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=464';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=464';
-import { franjaInstalar } from '/js/instalar.js?v=464';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=465';
+import { vasijasDe } from './vasijas2d.js?v=465';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=465';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=465';
+import * as vivo from '/js/vivo.js?v=465';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=465';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=465';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=465';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=465';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=465';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=465';
+import { franjaInstalar } from '/js/instalar.js?v=465';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=464';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=464';
-import { ambienteDe } from './calendario.js?v=464';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=464';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=464';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=464';
-import { crearPase } from '/js/pase-ui.js?v=464';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=464';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=465';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=465';
+import { ambienteDe } from './calendario.js?v=465';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=465';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=465';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=465';
+import { crearPase } from '/js/pase-ui.js?v=465';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=465';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -523,6 +523,7 @@ let ultimoMsgT = 0;   // performance.now() del ultimo mensaje del servidor (vigi
 let forzarInvitado = false;
 const otros = new Map();   // id -> jugador remoto
 const mons = new Map();    // id -> monstruo
+let ondas = [], meteoros = [];   // v465: ondas de choque de los ataques en area y meteoros que caen
 let textos = [], parts = [], efectos = [], burbujas = new Map(), monedas = [], balas = [];
 let jefeVivo = null;
 const cdPoder = {};        // id -> ms fin
@@ -1447,7 +1448,7 @@ function efectoPoder(pid, i) {
   if (!quien) return;
   const colores = ['#00ff88', '#00eeff', '#00eeff', '#ff6400'];
   for (let k = 0; k < 24; k++) particula(quien.x, quien.y - 30, colores[i], 5);
-  if (i === 2) { lanzarFX('rayo', quien.x, quien.y - 60, 2.2, false); sfx('explosion', .5); if (pid === miId) sacudir = 10; }
+  if (i === 2) { lanzarFX('rayo', quien.x, quien.y - 60, 2.2, false); onda(quien.x, quien.y, 450, '#00eeff', 34, true); sfx('explosion', .5); if (pid === miId) sacudir = 10; }
   if (i === 0 && pid === miId) flotante(P.x, P.y - 80, '+HP', '#00ff88', 11);
 }
 
@@ -1483,7 +1484,7 @@ function fisica() {
   const piso = sueloEn(mp, P.x, antesY, P.vy >= 0);
   if (P.y >= piso && antesY <= piso + 1 && P.vy >= 0) {
     if (!P.suelo && P.vy > 4) P.aplasta = Math.min(.24, P.vy * .018);
-    if (!P.suelo && P.vy > 6) { sfx('caida', .2); for (let i = 0; i < 8; i++) particula(P.x + (i - 3.5) * 4, piso - 2, 'rgba(220,210,190,.8)', 1.6); }
+    if (!P.suelo && P.vy > 6) { sfx('caida', .2); for (let i = 0; i < 8; i++) particula(P.x + (i - 3.5) * 4, piso - 2, 'rgba(220,210,190,.8)', 1.6); if (P.vy > 11) onda(P.x, piso, 34, '#d6cbb5', 14); }
     P.y = piso; P.vy = 0; P.suelo = true; P.saltos = 0; P.aire = 0;
     if (P.bufSalto > 0) { P.bufSalto = 0; saltar(); }
   } else if (P.y < piso) { P.suelo = false; P.aire = (P.aire || 0) + 1; }
@@ -1496,6 +1497,7 @@ function fisica() {
   if (P.comboT > 0) P.comboT--;
   if (P.herido > 0) P.herido--;
   if (P.aplasta > 0) P.aplasta = Math.max(0, P.aplasta - .03);
+  if (P.giro > 0) P.giro = P.suelo ? 0 : Math.max(0, P.giro - .06);   // v465: voltereta del doble salto
 
   enviarPos(false);
 }
@@ -1533,7 +1535,7 @@ function saltar() {
   if (!yo || P.muerto || chatAbierto() || congelado()) return;
   if (castYo) { castYo = null; mandar({ t: 'cancelar' }); verLanzar(false); }
   if (P.suelo || (P.saltos === 0 && (P.aire || 0) <= COYOTE)) { P.vy = FIS.salto; P.suelo = false; P.saltos = 1; P.aire = COYOTE + 1; sfx('salto', .3); }
-  else if (P.saltos < 2) { P.vy = FIS.dobleSalto; P.saltos = 2; sfx('salto', .25); for (let i = 0; i < 8; i++) particula(P.x, P.y, '#c084fc', 3); }
+  else if (P.saltos < 2) { P.vy = FIS.dobleSalto; P.saltos = 2; P.giro = 1; sfx('salto', .25); for (let i = 0; i < 8; i++) particula(P.x, P.y, '#c084fc', 3); onda(P.x, P.y + 4, 30, '#c084fc', 14); }
   else P.bufSalto = BUFFER_SALTO;
 }
 function soltarSalto() {
@@ -1850,7 +1852,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyV') COM.infusion();
   if (e.code === 'Escape') objetivo = null;
   if (e.code === 'Enter') { e.preventDefault(); abrirChat(); }
-  if (/^Digit[1-8]$/.test(e.code)) usarHab(+e.code.slice(5) - 1);
+  if (/^Digit[1-9]$/.test(e.code)) usarHab(+e.code.slice(5) - 1);
   if (e.code in TECLAS_PODER) usarPoder(TECLAS_PODER[e.code]);
   if (e.code.startsWith('Arrow')) e.preventDefault();
 });
@@ -2607,17 +2609,18 @@ function habilidadRemota(m) {
       case 'ejecutar': if (o) { lanzarFX('corte_giro', o.x, o.y - o.alto / 2, 2.4, false, false, '#ff3344'); flotante(o.x, o.y - o.alto - 24, '¡EJECUTAR!', '#ff3344', 10); } sfx('explosion', .45); if (mio) sacudir = 8; break;
       case 'carga': if (o) lanzarFX('corte_h', o.x, o.y - o.alto / 2, 1.4, m.f < 0, false, '#c79c6e'); break;
       case 'provocar': if (o) { flotante(o.x, o.y - o.alto - 24, '¡PROVOCADO!', '#ff3344', 9); for (let k = 0; k < 16; k++) particula(o.x, o.y - o.alto, '#ff3344', 3); } flotante(quien.x, quien.y - 90, '¡AQUÍ!', '#c79c6e', 10); sfx('golpe', .4); break;
-      case 'torbellino': lanzarFX('corte_giro', quien.x, quien.y - 34, 3, false, mio, col); lanzarFX('corte_giro', quien.x, quien.y - 34, 2.2, true, mio, col); sfx('corte2', .4); break;
+      case 'torbellino': lanzarFX('corte_giro', quien.x, quien.y - 34, 3, false, mio, col); lanzarFX('corte_giro', quien.x, quien.y - 34, 2.2, true, mio, col); onda(quien.x, quien.y, (habPorId('torbellino') || {}).radio || 150, col || '#e2e8f0', 22, true); sfx('corte2', .4); if (mio) sacudir = Math.max(sacudir, 5); break;
       case 'grito': for (let k = 0; k < 36; k++) particula(quien.x + Math.cos(k / 36 * 6.28) * 30, quien.y - 40 + Math.sin(k / 36 * 6.28) * 30, '#ff6633', 4); flotante(quien.x, quien.y - 95, '¡POR EL DUENDE!', '#ff9933', 10); sfx('explosion', .35); break;
       case 'muro': for (let k = 0; k < 20; k++) particula(quien.x, quien.y - 30, '#cbd5e1', 3); sfx('golpe', .4); break;
       case 'bola_fuego': if (o) proyectiles.push({ x0: quien.x + m.f * 16, y0: quien.y - 40, o, ini: performance.now(), dur: 260, color: '#ff7a1a', r: 8, fuego: 1 }); sfx('explosion', .3); break;
       case 'misiles': if (o) for (let k = 0; k < 3; k++) proyectiles.push({ x0: quien.x + m.f * 14, y0: quien.y - 40 - k * 8, o, ini: performance.now() + k * 110, dur: 200, color: '#c084fc', r: 5 }); sfx('corte2', .35); break;
-      case 'nova': for (let k = 0; k < 48; k++) particula(quien.x + Math.cos(k / 48 * 6.28) * 22, quien.y - 20, '#9be7ff', 6); sfx('explosion', .35); if (mio) sacudir = 5; break;
+      case 'nova': for (let k = 0; k < 48; k++) particula(quien.x + Math.cos(k / 48 * 6.28) * 22, quien.y - 20, '#9be7ff', 6); onda(quien.x, quien.y, (habPorId('nova') || {}).radio || 160, '#9be7ff', 30); sfx('explosion', .35); if (mio) sacudir = 5; break;
       case 'polimorfia': if (o) for (let k = 0; k < 24; k++) particula(o.x, o.y - o.alto / 2, '#ff9cf5', 4); sfx('boton', .5); break;
       case 'evocacion': for (let k = 0; k < 30; k++) particula(quien.x, quien.y - 30, '#60a5fa', 4); break;
       case 'bloque': for (let k = 0; k < 30; k++) particula(quien.x, quien.y - 30, '#9be7ff', 4); sfx('golpe', .4); break;
       case 'meteoros':
-        for (let k = 0; k < 8; k++) lanzarFX('rayo', quien.x + (k - 3.5) * 105, quien.y - 70 - (k % 2) * 40, 1.3, k % 2 === 0, false, '#ff7a1a');
+        for (let k = 0; k < (ligero ? 5 : 9); k++) meteoros.push({ x: quien.x + (k / ((ligero ? 5 : 9) - 1) - .5) * 2 * ((habPorId('meteoros') || {}).radio || 430) * .9 + (Math.random() - .5) * 40, y: SUELO, ini: performance.now() + k * 90 + Math.random() * 60, dur: 420, mio });
+        onda(quien.x, quien.y, (habPorId('meteoros') || {}).radio || 430, '#ff8a1a', 40);
         sfx('explosion', .5); if (mio) sacudir = 12; break;
       case 'castigo': if (o) { for (let k = 0; k < 22; k++) particula(o.x + (Math.random() - .5) * 20, o.y - o.alto - 30 + k * 4, '#ffe9a8', 2); lanzarFX('rayo', o.x, o.y - o.alto / 2, .8, false, false, '#ffe9a8'); } sfx('explosion', .25); break;
       case 'sanar': case 'renovar': case 'escudo_poder': case 'supresion': {
@@ -2634,7 +2637,14 @@ function habilidadRemota(m) {
       case 'patada': case 'zurrar': if (o) lanzarFX('corte_arriba', o.x, o.y - o.alto / 2, 1, false, false, m.id === 'zurrar' ? '#c79c6e' : '#fff569'); sfx('golpe', .4); break;
       case 'contrahechizo': if (o) { for (let k = 0; k < 20; k++) particula(o.x, o.y - o.alto / 2, '#69ccf0', 4); flotante(o.x, o.y - o.alto - 30, '¡CONTRAHECHIZO!', '#69ccf0', 9); } sfx('boton', .5); break;
       case 'silencio': if (o) { for (let k = 0; k < 20; k++) particula(o.x, o.y - o.alto / 2, '#7c3aed', 4); flotante(o.x, o.y - o.alto - 30, '¡SILENCIO!', '#c084fc', 9); } sfx('boton', .5); break;
-      case 'abanico': for (let k = 0; k < 24; k++) particula(quien.x, quien.y - 30, '#e5e7eb', 6); lanzarFX('corte_giro', quien.x, quien.y - 34, 2.4, false, mio, '#e5e7eb'); sfx('corte', .45); break;
+      case 'abanico': for (let k = 0; k < 24; k++) particula(quien.x, quien.y - 30, '#e5e7eb', 6); lanzarFX('corte_giro', quien.x, quien.y - 34, 2.4, false, mio, '#e5e7eb'); onda(quien.x, quien.y, (habPorId('abanico') || {}).radio || 150, '#fff569', 20); sfx('corte', .45); break;
+      case 'estallido': {   // v465
+        const r = (habPorId('estallido') || {}).radio || 150;
+        onda(quien.x, quien.y, r, '#ffe27a', 26); onda(quien.x, quien.y, r * .6, '#ffffff', 18);
+        for (let k = 0; k < (ligero ? 12 : 32); k++) { const a = k / 32 * 6.28; particula(quien.x + Math.cos(a) * 18, quien.y - 30 + Math.sin(a) * 18, k % 3 ? '#ffe27a' : '#ffffff', 5); }
+        lanzarFX('rayo', quien.x, quien.y - 60, 1.4, false, mio, '#ffe9a8');
+        sfx('explosion', .35); if (mio) sacudir = Math.max(sacudir, 4); break;
+      }
       case 'evasion': case 'sigilo': case 'desvanecer': for (let k = 0; k < 20; k++) particula(quien.x, quien.y - 30, '#64748b', 3); sfx('salto', .3); break;
     }
   }
@@ -5162,6 +5172,68 @@ function particula(x, y, color, vel) {
 // Filtra en el sitio (sin crear un arreglo nuevo cada fotograma: menos
 // recolector de basura, que en movil se nota como tirones).
 function filtrar(arr, fn) { let j = 0; for (let i = 0; i < arr.length; i++) if (fn(arr[i])) arr[j++] = arr[i]; arr.length = j; return arr; }
+// Onda de choque en el suelo (v465): enseña de verdad hasta donde llega un ataque en area.
+// r: radio en px (el mismo del servidor), col: color, dur: fotogramas, grieta: rayas de suelo roto.
+function onda(x, y, r, col, dur, grieta) {
+  ondas.push({ x, y, r, col, dur: dur || 26, t: 0, grieta: !!grieta, ang: Math.random() * 6.28 });
+  if (ondas.length > 12) ondas.shift();
+}
+function dibujarOndas() {
+  filtrar(ondas, o => {
+    o.t++;
+    if (o.t > o.dur) return false;
+    const k = o.t / o.dur, e = 1 - Math.pow(1 - k, 3);   // sale rapido y frena
+    const x = o.x - camX, rr = Math.max(4, o.r * e), alto = rr * 0.28;
+    if (x + rr < -10 || x - rr > VW + 10) return true;
+    g.save();
+    g.globalCompositeOperation = aditivo();
+    g.globalAlpha = (1 - k) * .35; g.fillStyle = o.col;
+    g.beginPath(); g.ellipse(x, o.y - 2, rr, alto, 0, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 1 - k; g.strokeStyle = o.col; g.lineWidth = 3 + 4 * (1 - k);
+    g.beginPath(); g.ellipse(x, o.y - 2, rr, alto, 0, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 1.5; g.strokeStyle = '#ffffff'; g.globalAlpha = (1 - k) * .8;
+    g.beginPath(); g.ellipse(x, o.y - 2, rr * .92, alto * .92, 0, 0, Math.PI * 2); g.stroke();
+    // Pared de luz que sube del anillo (se ve aunque el suelo quede tapado).
+    if (!ligero) {
+      const gr = g.createLinearGradient(0, o.y - 2 - 46 * (1 - k), 0, o.y - 2);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, o.col);
+      g.globalAlpha = (1 - k) * .45; g.fillStyle = gr;
+      g.fillRect(x - rr, o.y - 2 - 46 * (1 - k), 6, 46 * (1 - k)); g.fillRect(x + rr - 6, o.y - 2 - 46 * (1 - k), 6, 46 * (1 - k));
+    }
+    g.globalCompositeOperation = 'source-over';
+    if (o.grieta) {
+      g.globalAlpha = Math.min(1, (1 - k) * 1.6); g.strokeStyle = 'rgba(40,28,18,.85)'; g.lineWidth = 2;
+      for (let i = 0; i < 7; i++) {
+        const a = o.ang + i * 0.9, l = Math.min(o.r * .7, 70) * Math.min(1, k * 3);
+        g.beginPath(); g.moveTo(x, o.y - 1); g.lineTo(x + Math.cos(a) * l * .5, o.y - 1 + Math.sin(a) * l * .08); g.lineTo(x + Math.cos(a + .2) * l, o.y - 1 + Math.sin(a) * l * .14); g.stroke();
+      }
+    }
+    g.restore();
+    return true;
+  });
+  // Meteoros: caen en diagonal con estela y revientan en el suelo con su onda.
+  const ahora = performance.now();
+  filtrar(meteoros, m => {
+    const k = (ahora - m.ini) / m.dur;
+    if (k < 0) return true;
+    if (k >= 1) {
+      onda(m.x, m.y, 70, '#ff8a1a', 22, true);
+      for (let i = 0; i < (ligero ? 6 : 14); i++) particula(m.x, m.y - 6, i % 2 ? '#ffb347' : '#ff4d1a', 4);
+      if (m.mio && !m.son) { sacudir = Math.max(sacudir, 6); }
+      return false;
+    }
+    const x = m.x - 120 * (1 - k) - camX, y = m.y - 420 * (1 - k);
+    g.save(); g.globalCompositeOperation = aditivo();
+    const gr = g.createLinearGradient(x - 60, y - 160, x, y);
+    gr.addColorStop(0, 'rgba(255,120,30,0)'); gr.addColorStop(1, 'rgba(255,200,80,.9)');
+    g.strokeStyle = gr; g.lineWidth = 7; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x - 36, y - 125); g.lineTo(x, y); g.stroke();
+    g.fillStyle = '#fff1c1'; g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,120,30,.55)'; g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2); g.fill();
+    g.restore();
+    return true;
+  });
+}
 function lanzarFX(tipo, x, y, escala, flip, sigue, tinte) {
   efectos.push({ tipo, x, y, escala, flip, sigue, tinte, t: 0, dx: sigue ? x - P.x : 0, dy: sigue ? y - P.y : 0 });
   if (efectos.length > 60) efectos.shift();
@@ -5893,6 +5965,13 @@ function rotuloEstado(x, cabeza, fl) {
   else if (fl & FJ.sigilo) etiqueta(x, cabeza - 16, 'SIGILO · ataca para salir', '#c4b5fd', 6);
   else if (fl & FJ.aturdido) etiqueta(x, cabeza - 16, 'ATURDIDO ' + resta('aturdido'), '#fde68a', 7);
 }
+// v465: el cuerpo acompaña al movimiento. Se llama ya trasladado a los pies y girado hacia donde mira:
+// x positivo = adelante. Se inclina al correr, avanza un poco al golpear y da una voltereta en el doble salto.
+function posturaMovimiento(esYo, anda, atk, enAire) {
+  if (atk > 0) { const k = 1 - atk / 14; g.translate(Math.sin(k * Math.PI) * 6, 0); g.rotate(Math.sin(k * Math.PI) * .08); }
+  else if (anda) g.rotate(.07 + Math.sin(frame * .3) * .015);
+  if (esYo && enAire && P.giro > 0 && !MENOS_MOV_C) { g.translate(0, -30); g.rotate((1 - P.giro) * Math.PI * 2); g.translate(0, 30); }
+}
 function dibujarDuende(q, esYo) {
   const x = q.x - camX;
   let pies = q.y;
@@ -5911,6 +5990,17 @@ function dibujarDuende(q, esYo) {
   const clase = esYo ? yo.clase : q.cl;
   const mo = !muerto && MONTURAS[esYo ? yo.montado : q.mo];
   sombra(x, pies, mo ? 30 : 18);
+  // v465: estela de velocidad en el dash (lineas que se quedan atras).
+  if (esYo && P.dash > 0 && !muerto) {
+    g.save(); g.globalCompositeOperation = aditivo();
+    for (let i = 0; i < 4; i++) {
+      const yy = pies - 12 - i * 13, l = 46 + ((frame + i * 7) % 5) * 8;
+      const gr = g.createLinearGradient(x - f * (l + 10), 0, x - f * 6, 0);
+      gr.addColorStop(0, 'rgba(0,238,255,0)'); gr.addColorStop(1, 'rgba(160,250,255,.75)');
+      g.strokeStyle = gr; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - f * (l + 10), yy); g.lineTo(x - f * 6, yy); g.stroke();
+    }
+    g.restore();
+  }
   if (elegido) anilloSeleccion(x, pies, mo ? 34 : 24, (duelo && duelo.con === id) || (!esYo && esFaccEnemiga(q)) ? '#ff3344' : '#00ff88');
   if (mo) {
     // La montura camina bajo el duende, que va subido encima.
@@ -5961,6 +6051,7 @@ function dibujarDuende(q, esYo) {
     g.translate(x, pies);
     if (f < 0) g.scale(-1, 1);
     if (esYo && !mo && !muerto) { const e = estiramiento(); if (e) g.scale(1 - e * .55, 1 + e); }
+    if (!mo && !muerto) posturaMovimiento(esYo, anda, atk, enAire);
     if (!muerto) poseGesto(esYo ? miId : q.id);
     g.drawImage(hojaSkin, idx * cw, 0, cw, ch, -ancho / 2, -alto, ancho, alto);
   } else {
@@ -5974,6 +6065,7 @@ function dibujarDuende(q, esYo) {
       g.translate(x, pies);
       if (f < 0) g.scale(-1, 1);
       if (esYo && !mo && !muerto) { const e = estiramiento(); if (e) g.scale(1 - e * .55, 1 + e); }
+    if (!mo && !muerto) posturaMovimiento(esYo, anda, atk, enAire);
       if (!muerto) poseGesto(esYo ? miId : q.id);
       dibujarMarioneta(g, mar, q, 66, frame, anda && !mo, enAire && !mo, atk > 0 ? Math.min(1, atk / 14) : 0, herido, muerto);
     } else if (img && img.naturalWidth) {
@@ -6094,6 +6186,7 @@ function dibujarBalas() {
 
 function dibujarEfectos() {
   dibujarBalas();
+  dibujarOndas();
   filtrar(efectos, f => {
     const [fw, fh, n, tpf] = FX[f.tipo];
     const img = f.tinte ? tenido('fx_' + f.tipo, f.tinte) : IMG['fx_' + f.tipo];
@@ -7661,5 +7754,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=464').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=465').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));
