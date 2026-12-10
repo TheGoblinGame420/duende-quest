@@ -6304,5 +6304,44 @@ async function pruebasCazador() {
   const e2 = await pedir('empezar', {}, tg); reloj += 10 * 60 * 1000;
   r = await pedir('fin', { id: e2.id, ola: 3, puntos: 500, cap: { goblin: 2 }, mis: [], combo: 1 }, tg);
   chequear(r.ok && r.monedas === 0, 'tienda: llegado el tope del dia, la partida ya no da monedas');
+
+  // ── Zonas, bestiario y criaturas al 2D (v461) ──
+  const { CZ_ZONAS, CZ_A_MMO, CZ_BESTIARIO_MON } = await import('../functions/mmo/cazador.js');
+  const zjs = js.slice(js.indexOf('const ZONAS = {'), js.indexOf('const zonaDe'));
+  const zonasJs = [...zjs.matchAll(/^\s+(\w+):\s*\{ es: '[^']+', en: '[^']+', t: \[([^\]]+)\]/gm)].map(m => [m[1], m[2].match(/\w+/g)]);
+  chequear(JSON.stringify(zonasJs) === JSON.stringify(CZ_ZONAS.map(z => [z.id, z.t])), 'zonas: las mismas zonas y especies en juego.js y el servidor');
+  chequear(Object.keys(CZ_NORMALES).every(k => CZ_ZONAS.some(z => z.t.includes(k))), 'zonas: todas las especies salen en alguna zona');
+  chequear(CZ_A_MMO.goblin === 'goblin_normal' && CZ_A_MMO.rana === 'rana' && !CZ_A_MMO.sabueso && Object.keys(CZ_A_MMO).filter(k => CZ_NORMALES[k]).length >= 36, 'zonas: cada especie del Cazador tiene su criatura del 2D (menos el sabueso)');
+  const tokZ = 'abcdef12'.repeat(4), authZ = { k: 'inv', tok: tokZ };
+  const regZ = () => { const k = [...almacen.keys()].find(k => k.startsWith('cz:inv:') && almacen.get(k).run && almacen.get(k).run.id === regZ.id); return [k, almacen.get(k)]; };
+  r = await pedir('empezar', { z: 2 }, authZ);
+  chequear(!r.ok && /cerrada/i.test(r.m), 'zonas: una zona cerrada no se puede jugar');
+  r = await pedir('empezar', { z: 9 }, authZ);
+  chequear(!r.ok, 'zonas: una zona inventada no existe');
+  r = await pedir('empezar', { z: 0 }, authZ); regZ.id = r.id; reloj += 10 * 60 * 1000;
+  r = await pedir('fin', { id: r.id, ola: 6, puntos: 3000, cap: { goblin: 2, lagarto: 1 }, mis: [], combo: 1 }, authZ);
+  chequear(!r.ok && r.motivo === 'especie', 'zonas: en la Selva no se aceptan capturas del Desierto');
+  r = await pedir('empezar', { z: 0 }, authZ); reloj += 10 * 60 * 1000;
+  r = await pedir('fin', { id: r.id, ola: 6, puntos: 3000, cap: { goblin: 2, rana: 1 }, mis: [], combo: 1 }, authZ);
+  chequear(r.ok && r.yo.zon[0] === 6 && r.yo.abiertas[1] && !r.yo.abiertas[2], 'zonas: vencer al jefe de la Selva abre el Desierto (y solo ese)');
+  r = await pedir('empezar', { z: 1 }, authZ); regZ.id = r.id;
+  chequear(r.ok && regZ()[1].run.z0 === 6, 'zonas: el Desierto empieza en la oleada 6');
+  r = await pedir('fin', { id: r.id, ola: 9, puntos: 3000, cap: { lagarto: 2 }, mis: [], combo: 1 }, authZ);
+  chequear(!r.ok && r.motivo === 'tiempo', 'zonas: el tiempo minimo se cuenta desde la oleada de la zona');
+  r = await pedir('empezar', { z: 1 }, authZ); reloj += 2 * 60 * 1000;
+  r = await pedir('fin', { id: r.id, ola: 8, puntos: 4000, cap: { lagarto: 2, guardia: 1 }, mis: [], combo: 1 }, authZ);
+  chequear(r.ok && r.yo.zon[1] === 3 && r.yo.zon[0] === 6, 'zonas: el record de cada zona va aparte (oleada dentro de la zona)');
+  { const [k, reg] = regZ.id && [...almacen.entries()].find(([k, v]) => k.startsWith('cz:inv:') && v.zon && v.zon[1] === 3);
+    const t = CZ_ZONAS[0].t; for (const e of t.slice(0, -1)) reg.cap[e] = reg.cap[e] || 1; delete reg.cap[t[t.length - 1]]; almacen.set(k, reg);
+    const mon0 = reg.mon || 0, ult = t[t.length - 1];
+    r = await pedir('empezar', { z: 0 }, authZ); reloj += 10 * 60 * 1000;
+    r = await pedir('fin', { id: r.id, ola: 6, puntos: 3000, cap: { [ult]: 1 }, mis: [], combo: 1 }, authZ);
+    chequear(r.ok && r.nuevas.includes('best_selva') && r.bestMon === CZ_BESTIARIO_MON && r.yo.mon >= mon0 + CZ_BESTIARIO_MON, 'zonas: completar el bestiario de la Selva da su insignia y ' + CZ_BESTIARIO_MON + ' monedas');
+    r = await pedir('empezar', { z: 0 }, authZ); reloj += 10 * 60 * 1000;
+    r = await pedir('fin', { id: r.id, ola: 6, puntos: 3000, cap: { [ult]: 1 }, mis: [], combo: 1 }, authZ);
+    chequear(r.ok && !r.bestMon && !r.nuevas.includes('best_selva'), 'zonas: el premio del bestiario no se repite'); }
+  r = await pedir('empezar', {}, authZ); reloj += 10 * 60 * 1000;
+  r = await pedir('fin', { id: r.id, ola: 6, puntos: 3000, cap: { lagarto: 1, goblin: 1 }, mis: [], combo: 1 }, authZ);
+  chequear(r.ok, 'zonas: el juego viejo (sin zona) sigue funcionando como antes');
   reloj = reloj0;
 }

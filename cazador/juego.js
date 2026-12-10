@@ -166,6 +166,16 @@ const TC = {
   es: { mistica: '¡Apareció una criatura mística!', sefue: '¡Se fue!', misticas: 'Místicas', pag: 'Página', rara: 'Rara', comun: 'Común' },
 };
 const tc = k => (L === T.es ? TC.es : TC.en)[k];
+const TZ = {
+  en: { elige: 'CHOOSE A ZONE', cerrada: 'Locked', vence: 'Beat', mejor: 'Best', ola: 'wave', best: 'Bestiary', compa: 'Partner', ninguno: 'None', jugar: 'HUNT HERE',
+    aturde: 'Stuns', pisa: 'Stomps', muerde: 'Bites', escudo: 'Shields you', nv: 'Lv', bestPremio: 'Bestiary complete', monedas: 'coins', aMmo: 'New in your CLASSIC Creatures', bloqueo: 'Blocked!', zona: 'Zone',
+    compaAyuda: 'Catch more of its species to level it up', jefeDe: 'Boss' },
+  es: { elige: 'ELIGE ZONA', cerrada: 'Cerrada', vence: 'Vence a', mejor: 'Mejor', ola: 'oleada', best: 'Bestiario', compa: 'Compañero', ninguno: 'Ninguno', jugar: 'CAZAR AQUÍ',
+    aturde: 'Aturde', pisa: 'Pisotea', muerde: 'Muerde', escudo: 'Te protege', nv: 'Nv', bestPremio: 'Bestiario completo', monedas: 'monedas', aMmo: 'Nuevas en tus Criaturas de CLASSIC', bloqueo: '¡Bloqueado!', zona: 'Zona',
+    compaAyuda: 'Captura más de su especie para subirlo de nivel', jefeDe: 'Jefe' },
+};
+const tz = k => (L === T.es ? TZ.es : TZ.en)[k];
+const nombreZona = id => ZONAS[id][L === T.es ? 'es' : 'en'];
 // Textos de la cuenta, el ranking, las insignias y compartir (solo en la web: en YouTube no hay cuenta).
 const TN = {
   en: { ranking: 'RANKING', insignias: 'BADGES', semana: 'THIS WEEK', siempre: 'ALL TIME', cargando: 'Loading…', vacio: 'No scores yet. Be the first!',
@@ -196,6 +206,11 @@ const INSIGNIAS = [
   { id: 'combo5', c: '#fb923c', s: 'x5', es: ['Combo x5', 'Captura 5 seguidos sin rematar'], en: ['Combo x5', 'Catch 5 in a row'] },
   { id: 'puntos50k', c: '#facc15', s: '50K', es: ['50 000 puntos', '50 000 en una partida'], en: ['50,000 points', '50,000 in one run'] },
   { id: 'pionero', c: '#34d399', s: 'estrella', es: ['Pionero', 'Juega antes de feb. 2027'], en: ['Pioneer', 'Play before Feb 2027'] },
+  { id: 'best_selva', c: '#5cc35a', s: 'libro', es: ['Bestiario: Selva', 'Todas las especies de la Selva'], en: ['Jungle Bestiary', 'Every Jungle species'] },
+  { id: 'best_desierto', c: '#ecc67e', s: 'libro', es: ['Bestiario: Desierto', 'Todas las especies del Desierto'], en: ['Desert Bestiary', 'Every Desert species'] },
+  { id: 'best_cavernas', c: '#c084fc', s: 'libro', es: ['Bestiario: Cavernas', 'Todas las especies de las Cavernas'], en: ['Caverns Bestiary', 'Every Caverns species'] },
+  { id: 'best_noche', c: '#9db4ff', s: 'libro', es: ['Bestiario: Valle', 'Todas las especies del Valle de la Luna'], en: ['Moon Valley Bestiary', 'Every Moon Valley species'] },
+  { id: 'best_cumbres', c: '#f4f6ff', s: 'libro', es: ['Bestiario: Cumbres', 'Todas las especies de las Cumbres'], en: ['Peaks Bestiary', 'Every Peaks species'] },
 ];
 const INS_CON_IMAGEN = ['primera', 'cazador10', 'coleccion', 'mistica', 'misticas5', 'misticas10', 'jefe', 'ola10', 'ola20', 'combo5', 'puntos50k', 'pionero'];
 const ORDEN_TIPOS = Object.keys(TIPOS);
@@ -208,7 +223,38 @@ const ZONAS = {
   noche:    { es: 'Valle de la Luna', en: 'Moon Valley', t: ['esqueleto', 'pajaro', 'fantasma', 'alma', 'espectro', 'murcielago', 'nigromante', 'sabueso', 'acechador'] },
   cumbres:  { es: 'Cumbres del Apu', en: 'Apu Peaks', t: ['aguila', 'guardia', 'samurai', 'caballero', 'murcielago', 'espectro', 'sabueso', 'gato'] },
 };
-const zonaDe = ol => ESCENAS[Math.floor(Math.max(0, ol - 1) / 5) % ESCENAS.length];   // primero los normales, al final las misticas
+const zonaDe = ol => ESCENAS[Math.floor(Math.max(0, ol - 1) / 5) % ESCENAS.length];
+// v461: la zona se ELIGE antes de jugar (pantalla «zonas») y se queda fija toda la partida. Empieza en la
+// oleada 5·i + 1 (el servidor valida desde ahi: CZ_ZONAS en functions/mmo/cazador.js). Cada zona tiene su jefe.
+const ZONA_JEFE = {
+  selva:    { arte: 'jefe', alto: 116, es: 'Rey Goblin', en: 'Goblin King' },
+  desierto: { arte: 'lagarto', alto: 66, an: 1.7, es: 'Rey Lagarto', en: 'Lizard King' },
+  cavernas: { arte: 'arana', alto: 80, an: 1.3, es: 'Reina Araña', en: 'Spider Queen' },
+  noche:    { arte: 'nigromante', alto: 116, es: 'Gran Nigromante', en: 'Grand Necromancer' },
+  cumbres:  { arte: 'sabueso', alto: 86, an: 1.5, es: 'Gran Sabueso del Apu', en: 'Apu Hellhound' },
+};
+let zonaSel = 0, zonaRun = null, zonaZ0 = 1;
+const zonaIdx = id => Object.keys(ZONAS).indexOf(id);
+// Mejor oleada DENTRO de la zona (1 = la primera de la zona). 6 = venciste a su jefe.
+function mejorZona(i) { return Math.max((datos.zon && datos.zon[i]) || 0, (cuenta && cuenta.zon && cuenta.zon[i]) || 0); }
+function estrellasZona(i) { const b = mejorZona(i); return b >= 16 ? 3 : b >= 11 ? 2 : b >= 6 ? 1 : 0; }
+function zonaAbierta(i) {
+  if (i === 0) return true;
+  if (nube() && cuenta && Array.isArray(cuenta.abiertas)) return !!cuenta.abiertas[i];
+  return mejorZona(i - 1) >= 6 || (+datos.mejorOla || 0) >= 5 * i + 1;
+}
+function bestiarioZona(i) { const t = ZONAS[ESCENAS[i]].t; return [t.filter(k => capCuenta(k) > 0).length, t.length]; }
+// Compañero de caza: una especie capturada te acompaña. Sube de nivel con cada captura de su especie.
+const COMPA_NV = [1, 2, 5, 10, 20];
+const nivelCompa = k => { const c = capCuenta(k); let n = 0; for (const u of COMPA_NV) if (c >= u) n++; return Math.max(1, n); };
+const ESCUDOS = ['baba', 'cosa', 'caballero', 'cangrejo', 'cristal', 'guardia', 'nigromante', 'acechador', 'samurai', 'escudero'];
+function poderCompa(k) {
+  const d = TIPOS[k] || {};
+  return d.vuela ? 'aturde' : ESCUDOS.includes(k) ? 'escudo' : d.salta ? 'pisa' : 'muerde';
+}
+const COMPA_CD = { aturde: 13, pisa: 8, muerde: 9, escudo: 16 };
+function compasDisponibles() { return ['', ...ORDEN_TIPOS.filter(k => !TIPOS[k].mascota && capCuenta(k) > 0)]; }
+let compa = null;   // { k, nv, poder, cd, x, y, ... } durante la partida   // primero los normales, al final las misticas
 const ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres'];
 
 // ── Imagenes ──
@@ -242,7 +288,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=460').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=461').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -516,7 +562,7 @@ function pasoMusica(p, t, d16, jefeVivo) {
 }
 
 // ── Guardado (en YouTube: nube de YouTube; en la web: este navegador) ──
-let datos = { v: 1, mejor: 0, cap: {}, partidas: 0 };
+let datos = { v: 1, mejor: 0, cap: {}, partidas: 0, zon: {}, compa: '' };
 function guardarDatos() { SDK.guardar(JSON.stringify(datos)); }
 
 // ── Cuenta (solo web; cazador/nube.js). El servidor reparte la partida y decide las misticas;
@@ -558,14 +604,27 @@ function nuevoJugador() {
   return { x: W / 2, y: SUELO(), vx: 0, vy: 0, f: 1, suelo: true, saltos: 0, vidas: 3 + bon.vida, inv: 0, atk: 0, atkCd: 0, redCd: 0, herido: 0, muerto: 0, coyote: 0, buffer: 0,
     dash: 0, dashDir: 1, dashCd: 0, dashAire: false, esquiva: 0, cae: 0, esc: 0, polvoT: 0, estelaT: 0, fantT: 0 };
 }
+function abrirZonas() {
+  datos.zon = datos.zon || {};
+  if (!zonaAbierta(zonaSel)) zonaSel = 0;
+  if (datos.compa && !capCuenta(datos.compa)) datos.compa = '';
+  pantalla = 'zonas'; armarBotones();
+}
 function empezar() {
   bon = bonosCuenta();
+  if (!zonaAbierta(zonaSel)) zonaSel = 0;
+  zonaRun = ESCENAS[zonaSel]; zonaZ0 = 5 * zonaSel + 1;
   P = nuevoJugador(); mons = []; balas = []; redes = []; parts = []; textos = [];
   puntos = 0; oleada = 0; cola = []; cadena = 0; cadenaT = 0; nuevasCap = {}; recordNuevo = false;
   items = []; estrellas = []; poder = {}; vuelos = []; envolturas = []; fantasmas = []; ondas = [];
   stats = { cap: 0, combo: 0, est: 0, fur: 0, poder: 0, jefe: 0, dash: 0, racha: 0, sinDano: 0, retos: 0, t: 0 };
   poderT = 16; destello = 0; avisoJefe = 0; finT = 0; entreOleadas = 0; esperaSpawn = 0;
-  tuto = datos.tuto ? null : { paso: 1, t: 0 };
+  tuto = datos.tuto || zonaSel > 0 ? null : { paso: 1, t: 0 };
+  compa = datos.compa && TIPOS[datos.compa] && capCuenta(datos.compa) ? (() => {
+    const k = datos.compa, d = TIPOS[k], nv = nivelCompa(k), poder = poderCompa(k);
+    return { k, hoja: d.hoja, nv, poder, cd: 3, cdMax: Math.max(4, COMPA_CD[poder] - (nv - 1) * 1.2), alto: Math.round(d.alto * 0.72), w: Math.round(d.alto * 0.5 * (d.an || 1)), h: Math.round(d.alto * 0.6),
+      x: W / 2 - 50, y: SUELO(), vx: 0, vy: 0, f: 1, t: 0, fase: 0, id: -7, hp: 1, hpMax: 1, mareo: 0, flash: 0, vuela: !!d.vuela, suelo: true, va: null };
+  })() : null;
   retosDelDia();
   pantalla = 'juego'; pausado = false; botones = []; datos.partidas++;
   // La partida se pide al servidor: decide las misticas (sin respuesta aun, no sale ninguna).
@@ -573,8 +632,9 @@ function empezar() {
   const n = nube();
   if (n) {
     const p = partida = 'pidiendo';
-    n.pedir('empezar').then(j => { if (partida !== p) return; partida = j && j.ok && Array.isArray(j.plan) ? { id: j.id, plan: j.plan } : null; });
+    n.pedir('empezar', { z: zonaSel }).then(j => { if (partida !== p) return; partida = j && j.ok && Array.isArray(j.plan) ? { id: j.id, plan: j.plan } : null; });
   }
+  oleada = zonaZ0 - 1;
   nuevaOleada();
   musica(true);
 }
@@ -592,7 +652,7 @@ function siguienteOleada() {
   oleada++; danoOleada = false;
   const jefe = oleada % 5 === 0;
   const todos = ORDEN_TIPOS.filter(k => TIPOS[k].desde <= oleada && TIPOS[k].rar !== 'mistica');
-  const zona = ZONAS[zonaDe(oleada)], dz = zona ? todos.filter(k => zona.t.includes(k)) : [];
+  const zona = ZONAS[zonaRun || zonaDe(oleada)], dz = zona ? todos.filter(k => zona.t.includes(k)) : [];
   const disp = dz.length >= 2 ? dz : todos;   // la zona manda; si aún tiene muy pocos, se completa con los de siempre
   const n = jefe ? 2 + Math.floor(oleada / 5) : Math.min(14, 3 + oleada);
   cola = [];
@@ -620,13 +680,13 @@ function siguienteOleada() {
   if (jefe) cola.unshift('JEFE');
   esperaSpawn = 1.2;
   texto(W / 2, AH * 0.38, jefe ? L.jefe : L.oleada + ' ' + oleada, jefe ? '#ff5577' : '#ffe27a', 26, 1.8);
-  if ((oleada - 1) % 5 === 0 && zona) texto(W / 2, AH * 0.38 + 30, (L === T.es ? 'Zona: ' + zona.es : 'Zone: ' + zona.en), '#8ff0c4', 15, 2.4);
+  if (oleada === zonaZ0 && zona) texto(W / 2, AH * 0.38 + 30, tz('zona') + ': ' + zona[L === T.es ? 'es' : 'en'], '#8ff0c4', 15, 2.4);
   (jefe ? SFX.jefe : SFX.oleada)();
 }
 function crearMonstruo(k) {
   if (k === 'JEFE') {
-    const nivel = oleada / 5;
-    return { id: ++idM, k, hoja: 'goblin_lord', alto: 116, w: 64, h: 104, x: Math.random() < 0.5 ? 70 : W - 70, y: -10, vx: 0, vy: 0,
+    const nivel = oleada / 5, zj = ZONA_JEFE[zonaRun] || ZONA_JEFE.selva, alto = zj.alto;
+    return { id: ++idM, k, arte: zj.arte, nombre: zj[L === T.es ? 'es' : 'en'], hoja: 'goblin_lord', alto, w: Math.round(alto === 116 ? 64 : alto * 0.62 * (zj.an || 1)), h: Math.round(alto === 116 ? 104 : alto * 0.88), x: Math.random() < 0.5 ? 70 : W - 70, y: -10, vx: 0, vy: 0,
       f: 1, hp: 18 + nivel * 8, hpMax: 18 + nivel * 8, vel: 38 + nivel * 4, jefe: true, tiro: 2.2, flash: 0, mareo: 0, furioso: false, t: 0 };
   }
   const d = TIPOS[k];
@@ -918,6 +978,7 @@ function capturar(m) {
 function ganar(n, x, y) { puntos += n; bump.pts = 1; texto(x, y, '+' + n, '#ffffff', 12, 0.9, true); }
 function danarJugador(desdeX) {
   if (P.inv > 0 || P.esquiva > 0 || P.muerto) return;
+  if (P.escC) { P.escC = 0; P.inv = 0.9; texto(P.x, P.y - 70, tz('bloqueo'), '#9fe8ff', 14, 1); SFX.rebota && SFX.rebota(); for (let i = 0; i < 14; i++) chispas(P.x, P.y - 30, '#9fe8ff', 1); return; }
   if (poder.escudo > 0) {
     // El escudo aguanta un golpe.
     poder.escudo = 0; P.inv = 1; sacudida = 5; congelar = 0.05;
@@ -1304,6 +1365,7 @@ function moverMonstruos(dt) {
     if (!quieto && !(m.nace > 0) && !P.muerto && !(tuto && tuto.paso <= 2 && oleada === 1) && Math.abs(m.x - P.x) < m.w / 2 + (oleada <= 3 ? 5 : 9) && m.y - m.h < P.y - 6 && m.y > P.y - 46) danarJugador(m.x);
   }
   for (const m of mons) animarFigura(m, dt);
+  if (compa) actualizarCompa(dt);
   tickCriaturas(dt);
   mons = mons.filter(m => !(m.muere !== undefined && m.muere <= 0) && !(m.capt !== undefined && m.capt <= 0));
 }
@@ -1359,6 +1421,7 @@ function terminar() {
   pantalla = 'fin'; finT = 0;
   if (puntos > datos.mejor) { datos.mejor = puntos; recordNuevo = true; setTimeout(() => SFX.record(), 500); }
   datos.mejorOla = Math.max(+datos.mejorOla || 0, oleada);
+  if (zonaRun) { datos.zon = datos.zon || {}; const i = zonaIdx(zonaRun); datos.zon[i] = Math.max(datos.zon[i] || 0, oleada - zonaZ0 + 1); }
   if (stats) datos.mejorCombo = Math.max(+datos.mejorCombo || 0, stats.combo);
   guardarDatos();
   SDK.puntaje(puntos);
@@ -1379,6 +1442,8 @@ function confirmarPartida() {
       insNuevas = (j.nuevas || []).filter(id => INSIGNIAS.some(x => x.id === id));
       if (insNuevas.length) { setTimeout(() => { SFX.reto(); vibrar('exito'); }, 700); }
       // Pase: retos cumplidos con esta partida y el estado nuevo (para el globito del boton).
+      if (j.bestMon) setTimeout(() => { avisar(tz('bestPremio') + ': +' + j.bestMon + ' ' + tz('monedas')); SFX.reto(); }, 1800);
+      if (j.mmo && j.mmo.length) setTimeout(() => avisar(tz('aMmo') + ': ' + j.mmo.join(', ')), j.bestMon ? 4200 : 1800);
       if (j.pase && j.pase.retos && j.pase.retos.length) setTimeout(() => { avisar(tp('retoOk') + ': ' + j.pase.retos.join(' · ')); SFX.reto(); }, insNuevas.length ? 2600 : 900);
       if (j.pase) n.pedir('pase').then(t => { if (t && t.ok) paseC = t.pase; });
     }
@@ -1405,7 +1470,8 @@ let escVista = null, escAnt = null, escT = 0, nivelVer = 0, vin = null;
 const capas = new Map(), _grad = new Map(), _spr = new Map();
 function escenaActual() {
   if (pantalla === 'titulo' || pantalla === 'coleccion' || pantalla === 'carga') return ESCENAS[Math.floor(tiempo / 8) % ESCENAS.length];
-  return zonaDe(oleada);
+  if (pantalla === 'zonas') return ESCENAS[zonaSel];
+  return zonaRun || zonaDe(oleada);
 }
 function gradiente(clave, crear) { let gr = _grad.get(clave); if (!gr) { gr = crear(); _grad.set(clave, gr); } return gr; }
 // Al cambiar de escena (cada 5 oleadas, o en la portada) se funde una con otra.
@@ -1414,7 +1480,7 @@ function dibujarFondo() {
   if (e !== escVista) { escAnt = escVista; escVista = e; escT = escAnt ? 1 : 0; }
   // En la portada y la coleccion el paisaje ocupa toda la pantalla (tambien la franja de botones).
   const ahJuego = AH;
-  if (pantalla === 'titulo' || pantalla === 'coleccion') AH = H;
+  if (pantalla === 'titulo' || pantalla === 'coleccion' || pantalla === 'zonas') AH = H;
   if (escT > 0 && escAnt) { dibujarEscena(escAnt); g.globalAlpha = 1 - escT; dibujarEscena(e); g.globalAlpha = 1; }
   else dibujarEscena(e);
   AH = ahJuego;
@@ -1773,7 +1839,7 @@ function dibujarRoca(b) {
   g.fillStyle = '#a07a50'; g.fillRect(b.x - 3, b.y - 4, 3, 3);
   g.fillStyle = '#5a4028'; g.fillRect(b.x + 1, b.y + 1, 3, 2);
 }
-function claveFigura(m) { return m.mistica ? 'ms_' + m.k : 'mn_' + (m.jefe ? 'jefe' : m.k); }
+function claveFigura(m) { return m.mistica ? 'ms_' + m.k : 'mn_' + (m.jefe ? (m.arte && IMG['mn_' + m.arte] ? m.arte : 'jefe') : m.k); }
 function dibujarMonstruo(m) {
   if (dibujarCriatura(m)) return;
   if (IMG[claveFigura(m)]) { dibujarFigura(m); return; }
@@ -2034,7 +2100,7 @@ function dibujarFigura(m) {
   const tiembla = quieto && m.mareo < 1.2 ? (Math.random() - 0.5) * 3 : 0;
   g.translate(m.x + tiembla, m.y + yOff);
   const fx = m.fx === undefined ? (m.f > 0 ? 1 : -1) : m.fx, giro = Math.sign(fx || 1) * (0.4 + 0.6 * Math.abs(fx));
-  const mira = (mist ? d.mira || 1 : MIRA_MON[m.k] || 1) * giro;
+  const mira = (mist ? d.mira || 1 : MIRA_MON[m.jefe ? m.arte : m.k] || 1) * giro;
   g.rotate(rot + (quieto ? Math.sin(m.t * 6) * 0.1 : 0));
   g.scale(mira * sx, sy);
   g.imageSmoothingEnabled = true;
@@ -2218,7 +2284,7 @@ function dibujarHUD() {
   const jefe = mons.find(m => m.jefe && !m.muere);
   if (jefe) {
     const bw = Math.min(260, W * 0.6), y = cadena > 1 ? 66 : 48, k = Math.max(0, jefe.hp / jefe.hpMax);
-    letra(L.jefeNombre, W / 2, y, 10, '#ffd0a0');
+    letra(jefe.nombre ? jefe.nombre.toUpperCase() : L.jefeNombre, W / 2, y, 10, '#ffd0a0');
     g.fillStyle = '#1a0d08'; g.fillRect(W / 2 - bw / 2 - 2, y + 7, bw + 4, 10);
     g.fillStyle = '#5a1a12'; g.fillRect(W / 2 - bw / 2, y + 9, bw, 6);
     g.fillStyle = jefe.flash > 0 ? '#ffffff' : '#ffd84a'; g.fillRect(W / 2 - bw / 2, y + 9, bw * k, 6);
@@ -2340,7 +2406,8 @@ function dibujarAvisoJefe() {
   g.globalAlpha = k;
   const s = 1 + 0.06 * Math.sin(tiempo * 10);
   g.save(); g.translate(W / 2, y + 1); g.scale(s * k, s * k); letra(L.jefe, 0, 0, 26, '#ffe27a', 'center', '#3a0008'); g.restore();
-  letra('⚠ ' + L.aviso + ' ⚠', W / 2, y + h / 2 + 20, 12, Math.floor(tiempo * 6) % 2 ? '#ff5577' : '#ffd0d8');
+  const zj = ZONA_JEFE[zonaRun];
+  letra('⚠ ' + (zj ? zj[L === T.es ? 'es' : 'en'].toUpperCase() : L.aviso) + ' ⚠', W / 2, y + h / 2 + 20, 12, Math.floor(tiempo * 6) % 2 ? '#ff5577' : '#ffd0d8');
   g.globalAlpha = 1;
   // Bordes rojos que laten
   g.fillStyle = 'rgba(255,20,60,' + (0.16 * k * (0.5 + 0.5 * Math.sin(tiempo * 12))).toFixed(3) + ')';
@@ -2372,7 +2439,7 @@ function armarBotones() {
   const cx = W / 2, bw = Math.min(220, W - 60);
   if (pantalla === 'titulo') {
     const c = capaTitulo();
-    botonUI('jugar', L.jugar, cx, c.jugar, bw, 46, empezar, true);
+    botonUI('jugar', L.jugar, cx, c.jugar, bw, 46, abrirZonas, true);
     const irCol = () => { pantalla = 'coleccion'; armarBotones(); };
     if (nube()) {
       // Coleccion, ranking e insignias en una fila.
@@ -2397,7 +2464,7 @@ function armarBotones() {
   } else if (pantalla === 'fin') {
     const y0 = H * (vertical ? 0.66 : 0.6);
     botonUI('otra', L.otra, cx, y0, bw, 44, empezar, true);
-    botonUI('menu', L.menu, cx, y0 + 54, bw, 36, irTitulo);
+    { const w2 = bw / 2 - 4; botonUI('menu', L.menu, cx - w2 / 2 - 4, y0 + 54, w2, 36, irTitulo); botonUI('zon', tz('zona'), cx + w2 / 2 + 4, y0 + 54, w2, 36, abrirZonas); }
     if (nube()) {
       const w2 = bw / 2 - 4;
       botonUI('comp', tn('compartir'), cx - w2 / 2 - 4, y0 + 98, w2, 32, compartirRecord, false, true);
@@ -2413,6 +2480,8 @@ function armarBotones() {
       botonUI('sig', '▶', W - 38, H - 60, 56, 40, () => { colPag = (colPag + 1) % c.pags; armarBotones(); });
     }
     botones.w0 = W; botones.h0 = H;
+  } else if (pantalla === 'zonas') {
+    botonesZonas();
   } else if (pantalla === 'tienda') {
     botonesTienda();
   } else if (pantalla === 'pase') {
@@ -2431,6 +2500,151 @@ function armarBotones() {
     botonUI('seguir', L.seguir, cx, H * 0.48, bw, 44, () => { ponerPausa(false); botones = []; }, true);
     botonUI('menu', L.menu, cx, H * 0.48 + 54, bw, 36, () => { pausado = false; irTitulo(); });
   }
+}
+// ── Compañero de caza (v461) ──
+function objetivoCompa(filtro) {
+  let mejor = null, dm = 1e9;
+  for (const m of mons) { if (m.muere || m.capt || m.nace > 0 || !filtro(m)) continue; const d = Math.abs(m.x - compa.x) + Math.abs(m.y - compa.y) * 0.5; if (d < dm && d < 420) { dm = d; mejor = m; } }
+  return mejor;
+}
+function actualizarCompa(dt) {
+  const c = compa; c.t += dt; c.flash = Math.max(0, c.flash - dt);
+  if (P.muerto) return;
+  if (c.va) {
+    // Va hacia su objetivo y, al llegar, usa su poder.
+    const m = c.va.m; c.va.t += dt;
+    const tx = m.x, ty = m.y - (c.vuela ? m.h * 0.6 : 0), k = Math.min(1, dt * 9);
+    c.x += (tx - c.x) * k; c.y += (ty - c.y) * k; c.f = tx > c.x ? 1 : -1; c.vx = (tx - c.x) * 6;
+    if ((Math.abs(tx - c.x) < 18 && Math.abs(ty - c.y) < 30) || c.va.t > 0.9 || m.muere || m.capt) {
+      if (!m.muere && !m.capt) {
+        if (c.poder === 'aturde' && !m.jefe && !(m.mareo > 0)) {
+          m.mareo = m.mareoMax = duracionMareo() * (0.8 + c.nv * 0.08); m.vx = 0; SFX.mareo();
+          texto(m.x, m.y - m.h - 8, '★', '#ffe27a', 16, 0.6); for (let i = 0; i < 10; i++) chispas(m.x, m.y - m.h / 2, '#c4b5fd', 1);
+        } else if (c.poder !== 'aturde' && !(m.mareo > 0)) {
+          herirMonstruo(m); if (c.nv >= 4 && !m.jefe && m.hp > 1 && !(m.mareo > 0)) herirMonstruo(m);
+        }
+      }
+      c.va = null; c.cd = c.cdMax;
+    }
+    animarFigura(c, dt);
+    return;
+  }
+  // Sigue al duende: un poco detras, volando a su hombro o andando por el suelo.
+  const tx = P.x - P.f * 42, ty = c.vuela ? P.y - 62 + Math.sin(c.t * 3) * 6 : P.y;
+  const k = Math.min(1, dt * (c.vuela ? 5 : 7));
+  const ax = c.x; c.x += (tx - c.x) * k; c.vx = (c.x - ax) / Math.max(dt, 1e-3);
+  c.y += (ty - c.y) * Math.min(1, dt * (c.vuela ? 5 : 10));
+  if (Math.abs(c.vx) > 10) c.f = c.vx > 0 ? 1 : -1; else c.f = P.f;
+  animarFigura(c, dt);
+  c.cd -= dt;
+  if (c.cd > 0) return;
+  if (c.poder === 'escudo') {
+    if (!P.escC) { P.escC = 1; texto(c.x, c.y - c.alto - 6, tz('escudo'), '#9fe8ff', 11, 1); for (let i = 0; i < 12; i++) chispas(P.x, P.y - 30, '#9fe8ff', 1); }
+    c.cd = c.cdMax; return;
+  }
+  const m = objetivoCompa(m => c.poder === 'aturde' ? !m.jefe && !(m.mareo > 0) : !(m.mareo > 0));
+  if (m) { c.va = { m, t: 0 }; c.flash = 0.15; } else c.cd = 0.6;
+}
+function dibujarCompa() {
+  const c = compa;
+  dibujarMonstruo(c);
+  // Nivel y anillo de carga del poder.
+  const y = c.y - c.alto * 1.1 - 6, lleno = 1 - Math.max(0, c.cd) / c.cdMax;
+  g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 3; g.beginPath(); g.arc(c.x, y, 7, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = lleno >= 1 ? '#7dffa8' : '#8ff0c4'; g.lineWidth = 2; g.beginPath(); g.arc(c.x, y, 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, lleno)); g.stroke();
+  letra(String(c.nv), c.x, y + 1, 8, '#ffffff');
+  if (P.escC) { g.strokeStyle = 'rgba(159,232,255,' + (0.45 + 0.25 * Math.sin(tiempo * 6)).toFixed(2) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(P.x, P.y - 26, 30, 0, Math.PI * 2); g.stroke(); }
+}
+
+// ── Pantalla «Elige zona» (v461) ──
+function capaZonas() {
+  const n = ESCENAS.length, top = 50;
+  if (vertical) {
+    const ch = Math.max(56, Math.min(96, (H - 250) / n - 6)), cw = W - 24;
+    const cartas = ESCENAS.map((e, i) => ({ x: 12, y: top + i * (ch + 6), w: cw, h: ch }));
+    const yC = top + n * (ch + 6) + 4;
+    return { cartas, yC, yJ: Math.min(H - 58, yC + 74) };
+  }
+  const gap = 8, cw = Math.min(160, (W - 24 - gap * (n - 1)) / n), ch = Math.max(150, Math.min(250, H - 200));
+  const x0 = W / 2 - (n * cw + (n - 1) * gap) / 2;
+  const cartas = ESCENAS.map((e, i) => ({ x: x0 + i * (cw + gap), y: top, w: cw, h: ch }));
+  const yC = top + ch + 12;
+  return { cartas, yC, yJ: Math.min(H - 56, yC + 70) };
+}
+function cambiarCompa(d) {
+  const l = compasDisponibles(); let i = l.indexOf(datos.compa || ''); if (i < 0) i = 0;
+  datos.compa = l[(i + d + l.length) % l.length]; guardarDatos(); armarBotones();
+}
+function botonesZonas() {
+  const c = capaZonas(), cx = W / 2;
+  c.cartas.forEach((r, i) => {
+    const b = botonUI('z' + i, '', 0, r.y, r.w, r.h, () => {
+      if (zonaAbierta(i)) { zonaSel = i; SFX.oleada && SFX.oleada(); armarBotones(); }
+      else avisar(tz('cerrada') + ': ' + tz('vence') + ' ' + ZONA_JEFE[ESCENAS[i - 1]][L === T.es ? 'es' : 'en']);
+    });
+    b.x = r.x; b.oculto = true;
+  });
+  const wc = Math.min(340, W - 24);
+  botonUI('cant', '◀', cx - wc / 2 + 22, c.yC + 6, 40, 40, () => cambiarCompa(-1));
+  botonUI('csig', '▶', cx + wc / 2 - 22, c.yC + 6, 40, 40, () => cambiarCompa(1));
+  botonUI('jugar', tz('jugar'), cx, c.yJ, Math.min(240, W - 120), 46, empezar, true);
+  botonUI('volver', L.volver, 8 + 44, 6, 88, 26, irTitulo, false, true);
+  botones.w0 = W; botones.h0 = H;
+}
+function dibujarZonas() {
+  dibujarFondo();
+  g.fillStyle = 'rgba(5,12,8,.62)'; g.fillRect(0, 0, W, H);
+  if (botones.w0 !== W || botones.h0 !== H) armarBotones();
+  letra(tz('elige'), W / 2, 26, vertical ? 18 : 20, '#ffe27a');
+  const c = capaZonas();
+  c.cartas.forEach((r, i) => {
+    const e = ESCENAS[i], abierta = zonaAbierta(i), sel = i === zonaSel, img = IMG['f_' + e], st = estrellasZona(i);
+    const z = ZONAS[e], pal = PAL[e] || PAL.selva, lev = sel ? Math.sin(tiempo * 4) * 1.5 - 2 : 0, y = r.y + lev;
+    g.save();
+    g.beginPath(); g.roundRect ? g.roundRect(r.x, y, r.w, r.h, 10) : g.rect(r.x, y, r.w, r.h); g.clip();
+    g.fillStyle = pal.cielo; g.fillRect(r.x, y, r.w, r.h);
+    // Miniatura: un trozo del fondo pintado de la zona.
+    const fw = vertical ? Math.min(r.w * 0.42, r.h * 1.9) : r.w, fh = vertical ? r.h : r.h - 82;
+    if (img) {
+      const sh = img.height, sw = Math.min(img.width, sh * fw / fh), sx = (img.width * (0.25 + i * 0.1)) % Math.max(1, img.width - sw);
+      g.imageSmoothingEnabled = true; g.drawImage(img, sx, 0, sw, sh, r.x, y, fw, fh); g.imageSmoothingEnabled = false;
+    }
+    // Jefe asomando en la miniatura.
+    const zj = ZONA_JEFE[e], ij = IMG['mn_' + zj.arte];
+    if (ij && abierta) { const ah = fh * 0.62, aw = Math.min(fw * 0.6, ah * ij.width / ij.height); g.imageSmoothingEnabled = true; g.drawImage(ij, r.x + fw - aw - 4, y + fh - ah - 2, aw, ah * (aw / (ah * ij.width / ij.height))); g.imageSmoothingEnabled = false; }
+    const tx = vertical ? r.x + fw + 10 : r.x + 8, ty = vertical ? y + 18 : y + fh + 16, tw = vertical ? r.w - fw - 16 : r.w - 16, al = 'left';
+    g.fillStyle = 'rgba(6,14,10,.86)'; if (vertical) g.fillRect(r.x + fw, y, r.w - fw, r.h); else g.fillRect(r.x, y + fh, r.w, r.h - fh);
+    letraAjustada(z[L === T.es ? 'es' : 'en'], tx + tw / 2, ty, vertical ? 13 : 12, abierta ? '#ffffff' : '#8a9a90', tw);
+    if (abierta) {
+      for (let k = 0; k < 3; k++) estrella(tx + tw / 2 - 18 + k * 18, ty + 18, 6, k < st ? '#ffd84a' : 'rgba(255,255,255,.22)');
+      const b = mejorZona(i), [bv, bt] = bestiarioZona(i);
+      letraAjustada((b ? tz('mejor') + ': ' + tz('ola') + ' ' + b : tz('jefeDe') + ': ' + zj[L === T.es ? 'es' : 'en']), tx + tw / 2, ty + 36, 9, '#9fe8bb', tw);
+      if (!vertical || r.h > 64) letraAjustada(tz('best') + ' ' + bv + '/' + bt + (bv >= bt ? ' ✓' : ''), tx + tw / 2, ty + 50, 9, bv >= bt ? '#ffd84a' : '#c9d8cf', tw);
+    } else {
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(r.x, y, fw, fh);
+      // Candado
+      const lx = r.x + fw / 2, ly = y + fh / 2;
+      g.strokeStyle = '#c9d8cf'; g.lineWidth = 3; g.beginPath(); g.arc(lx, ly - 6, 8, Math.PI, 0); g.stroke();
+      g.fillStyle = '#c9d8cf'; g.fillRect(lx - 11, ly - 6, 22, 16);
+      letraAjustada(tz('vence') + ' ' + ZONA_JEFE[ESCENAS[i - 1]][L === T.es ? 'es' : 'en'], tx + tw / 2, ty + 20, 9, '#ffb4b4', tw);
+    }
+    g.restore();
+    g.strokeStyle = sel ? '#ffd84a' : abierta ? 'rgba(143,240,196,.45)' : 'rgba(255,255,255,.15)'; g.lineWidth = sel ? 3 : 1.5;
+    g.beginPath(); g.roundRect ? g.roundRect(r.x, y, r.w, r.h, 10) : g.rect(r.x, y, r.w, r.h); g.stroke();
+  });
+  // Compañero
+  const wc = Math.min(340, W - 24), cx = W / 2, y = c.yC;
+  g.fillStyle = 'rgba(6,14,10,.8)'; g.beginPath(); g.roundRect ? g.roundRect(cx - wc / 2, y, wc, 52, 10) : g.rect(cx - wc / 2, y, wc, 52); g.fill();
+  g.strokeStyle = 'rgba(143,240,196,.4)'; g.lineWidth = 1.5; g.stroke();
+  const k = datos.compa;
+  letra(tz('compa'), cx, y + 10, 9, '#8ff0c4');
+  if (k && TIPOS[k]) {
+    retrato(k, cx - 70, y + 48, 30, true);
+    const d = TIPOS[k], nv = nivelCompa(k);
+    letraAjustada(d[L === T.es ? 'es' : 'en'] + '  ' + tz('nv') + ' ' + nv, cx + 14, y + 26, 12, '#ffffff', wc - 170);
+    letraAjustada(tz(poderCompa(k)) + ' · ' + (nv < 5 ? tz('compaAyuda') : '★ MAX'), cx + 14, y + 41, 8, '#c9d8cf', wc - 170);
+  } else letraAjustada(compasDisponibles().length > 1 ? tz('ninguno') : tz('compaAyuda'), cx, y + 32, 11, '#c9d8cf', wc - 100);
+  pintarBotones();
 }
 function irTitulo() { pantalla = 'titulo'; pausado = false; musica(false); P = null; mons = []; balas = []; redes = []; oleada = 0; items = []; estrellas = []; poder = {}; armarDesfile(); armarBotones(); }
 
@@ -2618,6 +2832,7 @@ function dibujarFin() {
   g.globalAlpha = k;
   const v = vertical, y = v ? H * 0.11 : 34;
   letra(L.fin, W / 2, y, 30, '#ff6b81');
+  if (zonaRun) { const i = zonaIdx(zonaRun), st = estrellasZona(i); letraAjustada(nombreZona(zonaRun) + '  ' + '★'.repeat(st) + '☆'.repeat(3 - st), W / 2, y - (v ? 26 : 22), 11, '#8ff0c4', W - 20); }
   const mostrado = Math.floor(puntos * Math.min(1, finT / 0.9));
   letra(L.puntos + ': ' + mostrado, W / 2, y + 36, 22, '#ffffff');
   if (finT > 0.9) {
@@ -2755,7 +2970,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=460';
+const VSK = '?v=461';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {
@@ -3186,11 +3401,13 @@ function dibujar() {
   else if (pantalla === 'insignias') dibujarInsignias();
   else if (pantalla === 'tienda') dibujarTienda();
   else if (pantalla === 'pase') dibujarPase();
+  else if (pantalla === 'zonas') dibujarZonas();
   else {
     g.save();
     if (sacudida > 0) g.translate(Math.round((Math.random() - 0.5) * sacudida), Math.round((Math.random() - 0.5) * sacudida));
     dibujarFondo(); dibujarPlataformas(); dibujarItems();
     for (const m of mons) dibujarMonstruo(m);
+    if (compa && P && pantalla === 'juego') dibujarCompa();
     for (const e of envolturas) dibujarEnvoltura(e);
     for (const b of balas) dibujarRoca(b);
     if (P) dibujarDuende();
@@ -3283,7 +3500,7 @@ async function iniciar() {
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
     window.__caz = { get P() { return P; }, get mons() { return mons; }, get pantalla() { return pantalla; }, get puntos() { return puntos; },
       get oleada() { return oleada; }, get datos() { return datos; }, empezar, atacar, lanzarRed, saltar, siguienteOleada, crearMonstruo,
-      ponerMons(a) { mons = a; }, get voces() { return voces; }, get audioEstado() { return ac ? ac.state : 'sin'; }, paso(n) { for (let i = 0; i < n; i++) actualizar(PASO); dibujar(); }, get balas() { return balas; }, ponerOleada(n) { oleada = n; }, vaciarCola() { cola = []; } };
+      ponerMons(a) { mons = a; }, get voces() { return voces; }, get audioEstado() { return ac ? ac.state : 'sin'; }, paso(n) { for (let i = 0; i < n; i++) actualizar(PASO); dibujar(); }, get balas() { return balas; }, ponerOleada(n) { oleada = n; }, get datos() { return datos; }, get compa() { return compa; }, get zonaRun() { return zonaRun; }, vaciarCola() { cola = []; } };
     Object.assign(window.__caz, { siguienteOleada: nuevaOleada, dash, bajar, soltarPoder, soltarEstrellas, irTitulo, terminar, ponerPausa,
       ponerPoder(k, s) { poder[k] = s || PODERES[k].dur; }, saltarTuto() { tuto = null; datos.tuto = 1; }, ponerTuto(n) { tuto = { paso: n || 1, t: 0 }; },
       ponerLigero(v) { ligero = !!v; }, hornearMalla, estiloMalla, img(k) { return IMG[k]; }, abrirRanking, tarjetaRecord, ir(p) { pantalla = p; armarBotones(); }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; }, abrirTienda, abrirPase, ponerPase(o) { paseC = o; armarBotones(); }, ponerCuenta(o) { cuenta = Object.assign({}, cuenta, o); cargarSkins(); armarBotones(); }, elegir(set, h) { tiSet = set; tiSel = h; armarBotones(); } });
