@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=476';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=477';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=476';
-import { armaClase } from './armas3.js?v=476';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=477';
+import { armaClase } from './armas3.js?v=477';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=476';
+import { crearBestias } from './bestias.js?v=477';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -110,7 +110,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=476';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=477';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -120,7 +120,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=476';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=477';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
@@ -526,6 +526,44 @@ function G(padre, pos, rot) {
 // Marca un objeto como animable: se guarda su pose de reposo.
 function piv(r, o) { o.matrixAutoUpdate = true; r.piv.push(o); return o; }
 // v470: capa (o paño) que cuelga de su pivote y se mueve sola con animarCuelgan: vaivén quieto, vuela al correr, latigazo al atacar.
+// v477: rodillas y codos. La rodilla se dobla al llevar la pierna adelante (fase de vuelo del paso)
+// y amortigua al pisar; el codo va doblado al correr y se estira en el tajo.
+function articulaciones(r, est, amp, corre, s, c, ataca, aA, eL, muerto, te, t) {
+  const { rodI, rodD, codoI, codoD } = r;
+  let kI = 0.06, kD = 0.06, eI = 0.22, eD = 0.22;
+  if (amp && est !== 'nada') {
+    const vI = 0.83 * s + 0.56 * c;   // adelantada respecto al muslo
+    kI = 0.12 + Math.max(0, -vI) * (corre ? 1.5 : 0.9); kD = 0.12 + Math.max(0, vI) * (corre ? 1.5 : 0.9);
+    const bo = corre ? 1.25 : 0.45;
+    eI = bo + Math.max(0, s) * 0.3; eD = bo + Math.max(0, -s) * 0.3;
+  } else if (est === 'quieto') { const res = Math.sin(t * 2.4); kI = kD = 0.07 + 0.02 * res; eI = eD = 0.2 + 0.04 * res; }
+  if (est === 'salta') { kI = 1.3; kD = 0.6; eI = eD = 0.5; }
+  if (est === 'vuela') { kI = 0.5; kD = 0.8; }
+  if (est === 'monta') { kI = kD = 1.5; eI = eD = 0.7; }
+  if (est === 'nada') { kI = 0.3 + Math.max(0, Math.sin(t * 10)) * 0.5; kD = 0.3 + Math.max(0, -Math.sin(t * 10)) * 0.5; }
+  if (ataca) { eD *= 1 - aA * 0.85; kI += aA * 0.35; kD += aA * 0.2; }   // el tajo estira el brazo y flexiona las piernas
+  if (eL) { eI = eD = 0.1; }
+  if (muerto) { const k = Math.min(1, te / 0.6); kI += 0.6 * k; kD += 0.9 * k; eI += 0.6 * k; eD += 0.4 * k; }
+  if (rodI) { rodI.rotation.x += kI; rodD.rotation.x += kD; }
+  if (codoI) { codoI.rotation.x -= eI; codoD.rotation.x -= eD; }
+}
+// v477: botas, grebas, guantes y brazaletes que las skins cuelgan de la pierna o del brazo:
+// si su centro queda por debajo de la rodilla o del codo, pasan a ese tramo (y se doblan con el).
+function articular(r) {
+  if (!r.rodI && !r.codoI) return;
+  r.raiz.updateMatrixWorld(true);
+  const bx = new THREE.Box3(), c = new THREE.Vector3();
+  for (const [p, j] of [[r.pI, r.rodI], [r.pD, r.rodD], [r.bI, r.codoI], [r.bD, r.codoD]]) {
+    if (!p || !j) continue;
+    for (const h of [...p.children]) {
+      if (h === j) continue;
+      bx.setFromObject(h);
+      if (bx.isEmpty()) continue;
+      p.worldToLocal(bx.getCenter(c));
+      if (c.y < j.position.y * 1.05) { j.attach(h); h.updateMatrix(); }
+    }
+  }
+}
 function colgar(r, o, quieto = 0.035, vuelo = 0.34, vel = 2.1) { piv(r, o); (r.cuelgan || (r.cuelgan = [])).push([o, 'x', quieto, vuelo, vel]); return o; }
 function animarCuelgan(r, t, f, mueve, ataca, aA, est, te) {
   const herido = est === 'herido' ? 0.3 * Math.max(0, 1 - te / 0.35) : 0;
@@ -872,6 +910,7 @@ function animarRig(m, est, te, t) {
         if (cb) cb.rotation.y += a * 0.7;
         if (cu) cu.rotation.y += a * 0.3;
       }
+      if (r.rodI || r.codoI) articulaciones(r, est, amp, corre, s, c, ataca, aA, eL, muerto, te, t);
       break;
     }
     case 'cuadrupedo': {
@@ -1029,8 +1068,19 @@ function humano(r, o) {
   } else {
     for (const lado of [1, -1]) {
       const p = piv(r, G(R, [0.12 * W * lado, L, 0]));
-      M(p, 'cilT', o.pantalon ?? mRopa, [0, 0, 0], [gr, L - 0.08, gr]);
-      M(p, 'caja', o.botas ?? osc(o.ropa ?? piel, 0.5), [0, -(L - 0.06), 0.04], [o.huesos ? 0.11 : 0.17 * (o.grueso ?? 1), 0.12, 0.26]);
+      const bota = [o.huesos ? 0.11 : 0.17 * (o.grueso ?? 1), 0.12, 0.26];
+      if (o.art) {
+        // v477: rodilla. Muslo y espinilla en dos tramos (la rodilla es su propio pivote).
+        const kY = (L - 0.08) * 0.5, rod = piv(r, G(p, [0, -kY, 0]));
+        M(p, 'cilT', o.pantalon ?? mRopa, [0, 0, 0], [gr, kY + 0.02, gr]);
+        M(rod, 'esfera', o.pantalon ?? mRopa, [0, 0, 0], gr * 0.98);
+        M(rod, 'cilT', o.pantalon ?? mRopa, [0, 0, 0], [gr * 0.94, L - 0.08 - kY, gr * 0.94]);
+        M(rod, 'caja', o.botas ?? osc(o.ropa ?? piel, 0.5), [0, -(L - 0.06) + kY, 0.04], bota);
+        if (lado > 0) r.rodI = rod; else r.rodD = rod;
+      } else {
+        M(p, 'cilT', o.pantalon ?? mRopa, [0, 0, 0], [gr, L - 0.08, gr]);
+        M(p, 'caja', o.botas ?? osc(o.ropa ?? piel, 0.5), [0, -(L - 0.06), 0.04], bota);
+      }
       if (lado > 0) r.pI = p; else r.pD = p;        // la izquierda del personaje esta en +x
     }
   }
@@ -1049,9 +1099,17 @@ function humano(r, o) {
   const hy = T * 0.84, hom = o.huesos ? 0.2 * W + 0.05 : 0.27 * W * P * 0.8 + 0.09;
   for (const lado of [1, -1]) {
     const b = piv(r, G(cu, [hom * lado, hy, 0], [0, 0, 0.12 * lado]));
-    M(b, 'cilT', o.mangas ?? mRopa, [0, 0, 0], [gr * 0.8, Ab, gr * 0.8]);
-    M(b, 'esfera', o.manos ?? piel, [0, -Ab - 0.02, 0], (o.huesos ? 0.06 : 0.085) * (o.manoG ?? 1));
-    const mano = G(b, [0, -Ab - 0.02, 0]);
+    let q = b, y0 = 0;
+    if (o.art) {
+      // v477: codo. Brazo y antebrazo en dos tramos; la mano (y el arma) cuelgan del codo.
+      y0 = Ab * 0.5; q = piv(r, G(b, [0, -y0, 0]));
+      M(b, 'cilT', o.mangas ?? mRopa, [0, 0, 0], [gr * 0.8, y0 + 0.02, gr * 0.8]);
+      M(q, 'esfera', o.mangas ?? mRopa, [0, 0, 0], gr * 0.8);
+      M(q, 'cilT', o.mangas ?? mRopa, [0, 0, 0], [gr * 0.78, Ab - y0, gr * 0.78]);
+      if (lado > 0) r.codoI = q; else r.codoD = q;
+    } else M(b, 'cilT', o.mangas ?? mRopa, [0, 0, 0], [gr * 0.8, Ab, gr * 0.8]);
+    M(q, 'esfera', o.manos ?? piel, [0, -Ab - 0.02 + y0, 0], (o.huesos ? 0.06 : 0.085) * (o.manoG ?? 1));
+    const mano = G(q, [0, -Ab - 0.02 + y0, 0]);
     if (lado > 0) { r.bI = b; r.manoI = mano; } else { r.bD = b; r.manoD = mano; }
   }
   // Cabeza
@@ -1693,6 +1751,7 @@ export function crearDuende(o = {}) {
     ancho: cpo.ancho, panza: cpo.panza, grueso: cpo.grueso * 1.18,
   };
   if (def && def.cuerpo && typeof def.cuerpo === 'object') Object.assign(oh, def.cuerpo, { piel: PIEL_DUENDE, cabeza: 'duende', ojos: 'duende' });
+  oh.art = !ligero;
   humano(r, oh);
   const cc = cl ? CLASES[cl].color : ropa;
   const gr = Math.max(0, Math.min(3, grado | 0)), cg = gr >= 2 && colorGrado ? colorGrado : '#ffe6b8';
@@ -1773,6 +1832,7 @@ export function crearDuende(o = {}) {
   if (brilla) auraSuelo(r, sk.color, 0.55);
   else if (gr >= 3) auraSuelo(r, cg, ligero ? 0.4 : 0.45);   // equipo legendario o forja alta: aura en el suelo (tambien en calidad baja, mas chica)
   // Clave de la fusion compartida: todo lo que cambia las piezas (si aun asi no coinciden, tomarFusion hornea una propia).
+  articular(r);
   const m = new Modelo(r, 1.75 * lk.altura, 'd:' + JSON.stringify([skin, cl, arma, Object.assign({}, lk, { altura: 0 })]) + (gr ? '#g' + gr + cg : '') + (ligero ? '#l' : '') + (atuendo ? '#a' + atuendo : '') + (o._sinTraje ? '#r' : ''));
   m.tipo = 'duende';
   m.look = lk;
