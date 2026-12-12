@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=472';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=473';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=472';
-import { armaClase } from './armas3.js?v=472';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=473';
+import { armaClase } from './armas3.js?v=473';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=472';
+import { crearBestias } from './bestias.js?v=473';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -110,7 +110,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=472';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=473';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -120,7 +120,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=472';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=473';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
