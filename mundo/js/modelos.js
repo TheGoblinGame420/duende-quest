@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=468';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=469';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=468';
-import { armaClase } from './armas3.js?v=468';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=469';
+import { armaClase } from './armas3.js?v=469';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=468';
+import { crearBestias } from './bestias.js?v=469';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -108,7 +108,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=468';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=469';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -118,7 +118,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=468';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=469';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
@@ -186,11 +186,12 @@ function normalesSuaves(g) {
   g.setAttribute('nSuave', new THREE.BufferAttribute(ns, 3));
   return true;
 }
-function ponerContorno(mallas) {
+function ponerContorno(mallas, sinTinta) {   // sinTinta: pivote cuyas mallas no llevan contorno (los ojos: el anillo los ensucia)
   if (SIN_CONTORNO) return;
   const mc = matContorno();
   for (const me of mallas) {
     const m = me.material;
+    if (sinTinta && me.parent === sinTinta) continue;
     if (!me.isMesh || me.isInstancedMesh || me.userData.sinFlash || !m || !m.isMeshLambertMaterial || !m.vertexColors || m.transparent) continue;
     if (!normalesSuaves(me.geometry)) continue;
     const c = new THREE.Mesh(me.geometry, mc);
@@ -224,6 +225,11 @@ const DET_GLSL = `
 		float telT = (1.0 - piel) * (1.0 - metT);
 		float matT = dT.a * piel + dT.b * metT + dT.g * telT;
 		float dv = (brG - 0.5) * 0.42 + (dT.r - 0.5) * 0.18 + (matT - 0.5) * mix(0.34, 0.46, metT);
+		/* v469: el blanco de los ojos, los dientes y las pupilas negras quedan limpios (sin pincel) y el
+		   brillo blanco puro de la pupila (#ffffff) se enciende un poco: mirada viva, no ojos sucios. */
+		float limpio = max(smoothstep(0.78, 0.9, mnT), 1.0 - step(0.035, mxT));
+		dv *= 1.0 - 0.85 * limpio;
+		totalEmissiveRadiance += (vec3(0.55) * step(0.985, mnT) + cT * 0.16 * smoothstep(0.8, 0.9, mnT)) * uDet.x;   /* y el blanco se lee blanco con poca luz */
 		diffuseColor.rgb *= clamp(1.0 + dv * uDet.x, 0.55, 1.45);
 		/* v468: el metal refleja un estudio (matcap de Venice, con la normal de vista) y se lleva un brillo de su color;
 		   la piel gana calidez y un poco de luz que la atraviesa en los bordes (como piel de verdad, no plastico). */
@@ -569,7 +575,7 @@ class Modelo {
     this._fus = fusionarRig(r, clave || null);
     this.mallas = [];
     r.raiz.traverse(o => { if (o.isMesh) this.mallas.push(o); });
-    ponerContorno(this.mallas);   // despues de llenar mallas: el destello y el aviso rojo no tocan la tinta
+    ponerContorno(this.mallas, r.ojosP);   // despues de llenar mallas: el destello y el aviso rojo no tocan la tinta
     this._tf = 0;
     // Desfase propio: asi dos goblins o dos NPC no respiran ni parpadean a la vez.
     this.fase = Math.random() * 40;
@@ -1118,8 +1124,8 @@ function partesMascota() {
   }
   P.push(['caja', verde, [0, 0.215, 0.27], [0.09, 0.075, 0.07]]);              // nariz cuadrada
   P.push(['caja', '#4a0f1c', [0, 0.1, 0.252], [0.26, 0.08, 0.012]]);           // boca
-  P.push(['caja', '#ffffff', [0, 0.125, 0.258], [0.24, 0.03, 0.01]]);          // dientes
-  for (const x of [-1, 1]) P.push(['cono', '#ffffff', [x * 0.1, 0.112, 0.259], [0.018, 0.045, 0.01], [Math.PI, 0, 0]]);   // colmillos
+  P.push(['caja', '#f6f2e6', [0, 0.125, 0.258], [0.24, 0.03, 0.01]]);          // dientes (marfil: el blanco puro es solo el brillo del ojo)
+  for (const x of [-1, 1]) P.push(['cono', '#f6f2e6', [x * 0.1, 0.112, 0.259], [0.018, 0.045, 0.01], [Math.PI, 0, 0]]);   // colmillos
   P.push(['esferaB', '#e8607a', [0, 0.078, 0.257], [0.07, 0.025, 0.01]]);      // lengua
   return P;
 }
@@ -1154,11 +1160,11 @@ function partesOjos(grandes) {
   const P = [];
   for (const x of [-1, 1]) {
     if (grandes) {
-      P.push(['esfera', '#ffffff', [x * 0.115, 0.31, 0.24], [0.1, 0.112, 0.055]]);
+      P.push(['esfera', '#f8f6ef', [x * 0.115, 0.31, 0.24], [0.1, 0.112, 0.055]]);
       P.push(['esferaB', '#1b1430', [x * 0.112, 0.305, 0.29], [0.065, 0.078, 0.028]]);
       P.push(['esferaB', '#ffffff', [x * 0.095, 0.335, 0.312], [0.022, 0.022, 0.012]]);
     } else {
-      P.push(['esfera', '#ffffff', [x * 0.1, 0.3, 0.245], [0.07, 0.075, 0.04]]);
+      P.push(['esfera', '#f8f6ef', [x * 0.1, 0.3, 0.245], [0.07, 0.075, 0.04]]);
       P.push(['esferaB', '#1b1430', [x * 0.1, 0.3, 0.283], [0.042, 0.05, 0.02]]);
     }
   }
@@ -1191,9 +1197,9 @@ const ACC = {
   noel(r) {
     r.tocado = true;
     const H = r.H, g = fuera(G(r.cabeza));
-    M(g, 'toro', '#ffffff', [0, 0.3 * H, 0], [0.3 * H, 0.9 * H, 0.3 * H]);
+    M(g, 'toro', '#f8f6ef', [0, 0.3 * H, 0], [0.3 * H, 0.9 * H, 0.3 * H]);
     M(g, 'cono', '#d32f2f', [0, 0.3 * H, 0], [0.29 * H, 0.46 * H, 0.28 * H], [-0.28, 0, 0]);
-    M(g, 'esfera', '#ffffff', [0, 0.76 * H, -0.12 * H], [0.08 * H, 0.08 * H, 0.08 * H]);
+    M(g, 'esfera', '#f8f6ef', [0, 0.76 * H, -0.12 * H], [0.08 * H, 0.08 * H, 0.08 * H]);
     return g;
   },
   chullo(r) {
@@ -1202,7 +1208,7 @@ const ACC = {
     M(g, 'semi', '#c62828', [0, 0.26 * H, 0], [0.32 * H, 0.34 * H, 0.31 * H]);
     M(g, 'toro', '#fdd835', [0, 0.3 * H, 0], [0.32 * H, 0.25 * H, 0.32 * H]);
     for (const x of [-1, 1]) M(g, 'caja', '#1e88e5', [x * 0.31 * H, 0.1 * H, 0], [0.04 * H, 0.24 * H, 0.14 * H]);
-    M(g, 'esfera', '#ffffff', [0, 0.64 * H, 0], [0.08 * H, 0.08 * H, 0.08 * H]);
+    M(g, 'esfera', '#f8f6ef', [0, 0.64 * H, 0], [0.08 * H, 0.08 * H, 0.08 * H]);
     return g;
   },
   penacho(r) {
@@ -2801,7 +2807,7 @@ function conejoMontura(c) {
   r.paso = 10; r.caer = 'lado'; r.hundir = 0.5;
   const cu = r.cuerpo = piv(r, G(R, [0, 0, 0]));
   M(cu, 'esfera', m, [0, 0.38, -0.05], [0.3, 0.3, 0.42]);
-  M(cu, 'esfera', '#ffffff', [0, 0.42, -0.46], 0.1);
+  M(cu, 'esfera', '#f8f6ef', [0, 0.42, -0.46], 0.1);
   const cb = r.cabeza = piv(r, G(cu, [0, 0.62, 0.28]));
   M(cb, 'esfera', m, [0, 0, 0], [0.21, 0.2, 0.23]);
   MF(cb, [
@@ -2913,7 +2919,7 @@ function zarigueya(c) {
     ['cono', '#90c0c0', [0, 0.01, 0.18], [0.07, 0.18, 0.07], [PI / 2, 0, 0]], ['esferaB', '#ff9fb2', [0, 0.01, 0.37], 0.035],
     ['esfera', '#b04898', [-0.1, 0.13, 0], [0.06, 0.07, 0.02]], ['esfera', '#b04898', [0.1, 0.13, 0], [0.06, 0.07, 0.02]],
     ['caja', '#5a1830', [0, -0.07, 0.2], [0.09, 0.03, 0.12]],
-    ['cono4', '#ffffff', [-0.035, -0.06, 0.27], [0.015, 0.05, 0.015], [PI, 0, 0]], ['cono4', '#ffffff', [0.035, -0.06, 0.27], [0.015, 0.05, 0.015], [PI, 0, 0]],
+    ['cono4', '#f8f6ef', [-0.035, -0.06, 0.27], [0.015, 0.05, 0.015], [PI, 0, 0]], ['cono4', '#f8f6ef', [0.035, -0.06, 0.27], [0.015, 0.05, 0.015], [PI, 0, 0]],
   ]);
   ojos(cb, '#1b1430', 0.07, 0.05, 0.17, 0.028, false);
   const cola = r.cola = piv(r, G(cu, [0, 0, -0.42]));

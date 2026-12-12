@@ -7,7 +7,7 @@ const _t = f => { try { return f(); } catch (e) { return null; } };
 const S_berserker = _t(() => {
 const base = { ropa: '#8a36bd', pantalon: '#3d1858', botas: '#2a1040', acento: '#ffd23a', cinto: '#8a36bd' };
 const MORADO = '#8a36bd', MORADO2 = '#7029a3', FONDO = '#451672', ORO = '#ffd23a', ORO2 = '#dba31c';
-const PELUCA = '#ffffff', PELUCA2 = '#dcdcea', BLANCO = '#ffffff', GEMA = '#a23cf0', RUNA = '#c66bff';
+const PELUCA = '#f6f4ee', PELUCA2 = '#dcdcea', BLANCO = '#f6f4ee', GEMA = '#a23cf0', RUNA = '#c66bff';
 
 const BRILLO = { [ORO]: 0.32, [ORO2]: 0.2, [PELUCA]: 0.38, [BLANCO]: 0.38, [PELUCA2]: 0.28, [GEMA]: 0.5 };
 function pinta(K, padre, partes, escala) {
