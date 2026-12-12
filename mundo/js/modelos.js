@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=473';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=474';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=473';
-import { armaClase } from './armas3.js?v=473';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=474';
+import { armaClase } from './armas3.js?v=474';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=473';
+import { crearBestias } from './bestias.js?v=474';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -110,7 +110,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=473';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=474';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -120,7 +120,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=473';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=474';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
@@ -2131,6 +2131,7 @@ function hachaDoble(mano, metal = '#e0c070', mango = '#4a3420', k = 1) {
 //   r.caer: 'frente' (de rodillas y de bruces), 'huesos' (se desarma), 'esfuma' (gira y se deshace).
 function animarExtra(m, r, b, est, te, t, f, mueve, ataca, aA, kA) {
   const A = m.alto, muerto = est === 'muere', { cuerpo: cu, cabeza: cb, bI, bD, pI, pD } = r;
+  if (r.tarea && est === 'quieto') animarTarea(r.tarea, t + (m.fase || 0) * 1.7, cu, cb, r.bOtro, r.bHerr);
   if (r.cuelgan) animarCuelgan(r, t, f, mueve, ataca, aA, est, te);
   if (r.buche) r.buche.scale.multiplyScalar(1 + 0.16 * Math.max(0, Math.sin(t * 1.9)) + (est === 'lanza' ? 0.3 : 0));
   if (r.modo === 'bipedo') {
@@ -3790,6 +3791,39 @@ const OFICIO = {
     MF(g, [['tronco', '#c9a06a', [0, -0.08, 0], [0.09, 0.2, 0.09]], ['cil', '#5b1a7a', [0, 0.115, 0], [0.075, 0.015, 0.075]], ['caja', '#c9a06a', [0.1, 0.02, 0], [0.025, 0.12, 0.02]]]);
   },
 };
+// v474: los PNJ con oficio trabajan cuando estan quietos (solo animacion, ningun pivote nuevo: brazos, tronco y cabeza).
+const TAREA = { horno: ['rodar'], chacra: ['golpe', 2.6, 1.5], sanador: ['alza', 5.5], fragua: ['golpe', 1.25, 1.9], caravana: ['mirar'], espia: ['mirar'],
+  mina: ['golpe', 2.0, 1.7], faro: ['alza', 4.5], mirador: ['mirar'], linterna: ['alza', 6], tienda: ['pesar'], artesania: ['tejer'], chichera: ['servir', 5] };
+function animarTarea(ta, t, cu, cb, bI, bD) {
+  const [tipo, per = 4, alto = 1.6] = ta;
+  if (!bD) return;
+  if (tipo === 'golpe') {   // martillo, azadon o pico: sube despacio y cae de golpe
+    const k = (t % per) / per;
+    const v = k < 0.62 ? -alto * suave(k / 0.62) : k < 0.72 ? lerp(-alto, 0.25, (k - 0.62) / 0.1) : 0.25 * (1 - (k - 0.72) / 0.28);
+    bD.rotation.x += v;
+    if (cu) cu.rotation.x += k >= 0.62 && k < 0.85 ? 0.1 : 0;
+    if (cb) cb.rotation.x += 0.12;
+  } else if (tipo === 'rodar') {   // rodillo sobre la masa
+    bD.rotation.x += -0.6 + 0.28 * Math.sin(t * 3.2);
+    if (cu) cu.rotation.x += 0.1 + 0.03 * Math.sin(t * 3.2);
+    if (cb) cb.rotation.x += 0.16;
+  } else if (tipo === 'alza' || tipo === 'servir') {   // levanta el farol o el baston, o inclina la jarra, cada tanto
+    const k = t % per, w = k < 1.6 ? arco(k / 1.6) : 0;
+    bD.rotation.x -= (tipo === 'servir' ? 0.95 : 1.35) * w;
+    if (tipo === 'servir') bD.rotation.z -= 0.55 * w;
+    if (cb) cb.rotation.x -= (tipo === 'servir' ? -0.12 : 0.18) * w;
+  } else if (tipo === 'pesar') {   // la balanza: un brazo sube y el otro baja
+    const v = 0.09 * Math.sin(t * 2.2);
+    bD.rotation.x += -0.35 + v; if (bI) bI.rotation.x += -0.35 - v;
+    if (cb) cb.rotation.x += 0.1;
+  } else if (tipo === 'tejer') {
+    const v = 0.08 * Math.sin(t * 9);
+    bD.rotation.x += -0.75 + v; if (bI) bI.rotation.x += -0.75 - v;
+    if (cb) cb.rotation.x += 0.2;
+  } else if (tipo === 'mirar') {   // vigila: gira la cabeza a un lado y al otro
+    if (cb) cb.rotation.y += 0.55 * Math.sin(t * 0.55);
+  }
+}
 export function crearNpc(hoja, look) {
   const c = { k: 'npc_' + hoja, color: (look && look.color) || null, jefe: false, e: 0, amigo: true };
   let r;
@@ -3800,7 +3834,13 @@ export function crearNpc(hoja, look) {
   else r = (ARQ[hoja] || ARQ.goblin_peasant)(c);
   if (look && look.acc && ACC[look.acc]) ACC[look.acc](r, look.accC);
   const of = look && look.oficio && OFICIO[look.oficio] && r.cuerpo && r.manoD && r.manoI && r.cabeza ? look.oficio : '';
-  if (of) try { OFICIO[of](r); } catch (e) { console.warn('[3D] oficio ' + of + ':', e); }
+  if (of) try {
+    OFICIO[of](r);
+    if (TAREA[of]) {   // el brazo que trabaja es el que lleva la herramienta (manoD), sea bD o bI segun el rig
+      let o = r.manoD; while (o && o !== r.bD && o !== r.bI) o = o.parent;
+      if (o) { r.tarea = TAREA[of]; r.bHerr = o; r.bOtro = o === r.bD ? r.bI : r.bD; }
+    }
+  } catch (e) { console.warn('[3D] oficio ' + of + ':', e); }
   const m = new Modelo(r, 62 / PX_M, 'n:' + hoja + (look ? ':' + (look.color || '') + ':' + (look.acc || '') + ':' + (look.accC || '') + ':' + of : ''));
   m.tipo = 'npc'; m.hoja = hoja;
   return m;
