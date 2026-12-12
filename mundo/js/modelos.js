@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=470';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=471';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=470';
-import { armaClase } from './armas3.js?v=470';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=471';
+import { armaClase } from './armas3.js?v=471';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=470';
+import { crearBestias } from './bestias.js?v=471';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -108,7 +108,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=470';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=471';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -118,7 +118,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=470';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=471';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
@@ -1741,7 +1741,7 @@ export function crearDuende(o = {}) {
   }
   // Pelo y rasgos de la cara (una malla cada uno, fuera de la medida de alto).
   const colorPelo = hx(APARIENCIA.colorPelo[lk.colorPelo] || APARIENCIA.colorPelo[1]);
-  const pelo = tocado === 'peluca' ? [] : partesPelo(lk.pelo, tocado);
+  const pelo = tocado === 'peluca' ? [] : partesPelo(lk.pelo, tocado, !!oh.cabezaCubo);
   if (pelo.length) fuera(MF(r.cabeza, pelo, colorPelo, null, null, r.H));
   const cara = partesCara(lk.cara, colorPelo);
   if (cara.length) fuera(MF(r.cabeza, cara, null, null, null, r.H));
@@ -1789,15 +1789,28 @@ function puaPelo(P, th, ph, rad, largo, ancho = 0.07, dy = 0) {
   const r3 = v => Math.round(v * 1000) / 1000;
   P.push(['cono4', null, [r3(_dir.x * rad), r3(0.26 + dy + _dir.y * rad), r3(_dir.z * rad)], [ancho, largo, ancho], [r3(_eu.x), r3(_eu.y), r3(_eu.z)]]);
 }
-function partesPelo(estilo, tocado) {
+function partesPelo(estilo, tocado, cubo) {   // cubo: cabeza cubo de la mascota (v471): el pelo va en bloques pegados a sus caras
   const P = [];
   const libre = tocado === 'gorra' ? false : !tocado;
   const capu = tocado === 'capucha', casco = tocado === 'casco', sombrero = tocado === 'sombrero';
   // Nuca: punto de la cabeza por donde asoma el pelo bajo el tocado.
   const ny = capu ? 0.1 : casco ? 0.2 : 0.27, nz = capu ? -0.38 : casco ? -0.31 : -0.29;
   // Casquete inclinado: alto por delante (deja ver los ojos) y bajo por la nuca.
-  const casquete = () => { if (libre) P.push(['semi', null, [0, 0.33, -0.03], [0.32, 0.24, 0.31], [-0.35, 0, 0]]); };
-  const nuca = (w = 0.36) => P.push(['esfera', null, [0, ny, nz + 0.03], [w * 0.7, 0.1, 0.08]]);
+  // En la cabeza cubo (de x ±0,27, z ±0,25, arriba y = 0,52) el casquete redondo asomaba por la nuca
+  // como un ovalo oscuro (parecia un agujero visto desde la camara, que va detras): aqui es una tapa
+  // de pelo arriba, una placa en la nuca con el borde en mechones de pixel y un flequillo fino.
+  const casquete = () => {
+    if (!libre) return;
+    if (!cubo) { P.push(['semi', null, [0, 0.33, -0.03], [0.32, 0.24, 0.31], [-0.35, 0, 0]]); return; }
+    P.push(['caja', null, [0, 0.545, -0.01], [0.58, 0.07, 0.54]]);
+    P.push(['caja', null, [0, 0.43, -0.262], [0.58, 0.22, 0.035]]);
+    [[-0.22, 0.1], [-0.11, 0.06], [0, 0.11], [0.11, 0.05], [0.22, 0.09]].forEach(([x, l]) => P.push(['caja', null, [x, 0.32 - l / 2, -0.262], [0.12, l, 0.035]]));
+    for (const x of [-1, 1]) P.push(['caja', null, [x * 0.277, 0.47, -0.08], [0.03, 0.12, 0.36]]);   // sienes
+    P.push(['caja', null, [0, 0.5, 0.258], [0.58, 0.04, 0.025]]);   // flequillo
+  };
+  const nuca = (w = 0.36) => cubo
+    ? P.push(['caja', null, [0, ny - 0.03, -0.262], [w * 1.3, 0.12, 0.035]], ['caja', null, [0, ny - 0.11, -0.262], [w * 0.6, 0.06, 0.035]])
+    : P.push(['esfera', null, [0, ny, nz + 0.03], [w * 0.7, 0.1, 0.08]]);
   switch (estilo) {
     case 1:   // Corto
       if (libre) { casquete(); P.push(['caja', null, [0, 0.46, 0.2], [0.36, 0.07, 0.12], [0.5, 0, 0]]); }
@@ -1818,7 +1831,11 @@ function partesPelo(estilo, tocado) {
       break;
     case 4:   // Melena
       casquete();
-      P.push(['esfera', null, [0, libre ? 0.18 : ny - 0.02, libre ? -0.17 : nz + 0.05], [0.33, 0.32, 0.15]]);
+      if (cubo) {   // melena en bloque: cae por la nuca hasta los hombros, con puntas de pixel
+        const yA = libre ? 0.5 : ny + 0.04;
+        P.push(['caja', null, [0, (yA + 0.04) / 2, -0.27], [0.6, yA - 0.04, 0.05]]);
+        [[-0.24, 0.12], [-0.12, 0.07], [0, 0.13], [0.12, 0.06], [0.24, 0.11]].forEach(([x, l]) => P.push(['caja', null, [x, 0.04 - l / 2, -0.27], [0.12, l, 0.05]]));
+      } else P.push(['esfera', null, [0, libre ? 0.18 : ny - 0.02, libre ? -0.17 : nz + 0.05], [0.33, 0.32, 0.15]]);
       for (const x of [-1, 1]) P.push(['caja', null, [x * 0.27, capu ? 0.02 : 0.1, -0.02], [0.08, 0.32, 0.17]]);
       break;
     case 5:   // Moño
