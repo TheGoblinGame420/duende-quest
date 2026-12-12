@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=467';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=468';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=467';
-import { armaClase } from './armas3.js?v=467';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=468';
+import { armaClase } from './armas3.js?v=468';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=467';
+import { crearBestias } from './bestias.js?v=468';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -108,7 +108,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=467';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=468';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -116,10 +116,14 @@ let detPedida = false, detQuiere = true;
 const DET_NEUTRA = new THREE.DataTexture(new Uint8Array([128, 128, 128, 128]), 1, 1);
 DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
+// Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
+export const MATCAP_TEX = { value: DET_NEUTRA };
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=468';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
   detPedida = true;
+  const mcListo = new Promise(ok => new THREE.TextureLoader().load(MATCAP_URL, t => { t.colorSpace = THREE.NoColorSpace; MATCAP_TEX.value = t; ok(); }, undefined, () => ok()));
   detListo = new Promise(ok => new THREE.TextureLoader().load(DET_URL, t => {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.colorSpace = THREE.NoColorSpace;
@@ -127,7 +131,7 @@ function pedirDetalle() {
     DET_TEX.value = t;
     if (detQuiere) DET_FX.value.x = 1;
     ok(true);
-  }, undefined, () => ok(false)));   /* sin textura: queda el sombreado de siempre */
+  }, undefined, () => ok(false))).then(v => mcListo.then(() => v));   /* sin textura: queda el sombreado de siempre */
   return detListo;
 }
 // Promesa que se cumple cuando llego la textura de acabado (o fallo). La usa el taller antes de la foto.
@@ -144,16 +148,19 @@ const CONT_GROSOR = { value: 0.005 };
 let MAT_CONT = null;
 function matContorno() {
   if (MAT_CONT) return MAT_CONT;
-  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 0.17, 0.2), vertexColors: true, side: THREE.BackSide });
+  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, side: THREE.BackSide });
   m.onBeforeCompile = s => {
     s.uniforms.uGrosor = CONT_GROSOR;
-    s.vertexShader = 'attribute vec3 nSuave;\nuniform float uGrosor;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+    /* v468: lo que brilla (atributo brillo de las piezas fundidas: neon, gemas, filos) tiene contorno de luz de su color; lo demas, tinta oscura. */
+    s.fragmentShader = 'varying float vCBr;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb *= mix(vec3(0.2, 0.17, 0.2), vec3(1.25), vCBr);');
+    s.vertexShader = 'attribute vec3 nSuave;\nattribute float brillo;\nuniform float uGrosor;\nvarying float vCBr;\n' + s.vertexShader.replace('#include <project_vertex>', `vCBr = step(0.6, brillo);
+	vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
 	vec3 nC = normalize(normalMatrix * nSuave);
 	float dC = clamp(-mvPosition.z, 1.0, 60.0);
 	mvPosition.xyz += nC * uGrosor * (2.0 + dC * 0.55);
 	gl_Position = projectionMatrix * mvPosition;`);
   };
-  m.customProgramCacheKey = () => 'contorno';
+  m.customProgramCacheKey = () => 'contorno2';
   m.userData.compartido = true;
   MAT_CONT = m;
   return m;
@@ -212,15 +219,22 @@ const DET_GLSL = `
 		float mxT = max(cT.r, max(cT.g, cT.b)), mnT = min(cT.r, min(cT.g, cT.b));
 		float piel = step(cT.r * 1.5, cT.g) * step(cT.b * 2.5, cT.g);
 		float oro = step(0.25, cT.r - cT.b) * step(cT.g, cT.r) * step(cT.b, cT.g) * step(0.3, mxT);
-		float acero = step(mxT - mnT, 0.05) * step(0.12, mxT) * step(mxT, 0.75);
+		float acero = step(mxT - mnT, 0.15 * mxT) * step(0.12, mxT) * step(mxT, 0.85);
 		float metT = max(oro, acero) * (1.0 - piel);
 		float telT = (1.0 - piel) * (1.0 - metT);
 		float matT = dT.a * piel + dT.b * metT + dT.g * telT;
 		float dv = (brG - 0.5) * 0.42 + (dT.r - 0.5) * 0.18 + (matT - 0.5) * mix(0.34, 0.46, metT);
 		diffuseColor.rgb *= clamp(1.0 + dv * uDet.x, 0.55, 1.45);
+		/* v468: el metal refleja un estudio (matcap de Venice, con la normal de vista) y se lleva un brillo de su color;
+		   la piel gana calidez y un poco de luz que la atraviesa en los bordes (como piel de verdad, no plastico). */
+		float mcT = texture2D(uMatcap, normal.xy * 0.46 + 0.5).r;
+		diffuseColor.rgb *= mix(1.0, 0.5 + mcT * 0.95, metT * 0.75);
+		totalEmissiveRadiance += cT * metT * pow(mcT, 3.5) * 0.7;
+		float bordeP = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);
+		totalEmissiveRadiance += piel * cT * (0.045 + bordeP * vec3(0.16, 0.12, 0.02));
 	}`;
 function conBorde(fs, extra) {
-  return 'uniform vec3 uBorde;\nuniform vec2 uBordeK;\nuniform sampler2D uDetTex;\nuniform vec2 uDet;\nvarying vec3 vDqP;\n' + fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + DET_GLSL + extra +
+  return 'uniform vec3 uBorde;\nuniform vec2 uBordeK;\nuniform sampler2D uDetTex;\nuniform sampler2D uMatcap;\nuniform vec2 uDet;\nvarying vec3 vDqP;\n' + fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + DET_GLSL + extra +
     '\n\tfloat rimF = pow(1.0 - max(dot(normal, normalize(vViewPosition)), 0.0), 3.0);' +
     '\n\tfloat rimY = dot(normal, viewMatrix[1].xyz);' +   // componente «arriba del mundo» de la normal (en espacio de vista)
     '\n\ttotalEmissiveRadiance += uBorde * rimF * mix(1.0, 0.55 + 0.6 * rimY, uBordeK.x);' +
@@ -228,7 +242,7 @@ function conBorde(fs, extra) {
 }
 function ponBorde(s) {
   s.uniforms.uBorde = LUZ_BORDE; s.uniforms.uBordeK = BORDE_FX;
-  s.uniforms.uDetTex = DET_TEX; s.uniforms.uDet = DET_FX;
+  s.uniforms.uDetTex = DET_TEX; s.uniforms.uDet = DET_FX; s.uniforms.uMatcap = MATCAP_TEX;
   s.vertexShader = 'varying vec3 vDqP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvDqP = position;');
   if (!SIN_ACABADO) pedirDetalle();
 }

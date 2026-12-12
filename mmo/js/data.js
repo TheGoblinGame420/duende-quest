@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=467';
+import { FIESTAS } from './calendario.js?v=468';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 467;
+export const VERSION = 468;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 212, fecha: '12 dic 2026', items: [
+    'ORIGINS (3D): el oro y el acero de las armaduras ahora brillan como metal de verdad, con reflejos que se mueven al girar. La piel de los duendes se ve más cálida y viva.',
+    'Lo que brilla en las skins (neón, fuego, gemas) tiene ahora un contorno de luz de su color en vez de tinta oscura: el Cósmico, el Rey o el Solar destacan más en el mapa.',
+  ] },
   { n: 211, fecha: '12 dic 2026', items: [
     'ORIGINS (3D) con acabado pintado a mano: el duende, todas sus skins, los PNJ y los monstruos tienen contorno de tinta, textura de pincel (tela, cuero, metal) y luz que se degrada en cada pieza. Se apaga solo en calidad baja.',
     'Cada vecino del 3D lleva lo de su oficio: Tito su linterna, Grumo su balanza y su bolsa de monedas, Mama Asiri su jarra de chicha, la Herrera Coya su martillo y su mandil, la Minera Ñusta su pico y su lámpara, la Farera Quilla su farol y así todos.',
