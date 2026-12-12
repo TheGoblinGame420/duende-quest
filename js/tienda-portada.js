@@ -28,7 +28,7 @@ const miles = n => Number(n).toLocaleString('es', { useGrouping: 'always' });
 
 function rarezaDe(sk) {
   if (sk.premium) return 'mitica';
-  const p = typeof sk.precio === 'number' ? sk.precio : 0;
+  const p = typeof sk.precio === 'number' ? sk.precio : sk.usd ? sk.usd * 10000 : 0;   // v478: las de $DUENDE/SOL conservan su rareza
   if (!p) return 'comun';
   if (p < 9000) return 'rara';
   if (p < 20000) return 'epica';

@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=477';
+import { FIESTAS } from './calendario.js?v=478';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 477;
+export const VERSION = 478;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 222, fecha: '12 dic 2026', items: [
+    'Tienda de skins: con oro del juego quedan Vampiro, Esqueleto, Lobo y Pirata. Táctico, Nigromante, Rey, Berserker, Bruja, Momia y Frankenstein se consiguen ahora en la tienda premium, con $DUENDE o SOL, a su precio de siempre en dólares. Si ya tenías alguna, sigue siendo tuya.',
+  ] },
   { n: 221, fecha: '12 dic 2026', items: [
     'ORIGINS (3D): tu duende ya tiene rodillas y codos. Al caminar y correr dobla las piernas, lleva los brazos flexionados, estira el brazo en el tajo y recoge las piernas al saltar y al montar. Las botas, grebas y guantes de todas las skins se doblan con él. En calidad baja sigue el movimiento simple.',
   ] },
@@ -2222,15 +2225,15 @@ export const SKINS = {
   // usd: tambien se venden con dinero (SOL o $DUENDE en la web, Stars en
   // Telegram); el pago va a la wallet de El Duende y, confirmado el pago
   // exacto, lo entrega el dueño a mano (/entregar o Modo Dios; desde el 27-oct-2026 no hay entrega automática).
-  tactico:    { nombre: 'Táctico',     img: 'skin_tactico',        precio: 600000, usd: 10,  color: '#00ff88', buffs: { oroMult: 1.1, critBonus: .03 }, desc: '+10% oro · +3% crítico' },
-  necro:      { nombre: 'Nigromante', img: 'skin_necromancer',    precio: 750000, usd: 15,  color: '#b44cff', buffs: { oroMult: 1.2, robo: .05, xpMult: 1.05 }, desc: '+20% oro · roba 5% de vida · +5% experiencia' },
-  king:       { nombre: 'Rey',        img: 'skin_king',           precio: 1000000, usd: 25,  color: '#ffd84a', buffs: { oroMult: 1.3, bonusHp: 20, defMult: 1.1 }, desc: '+30% oro · +HP extra · +10% defensa' },
-  berserker:  { nombre: 'Berserker',   img: 'skin_berserker',      precio: 1500000, usd: 50, color: '#ff3344', buffs: { oroMult: 1.4, atkMult: 1.3, critBonus: .03 }, desc: '+40% oro · +30% ataque · +3% crítico' },
+  tactico:    { nombre: 'Táctico',     img: 'skin_tactico',        usd: 10,  color: '#00ff88', buffs: { oroMult: 1.1, critBonus: .03 }, desc: '+10% oro · +3% crítico' },
+  necro:      { nombre: 'Nigromante', img: 'skin_necromancer',    usd: 15,  color: '#b44cff', buffs: { oroMult: 1.2, robo: .05, xpMult: 1.05 }, desc: '+20% oro · roba 5% de vida · +5% experiencia' },
+  king:       { nombre: 'Rey',        img: 'skin_king',           usd: 25,  color: '#ffd84a', buffs: { oroMult: 1.3, bonusHp: 20, defMult: 1.1 }, desc: '+30% oro · +HP extra · +10% defensa' },
+  berserker:  { nombre: 'Berserker',   img: 'skin_berserker',      usd: 50, color: '#ff3344', buffs: { oroMult: 1.4, atkMult: 1.3, critBonus: .03 }, desc: '+40% oro · +30% ataque · +3% crítico' },
   legendaria: { nombre: 'Legendaria',  img: 'skin_legendariafull', precio: null, premium: true, usd: 100, color: '#ff3cf0', buffs: { oroMult: 1.5, bonusHp: 50, aura: true, atkMult: 1.1, xpMult: 1.1 }, desc: '+50% oro · +HP · +10% ataque · +10% experiencia · aura que quema' },
   // Disfraces de la mascota $DUENDE (imagenes y videos del dueño, 30-oct-2026): con oro del juego o con dinero.
-  bruja:        { nombre: 'Duende Bruja',     img: 'skin_bruja',        precio: 600000, usd: 10,  color: '#f07a1a', buffs: { oroMult: 1.12, xpMult: 1.04 }, desc: '+12% oro · +4% experiencia' },
-  momia:        { nombre: 'Duende Momia',     img: 'skin_momia',        precio: 650000, usd: 10,  color: '#e8e0c8', buffs: { oroMult: 1.1, bonusHp: 12, defMult: 1.06 }, desc: '+10% oro · +HP · +6% defensa' },
-  frankenstein: { nombre: 'Duende Frankenstein', img: 'skin_frankenstein', precio: 700000, usd: 12, color: '#9aa3ad', buffs: { oroMult: 1.15, bonusHp: 25, defMult: 1.05 }, desc: '+15% oro · +HP extra · +5% defensa' },
+  bruja:        { nombre: 'Duende Bruja',     img: 'skin_bruja',        usd: 10,  color: '#f07a1a', buffs: { oroMult: 1.12, xpMult: 1.04 }, desc: '+12% oro · +4% experiencia' },
+  momia:        { nombre: 'Duende Momia',     img: 'skin_momia',        usd: 10,  color: '#e8e0c8', buffs: { oroMult: 1.1, bonusHp: 12, defMult: 1.06 }, desc: '+10% oro · +HP · +6% defensa' },
+  frankenstein: { nombre: 'Duende Frankenstein', img: 'skin_frankenstein', usd: 12, color: '#9aa3ad', buffs: { oroMult: 1.15, bonusHp: 25, defMult: 1.05 }, desc: '+15% oro · +HP extra · +5% defensa' },
   vampiro:      { nombre: 'Duende Vampiro',   img: 'skin_vampiro',      precio: 700000, usd: 12, color: '#c0262d', buffs: { oroMult: 1.15, robo: .05 }, desc: '+15% oro · roba 5% de vida' },
   esqueleto:    { nombre: 'Duende Esqueleto', img: 'skin_esqueleto',    precio: 800000, usd: 15, color: '#efe6cf', buffs: { oroMult: 1.18, critBonus: .04 }, desc: '+18% oro · +4% crítico' },
   lobo:         { nombre: 'Duende Lobo',      img: 'skin_lobo',         precio: 800000, usd: 15, color: '#7a4a26', buffs: { oroMult: 1.18, atkMult: 1.1 }, desc: '+18% oro · +10% ataque' },

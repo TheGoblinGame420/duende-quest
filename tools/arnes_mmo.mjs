@@ -3214,7 +3214,7 @@ async function pruebasSkinsDinero() {
     const oro0 = j.c.oro;
     mundo.pedidos.push({ codigo: 'SKN002', uid: j.c.uid, jugador: j.c.nombre, paquete: 'skin_king', nombre: pq.nombre, usd: pq.usd, metodo: 'sol', creado: Date.now(), estado: 'pagado' });
     await mundo.entregarPedido({ codigo: 'SKN002' });
-    chequear(j.c.oro === oro0 + D.SKINS.king.precio, 'si ya la tenía, recibe su precio en oro');
+    chequear(j.c.oro === oro0 + (typeof D.SKINS.king.precio === 'number' ? D.SKINS.king.precio : Math.round(pq.usd * 10000)), 'si ya la tenía, recibe su precio en oro');
     // Desde el 27-oct: un pago de Stars correcto NO se entrega solo; le llega al dueño para /entregar.
     const uid0 = j.c.uid, avisoAdm = mundo.avisarAdmin, admin = []; mundo.avisarAdmin = async t => { admin.push(t); };
     const skins0 = [...j.c.skins], skin0 = j.c.skin;
