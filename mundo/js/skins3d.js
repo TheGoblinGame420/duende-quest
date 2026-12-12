@@ -83,12 +83,12 @@ return {
       ['caja', ORO, [-0.105 * W, 0, 0.006], [0.055, 0.56, 0.035], [0, 0, -0.1]],
     ]);
     /* capa a la espalda con ribete */
-    const ge = K.G(r.cuerpo, [0, 0.02, -(0.268 * P + 0.012)], [0.085, 0, 0]);
+    const ge = K.colgar(r, K.fuera(K.G(r.cuerpo, [0, 0.4, -(0.268 * P + 0.012)], [0.085, 0, 0])), 0.03, 0.26);   /* pivote en los hombros: la capa ondea */
     pinta(K, ge, [
-      ['caja', MORADO2, [0, 0, 0], [0.46 * W, 0.76, 0.03]],
-      ['caja', ORO, [0.215 * W, 0, -0.004], [0.045, 0.77, 0.035]],
-      ['caja', ORO, [-0.215 * W, 0, -0.004], [0.045, 0.77, 0.035]],
-      ['caja', ORO, [0, -0.36, -0.004], [0.46 * W, 0.05, 0.035]],
+      ['caja', MORADO2, [0, -0.38, 0], [0.46 * W, 0.76, 0.03]],
+      ['caja', ORO, [0.215 * W, -0.38, -0.004], [0.045, 0.77, 0.035]],
+      ['caja', ORO, [-0.215 * W, -0.38, -0.004], [0.045, 0.77, 0.035]],
+      ['caja', ORO, [0, -0.74, -0.004], [0.46 * W, 0.05, 0.035]],
     ]);
     /* mangas de campana */
     for (const b of [r.bI, r.bD]) {
@@ -623,7 +623,7 @@ return {
     }
     K.MF(r.cuerpo, C);
 
-    const gc = K.fuera(K.G(r.cuerpo, [0, T * 0.9, -(0.2 * P + 0.04)], [0.14, 0, 0]));
+    const gc = K.colgar(r, K.fuera(K.G(r.cuerpo, [0, T * 0.9, -(0.2 * P + 0.04)], [0.14, 0, 0])));
     const tiras = lig
       ? [[-0.19, 0.19, 0.50, MORADO], [0, 0.19, 0.64, MORADO2], [0.19, 0.19, 0.55, MORADO]]
       : [[-0.24, 0.12, 0.46, MORADO2], [-0.12, 0.12, 0.60, MORADO], [0, 0.12, 0.52, MORADO2], [0.12, 0.12, 0.66, MORADO], [0.24, 0.12, 0.50, MORADO2]];
@@ -1861,7 +1861,7 @@ return {
     K.MF(r.cuerpo, B);
     K.MF(r.cuerpo, [['caja', null, [0, T * 0.66, zP + 0.028], [0.06, 0.1, 0.02], [0, 0, K.PI / 4]], ['caja', null, [0.07 * WP, T * 0.59, zP + 0.028], [0.1, 0.018, 0.015], [0, 0, 0.6]], ['caja', null, [-0.07 * WP, T * 0.59, zP + 0.028], [0.1, 0.018, 0.015], [0, 0, -0.6]]], BRASA, { e: 0.9 });
     /* CAPA morada rasgada: tiras de largo distinto */
-    const c = K.G(r.cuerpo, [0, T * 0.9, zE], [0.16, 0, 0]), an = 0.54 * W, alto = T * 0.8 + L * 0.5;
+    const c = K.colgar(r, K.fuera(K.G(r.cuerpo, [0, T * 0.9, zE], [0.16, 0, 0]))), an = 0.54 * W, alto = T * 0.8 + L * 0.5;
     const C = [['caja', MORADO, [0, -alto * 0.3, 0], [an, alto * 0.6, 0.03]], ['caja', GRIS, [0, -0.01, 0], [an + 0.04, 0.06, 0.06]]];
     [0.86, 1.08, 0.78, 1.14, 0.9].forEach((k, i) => {
       const x = (i - 2) * an / 5, l = alto * (k - 0.58);
@@ -2109,7 +2109,7 @@ return {
     );
     K.MF(r.cuerpo, C);
 
-    const gc = K.fuera(K.G(r.cuerpo, [0, T * 0.9, -(0.2 * P + 0.06)], [0.2, 0, 0]));
+    const gc = K.colgar(r, K.fuera(K.G(r.cuerpo, [0, T * 0.9, -(0.2 * P + 0.06)], [0.2, 0, 0])), 0.03, 0.3);
     const n = lig ? 1 : 2, paso = lig ? 0.2 : 0.12, an = lig ? 0.3 : 0.23, giro = lig ? 0.2 : 0.125, largo = 0.64;
     const X = [];
     for (let i = -n; i <= n; i++) {

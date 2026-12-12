@@ -80,7 +80,7 @@ export default {
     K.MF(r.cuerpo, C);
 
     // Capa morada hecha jirones: tiras de largo distinto (el bajo queda en dientes de sierra).
-    const gc = K.fuera(K.G(r.cuerpo, [0, T * 0.9, -(0.2 * P + 0.04)], [0.14, 0, 0]));
+    const gc = K.colgar(r, K.fuera(K.G(r.cuerpo, [0, T * 0.9, -(0.2 * P + 0.04)], [0.14, 0, 0])));
     const tiras = lig
       ? [[-0.19, 0.19, 0.50, MORADO], [0, 0.19, 0.64, MORADO2], [0.19, 0.19, 0.55, MORADO]]
       : [[-0.24, 0.12, 0.46, MORADO2], [-0.12, 0.12, 0.60, MORADO], [0, 0.12, 0.52, MORADO2], [0.12, 0.12, 0.66, MORADO], [0.24, 0.12, 0.50, MORADO2]];

@@ -55,7 +55,7 @@ export default {
     K.MF(r.cuerpo, B);
     K.MF(r.cuerpo, [['caja', null, [0, T * 0.66, zP + 0.028], [0.06, 0.1, 0.02], [0, 0, K.PI / 4]], ['caja', null, [0.07 * WP, T * 0.59, zP + 0.028], [0.1, 0.018, 0.015], [0, 0, 0.6]], ['caja', null, [-0.07 * WP, T * 0.59, zP + 0.028], [0.1, 0.018, 0.015], [0, 0, -0.6]]], BRASA, { e: 0.9 });
     /* CAPA morada rasgada: tiras de largo distinto */
-    const c = K.G(r.cuerpo, [0, T * 0.9, zE], [0.16, 0, 0]), an = 0.54 * W, alto = T * 0.8 + L * 0.5;
+    const c = K.colgar(r, K.fuera(K.G(r.cuerpo, [0, T * 0.9, zE], [0.16, 0, 0]))), an = 0.54 * W, alto = T * 0.8 + L * 0.5;
     const C = [['caja', MORADO, [0, -alto * 0.3, 0], [an, alto * 0.6, 0.03]], ['caja', GRIS, [0, -0.01, 0], [an + 0.04, 0.06, 0.06]]];
     [0.86, 1.08, 0.78, 1.14, 0.9].forEach((k, i) => {
       const x = (i - 2) * an / 5, l = alto * (k - 0.58);

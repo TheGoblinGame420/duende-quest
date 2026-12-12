@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=469';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=470';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=469';
-import { armaClase } from './armas3.js?v=469';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=470';
+import { armaClase } from './armas3.js?v=470';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=469';
+import { crearBestias } from './bestias.js?v=470';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -108,7 +108,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=469';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=470';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -118,7 +118,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=469';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=470';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
@@ -522,6 +522,12 @@ function G(padre, pos, rot) {
 }
 // Marca un objeto como animable: se guarda su pose de reposo.
 function piv(r, o) { o.matrixAutoUpdate = true; r.piv.push(o); return o; }
+// v470: capa (o paño) que cuelga de su pivote y se mueve sola con animarCuelgan: vaivén quieto, vuela al correr, latigazo al atacar.
+function colgar(r, o, quieto = 0.035, vuelo = 0.34, vel = 2.1) { piv(r, o); (r.cuelgan || (r.cuelgan = [])).push([o, 'x', quieto, vuelo, vel]); return o; }
+function animarCuelgan(r, t, f, mueve, ataca, aA, est, te) {
+  const herido = est === 'herido' ? 0.3 * Math.max(0, 1 - te / 0.35) : 0;
+  for (const [o, eje, quieto, vuelo, vel] of r.cuelgan) o.rotation[eje] += Math.sin(t * vel + o.id) * quieto + (mueve ? vuelo * (1 + 0.25 * Math.sin(f * 2)) : 0) + (ataca ? aA * vuelo * 0.7 : 0) + herido;
+}
 // Fuera de la medida de altura (sombreros, armas, halos, auras).
 function fuera(o) { o.userData.noAlto = true; return o; }
 
@@ -980,7 +986,8 @@ function animarRig(m, est, te, t) {
     }
   }
 
-  if (m.tipo !== 'duende') animarExtra(m, r, b, est, te, t, f, mueve, ataca, aA, kA);   /* criaturas: capas, mandibulas, estocadas y muertes propias */
+  if (m.tipo !== 'duende') animarExtra(m, r, b, est, te, t, f, mueve, ataca, aA, kA);
+  else if (r.cuelgan) animarCuelgan(r, t, f, mueve, ataca, aA, est, te);   /* v470: las capas de las skins del duende también ondean */   /* criaturas: capas, mandibulas, estocadas y muertes propias */
   // Comunes: retroceso al recibir y caida al morir.
   if (est === 'herido') {
     const e = Math.max(0, 1 - te / 0.35);
@@ -1290,7 +1297,8 @@ function hombreras(r, c, pua) {
 // Capa a la espalda.
 function capa(r, c, T = 0.5, L = 0.5) {
   const alto = T * 0.85 + L * 0.75;
-  M(r.cuerpo, 'caja', c, [0, T * 0.85 - alto / 2, -0.24], [0.44, alto, 0.03], [0.12, 0, 0]);
+  const g = colgar(r, fuera(G(r.cuerpo, [0, T * 0.85, -0.24], [0.12, 0, 0])));
+  M(g, 'caja', c, [0, -alto / 2, 0], [0.44, alto, 0.03]);
 }
 
 // ── ARMAS (en la mano; la hoja apunta a +z, inclinada hacia arriba) ──
@@ -1633,7 +1641,7 @@ function tocadoClase(r, cl, cc) {
 // herramienta en mundo/js/skins/LEEME.md.
 const K = Object.freeze({
   THREE, PI, PIEL: PIEL_DUENDE, geos: Object.freeze(Object.keys(FABRICA)),
-  M, MF, G, piv, fuera, mat, hx, osc, mez, ACC, capa, hombreras, espada, escudo, baston, auraSuelo,
+  M, MF, G, piv, colgar, fuera, mat, hx, osc, mez, ACC, capa, hombreras, espada, escudo, baston, auraSuelo,
   // Los adornos genericos de siempre (vestirSkin) con las banderas que se pasen:
   // poncho, corbata, capa, corona, neon... Devuelve el tocado (la capucha y la peluca lo cambian).
   generico(r, banderas, ctx) {
@@ -2103,7 +2111,7 @@ function hachaDoble(mano, metal = '#e0c070', mango = '#4a3420', k = 1) {
 //   r.caer: 'frente' (de rodillas y de bruces), 'huesos' (se desarma), 'esfuma' (gira y se deshace).
 function animarExtra(m, r, b, est, te, t, f, mueve, ataca, aA, kA) {
   const A = m.alto, muerto = est === 'muere', { cuerpo: cu, cabeza: cb, bI, bD, pI, pD } = r;
-  if (r.cuelgan) for (const [o, eje, quieto, vuelo, vel] of r.cuelgan) o.rotation[eje] += Math.sin(t * vel + o.id) * quieto + (mueve ? vuelo * (1 + 0.25 * Math.sin(f * 2)) : 0) + (ataca ? aA * vuelo * 0.7 : 0);
+  if (r.cuelgan) animarCuelgan(r, t, f, mueve, ataca, aA, est, te);
   if (r.buche) r.buche.scale.multiplyScalar(1 + 0.16 * Math.max(0, Math.sin(t * 1.9)) + (est === 'lanza' ? 0.3 : 0));
   if (r.modo === 'bipedo') {
     if (r.mandibula) r.mandibula.rotation.x += muerto ? 0.45 * Math.min(1, te / 0.3) : ataca ? aA * 0.55 : est === 'herido' ? 0.4 * Math.max(0, 1 - te / 0.35) : est === 'lanza' ? 0.3 : 0.1 * Math.max(0, Math.sin(t * 1.7));

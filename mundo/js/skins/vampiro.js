@@ -93,7 +93,7 @@ export default {
     K.MF(r.cuerpo, C);
 
     // ── Capa: paños en abanico, inclinados hacia atrás; forro rojo que asoma por los lados y entre los picos ──
-    const gc = K.fuera(K.G(r.cuerpo, [0, T * 0.9, -(0.2 * P + 0.06)], [0.2, 0, 0]));
+    const gc = K.colgar(r, K.fuera(K.G(r.cuerpo, [0, T * 0.9, -(0.2 * P + 0.06)], [0.2, 0, 0])), 0.03, 0.3);
     const n = lig ? 1 : 2, paso = lig ? 0.2 : 0.12, an = lig ? 0.3 : 0.23, giro = lig ? 0.2 : 0.125, largo = 0.64;
     const X = [];
     for (let i = -n; i <= n; i++) {
