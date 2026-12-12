@@ -12,16 +12,16 @@
 // ═══════════════════════════════════════════════════════
 
 export const VECINOS = [
-  { id: 'sisa', nombre: 'Abuela Sisa', hoja: 'goblin_peasant', emoji: '👵', rol: '🥖 Horno', zona: 'pueblo', x: 10, z: -13, look: { color: '#a8452f', acc: 'capucha', accC: '#6b2d5c' } },
-  { id: 'mallku', nombre: 'Tayta Mallku', hoja: 'goblin_peasant', emoji: '👴', rol: '🌱 Chacra', zona: 'amanecer', x: 176, z: -155, look: { color: '#7a6a48', acc: 'paja', accC: '#b08a4a' } },
-  { id: 'amaru', nombre: 'Chamán Amaru', hoja: 'goblin_mage', emoji: '🌿', rol: '🌿 Sanador', zona: 'selva', x: 180, z: 225, look: { color: '#2f855a' } },
-  { id: 'coya', nombre: 'Herrera Coya', hoja: 'goblin_guard', emoji: '⚒️', rol: '⚒️ Fragua', zona: 'tormenta', x: -289, z: 210, look: { color: '#c2571a' } },
-  { id: 'illari', nombre: 'Viajera Illari', hoja: 'goblin_normal', emoji: '🐪', rol: '🐪 Caravana', zona: 'desierto', x: -485, z: -32, look: { color: '#c9a35e', acc: 'paja', accC: '#e0c080' } },
-  { id: 'kantu', nombre: 'Espía Kantu', hoja: 'goblin_assassin', emoji: '🗡️', rol: '🗡️ Espía', zona: 'castillo', x: -12, z: -454 },
-  { id: 'inti', nombre: 'Guardián Inti', hoja: 'goblin_guard', emoji: '☀️', rol: '☀️ Guardián', zona: 'cumbres', x: 503, z: -369, look: { color: '#d4a017' } },
-  { id: 'nusta', nombre: 'Minera Ñusta', hoja: 'goblin_centurion', emoji: '⛏️', rol: '⛏️ Mina', zona: 'cavernas', x: 422, z: 82, look: { color: '#8a6d3b' } },
-  { id: 'quilla', nombre: 'Farera Quilla', hoja: 'goblin_samurai', emoji: '🏮', rol: '🏮 Faro', zona: 'abismo', x: 21, z: 474, look: { color: '#4a7fb5' } },
-  { id: 'ocllo', nombre: 'Sabia Mama Ocllo', hoja: 'goblin_mage', emoji: '🦅', rol: '🦅 Mirador', zona: 'acantilados', x: -489, z: 477, look: { color: '#dbeafe' } },
+  { id: 'sisa', nombre: 'Abuela Sisa', hoja: 'goblin_peasant', emoji: '👵', rol: '🥖 Horno', zona: 'pueblo', x: 10, z: -13, look: { oficio: 'horno', color: '#a8452f', acc: 'capucha', accC: '#6b2d5c' } },
+  { id: 'mallku', nombre: 'Tayta Mallku', hoja: 'goblin_peasant', emoji: '👴', rol: '🌱 Chacra', zona: 'amanecer', x: 176, z: -155, look: { oficio: 'chacra', color: '#7a6a48', acc: 'paja', accC: '#b08a4a' } },
+  { id: 'amaru', nombre: 'Chamán Amaru', hoja: 'goblin_mage', emoji: '🌿', rol: '🌿 Sanador', zona: 'selva', x: 180, z: 225, look: { oficio: 'sanador', color: '#2f855a' } },
+  { id: 'coya', nombre: 'Herrera Coya', hoja: 'goblin_guard', emoji: '⚒️', rol: '⚒️ Fragua', zona: 'tormenta', x: -289, z: 210, look: { oficio: 'fragua', color: '#c2571a' } },
+  { id: 'illari', nombre: 'Viajera Illari', hoja: 'goblin_normal', emoji: '🐪', rol: '🐪 Caravana', zona: 'desierto', x: -485, z: -32, look: { oficio: 'caravana', color: '#c9a35e', acc: 'paja', accC: '#e0c080' } },
+  { id: 'kantu', nombre: 'Espía Kantu', hoja: 'goblin_assassin', emoji: '🗡️', rol: '🗡️ Espía', zona: 'castillo', x: -12, z: -454, look: { oficio: 'espia' } },
+  { id: 'inti', nombre: 'Guardián Inti', hoja: 'goblin_guard', emoji: '☀️', rol: '☀️ Guardián', zona: 'cumbres', x: 503, z: -369, look: { oficio: 'guardian', color: '#d4a017' } },
+  { id: 'nusta', nombre: 'Minera Ñusta', hoja: 'goblin_centurion', emoji: '⛏️', rol: '⛏️ Mina', zona: 'cavernas', x: 422, z: 82, look: { oficio: 'mina', color: '#8a6d3b' } },
+  { id: 'quilla', nombre: 'Farera Quilla', hoja: 'goblin_samurai', emoji: '🏮', rol: '🏮 Faro', zona: 'abismo', x: 21, z: 474, look: { oficio: 'faro', color: '#4a7fb5' } },
+  { id: 'ocllo', nombre: 'Sabia Mama Ocllo', hoja: 'goblin_mage', emoji: '🦅', rol: '🦅 Mirador', zona: 'acantilados', x: -489, z: 477, look: { oficio: 'mirador', color: '#dbeafe' } },
 ].map(v => ({ ...v, tipo: 'vecino_' + v.id, dist: 4.5 }));
 
 // Voces: id del PNJ (los cuatro del pueblo usan su id de NPCS3D).

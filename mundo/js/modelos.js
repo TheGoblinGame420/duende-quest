@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=466';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=467';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=466';
-import { armaClase } from './armas3.js?v=466';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=467';
+import { armaClase } from './armas3.js?v=467';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=466';
+import { crearBestias } from './bestias.js?v=467';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -101,14 +101,137 @@ const RIM_K = (() => { try { return (matchMedia('(pointer: coarse)').matches ? 0
 export const BORDE_DIA = new THREE.Color(1.0, 0.95, 0.87), BORDE_K = +RIM_K;
 export const LUZ_BORDE = { value: BORDE_DIA.clone().multiplyScalar(BORDE_K) };
 export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
+// ACABADO PINTADO (v467): detalle en escala de grises proyectado en 3 ejes (triplanar en el espacio
+// de cada malla, sin UV), con una textura de 4 canales hecha con Venice (receta de Gemini):
+// R = pinceladas (todo), G = tela, B = metal martillado, A = piel/cuero. El canal sale del color
+// del vertice: verde de piel -> A, oro y acero -> B, el resto -> G. uDet.x = fuerza (0 = apagado:
+// calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
+export const DET_TEX = { value: null };
+export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
+const DET_URL = '/assets/3d/acabado_pj.webp?v=467';
+// ?sinAcabado lo apaga (para comparar).
+const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
+let detPedida = false, detQuiere = true;
+// Textura neutra (gris medio = sin cambio) mientras llega la de verdad: el sampler nunca queda vacio.
+const DET_NEUTRA = new THREE.DataTexture(new Uint8Array([128, 128, 128, 128]), 1, 1);
+DET_NEUTRA.needsUpdate = true;
+DET_TEX.value = DET_NEUTRA;
+let detListo = null;
+function pedirDetalle() {
+  if (detPedida || typeof document === 'undefined') return detListo;
+  detPedida = true;
+  detListo = new Promise(ok => new THREE.TextureLoader().load(DET_URL, t => {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.NoColorSpace;
+    t.anisotropy = 4;
+    DET_TEX.value = t;
+    if (detQuiere) DET_FX.value.x = 1;
+    ok(true);
+  }, undefined, () => ok(false)));   /* sin textura: queda el sombreado de siempre */
+  return detListo;
+}
+// Promesa que se cumple cuando llego la textura de acabado (o fallo). La usa el taller antes de la foto.
+export function acabadoListo() { return SIN_ACABADO ? Promise.resolve(false) : (pedirDetalle() || Promise.resolve(false)); }
+if (!SIN_ACABADO) pedirDetalle();   /* se pide al cargar el modulo: llega antes que los primeros personajes */
+// CONTORNO DE TINTA (v467): casco invertido. Cada malla con color por vertice (las fundidas y las
+// piezas de Blender) lleva una hija que comparte su geometria, dibujada por dentro (BackSide) y
+// empujada hacia fuera por normales suavizadas (nSuave). El grosor va en espacio de vista y crece
+// poco con la distancia: unos 2-3 px en pantalla. Color: el del vertice muy oscurecido (tinta del
+// mismo tono, no negro puro). Un solo material compartido: ponerAcabado lo apaga (visible = false)
+// en calidad baja, asi no cuesta nada. ?sinContorno lo quita para comparar.
+const SIN_CONTORNO = SIN_ACABADO || (typeof location !== 'undefined' && /[?&]sinContorno(=|&|$)/.test(location.search));
+const CONT_GROSOR = { value: 0.005 };
+let MAT_CONT = null;
+function matContorno() {
+  if (MAT_CONT) return MAT_CONT;
+  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 0.17, 0.2), vertexColors: true, side: THREE.BackSide });
+  m.onBeforeCompile = s => {
+    s.uniforms.uGrosor = CONT_GROSOR;
+    s.vertexShader = 'attribute vec3 nSuave;\nuniform float uGrosor;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+	vec3 nC = normalize(normalMatrix * nSuave);
+	float dC = clamp(-mvPosition.z, 1.0, 60.0);
+	mvPosition.xyz += nC * uGrosor * (2.0 + dC * 0.55);
+	gl_Position = projectionMatrix * mvPosition;`);
+  };
+  m.customProgramCacheKey = () => 'contorno';
+  m.userData.compartido = true;
+  MAT_CONT = m;
+  return m;
+}
+// Normales suavizadas (promedio de las caras que comparten posicion) para que el casco no se abra en las esquinas.
+function normalesSuaves(g) {
+  if (g.attributes.nSuave) return true;
+  const p = g.attributes.position, n = g.attributes.normal;
+  if (!p || !n || !g.attributes.color) return false;
+  const acc = new Map(), clave = new Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const k = Math.round(p.getX(i) * 400) + ',' + Math.round(p.getY(i) * 400) + ',' + Math.round(p.getZ(i) * 400);
+    clave[i] = k;
+    let a = acc.get(k);
+    if (!a) acc.set(k, a = [0, 0, 0]);
+    a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i);
+  }
+  const ns = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const a = acc.get(clave[i]), l = Math.hypot(a[0], a[1], a[2]) || 1;
+    ns[i * 3] = a[0] / l; ns[i * 3 + 1] = a[1] / l; ns[i * 3 + 2] = a[2] / l;
+  }
+  g.setAttribute('nSuave', new THREE.BufferAttribute(ns, 3));
+  return true;
+}
+function ponerContorno(mallas) {
+  if (SIN_CONTORNO) return;
+  const mc = matContorno();
+  for (const me of mallas) {
+    const m = me.material;
+    if (!me.isMesh || me.isInstancedMesh || me.userData.sinFlash || !m || !m.isMeshLambertMaterial || !m.vertexColors || m.transparent) continue;
+    if (!normalesSuaves(me.geometry)) continue;
+    const c = new THREE.Mesh(me.geometry, mc);
+    c.name = 'contorno';
+    c.userData.sinFlash = true;
+    c.matrixAutoUpdate = false;
+    c.castShadow = c.receiveShadow = false;
+    me.add(c);
+  }
+}
+// mundo.js llama ponerAcabado(true|false) segun la calidad (FINO).
+export function ponerAcabado(si) {
+  detQuiere = !!si && !SIN_ACABADO;
+  DET_FX.value.x = detQuiere && DET_TEX.value !== DET_NEUTRA ? 1 : 0;
+  matContorno().visible = !!si;
+}
+const DET_GLSL = `
+	if (uDet.x > 0.0) {
+		vec3 nO = normalize(cross(dFdx(vDqP), dFdy(vDqP)));
+		vec3 wT = pow(abs(nO), vec3(4.0)); wT /= (wT.x + wT.y + wT.z + 1e-4);
+		vec3 pT = vDqP * uDet.y;
+		vec4 dT = texture2D(uDetTex, pT.zy) * wT.x + texture2D(uDetTex, pT.xz + 0.37) * wT.y + texture2D(uDetTex, pT.xy + 0.71) * wT.z;
+		vec3 pG = pT * 0.42;   /* pinceladas grandes: el mismo canal R a menos frecuencia */
+		float brG = texture2D(uDetTex, pG.zy + 0.13).r * wT.x + texture2D(uDetTex, pG.xz + 0.59).r * wT.y + texture2D(uDetTex, pG.xy + 0.29).r * wT.z;
+		vec3 cT = diffuseColor.rgb;
+		float mxT = max(cT.r, max(cT.g, cT.b)), mnT = min(cT.r, min(cT.g, cT.b));
+		float piel = step(cT.r * 1.5, cT.g) * step(cT.b * 2.5, cT.g);
+		float oro = step(0.25, cT.r - cT.b) * step(cT.g, cT.r) * step(cT.b, cT.g) * step(0.3, mxT);
+		float acero = step(mxT - mnT, 0.05) * step(0.12, mxT) * step(mxT, 0.75);
+		float metT = max(oro, acero) * (1.0 - piel);
+		float telT = (1.0 - piel) * (1.0 - metT);
+		float matT = dT.a * piel + dT.b * metT + dT.g * telT;
+		float dv = (brG - 0.5) * 0.42 + (dT.r - 0.5) * 0.18 + (matT - 0.5) * mix(0.34, 0.46, metT);
+		diffuseColor.rgb *= clamp(1.0 + dv * uDet.x, 0.55, 1.45);
+	}`;
 function conBorde(fs, extra) {
-  return 'uniform vec3 uBorde;\nuniform vec2 uBordeK;\n' + fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + extra +
+  return 'uniform vec3 uBorde;\nuniform vec2 uBordeK;\nuniform sampler2D uDetTex;\nuniform vec2 uDet;\nvarying vec3 vDqP;\n' + fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + DET_GLSL + extra +
     '\n\tfloat rimF = pow(1.0 - max(dot(normal, normalize(vViewPosition)), 0.0), 3.0);' +
     '\n\tfloat rimY = dot(normal, viewMatrix[1].xyz);' +   // componente «arriba del mundo» de la normal (en espacio de vista)
     '\n\ttotalEmissiveRadiance += uBorde * rimF * mix(1.0, 0.55 + 0.6 * rimY, uBordeK.x);' +
     '\n\tdiffuseColor.rgb *= 1.0 - uBordeK.y * smoothstep(0.15, 0.95, -rimY);');
 }
-function ponBorde(s) { s.uniforms.uBorde = LUZ_BORDE; s.uniforms.uBordeK = BORDE_FX; }
+function ponBorde(s) {
+  s.uniforms.uBorde = LUZ_BORDE; s.uniforms.uBordeK = BORDE_FX;
+  s.uniforms.uDetTex = DET_TEX; s.uniforms.uDet = DET_FX;
+  s.vertexShader = 'varying vec3 vDqP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvDqP = position;');
+  if (!SIN_ACABADO) pedirDetalle();
+}
 function mat(color, o) {
   o = o || {};
   const c = col(color);
@@ -209,6 +332,8 @@ const RIGF = new Map();          // clave -> { g, firma, usos }
 const RIGF_LIBRES = 48;
 // Para comparar en la galeria: ?sinFusion=1 desactiva la fusion.
 const FUSION = !(typeof location !== 'undefined' && /[?&]sinFusion=1(&|$)/.test(location.search));
+// ?sinAcabado tambien quita el degradado horneado de cada pieza (para comparar).
+const DEGRADADO = !(typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search));
 const _negro = new THREE.Color(0), _c2 = new THREE.Color();
 // Material blanco con color por vertice; con brillo, emissive = color del vertice * brillo.
 function matVC(brillo) {
@@ -264,11 +389,17 @@ function hornear(piezas) {
   piezas.forEach(([me, mm, e], i) => {
     const g = geos[i], p = g.attributes.position, m = me.material;
     const vc = m.vertexColors ? g.attributes.color : null;
+    // Degradado pintado (v467): cada pieza mas clara arriba y mas oscura abajo, horneado en el color
+    // (no cuesta nada por cuadro). Solo piezas de mas de 6 cm de alto y que no brillan.
+    let y0 = Infinity, y1 = -Infinity;
+    for (let v = 0; v < p.count; v++) { _v.fromBufferAttribute(p, v).applyMatrix4(mm); if (_v.y < y0) y0 = _v.y; if (_v.y > y1) y1 = _v.y; }
+    const alto = y1 - y0, grad = DEGRADADO && !e && alto > 0.06 ? Math.min(1, (alto - 0.06) / 0.12) : 0;
     for (let v = 0; v < p.count; v++, j += 3) {
       _v.fromBufferAttribute(p, v).applyMatrix4(mm);
       pos[j] = _v.x; pos[j + 1] = _v.y; pos[j + 2] = _v.z;
       _c.copy(m.color);
       if (vc) _c.multiply(_c2.setRGB(vc.getX(v), vc.getY(v), vc.getZ(v)));
+      if (grad) _c.multiplyScalar(1 + grad * (0.07 - 0.25 * (1 - (_v.y - y0) / alto)));
       cols[j] = _c.r; cols[j + 1] = _c.g; cols[j + 2] = _c.b;
       if (br) br[j / 3] = e;
     }
@@ -424,6 +555,7 @@ class Modelo {
     this._fus = fusionarRig(r, clave || null);
     this.mallas = [];
     r.raiz.traverse(o => { if (o.isMesh) this.mallas.push(o); });
+    ponerContorno(this.mallas);   // despues de llenar mallas: el destello y el aviso rojo no tocan la tinta
     this._tf = 0;
     // Desfase propio: asi dos goblins o dos NPC no respiran ni parpadean a la vez.
     this.fase = Math.random() * 40;
@@ -3447,6 +3579,169 @@ export function crearMonstruo(k, o) {
 
 // NPC del pueblo: los mismos arquetipos con colores amables y ojos de duende.
 // look (opcional, vecinos de mundo/js/vecinos.js): { color: ropa, acc: 'paja' | 'capucha', accC: color del accesorio }.
+// ── OFICIOS DE LOS PNJ (v467) ──
+// Cada vecino del 3D lleva la herramienta y la prenda de su oficio (look.oficio), para que no sean
+// cuatro goblins repetidos con otro color. Van sobre el rig goblin(): manos r.manoD / r.manoI (las
+// herramientas largas, en vertical como el baston), cabeza r.cabeza (unidades r.H) y torso r.cuerpo
+// (T = 0.46, pecho en z ~ +0.22, espalda en z ~ -0.25). Lo que brilla (faroles, brasas, cristales)
+// es una malla suelta con sinFlash que late (r.brillo). Todo lo demas se funde con su pivote.
+const T_NPC = 0.46;
+const vaciar = mano => { if (mano) { for (const h of [...mano.children]) h.removeFromParent(); delete mano.userData.escudo; } };
+// Herramienta vertical en la mano (como baston): devuelve el grupo, con el palo de y = -0.35 a 1.0.
+function palo(mano, madera = '#6b4a2b', largo = 1.35) {
+  const g = fuera(G(mano, [0, 0, 0.02], [0.12, 0, 0]));
+  M(g, 'cil', madera, [0, 0.33 - (1.35 - largo) / 2, 0], [0.03, largo, 0.03]);
+  return g;
+}
+function luzOficio(r, padre, c, pos, esc, geo = 'icos') {
+  const p = piv(r, G(padre, pos));
+  M(p, geo, mat(c, { e: 1 }), [0, 0, 0], esc).userData.sinFlash = true;
+  r.brillo.push(p);
+  return p;
+}
+function farol(r, padre, pos, luz = '#ffd36b') {
+  const g = fuera(G(padre, pos));
+  MF(g, [
+    ['caja', '#2b2b33', [0, 0.11, 0], [0.13, 0.025, 0.13]], ['cono4', '#2b2b33', [0, 0.12, 0], [0.09, 0.07, 0.09], [0, PI / 4, 0]],
+    ['caja', '#2b2b33', [0, -0.1, 0], [0.14, 0.025, 0.14]],
+    ['caja', '#3a3a44', [0.055, 0, 0.055], [0.015, 0.2, 0.015]], ['caja', '#3a3a44', [-0.055, 0, 0.055], [0.015, 0.2, 0.015]],
+    ['caja', '#3a3a44', [0.055, 0, -0.055], [0.015, 0.2, 0.015]], ['caja', '#3a3a44', [-0.055, 0, -0.055], [0.015, 0.2, 0.015]],
+    ['caja', '#2b2b33', [0, 0.2, 0], [0.02, 0.06, 0.02]],
+  ]);
+  luzOficio(r, g, luz, [0, 0, 0], [0.085, 0.13, 0.085], 'caja');
+  return g;
+}
+const OFICIO = {
+  // Abuela Sisa (horno): chal sobre los hombros, canasta de panes y rodillo.
+  horno(r) {
+    const T = T_NPC;
+    MF(r.cuerpo, [['caja', '#7a2f55', [0, T * 0.88, 0], [0.52, 0.07, 0.4]], ['cono4', '#7a2f55', [0, T * 0.84, -0.21], [0.3, 0.3, 0.04], [PI, 0, 0]], ['caja', '#e8c27a', [0, T * 0.84, 0.2], [0.07, 0.07, 0.03]]]);
+    vaciar(r.manoI); vaciar(r.manoD);
+    const g = fuera(G(r.manoI, [0.04, -0.12, 0.08]));
+    MF(g, [['tronco', '#a8743a', [0, 0.04, 0], [0.16, 0.13, 0.13], [PI, 0, 0]], ['caja', '#8a5a2a', [0, -0.1, 0], [0.17, 0.02, 0.14]], ['aro6', '#7a5226', [0, 0.05, 0], [0.17, 0.035, 0.14]],
+      ['caja', '#7a5226', [0, 0.16, 0], [0.02, 0.22, 0.02]],
+      ['esferaB', '#d99a4e', [0.05, 0.07, 0.02], [0.07, 0.05, 0.05]], ['esferaB', '#c9843c', [-0.05, 0.07, -0.02], [0.07, 0.05, 0.05]], ['esferaB', '#e3ac62', [0, 0.09, 0.04], [0.06, 0.045, 0.045]]]);
+    const d = fuera(G(r.manoD, [0, 0, 0.02], [0, 0, 0]));
+    MF(d, [['cil', '#c9a06a', [0, 0, 0.0], [0.035, 0.34, 0.035], [PI / 2, 0, 0]], ['cil', '#7a5226', [0, 0, 0.21], [0.018, 0.08, 0.018], [PI / 2, 0, 0]], ['cil', '#7a5226', [0, 0, -0.21], [0.018, 0.08, 0.018], [PI / 2, 0, 0]]]);
+  },
+  // Tayta Mallku (chacra): azadon y poncho de franjas.
+  chacra(r) {
+    const T = T_NPC;
+    MF(r.cuerpo, [['caja', '#8a3b2a', [0, T * 0.72, 0], [0.56, 0.36, 0.44]], ['caja', '#e8c23a', [0, T * 0.62, 0], [0.57, 0.035, 0.45]], ['caja', '#2f6a4a', [0, T * 0.78, 0], [0.57, 0.035, 0.45]], ['caja', '#e8c23a', [0, T * 0.94, 0], [0.57, 0.03, 0.45]]]);
+    vaciar(r.manoD);
+    const g = palo(r.manoD, '#7a5634', 1.25);
+    MF(g, [['caja', '#8d8d94', [0, 0.95, 0.1], [0.05, 0.05, 0.2]], ['caja', '#a8a8b0', [0, 0.86, 0.2], [0.16, 0.14, 0.025], [0.25, 0, 0]]]);
+  },
+  // Chaman Amaru (sanador): plumas en el sombrero, collar de semillas y baston de hojas.
+  sanador(r) {
+    const T = T_NPC, H = r.H;
+    const h = fuera(G(r.cabeza));
+    MF(h, [['pluma', '#e23b3b', [0.2 * H, 0.5 * H, -0.05 * H], [0.5 * H, 0.5 * H, 0.5 * H], [0, 0.3, 1.1]], ['pluma', '#f2c23a', [0.22 * H, 0.46 * H, 0.02 * H], [0.42 * H, 0.42 * H, 0.42 * H], [0, -0.2, 0.9]], ['pluma', '#2f9a5a', [0.18 * H, 0.52 * H, -0.12 * H], [0.38 * H, 0.38 * H, 0.38 * H], [0, 0.6, 1.3]]]);
+    const P = [];
+    for (let i = 0; i < 7; i++) { const a = -1.1 + i * 0.37; P.push(['icos', i % 2 ? '#e23b3b' : '#f2c23a', [Math.sin(a) * 0.17, T * 0.86 - Math.cos(a) * 0.05, 0.17 + Math.cos(a) * 0.05], 0.025]); }
+    MF(r.cuerpo, P);
+    vaciar(r.manoD);
+    const g = palo(r.manoD, '#5a3a1e');
+    MF(g, [['cono4', '#3aa55a', [0.06, 0.98, 0], [0.06, 0.16, 0.03], [0, 0, -0.7]], ['cono4', '#2f8a4a', [-0.06, 1.0, 0], [0.06, 0.16, 0.03], [0, 0, 0.7]], ['cono4', '#4ac06a', [0, 1.02, 0.05], [0.05, 0.15, 0.03], [0.6, 0, 0]]]);
+    luzOficio(r, g, '#a3e635', [0, 1.06, 0], 0.06);
+  },
+  // Herrera Coya (fragua): mandil de cuero, martillo y una brasa en las tenazas.
+  fragua(r) {
+    const T = T_NPC;
+    MF(r.cuerpo, [['caja', '#5a3a22', [0, T * 0.4, 0.235], [0.34, T * 0.82, 0.025]], ['caja', '#3a2412', [0, T * 0.8, 0.24], [0.36, 0.035, 0.02]], ['caja', '#8a8a94', [0, T * 0.5, 0.25], [0.08, 0.06, 0.015]]]);
+    vaciar(r.manoD); vaciar(r.manoI);
+    const g = palo(r.manoD, '#6b4a2b', 0.75);
+    MF(g, [['caja', '#4a4a54', [0, 0.72, 0], [0.12, 0.12, 0.26]], ['caja', '#6a6a74', [0, 0.72, 0.14], [0.13, 0.13, 0.03]]]);
+    const t = fuera(G(r.manoI, [0, 0, 0.02], [-0.5, 0, 0]));
+    MF(t, [['caja', '#2b2b33', [0.02, 0, 0.16], [0.02, 0.02, 0.34]], ['caja', '#2b2b33', [-0.02, 0, 0.16], [0.02, 0.02, 0.34]]]);
+    luzOficio(r, t, '#ff7a1a', [0, 0, 0.36], [0.07, 0.04, 0.11], 'caja');
+  },
+  // Viajera Illari (caravana): mochila grande con manta enrollada y baston de caminante.
+  caravana(r) {
+    const T = T_NPC;
+    MF(r.cuerpo, [['caja', '#8a5a2a', [0, T * 0.55, -0.33], [0.36, 0.46, 0.18]], ['caja', '#6b4220', [0, T * 0.42, -0.43], [0.3, 0.16, 0.04]],
+      ['cil', '#b8322a', [0, T * 0.98, -0.32], [0.075, 0.42, 0.075], [0, 0, PI / 2]], ['cil', '#e8c23a', [0, T * 0.98, -0.32], [0.078, 0.04, 0.078], [0, 0, PI / 2]],
+      ['caja', '#3a2412', [0.12, T * 0.6, -0.2], [0.04, T * 0.8, 0.03]], ['caja', '#3a2412', [-0.12, T * 0.6, -0.2], [0.04, T * 0.8, 0.03]],
+      ['tronco', '#c9a35e', [0.2, T * 0.22, -0.3], [0.06, 0.14, 0.06]]]);
+    vaciar(r.manoD);
+    const g = palo(r.manoD, '#8a6a3a', 1.3);
+    MF(g, [['icos', '#6b4a2b', [0, 1.0, 0], 0.05], ['caja', '#e8c23a', [0, 0.86, 0], [0.04, 0.05, 0.04]]]);
+  },
+  // Espia Kantu: panuelo rojo al cuello que le cuelga a la espalda y un rollo de mapas en el cinto.
+  espia(r) {
+    const T = T_NPC;
+    MF(r.cuerpo, [['caja', '#a51f26', [0, T * 0.92, 0.02], [0.4, 0.07, 0.36]], ['cono4', '#a51f26', [0.06, T * 0.7, -0.22], [0.12, 0.3, 0.03], [PI, 0, 0.15]],
+      ['cil', '#e8dcc0', [-0.2, T * 0.2, 0.12], [0.03, 0.22, 0.03], [0.3, 0, PI / 2]], ['cil', '#a51f26', [-0.2, T * 0.2, 0.12], [0.032, 0.03, 0.032], [0.3, 0, PI / 2]]]);
+  },
+  // Guardian Inti: disco solar en el casco y en el pecho.
+  guardian(r) {
+    const T = T_NPC, H = r.H;
+    const h = fuera(G(r.cabeza, [0, 0.66 * H, -0.02 * H]));
+    const P = [['cil', '#f2c23a', [0, 0, 0], [0.2 * H, 0.04 * H, 0.2 * H], [PI / 2, 0, 0]]];
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * PI * 2; P.push(['cono4', '#e8a21a', [Math.sin(a) * 0.24 * H, Math.cos(a) * 0.24 * H, 0], [0.05 * H, 0.12 * H, 0.03 * H], [0, 0, -a]]); }
+    MF(h, P);
+    luzOficio(r, h, '#fff1a8', [0, 0, 0.03 * H], [0.09 * H, 0.09 * H, 0.02 * H], 'caja');
+    MF(r.cuerpo, [['cil', '#f2c23a', [0, T * 0.6, 0.24], [0.09, 0.025, 0.09], [PI / 2, 0, 0]], ['cil', '#c9831a', [0, T * 0.6, 0.255], [0.05, 0.02, 0.05], [PI / 2, 0, 0]]]);
+  },
+  // Minera Nusta (mina): lampara en el casco, pico y un cristal que brilla en la otra mano.
+  mina(r) {
+    const H = r.H;
+    const h = fuera(G(r.cabeza, [0, 0.4 * H, 0.27 * H]));
+    MF(h, [['caja', '#3a3a44', [0, 0, 0], [0.12 * H, 0.1 * H, 0.05 * H]]]);
+    luzOficio(r, h, '#fff3b0', [0, 0, 0.03 * H], [0.08 * H, 0.06 * H, 0.03 * H], 'caja');
+    vaciar(r.manoD); vaciar(r.manoI);
+    const g = palo(r.manoD, '#6b4a2b', 1.05);
+    MF(g, [['cuna', '#8d8d94', [0, 0.84, 0.16], [0.05, 0.06, 0.3], [0.15, 0, 0]], ['cuna', '#8d8d94', [0, 0.84, -0.16], [0.05, 0.06, 0.3], [0.15, PI, 0]], ['caja', '#5a5a64', [0, 0.84, 0], [0.07, 0.08, 0.08]]]);
+    luzOficio(r, r.manoI, '#5eead4', [0.02, 0.05, 0.08], [0.06, 0.1, 0.06], 'cono4');
+  },
+  // Farera Quilla (faro): farol colgado de una vara.
+  faro(r) {
+    vaciar(r.manoD);
+    const g = palo(r.manoD, '#5a3a1e', 1.3);
+    MF(g, [['caja', '#5a3a1e', [0, 0.98, 0.12], [0.03, 0.03, 0.26]], ['caja', '#2b2b33', [0, 0.92, 0.24], [0.012, 0.1, 0.012]]]);
+    farol(r, g, [0, 0.74, 0.24], '#ffe08a');
+  },
+  // Sabia Mama Ocllo (mirador): manto de plumas de condor en los hombros.
+  mirador(r) {
+    const T = T_NPC, P = [];
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) P.push(['cono4', i % 2 ? '#f4f4f4' : '#1e1e24', [s * (0.17 + i * 0.045), T * (0.9 - i * 0.07), -0.08 - i * 0.03], [0.07, 0.24, 0.025], [PI, 0, s * (0.5 + i * 0.12)]]);
+    P.push(['aro6', '#f4f4f4', [0, T * 0.93, 0], [0.24, 0.06, 0.2]]);
+    MF(r.cuerpo, P);
+  },
+  // Guardia Tito (guia): «yo con mi linterna»: farol en la mano del escudo.
+  linterna(r) {
+    vaciar(r.manoI);
+    const g = fuera(G(r.manoI, [0, -0.04, 0.06]));
+    MF(g, [['caja', '#2b2b33', [0, -0.06, 0], [0.012, 0.12, 0.012]]]);
+    farol(r, g, [0, -0.24, 0]);
+  },
+  // Mercader Grumo (tienda): bolsa de monedas y balanza.
+  tienda(r) {
+    vaciar(r.manoI); vaciar(r.manoD);
+    const b = fuera(G(r.manoI, [0.02, -0.1, 0.05]));
+    MF(b, [['esferaB', '#8a6a2a', [0, -0.05, 0], [0.11, 0.12, 0.11]], ['cono4', '#8a6a2a', [0, 0.05, 0], [0.06, 0.07, 0.06]], ['aro6', '#c9a227', [0, 0.06, 0], [0.05, 0.02, 0.05]], ['cil', '#f2c23a', [0.06, -0.12, 0.08], [0.035, 0.012, 0.035], [0.4, 0, 0]]]);
+    const d = fuera(G(r.manoD, [0, -0.02, 0.06]));
+    MF(d, [['caja', '#c9a227', [0, 0, 0], [0.02, 0.16, 0.02]], ['caja', '#c9a227', [0, 0.08, 0], [0.26, 0.02, 0.02]],
+      ['caja', '#8a6a2a', [0.12, -0.0, 0], [0.006, 0.14, 0.006]], ['caja', '#8a6a2a', [-0.12, -0.0, 0], [0.006, 0.14, 0.006]],
+      ['cil', '#c9a227', [0.12, -0.08, 0], [0.06, 0.012, 0.06]], ['cil', '#c9a227', [-0.12, -0.08, 0], [0.06, 0.012, 0.06]]]);
+  },
+  // Artesana Lila (artesania): ovillos de colores en el cinto y un huso con lana.
+  artesania(r) {
+    const T = T_NPC;
+    MF(r.cuerpo, [['esferaB', '#e23b8a', [0.2, T * 0.14, 0.14], 0.055], ['esferaB', '#3a9ae2', [0.23, T * 0.1, 0.0], 0.05], ['esferaB', '#f2c23a', [-0.21, T * 0.13, 0.12], 0.05]]);
+    vaciar(r.manoD);
+    const g = palo(r.manoD, '#c9a06a', 0.9);
+    MF(g, [['esferaB', '#e8dcc0', [0, 0.62, 0], [0.09, 0.13, 0.09]], ['cil', '#c9a06a', [0, -0.08, 0], [0.07, 0.03, 0.07]]]);
+  },
+  // Mama Asiri (chichera): jarra de chicha morada y mandil.
+  chichera(r) {
+    const T = T_NPC;
+    MF(r.cuerpo, [['caja', '#f2e6cc', [0, T * 0.32, 0.235], [0.32, T * 0.66, 0.02]], ['caja', '#7c3aed', [0, T * 0.62, 0.247], [0.32, 0.035, 0.01]]]);
+    vaciar(r.manoD);
+    const g = fuera(G(r.manoD, [0, 0.04, 0.08]));
+    MF(g, [['tronco', '#c9a06a', [0, -0.08, 0], [0.09, 0.2, 0.09]], ['cil', '#5b1a7a', [0, 0.115, 0], [0.075, 0.015, 0.075]], ['caja', '#c9a06a', [0.1, 0.02, 0], [0.025, 0.12, 0.02]]]);
+  },
+};
 export function crearNpc(hoja, look) {
   const c = { k: 'npc_' + hoja, color: (look && look.color) || null, jefe: false, e: 0, amigo: true };
   let r;
@@ -3456,7 +3751,9 @@ export function crearNpc(hoja, look) {
   else if (hoja === 'hechicero') r = hechicero(c);
   else r = (ARQ[hoja] || ARQ.goblin_peasant)(c);
   if (look && look.acc && ACC[look.acc]) ACC[look.acc](r, look.accC);
-  const m = new Modelo(r, 62 / PX_M, 'n:' + hoja + (look ? ':' + (look.color || '') + ':' + (look.acc || '') + ':' + (look.accC || '') : ''));
+  const of = look && look.oficio && OFICIO[look.oficio] && r.cuerpo && r.manoD && r.manoI && r.cabeza ? look.oficio : '';
+  if (of) try { OFICIO[of](r); } catch (e) { console.warn('[3D] oficio ' + of + ':', e); }
+  const m = new Modelo(r, 62 / PX_M, 'n:' + hoja + (look ? ':' + (look.color || '') + ':' + (look.acc || '') + ':' + (look.accC || '') + ':' + of : ''));
   m.tipo = 'npc'; m.hoja = hoja;
   return m;
 }
