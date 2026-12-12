@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=474';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=475';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=474';
-import { armaClase } from './armas3.js?v=474';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=475';
+import { armaClase } from './armas3.js?v=475';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=474';
+import { crearBestias } from './bestias.js?v=475';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -110,7 +110,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=474';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=475';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -120,7 +120,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=474';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=475';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
@@ -2388,8 +2388,19 @@ function esqueleto(c, conCapa) {
       cabeza: 'calavera', calavera: '#b89a8a', ojos: c.color ? mez(c.color, '#ffffff', 0.3) : '#ff4a3a',
       L: 0.48, T: 0.5, A: 0.5, encorvado: 0.35, grueso: 0.75,
     });
-    capa(r, harapo, 0.5, 0.48);
-    MF(r.cuerpo, [['cono', hx(harapo), [0.16, 0.12, 0.17], [0.05, 0.3, 0.03], [PI + 0.2, 0, 0.2]], ['cono', hx(harapo), [-0.12, 0.2, 0.18], [0.04, 0.26, 0.03], [PI - 0.1, 0, -0.2]]]);
+    // v475: «Guardian del Eter que busca su ala» (lore.js): cuello de harapo, capa en jirones que ondea, costillas al aire y un ala rota.
+    const lig = !!c.ligero, hueso = '#cdb9a6', eter = c.color ? hx(mez(c.color, '#bfe8ff', 0.5)) : '#9fd4ff';
+    MF(r.cuerpo, [['caja', hx(osc(harapo, 0.7)), [0, 0.48, -0.02], [0.5, 0.1, 0.42]], ['cono4', hx(osc(harapo, 0.7)), [0, 0.42, 0.2], [0.18, 0.16, 0.03], [PI, 0, 0]]]);   // cuello de harapo (la calavera queda a la vista)
+    capaViva(r, harapo, 0.5, 0.62, { ligero: lig, ancho: 0.5 });
+    const P = [['cono', hx(harapo), [0.16, 0.12, 0.17], [0.05, 0.3, 0.03], [PI + 0.2, 0, 0.2]], ['cono', hx(harapo), [-0.12, 0.2, 0.18], [0.04, 0.26, 0.03], [PI - 0.1, 0, -0.2]],
+      ['caja', hueso, [0, 0.3, 0.19], [0.035, 0.3, 0.025]]];   // esternon
+    for (let i = 0; i < 4; i++) { const y = 0.4 - i * 0.07, an = 0.3 - i * 0.025; P.push(['caja', hueso, [0, y, 0.185], [an, 0.03, 0.03]]); }   // costillas
+    MF(r.cuerpo, P);
+    if (!lig) {   // el ala rota: hueso que sale del omoplato con tres plumas de eter que todavia brillan
+      const ala = fuera(G(r.cuerpo, [0.1, 0.42, -0.2], [0.3, -0.35, -0.55])); ala.scale.setScalar(1.6);
+      MF(ala, [['cil', hueso, [0, 0.18, 0], [0.035, 0.38, 0.035]], ['esferaB', hueso, [0, 0.37, 0], 0.045], ['cil', hueso, [0.06, 0.42, 0], [0.025, 0.16, 0.025], [0, 0, -1.1]]]);
+      MF(ala, [['pluma', null, [0.06, 0.3, -0.02], [0.3, 0.3, 0.3], [0, 0, -1.9]], ['pluma', null, [0.12, 0.4, -0.02], [0.36, 0.36, 0.36], [0, 0, -1.6]], ['pluma', null, [0.03, 0.2, -0.02], [0.24, 0.24, 0.24], [0, 0, -2.2]]], mat(eter, { e: 0.6 }));
+    }
     if (c.jefe) baston(r, r.manoD, c.color || '#ff4a3a');
     r.paso = 7;
     return r;
