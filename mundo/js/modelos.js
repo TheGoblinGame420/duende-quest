@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=471';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=472';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=471';
-import { armaClase } from './armas3.js?v=471';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=472';
+import { armaClase } from './armas3.js?v=472';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=471';
+import { crearBestias } from './bestias.js?v=472';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -100,6 +100,8 @@ const RIM_K = (() => { try { return (matchMedia('(pointer: coarse)').matches ? 0
 // que miran al suelo (bajo el sombrero, la barbilla, las axilas). Con (0, 0) el sombreado es el de antes.
 export const BORDE_DIA = new THREE.Color(1.0, 0.95, 0.87), BORDE_K = +RIM_K;
 export const LUZ_BORDE = { value: BORDE_DIA.clone().multiplyScalar(BORDE_K) };
+// v472: luz propia de los personajes de noche (la pone acabadoLuz en mundo.js): se leen sobre el monte oscuro.
+export const PJ_NOCHE = { value: 0 };
 export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // ACABADO PINTADO (v467): detalle en escala de grises proyectado en 3 ejes (triplanar en el espacio
 // de cada malla, sin UV), con una textura de 4 canales hecha con Venice (receta de Gemini):
@@ -108,7 +110,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=471';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=472';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -118,7 +120,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=471';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=472';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
@@ -240,14 +242,15 @@ const DET_GLSL = `
 		totalEmissiveRadiance += piel * cT * (0.045 + bordeP * vec3(0.16, 0.12, 0.02));
 	}`;
 function conBorde(fs, extra) {
-  return 'uniform vec3 uBorde;\nuniform vec2 uBordeK;\nuniform sampler2D uDetTex;\nuniform sampler2D uMatcap;\nuniform vec2 uDet;\nvarying vec3 vDqP;\n' + fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + DET_GLSL + extra +
+  return 'uniform vec3 uBorde;\nuniform vec2 uBordeK;\nuniform float uPjNoche;\nuniform sampler2D uDetTex;\nuniform sampler2D uMatcap;\nuniform vec2 uDet;\nvarying vec3 vDqP;\n' + fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + DET_GLSL + extra +
     '\n\tfloat rimF = pow(1.0 - max(dot(normal, normalize(vViewPosition)), 0.0), 3.0);' +
     '\n\tfloat rimY = dot(normal, viewMatrix[1].xyz);' +   // componente «arriba del mundo» de la normal (en espacio de vista)
     '\n\ttotalEmissiveRadiance += uBorde * rimF * mix(1.0, 0.55 + 0.6 * rimY, uBordeK.x);' +
-    '\n\tdiffuseColor.rgb *= 1.0 - uBordeK.y * smoothstep(0.15, 0.95, -rimY);');
+    '\n\tdiffuseColor.rgb *= 1.0 - uBordeK.y * smoothstep(0.15, 0.95, -rimY);' +
+    '\n\ttotalEmissiveRadiance += diffuseColor.rgb * uPjNoche * (0.6 + 0.4 * max(rimY, 0.0));');
 }
 function ponBorde(s) {
-  s.uniforms.uBorde = LUZ_BORDE; s.uniforms.uBordeK = BORDE_FX;
+  s.uniforms.uBorde = LUZ_BORDE; s.uniforms.uBordeK = BORDE_FX; s.uniforms.uPjNoche = PJ_NOCHE;
   s.uniforms.uDetTex = DET_TEX; s.uniforms.uDet = DET_FX; s.uniforms.uMatcap = MATCAP_TEX;
   s.vertexShader = 'varying vec3 vDqP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvDqP = position;');
   if (!SIN_ACABADO) pedirDetalle();

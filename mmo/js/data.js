@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=471';
+import { FIESTAS } from './calendario.js?v=472';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 471;
+export const VERSION = 472;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 216, fecha: '12 dic 2026', items: [
+    'ORIGINS (3D): de noche los personajes ya no se pierden en la oscuridad. La luna les dibuja un borde de luz y tienen un poco de luz propia, así que ves a los goblins entre los árboles antes de que te ataquen.',
+  ] },
   { n: 215, fecha: '12 dic 2026', items: [
     'ORIGINS (3D): el pelo del duende ahora encaja con su cabeza cuadrada. Antes, visto desde atrás (como lo ves al jugar), salía un óvalo oscuro en la nuca que parecía un agujero; ahora el Corto, la Melena, la Coleta y los demás peinados son de bloques, con mechones de pixel.',
   ] },
