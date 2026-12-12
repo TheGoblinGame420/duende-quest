@@ -11,9 +11,9 @@
 //   PA.listos(yo)               premios por cobrar (para el globito del botón)
 // Sin emojis como marca: CLASSIC los quita de sus ventanas (limpiarEmojis).
 // ═══════════════════════════════════════════════════════
-import { PASE, TEMPORADA, paseMes, premioPase, premioPaseD, paseDorado, paseWspUrl, retosAbiertos, TINTES } from '/mmo/js/data.js?v=478';
+import { PASE, TEMPORADA, paseMes, premioPase, premioPaseD, paseDorado, paseWspUrl, retosAbiertos, TINTES, SKINS, skinVisible } from '/mmo/js/data.js?v=479';
 
-const V = '?v=478';
+const V = '?v=479';
 const CSS = `
 .dqp{font:500 13px/1.45 var(--sans,system-ui,sans-serif);color:var(--text-2,#a9bdb3)}
 .dqp-cab{position:relative;border-radius:14px;overflow:hidden;min-height:112px;padding:14px 16px;margin:0 0 12px;background:#2a1a08 center/cover no-repeat;border:1px solid rgba(245,184,46,.45);box-shadow:inset 0 -60px 60px -20px rgba(0,0,0,.75)}
@@ -44,6 +44,19 @@ const CSS = `
 .dqp-c.hito{border-width:2px}
 .dqp-c.aqui{outline:2px dashed rgba(255,224,138,.65);outline-offset:2px}
 .dqp-cand{margin:-2px 0 8px;padding:8px 10px;border-radius:10px;background:rgba(245,184,46,.1);border:1px dashed rgba(245,184,46,.45);font:700 12px var(--sans,system-ui,sans-serif);color:#ffd77a}.dqp-comprar{display:block;margin-top:8px;padding:9px 12px;border-radius:9px;background:linear-gradient(180deg,#ffd76a,#e0a400);color:#2a1a00;font-weight:800;text-align:center;text-decoration:none;font-size:14px}.dqp-comprar:hover{filter:brightness(1.08)}
+/* v479: vitrina de skins de pago (precio real a un toque; nada de cuentas atras ni «ultimas unidades») */
+.dqp-vit{display:grid;grid-auto-flow:column;grid-auto-columns:128px;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:0 0 6px;scrollbar-width:thin}
+.dqp-sk{position:relative;border-radius:12px;padding:8px 6px 6px;text-align:center;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 28%,transparent),transparent 70%),var(--surface-2,#13201c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);display:flex;flex-direction:column;align-items:center;gap:4px}
+.dqp-sk.dest{grid-column:span 2;border-width:2px;box-shadow:0 0 18px -4px var(--c)}
+.dqp-sk img{height:84px;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:dqp-flota 2.6s ease-in-out infinite}
+.dqp-sk.dest img{height:110px}
+.dqp-sk b{font:900 12px var(--sans,system-ui,sans-serif);color:var(--c)}
+.dqp-sk small{font:700 10.5px var(--sans,system-ui,sans-serif);color:var(--text-2,#a9bdb3)}
+.dqp-sk .dqp-et2{position:absolute;top:5px;left:6px;padding:1px 7px;border-radius:99px;background:var(--c);color:#111;font:900 9px var(--sans,system-ui,sans-serif);letter-spacing:.4px}
+.dqp-sk .dqp-bts{display:flex;gap:4px;width:100%}
+.dqp-sk button{appearance:none;cursor:pointer;flex:1;min-height:32px;border-radius:9px;border:1px solid color-mix(in srgb,var(--c) 70%,#fff 0%);background:color-mix(in srgb,var(--c) 22%,#0b0f0d);color:#fff;font:800 11px var(--sans,system-ui,sans-serif)}
+.dqp-sk button.pr{background:var(--c);color:#111}
+@keyframes dqp-flota{50%{transform:translateY(-4px)}}
 @keyframes dqp-late{50%{box-shadow:0 0 0 1px #f5c84c,0 0 24px 2px rgba(245,200,76,.8)}}
 .dqp h4{margin:12px 0 6px;font:900 14px var(--sans,system-ui,sans-serif);color:var(--text,#ecf7f1)}
 .dqp-retos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
@@ -78,7 +91,24 @@ export function verPremio(pr) {
 }
 const nivelDe = pa => Math.min(PASE.niveles, Math.floor((pa.p || 0) / PASE.porNivel));
 
-export function crearPase({ mandar, sfx, vib }) {
+// v479: skins de pago (con $DUENDE o SOL) que el jugador aun no tiene; la destacada cambia cada mes.
+function vitrina(yo, probar) {
+  const mias = (yo && yo.skins) || [];
+  const L = Object.keys(SKINS).filter(id => SKINS[id].usd && typeof SKINS[id].precio !== 'number' && skinVisible(id, mias) && !mias.includes(id) && SKINS[id].img);
+  if (!L.length) return '';
+  const m = +paseMes().slice(5, 7), dest = L[m % L.length];
+  L.sort((a, b) => (b === dest) - (a === dest));
+  let h = `<h4>Skins de la temporada</h4><p class="dqp-mini" style="margin:-2px 0 8px">Cada skin cambia tu duende en CLASSIC y ORIGINS y trae sus propios poderes. Se compran con $DUENDE o SOL en la tienda premium.${probar ? ' Pruébatela gratis antes de decidir.' : ''}</p><div class="dqp-vit">`;
+  for (const id of L) {
+    const sk = SKINS[id], d = id === dest;
+    h += `<div class="dqp-sk${d ? ' dest' : ''}" style="--c:${esc(sk.color || '#f5b82e')}">${d ? '<span class="dqp-et2">DESTACADA</span>' : ''}
+      <img src="/assets/skins/${esc(sk.img)}.png" alt="" loading="lazy" decoding="async"><b>${esc(sk.nombre)}</b><small>US$ ${esc(sk.usd)} · $DUENDE o SOL</small>
+      <div class="dqp-bts">${probar ? `<button data-probar="${esc(id)}">Probar</button>` : ''}<button class="pr" data-versk="${esc(id)}">Ver</button></div></div>`;
+  }
+  return h + '</div>';
+}
+
+export function crearPase({ mandar, sfx, vib, verSkin, probarSkin }) {
   ponerCss();
   const vacio = { p: 0, cob: [], cobD: [], r: {}, ro: [] };
   const paseDe = yo => (yo && yo.pase && yo.pase.mes === paseMes() ? { ...vacio, ...yo.pase } : vacio);
@@ -112,6 +142,7 @@ export function crearPase({ mandar, sfx, vib }) {
     let g = '', d = '';
     for (let n = 1; n <= PASE.niveles; n++) { g += celda(n, premioPase(n, yo.nivel || 1), false, pa, nv, dor); d += celda(n, premioPaseD(n, yo.nivel || 1), true, pa, nv, dor); }
     h += `<div class="dqp-pista"><span class="dqp-et g">GRATIS</span><div class="dqp-fila">${g}</div><span class="dqp-et d">DORADA${dor ? '' : ' (cerrada)'}</span><div class="dqp-fila">${d}</div></div>`;
+    if (verSkin) h += vitrina(yo, !!probarSkin);
     // Retos de temporada abiertos (de esta semana y las anteriores del mes).
     const rs = retosAbiertos();
     const sem = rs.length ? Math.max(...rs.map(r => r.sem)) : 1;
@@ -131,6 +162,8 @@ export function crearPase({ mandar, sfx, vib }) {
       const ir = () => { if (b.dataset.cob) return; b.dataset.cob = 1; b.classList.remove('listo'); mandar({ t: 'pase', n: +b.dataset.pase, d: +b.dataset.d }); if (sfx) sfx(); if (vib) vib(); };
       b.onclick = ir; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } };
     });
+    cont.querySelectorAll('[data-versk]').forEach(b => { b.onclick = () => { if (sfx) sfx(); verSkin(b.dataset.versk); }; });
+    cont.querySelectorAll('[data-probar]').forEach(b => { b.onclick = () => { if (sfx) sfx(); probarSkin(b.dataset.probar); }; });
     const bt = cont.querySelector('[data-todo]');
     if (bt) bt.onclick = () => { bt.disabled = true; mandar({ t: 'pase', todo: 1 }); if (sfx) sfx(); if (vib) vib(); };
   }

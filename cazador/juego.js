@@ -288,7 +288,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=478').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=479').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -1925,6 +1925,20 @@ function deformar(est, u, v, a) {
       const A = est === 'corre' ? 1.4 : est === 'jefe' ? 0.55 : 1, t = cl((v - 0.6) / 0.4), s = Math.sin(a) * lado, arr = 1 - v;
       return [s * 0.05 * t * A + Math.sin(a - 0.7) * 0.018 * A * arr * arr, -Math.max(0, s) * 0.08 * t * A + (1 - Math.cos(2 * a)) * 0.012 * A * arr];
     }
+    // v479: el duende (poses y skins). Piernas que se alternan y levantan el pie, brazos (espada y escudo)
+    // que balancean al reves que las piernas, y la cabeza que cabecea con el paso.
+    case 'duende': {
+      const t = cl((v - 0.74) / 0.26), s = Math.sin(a) * lado, k = cl((0.45 - v) / 0.45);
+      const brazo = cl(1 - Math.abs(v - 0.56) / 0.26) * cl((Math.abs(u - 0.5) - 0.12) / 0.28);
+      return [s * 0.075 * t - s * 0.025 * brazo + Math.sin(2 * a) * 0.012 * k,
+        -Math.max(0, s) * 0.08 * t + s * 0.045 * brazo + (1 - Math.cos(2 * a)) * 0.012 * k];
+    }
+    // Quieto: respira (el pecho sube), las orejas se mecen y el arma sube y baja un poco.
+    case 'respira': {
+      const k = cl((0.62 - v) / 0.62), ore = cl((0.55 - v) / 0.3) * cl((Math.abs(u - 0.5) - 0.28) / 0.2);
+      const brazo = cl(1 - Math.abs(v - 0.55) / 0.25) * cl((Math.abs(u - 0.5) - 0.15) / 0.25);
+      return [ore * Math.sin(a * 2 + lado) * 0.018 * lado, -(0.5 + 0.5 * Math.sin(a)) * 0.022 * k - ore * (0.5 + 0.5 * Math.sin(a * 2 + lado)) * 0.025 - brazo * Math.sin(a - 0.8) * 0.012];
+    }
     case 'patitas': { const t = cl((v - 0.45) / 0.55), w = Math.sin(2 * a + u * 14); return [w * 0.025 * t, -Math.max(0, w) * 0.06 * t - Math.sin(2 * a) * 0.01 * (1 - v)]; }
     case 'alas': {
       const w = Math.abs(u - 0.5) * 2, ww = Math.pow(w, 1.6) * cl(1.2 - Math.abs(v - 0.4) * 1.4);
@@ -2172,12 +2186,24 @@ function poseDuende() {
   return { k: 'quieto', rot: Math.sin(tiempo * 2.2) * 0.02, dy: 0, resp: 1 + Math.sin(tiempo * 3) * 0.025 };
 }
 const POSE_ALTO = 50 / 182;   // quieto.webp mide 182 px: el duende queda de ~50 px; todas las poses con la misma escala
-function pintaPose(img, po, x, y, f, sx, sy) {
+// v479: cuadro de malla del duende (piernas y brazos articulados) para correr y respirar. null = dibujo fijo.
+function cuadroDuende(img, clave, k) {
+  if (!clave || (k !== 'corre' && k !== 'quieto') || (ligero && k !== 'corre')) return null;
+  const a = k === 'corre' ? tiempo * 15 : tiempo * 2.4, n = ANIM_CUADROS;
+  const i = ((Math.floor(a / (Math.PI * 2) * n) % n) + n) % n;
+  return cuadroMalla(img, clave, k === 'corre' ? 'duende' : 'respira', i);
+}
+function dibujaCuadro(img, fr, dw, dh) {
+  if (fr) { const k = dw / fr.mw; g.drawImage(fr, -dw / 2 - fr.px * k, -dh - fr.py * k, fr.width * k, fr.height * k); }
+  else g.drawImage(img, -dw / 2, -dh, dw, dh);
+}
+function pintaPose(img, po, x, y, f, sx, sy, clave) {
   const r = po.resp || 1, dw = img.width * POSE_ALTO, dh = img.height * POSE_ALTO;
+  const fr = cuadroDuende(img, clave, po.k);
   g.save(); g.translate(x, y + 2 + po.dy);
   // El dibujo mira a la izquierda: se voltea al ir a la derecha. La inclinacion va hacia donde corre.
-  g.rotate(po.rot * f); g.scale((f > 0 ? -1 : 1) * sx * (2 - r), sy * r);
-  g.imageSmoothingEnabled = true; g.drawImage(img, -dw / 2, -dh, dw, dh); g.imageSmoothingEnabled = false;
+  g.rotate(po.rot * f); g.scale((f > 0 ? -1 : 1) * sx * (fr ? 1 : 2 - r), sy * (fr ? 1 : r));
+  g.imageSmoothingEnabled = true; dibujaCuadro(img, fr, dw, dh); g.imageSmoothingEnabled = false;
   g.restore();
 }
 function pintaDuende(img, idx, x, y, f, sx, sy) {
@@ -2189,12 +2215,13 @@ function pintaDuende(img, idx, x, y, f, sx, sy) {
 // Skin de la tienda: un dibujo de frente (mira a la derecha) que se mueve con las mismas poses (inclinacion,
 // rebote, respiracion). Algo mas alto que el duende normal por los cuernos del casco.
 const SKIN_ALTO = 58 / 200;
-function pintaSkin(img, po, x, y, f, sx, sy) {
+function pintaSkin(img, po, x, y, f, sx, sy, clave) {
   const r = po.resp || 1, dw = img.width * SKIN_ALTO, dh = img.height * SKIN_ALTO;
   const extra = po.k === 'ataca' ? 0.12 : po.k === 'red' ? -0.1 : po.k === 'herido' ? -0.08 : 0;
+  const fr = cuadroDuende(img, clave, po.k);
   g.save(); g.translate(x, y + 2 + po.dy);
-  g.rotate((po.rot + extra) * f); g.scale((f > 0 ? 1 : -1) * sx * (2 - r), sy * r);
-  g.imageSmoothingEnabled = true; g.drawImage(img, -dw / 2, -dh, dw, dh); g.imageSmoothingEnabled = false;
+  g.rotate((po.rot + extra) * f); g.scale((f > 0 ? 1 : -1) * sx * (fr ? 1 : 2 - r), sy * (fr ? 1 : r));
+  g.imageSmoothingEnabled = true; dibujaCuadro(img, fr, dw, dh); g.imageSmoothingEnabled = false;
   g.restore();
 }
 function dibujarDuende() {
@@ -2226,10 +2253,10 @@ function dibujarDuende() {
   let sx = 1, sy = 1;
   if (P.esc > 0) { sx = 1 - 0.16 * P.esc; sy = 1 + 0.2 * P.esc; } else if (P.esc < 0) { sx = 1 - 0.3 * P.esc; sy = 1 + 0.24 * P.esc; }
   if (P.dash > 0) { sx *= 1.12; sy *= 0.92; }
-  if (po && sk) { g.globalAlpha = po.al == null ? 1 : po.al; pintaSkin(IMG[sk], po, P.x, P.y, P.f, sx, sy); g.globalAlpha = 1; }
+  if (po && sk) { g.globalAlpha = po.al == null ? 1 : po.al; pintaSkin(IMG[sk], po, P.x, P.y, P.f, sx, sy, sk); g.globalAlpha = 1; }
   else if (po) {
     const al = po.al == null ? 1 : po.al;
-    g.globalAlpha = al; pintaPose(IMG['po_' + po.k], po, P.x, P.y, P.f, sx, sy);
+    g.globalAlpha = al; pintaPose(IMG['po_' + po.k], po, P.x, P.y, P.f, sx, sy, 'po_' + po.k);
     const viejo = P._kAnt && IMG['po_' + P._kAnt];
     if (viejo && P._kT < 0.09 && !ligero) { g.globalAlpha = al * (1 - P._kT / 0.09) * 0.85; pintaPose(viejo, po, P.x, P.y, P.f, sx, sy); }
     g.globalAlpha = 1;
@@ -3002,7 +3029,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=478';
+const VSK = '?v=479';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {
