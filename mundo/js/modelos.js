@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=475';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=476';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=475';
-import { armaClase } from './armas3.js?v=475';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=476';
+import { armaClase } from './armas3.js?v=476';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=475';
+import { crearBestias } from './bestias.js?v=476';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -110,7 +110,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=475';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=476';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -120,7 +120,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=475';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=476';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
@@ -2495,6 +2495,56 @@ function fantasma(c, v) {
   return r;
 }
 
+// ── SIRENA ABISAL (v476): jefa de la mazmorra marina. Antes usaba el cuerpo del Espectro Marino
+// y parecia un cono de helado. Torso palido, melena que ondea, aletas por orejas, conchas,
+// cola de escamas con luces del abismo y un tridente de coral. Rig 'flota' (la cola se mece).
+function sirena(c) {
+  const r = nuevoRig('flota'), R = r.raiz, lig = !!c.ligero;
+  r.caer = 'esfuma'; r.hundir = 0;
+  const esc = hx(mez('#1f9fb0', c.color || '#1f9fb0', 0.12)), escO = hx(osc(esc, 0.6)), piel = '#e0cbe6', pelo = '#4a1f6e', luz = mat(c.color ? mez(c.color, '#ffffff', 0.25) : '#ff7ae0', { e: 0.9 }), concha = '#f4b6d2';
+  const cu = r.cuerpo = piv(r, G(R, [0, 0.62, 0]));
+  MF(cu, [
+    ['esfera', esc, [0, 0.16, 0], [0.25, 0.2, 0.21]],                         // cadera de escamas
+    ['esfera', piel, [0, 0.4, 0], [0.21, 0.25, 0.16]],                        // torso
+    ['aro6', escO, [0, 0.24, 0], [0.25, 0.04, 0.21]],                         // cinturon de escamas
+    ['esferaB', concha, [0.085, 0.47, 0.12], [0.085, 0.075, 0.05]], ['esferaB', concha, [-0.085, 0.47, 0.12], [0.085, 0.075, 0.05]],
+    ['cil', piel, [0, 0.65, 0], [0.055, 0.1, 0.055]],                         // cuello
+    ['icos', concha, [0, 0.58, 0.13], 0.03],                                  // perla
+  ]);
+  const cb = r.cabeza = piv(r, G(cu, [0, 0.74, 0]));
+  r.H = 0.9; r.topeCabeza = 0.96;
+  const C = [
+    ['esfera', piel, [0, 0.1, 0.01], [0.16, 0.18, 0.15]],
+    ['esferaB', pelo, [0, 0.16, -0.03], [0.18, 0.17, 0.17]],                  // casquete de pelo
+    ['caja', pelo, [0, 0.2, 0.12], [0.24, 0.05, 0.06], [0.3, 0, 0]],          // flequillo
+    ['caja', '#5a2a5a', [0, 0.02, 0.155], [0.05, 0.012, 0.01]],              // boca
+  ];
+  for (const x of [-1, 1]) C.push(['cono4', esc, [x * 0.16, 0.1, -0.01], [0.04, 0.14, 0.09], [0, 0, -x * 1.2]]);   // aletas por orejas
+  MF(cb, C);
+  ojos(cb, '#ff5ad8', 0.06, 0.1, 0.13, 0.032);
+  const melena = colgar(r, fuera(G(cb, [0, 0.16, -0.12])), 0.06, 0.32, 1.4);
+  const Me = [['cono', pelo, [0, -0.26, -0.02], [0.17, 0.5, 0.08], [PI + 0.15, 0, 0]]];
+  if (!lig) Me.push(['cono', pelo, [0.11, -0.2, 0], [0.07, 0.36, 0.05], [PI + 0.1, 0, 0.25]], ['cono', pelo, [-0.11, -0.2, 0], [0.07, 0.36, 0.05], [PI + 0.1, 0, -0.25]]);
+  MF(melena, Me);
+  const cola = r.cola = piv(r, G(cu, [0, 0.08, 0]));
+  const T = [
+    ['cono', esc, [0, -0.28, 0.02], [0.23, 0.62, 0.19], [PI - 0.12, 0, 0]],
+    ['aro6', escO, [0, -0.08, 0], [0.21, 0.035, 0.18]], ['aro6', escO, [0, -0.26, 0.02], [0.15, 0.03, 0.13]],
+    ['cono', esc, [0.12, -0.66, 0.1], [0.14, 0.36, 0.03], [PI - 0.3, 0, -1.0]], ['cono', esc, [-0.12, -0.66, 0.1], [0.14, 0.36, 0.03], [PI - 0.3, 0, 1.0]],   // aleta caudal
+  ];
+  if (!lig) T.push(['cono4', escO, [0, -0.2, -0.17], [0.025, 0.24, 0.1], [-0.6, 0, 0]]);   // aleta dorsal
+  MF(cola, T);
+  if (!lig) { const L = []; for (let i = 0; i < 3; i++) for (const x of [-1, 1]) L.push(['icos', null, [x * (0.18 - i * 0.04), -0.08 - i * 0.16, 0.08], 0.022]); MF(cola, L, luz).userData.sinFlash = true; }
+  for (const lado of [1, -1]) {
+    const b = piv(r, G(cu, [0.25 * lado, 0.55, 0.02], [0, 0, 0.4 * lado]));
+    MF(b, [['cil', piel, [0, -0.15, 0], [0.045, 0.3, 0.045]], ['esferaB', piel, [0, -0.32, 0.01], 0.05], ['cono4', esc, [0.04 * lado, -0.12, -0.02], [0.02, 0.12, 0.05], [0, 0, lado * 0.4]]]);
+    if (lado > 0) r.bI = b; else r.bD = b;
+  }
+  const tri = fuera(G(r.bD, [0, -0.32, 0.03], [0.5, 0, 0]));   // tridente de coral
+  MF(tri, [['cil', '#c86a4a', [0, 0.12, 0], [0.025, 0.95, 0.025]], ['caja', '#c86a4a', [0, 0.58, 0], [0.2, 0.03, 0.03]], ['cono4', '#f0d6a0', [0, 0.68, 0], [0.03, 0.16, 0.03]], ['cono4', '#f0d6a0', [0.1, 0.65, 0], [0.025, 0.12, 0.025]], ['cono4', '#f0d6a0', [-0.1, 0.65, 0], [0.025, 0.12, 0.025]]]);
+  return r;
+}
+
 // ── HECHICERO (mago con tunica, barba y gran sombrero) ──
 function hechicero(c) {
   const r = nuevoRig('bipedo'), lig = !!c.ligero, jefe = !!c.jefe;
@@ -3398,6 +3448,8 @@ function dragon(c) {
 }
 
 // ═══════════ TABLA: hoja -> arquetipo ═══════════
+// Monstruos con cuerpo propio aunque compartan hoja 2D con otro (v476).
+const ARQ_K = { mz_sirena: sirena };
 const ARQ = {
   goblin_normal: c => goblin(c, 'goblin_normal'),
   goblin_samurai: c => goblin(c, 'goblin_samurai'),
@@ -3603,7 +3655,7 @@ const VARIANTE = {
   mz_dragon: (r, l) => { if (r.cabeza) cuernosV(r, '#450a0a', 1.8); orbesV(r, '#ff6a2a', l ? 3 : 6, { rad: 0.7, s: 0.035, alto: 1.6, vel: 2, y: 0.45 }); },
   mundial_tormenta: (r, l) => { orbesV(r, '#7dd3fc', l ? 3 : 6, { geo: 'octa', rad: 0.75, s: 0.045, alto: 2.2, vel: 2.6, y: 0.6 }); },
   jefe_ghoul: (r, l) => { if (r.cabeza) cuernosV(r, '#1c1917', 1.3); orbesV(r, '#ff8a2a', l ? 3 : 5, { rad: 0.42, s: 0.045, alto: 1.5, vel: 1.8, y: 0.55 }); },
-  mz_sirena: (r, l) => { if (r.cabeza) diademaV(r, '#f5f0e6', '#38bdf8'); orbesV(r, '#bae6fd', l ? 3 : 6, { rad: 0.45, s: 0.035, vel: 0.9, y: 0.5, mat: mat('#e0f2fe', { e: 0.6 }) }); },
+  mz_sirena: (r, l) => { if (r.cabeza) diademaV(r, '#f5f0e6', '#38bdf8'); orbesV(r, '#bae6fd', l ? 3 : 5, { rad: 0.36, s: 0.016, vel: 0.9, y: 0.45, mat: mat('#e0f2fe', { e: 0.6 }) }); },
   mz_madre_baba: (r, l) => { orbesV(r, '#86efac', l ? 2 : 4, { rad: 0.75, s: 0.09, alto: 0.75, vel: 0.5, y: 0.12, mat: mat('#4ade80', { e: 0.3 }) }); },
 };
 
@@ -3625,7 +3677,7 @@ export function crearMonstruo(k, o) {
   /* Bichos modelados en Blender (bestias.js) si llego su paquete; si no (o si falla), el arquetipo de siempre. */
   let r = null, bes = '';
   if (BESTIAS && BESTIAS[d.hoja]) try { r = BESTIAS[d.hoja](c); bes = '#b'; } catch (e) { console.warn('[3D] bestia ' + d.hoja + ':', e); r = null; bes = ''; }
-  if (!r) r = (ARQ[d.hoja] || ARQ.goblin_normal)(c);
+  if (!r) r = (ARQ_K[k] || ARQ[d.hoja] || ARQ.goblin_normal)(c);
   U = 1;
   if (!bes && VARIANTE[k]) { r.raiz.updateMatrixWorld(true); const bx = new THREE.Box3(); medir(r.raiz, bx); if (!bx.isEmpty()) U = Math.min(3, Math.max(0.5, bx.max.y - bx.min.y)); }
   if (bes) { const t = tope(r); r.topeCabeza = t.y; r.coronaZ = t.z; r.coronaX = t.x; if (r.coronaEsc == null) r.coronaEsc = Math.min(0.85, t.an * 0.95 / 0.2); }
