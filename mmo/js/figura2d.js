@@ -73,9 +73,21 @@ export function cupoMalla(n) { _cupo = n; }
 function deformar(est, u, v, a) {
   const lado = u < 0.5 ? 1 : -1, cl = x => Math.max(0, Math.min(1, x));
   switch (est) {
+    // v481: articulado como el duende del Cazador. Piernas (abajo) alternas que dan el paso y levantan el pie,
+    // brazos (a media altura, por fuera) que se balancean al revés que las piernas, y la cabeza que cabecea.
     case 'camina': case 'corre': case 'jefe': {
-      const A = est === 'corre' ? 1.4 : est === 'jefe' ? 0.55 : 1, t = cl((v - 0.6) / 0.4), s = Math.sin(a) * lado, arr = 1 - v;
-      return [s * 0.05 * t * A + Math.sin(a - 0.7) * 0.018 * A * arr * arr, -Math.max(0, s) * 0.08 * t * A + (1 - Math.cos(2 * a)) * 0.012 * A * arr];
+      const A = est === 'corre' ? 1.35 : est === 'jefe' ? 0.6 : 1, s = Math.sin(a) * lado;
+      const t = cl((v - 0.66) / 0.34), k = cl((0.42 - v) / 0.42);
+      const brazo = cl(1 - Math.abs(v - 0.52) / 0.24) * cl((Math.abs(u - 0.5) - 0.14) / 0.26);
+      return [s * 0.08 * t * A - s * 0.035 * brazo * A + Math.sin(2 * a + 0.6) * 0.014 * A * k,
+        -Math.max(0, s) * 0.085 * t * A + s * 0.04 * brazo * A + (1 - Math.cos(2 * a)) * 0.014 * A * k];
+    }
+    // v481, quieto: respira (el pecho sube), los brazos se mecen y la cabeza se ladea un poco.
+    case 'respira': {
+      const k = cl((0.62 - v) / 0.62), arr = cl((0.3 - v) / 0.3);
+      const brazo = cl(1 - Math.abs(v - 0.52) / 0.24) * cl((Math.abs(u - 0.5) - 0.15) / 0.25);
+      return [Math.sin(a * 0.5) * 0.012 * arr + brazo * Math.sin(a + lado) * 0.008 * lado,
+        -(0.5 + 0.5 * Math.sin(a)) * 0.025 * k - brazo * Math.sin(a - 0.8) * 0.014];
     }
     case 'patitas': { const t = cl((v - 0.45) / 0.55), w = Math.sin(2 * a + u * 14); return [w * 0.025 * t, -Math.max(0, w) * 0.06 * t - Math.sin(2 * a) * 0.01 * (1 - v)]; }
     case 'alas': {
