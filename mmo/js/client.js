@@ -18,27 +18,27 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=479';
-import { vasijasDe } from './vasijas2d.js?v=479';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=479';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=479';
-import * as vivo from '/js/vivo.js?v=479';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=479';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=479';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=479';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=479';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=479';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=479';
-import { franjaInstalar } from '/js/instalar.js?v=479';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=480';
+import { vasijasDe } from './vasijas2d.js?v=480';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=480';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=480';
+import * as vivo from '/js/vivo.js?v=480';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=480';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=480';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=480';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=480';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=480';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=480';
+import { franjaInstalar } from '/js/instalar.js?v=480';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=479';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=479';
-import { ambienteDe } from './calendario.js?v=479';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=479';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=479';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=479';
-import { crearPase } from '/js/pase-ui.js?v=479';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=479';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=480';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=480';
+import { ambienteDe } from './calendario.js?v=480';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=480';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=480';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=480';
+import { crearPase } from '/js/pase-ui.js?v=480';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=480';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -412,6 +412,9 @@ function precalentarTintes() {
 
 // ── SONIDO ──
 let sonido = LS.getItem('dq_mmo_sonido') !== '0';
+// v480, «Pantalla limpia»: sin letreros, misiones, tutorial ni avisos de relleno.
+// Solo quedan los textos de pelea (estados, daño, duelos) y el del NPC o portal que tienes delante.
+let limpia = LS.getItem('dq_mmo_limpia') === '1';
 // Efectos con Web Audio: se decodifican una vez y cada golpe es un nodo
 // barato. Con <audio> (currentTime = 0 + play() en cada golpe) el iPhone y
 // varios Android congelaban el hilo principal un instante en cada impacto:
@@ -499,6 +502,16 @@ $('b-sonido').onclick = () => {
   if (sonido) sonarMusica(); else musica.pause();
 };
 pintarSonido();
+function ponerLimpia(si, avisar) {
+  limpia = si; try { LS.setItem('dq_mmo_limpia', si ? '1' : '0'); } catch (e) {}
+  document.body.classList.toggle('limpia', si);
+  const b = $('b-limpia');
+  if (b) { b.classList.toggle('on', si); b.title = si ? 'Mostrar textos (F4)' : 'Pantalla limpia: quitar textos (F4)'; b.setAttribute('aria-pressed', si ? 'true' : 'false'); b.setAttribute('aria-label', si ? 'Mostrar textos' : 'Pantalla limpia'); }
+  if (si) { const cz = $('avisos'); if (cz) cz.innerHTML = ''; colaAvisoMovil.length = 0; }
+  if (avisar) aviso(si ? 'Pantalla limpia: textos ocultos (vuelve con el ojo o F4)' : 'Textos visibles otra vez', 'ok', 2500);
+}
+$('b-limpia').onclick = () => ponerLimpia(!limpia, true);
+ponerLimpia(limpia, false);
 
 // Fuera de la app (Telegram minimizado, otra pestaña, pantalla apagada) la
 // musica seguia sonando de fondo: se pausa y se retoma al volver. Si el
@@ -1844,6 +1857,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyL') abrirMision();
   if (e.code === 'KeyY') montar();
   if (e.code === 'KeyH') $('t-auto').onclick();
+  if (e.code === 'F4') { e.preventDefault(); ponerLimpia(!limpia, true); }
   if (e.code === 'KeyR') volverAlPueblo();
   if (e.code === 'KeyC') capturar();
   if (e.code === 'KeyU') abrirCriaturas();
@@ -2892,7 +2906,7 @@ function dibujarDuelo() {
   const pct = q => q && q.mx ? Math.max(0, Math.round(q.hp / q.mx * 100)) : 0;
   const txt = ahora < duelo.ini ? '⚔️ El duelo empieza en ' + Math.ceil((duelo.ini - ahora) / 1000)
     : '⚔️ ' + Math.max(0, Math.ceil((duelo.fin - ahora) / 1000)) + ' s · Tú ' + Math.round(P.hp / (P.maxHp || 1) * 100) + '% · ' + ((r && r.n) || 'Rival') + ' ' + pct(r) + '%';
-  etiqueta(VW / 2, 74, txt, '#ffd34d', 8);
+  etiqueta(VW / 2, 74, txt, '#ffd34d', 8, true);
 }
 function finDuelo(m) {
   if (m.a !== miId && m.b !== miId) return;
@@ -3886,7 +3900,7 @@ function dibujarGuia() {
     const y = (ob.y || SUELO - 110) + bote;
     if (!ob.mon || Math.abs(ob.x - P.x) > 60) {
       g.beginPath(); g.moveTo(x - 9, y - 14); g.lineTo(x + 9, y - 14); g.lineTo(x, y); g.closePath(); g.fill(); g.stroke();
-      etiqueta(x, y - 20, ob.txt, '#ffe600', 6);
+      if (!limpia) etiqueta(x, y - 20, ob.txt, '#ffe600', 6);
     }
   } else {
     // Fuera de la vista: flecha en el borde con la distancia.
@@ -3901,7 +3915,7 @@ function dibujarGuia() {
     const dist = Math.max(5, Math.round(Math.abs(ob.x - P.x) / 50) * 5);
     const t = (TACTIL ? ob.txt.replace(/^Ir a /, '') : ob.txt) + ' · ' + dist + ' m';   // en el telefono, mas corto
     const w = spriteTexto(t, TAM_MIN(6), '#ffe600', true, false).width - 8;   // misma cache que etiqueta()
-    etiqueta(der ? ex - 24 - w / 2 : ex + 24 + w / 2, y + 3, t, '#ffe600', 6);
+    if (!limpia) etiqueta(der ? ex - 24 - w / 2 : ex + 24 + w / 2, y + 3, t, '#ffe600', 6);
   }
   g.restore();
 }
@@ -5472,7 +5486,9 @@ function emoji(txt, tam, x, y) {
   const c = spriteTexto(txt, tam - 3, '#fff', false, false);
   g.drawImage(c, Math.round(x - c.width / 2), Math.round(y - tam));
 }
-function etiqueta(x, y, txt, color, tam) {
+function etiqueta(x, y, txt, color, tam, imp) {
+  // Pantalla limpia: solo lo importante (imp) y lo que tienes delante (amarillo #ffe600).
+  if (limpia && !imp && color !== '#ffe600') return;
   tam = TAM_MIN(tam || 7);
   txt = sinEmojiC(txt);
   const c = spriteTexto(txt, tam, color || '#fff', true, false);
@@ -5733,13 +5749,13 @@ function dibujarMonstruo(o) {
     if (o.hp < o.mx || elegido) barraMini(x, y, w, o.hp / o.mx, '#ff3344');
     // Con el nombre solo cuando esta herido o elegido: todos a la vez llenaban la pantalla.
     // v440, telefono: el nivel solo del que peleas, el elegido o el peligroso (4+ niveles mas): menos texto en pantalla.
-    if (o.hp < o.mx || elegido || (yo && o.nv >= yo.nivel + 4)) {   // v452: tambien en PC
+    if (limpia ? elegido : (o.hp < o.mx || elegido || (yo && o.nv >= yo.nivel + 4))) {   // v452: tambien en PC; v480: limpia, solo el elegido
       const tn = spriteTexto(marcaNivel(o.nv) + 'NV' + o.nv + (o.hp < o.mx || elegido ? ' ' + def.nombre : ''), 6, colorNivel(o.nv), false, true);
       g.drawImage(tn, Math.round(x - tn.width / 2), Math.round(y - 4 - 10 - (o.etqNivel || 0) * 12));
     }
     if (cm) barraMini(x, y + 7, w, (ahora - cm.ini) / (cm.fin - cm.ini), cm.int ? '#ffae00' : '#aaa');
   } else {
-    etiqueta(x, o.y - o.alto - 10, '👑 ' + def.nombre, '#ff3cf0', 7);
+    etiqueta(x, o.y - o.alto - 10, '👑 ' + def.nombre, '#ff3cf0', 7, true);
     if (cm) barraMini(x, o.y - o.alto - 4, 70, (ahora - cm.ini) / (cm.fin - cm.ini), cm.int ? '#ffae00' : '#aaa');
   }
 }
@@ -5961,9 +5977,9 @@ function estiramiento() {
 function rotuloEstado(x, cabeza, fl) {
   const a = aurasP.get(miId) || {}, ahora = performance.now();
   const resta = k => a[k] > ahora && a[k] < Infinity ? Math.ceil((a[k] - ahora) / 1000) + ' s' : '';
-  if (fl & FJ.bloque) etiqueta(x, cabeza - 16, 'CONGELADO ' + resta('bloque'), '#9be7ff', 7);
-  else if (fl & FJ.sigilo) etiqueta(x, cabeza - 16, 'SIGILO · ataca para salir', '#c4b5fd', 6);
-  else if (fl & FJ.aturdido) etiqueta(x, cabeza - 16, 'ATURDIDO ' + resta('aturdido'), '#fde68a', 7);
+  if (fl & FJ.bloque) etiqueta(x, cabeza - 16, 'CONGELADO ' + resta('bloque'), '#9be7ff', 7, true);
+  else if (fl & FJ.sigilo) etiqueta(x, cabeza - 16, 'SIGILO · ataca para salir', '#c4b5fd', 6, true);
+  else if (fl & FJ.aturdido) etiqueta(x, cabeza - 16, 'ATURDIDO ' + resta('aturdido'), '#fde68a', 7, true);
 }
 // v465: el cuerpo acompaña al movimiento. Se llama ya trasladado a los pies y girado hacia donde mira:
 // x positivo = adelante. Se inclina al correr, avanza un poco al golpear y da una voltereta en el doble salto.
@@ -6263,7 +6279,7 @@ function dibujarZonas() {
       g.save(); g.fillStyle = '#facc15';
       g.beginPath(); g.moveTo(ax + (der ? 12 : -12), ay); g.lineTo(ax - (der ? 6 : -6), ay - 12); g.lineTo(ax - (der ? 6 : -6), ay + 12); g.fill();
       g.restore();
-      etiqueta(der ? VW - 54 : 54, ay - 18, 'REÚNANSE', '#facc15', 7);
+      etiqueta(der ? VW - 54 : 54, ay - 18, 'REÚNANSE', '#facc15', 7, true);
       continue;
     }
     if (x1 < -10 || x0 > VW + 10) continue;
@@ -6276,7 +6292,7 @@ function dibujarZonas() {
       // Zona para aguantar JUNTOS (banda): columna dorada que llama a entrar.
       g.globalAlpha = .16 + Math.abs(Math.sin(frame * .12)) * .14; g.fillStyle = col; g.fillRect(x0, SUELO - 120, x1 - x0, 122);
       g.globalAlpha = .95; g.strokeStyle = col; g.lineWidth = 3; g.strokeRect(x0, SUELO - 120, x1 - x0, 122);
-      g.globalAlpha = 1; etiqueta((x0 + x1) / 2, SUELO - 128 - Math.abs(Math.sin(frame * .15)) * 6, 'REÚNANSE AQUÍ', col, 8);
+      g.globalAlpha = 1; etiqueta((x0 + x1) / 2, SUELO - 128 - Math.abs(Math.sin(frame * .15)) * 6, 'REÚNANSE AQUÍ', col, 8, true);
     } else {
       g.globalAlpha = .18 + Math.abs(Math.sin(frame * .2)) * .25; g.fillStyle = col; g.fillRect(x0, SUELO - 6, x1 - x0, 8);
       g.globalAlpha = .9; g.strokeStyle = col; g.lineWidth = 2; g.setLineDash([6, 4]); g.strokeRect(x0, SUELO - 120, x1 - x0, 122);
@@ -6847,6 +6863,7 @@ function colocarJefeBar() {
   if (sube > 0) ponCss(jb, 'top', Math.round(Math.min(parseFloat(getComputedStyle(jb).top) + sube, innerHeight * 0.45)) + 'px');
 }
 function aviso(txt, tipo, ms) {
+  if (limpia && tipo !== 'error' && tipo !== 'jefe' && !/Pantalla limpia|Textos visibles/.test(txt)) return;   // v480
   const hudA = $('hud');
   // Pocos avisos a la vez (1 en el telefono, 2 en PC) y el resto en cola: antes se apilaban hasta 4 cajas en medio
   // de la pantalla y tapaban la pelea.
@@ -7755,5 +7772,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=479').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=480').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));
