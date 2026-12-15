@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=485';
+import { FIESTAS } from './calendario.js?v=486';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 485;
+export const VERSION = 486;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,13 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 230, fecha: '15 dic 2026', items: [
+    'NUEVO: Taller del Herrero. Diseña tu arma propia desde Nv 5: nombre, forma, color de hoja y empuñadura, y material',
+    '9 formas (espada, sable, mandoble, sierra, hacha, maza, lanza, bastón y tumi ceremonial) y 10 materiales que brillan distinto',
+    'Los materiales de leyenda (Muki, Pishtaco, Sirena, Ukuku y Chullachaqui) se abren cazando a esa leyenda',
+    'Solo cambia el aspecto: tu daño sigue siendo el de tu arma y su forja. Los demás la ven en el 2D y en el 3D',
+    'Ábrelo con /arma, en Tienda → Forja o desde el Diario (F7)',
+  ] },
   { n: 229, fecha: '15 dic 2026', items: [
     'NUEVO: la Casa del Duende. En el pueblo hay una puerta «Tu casa» (o escribe /casa)',
     'Construye muebles con oro, madera, mineral y cristal: cama, fogón con chicha, chimenea, árbol de Navidad, ventana, bandera del Perú y más (18 en total)',

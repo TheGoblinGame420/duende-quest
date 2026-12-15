@@ -48,6 +48,7 @@ import { Armas } from './armas.js';
 import { Secretos } from './secretos.js';
 import { Leyendas } from './leyendas.js';
 import { Casa } from './casa.js';   // v485: la casa del duende   // v484: leyendas del Perú, diario, capítulos y meta
+import { ArmaPropia } from './armapropia.js';   // v486: el arma propia (Taller del Herrero)
 import { Mecanicas } from './mecanicas.js';
 import { Tratos } from './tratos.js';
 import { Suerte } from './suerte.js';
@@ -533,7 +534,8 @@ export class MmoWorld {
       case 'gesto': return this.gesto(s, m);
       case 'secreto': return this.secretoAvisar(s, m);   // secretos.js
       case 'diario': return this.diario(s, m);   // leyendas.js (v484)
-      case 'casa': return this.casa(s, m);   // casa.js (v485)
+      case 'casa': return this.casa(s, m);
+      case 'ap': return this.armaPropia(s, m);   // casa.js (v485)
       case 'pase': return this.cobrarPase(s, m);
       case 'cambiarTarea': return this.cambiarTarea(s, m);
       case 'boveda': return this.elegirBoveda(s, m);
@@ -2280,7 +2282,7 @@ export class MmoWorld {
       nombre: c.nombre, nivel: c.nivel, xp: c.nivel >= NIVEL_MAX ? (c.mae || {}).p || 0 : c.xp, xpSig: c.nivel >= NIVEL_MAX ? MAESTRIA_XP : xpParaSubir(c.nivel), mae: (c.mae || {}).n || 0, oro: c.oro,
       hp: Math.ceil(s.hp), maxHp: s.st.maxHp, atk: s.st.atk, def: s.st.def,
       arma: c.arma, armas: c.armas, skin: c.skin, skins: c.skins, pw: c.pw,
-      kills: c.kills, jefes: c.jefes, muerto: s.muerto, mis: c.mis, forja: c.forja,
+      ap: c.ap || null, ley: c.ley | 0, kills: c.kills, jefes: c.jefes, muerto: s.muerto, mis: c.mis, forja: c.forja,
       eq: c.eq, bolsa: c.bolsa, logros: c.logros, titulo: c.titulo, mundiales: c.mundiales, login: c.login, crit: s.st.crit,
       clase: c.clase, rec: Math.round(s.rec || 0), recMax: s.st.recMax, combo: s.combo || 0, mazDia: c.mazDia || null, mazmorras: c.mazmorras || 0, torreSem: this.torreSem(c).max, torreMax: c.torreMax || 0, exped: c.exped || null, nVisitadas: c.nVisitadas || 0, visitadas: c.visitadas || [], especies: c.especies || {}, nEspecies: c.nEspecies || 0, dorados: c.dorados || 0, seca: c.seca || 0, secaEp: c.secaEp || 0, exped8: c.exped8 || 0, peces: c.peces || 0, expediciones: c.expediciones || 0, duelosG: c.duelosG || 0, desafioMax: c.desafioMax || 0, amigosN: c.amigos || 0, desafio: c.desafio || {}, ...Object.fromEntries(TEMPORADAS.map(t => [t.campo, c[t.campo] || 0])), chicha: this.infoChicha(c), temp: (temporadaDe() || {}).id || '', herm: c.herm || null, pid: pub(c.uid), descanso: c.descanso || 0, tareas: this.infoTareas(c), mat: c.mat || {}, tal: c.tal || {}, talGratis8: !c.talR8 ? 1 : 0, best: c.best || {}, bestR: c.bestR || {}, sellos: c.sellos || {},
       boveda: c.boveda, bovedaOpc: c.bovedaOpc || null, pase: this.infoPase(c), banda: this.infoBanda(c), runas: c.runas || {}, gestaCob: c.gestaCob || null, cuevaHoy: c.cuevaDia && c.cuevaDia.d === hoyUTC() ? Math.min(3, c.cuevaDia.n) : 0, cuevaRec: c.cuevaRecord || 0, recetas: c.recetas || {}, bestD: c.bestD || {},
@@ -2321,7 +2323,7 @@ export class MmoWorld {
   }
   // Lo que cambia al equiparse o elegir clase (mensaje 'pa').
   infoApariencia(s) {
-    return { cc: this.companeroDe ? this.companeroDe(s.c) : undefined, p: s.id, id: s.id, sk: s.c.skin, ar: s.c.arma, mx: s.st.maxHp, ti: this.textoTitulo(s.c), cl: s.c.clase || '', rmx: s.st.recMax, hn: this.nombreHermandad(s.c.herm), hc: this.colorHermandad(s.c.herm), mo: s.montado || '', es: s.c.espec || '', lk: s.c.look || undefined, al: s.c.ala && s.c.ala !== 'aprendiz' ? s.c.ala : undefined, fc: s.c.faccion || undefined, ra: s.c.faccion && s.c.pa ? rangoDe(s.c.pa).i || undefined : undefined, tn: s.c.tinte || '', ma: s.c.exped && mascotaViaja(s.c.mascota) ? '' : s.c.mascota || '', gm: s.dios === 'dueno' ? 2 : s.dios ? 1 : 0, gi: s.dios && s.diosModo && s.diosModo.inv ? 1 : 0 };
+    return { cc: this.companeroDe ? this.companeroDe(s.c) : undefined, p: s.id, id: s.id, sk: s.c.skin, ar: s.c.arma, ap: this.apDe(s.c), mx: s.st.maxHp, ti: this.textoTitulo(s.c), cl: s.c.clase || '', rmx: s.st.recMax, hn: this.nombreHermandad(s.c.herm), hc: this.colorHermandad(s.c.herm), mo: s.montado || '', es: s.c.espec || '', lk: s.c.look || undefined, al: s.c.ala && s.c.ala !== 'aprendiz' ? s.c.ala : undefined, fc: s.c.faccion || undefined, ra: s.c.faccion && s.c.pa ? rangoDe(s.c.pa).i || undefined : undefined, tn: s.c.tinte || '', ma: s.c.exped && mascotaViaja(s.c.mascota) ? '' : s.c.mascota || '', gm: s.dios === 'dueno' ? 2 : s.dios ? 1 : 0, gi: s.dios && s.diosModo && s.diosModo.inv ? 1 : 0 };
   }
   // Auras con su tiempo restante, para quien llega al mapa y no vio cuando se pusieron.
   aurasVivas(au) {
@@ -4306,6 +4308,7 @@ Object.assign(MmoWorld.prototype, Eventos3D);
 Object.assign(MmoWorld.prototype, Secretos);
 Object.assign(MmoWorld.prototype, Leyendas);
 Object.assign(MmoWorld.prototype, Casa);   // v485: functions/mmo/casa.js   // v484: functions/mmo/leyendas.js
+Object.assign(MmoWorld.prototype, ArmaPropia);
 // Equilibrio de facciones y Temporada del Abismo: functions/mmo/temporada.js
 Object.assign(MmoWorld.prototype, Temporada);
 // Copias de seguridad diarias (fuera de Cloudflare) y restauracion: functions/mmo/copias.js

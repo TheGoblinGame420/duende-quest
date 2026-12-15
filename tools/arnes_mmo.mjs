@@ -600,6 +600,7 @@ async function pruebas() {
   await pruebasRunas();
   await pruebasLeyendas();
   await pruebasCasa();
+  await pruebasArmaPropia();
   await pruebasGesta();
   await pruebasMascotas();
   await pruebasContactos();
@@ -3728,6 +3729,45 @@ async function pruebasCasa() {
   await dejar(b); await dejar(a);
   const a2 = await entrar('Casero', 'k1');
   chequear(a2.c.mapa === 'pueblo' && a2.c.casa.nv === 3, 'al volver a entrar aparece en el pueblo y la casa sigue ahí');
+  await dejar(a2);
+}
+
+async function pruebasArmaPropia() {
+  console.log('v486: arma propia (Taller del Herrero)');
+  const K = await import('../mmo/js/armapropia.js');
+  const a = await entrar('Herrera', 'h1'); ponerNivel(a, 3);
+  a.limpiar(); await a.mandar({ t: 'ap', a: 'forjar', n: 'Colmillo', f: 'recta', h: 1, g: 2, m: 'acero' });
+  chequear(!a.c.ap && a.ultimos('no').some(m => /nivel 5/.test(m.m)), 'el taller pide nivel 5');
+  ponerNivel(a, 6); a.c.oro = 0; a.c.mat = {}; a.limpiar();
+  await a.mandar({ t: 'ap', a: 'forjar', n: 'Colmillo', f: 'recta', h: 1, g: 2, m: 'acero' });
+  chequear(!a.c.ap && a.ultimos('no').some(m => /falta/.test(m.m)), 'sin oro ni materiales no se forja');
+  a.c.oro = 1e6; a.c.mat = { madera: 300, mineral: 300, cristal: 30, pescado: 30 };
+  const atk0 = JSON.stringify(mundo.stats(a.c)); a.apT = 0; a.limpiar();
+  await a.mandar({ t: 'ap', a: 'forjar', n: 'Colmillo', f: 'recta', h: 1, g: 2, m: 'acero' });
+  const k = K.costoArmaPropia('acero');
+  chequear(a.c.ap && a.c.ap.n === 'Colmillo' && a.c.ap.on === 1 && a.c.oro === 1e6 - k.oro && a.c.mat.madera === 300 - k.mat.madera, 'forjar cobra oro y materiales y la pone');
+  chequear(JSON.stringify(mundo.stats(a.c)) === atk0, 'el arma propia no cambia las estadísticas');
+  chequear(a.ultimos('apOk').length === 1 && JSON.stringify(mundo.infoApariencia(a).ap) === JSON.stringify(['Colmillo', 'recta', 1, 2, 'acero']), 'los demás la ven en la apariencia');
+  a.apT = 0; a.limpiar(); await a.mandar({ t: 'ap', a: 'forjar', n: 'Hacha', f: 'hacha', h: 1, g: 2, m: 'acero' });
+  chequear(a.c.ap.f === 'recta' && a.ultimos('no').some(m => /nivel 12/.test(m.m)), 'las formas se abren por nivel');
+  a.apT = 0; a.limpiar(); await a.mandar({ t: 'ap', a: 'forjar', n: 'Escama', f: 'recta', h: 1, g: 2, m: 'sirena' });
+  chequear(a.c.ap.m === 'acero' && a.ultimos('no').some(m => /leyenda/.test(m.m)), 'un material de leyenda pide haberla cazado');
+  a.c.ley = 1 << 2; a.apT = 0; await a.mandar({ t: 'ap', a: 'forjar', n: 'Escama', f: 'recta', h: 9, g: 2, m: 'sirena' });
+  chequear(a.c.ap.m === 'sirena' && a.c.ap.v === 2, 'con la Sirena cazada, su escama ya se puede usar');
+  a.apT = 0; a.limpiar(); await a.mandar({ t: 'ap', a: 'forjar', n: 'x', f: 'recta', h: 1, g: 2, m: 'acero' });
+  chequear(a.c.ap.n === 'Escama' && a.ultimos('no').length, 'el nombre necesita al menos 3 letras');
+  a.apT = 0; await a.mandar({ t: 'ap', a: 'forjar', n: 'Escama', f: 'recta', h: 99, g: 2, m: 'acero' });
+  chequear(a.c.ap.h === 9, 'un color que no existe no se acepta');
+  await a.mandar({ t: 'ap', a: 'quitar' });
+  chequear(a.c.ap.on === 0 && mundo.infoApariencia(a).ap === undefined, 'se puede guardar y volver al aspecto normal');
+  await a.mandar({ t: 'ap', a: 'poner' });
+  chequear(a.c.ap.on === 1, 'y volver a llevarla gratis');
+  const b = await entrar3d('Herrera3d', 'h2'); ponerNivel(b, 30); b.c.oro = 1e6; b.c.mat = { madera: 300, mineral: 300 };
+  await b.mandar({ t: 'ap', a: 'forjar', n: 'Tumi Real', f: 'tumi', h: 2, g: 3, m: 'oro' });
+  chequear(b.c.ap && b.c.ap.f === 'tumi', 'también se forja desde ORIGINS');
+  await dejar(a); await dejar(b);
+  const a2 = await entrar('Herrera', 'h1');
+  chequear(a2.c.ap && a2.c.ap.n === 'Escama', 'el diseño se guarda');
   await dejar(a2);
 }
 

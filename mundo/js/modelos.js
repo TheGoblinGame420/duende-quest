@@ -19,12 +19,13 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=485';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=486';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=485';
-import { armaClase } from './armas3.js?v=485';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=486';
+import { armaClase } from './armas3.js?v=486';   // las 16 armas de clase
+import { verArmaPropia } from '/mmo/js/armapropia.js?v=486';   // v486: arma propia (Taller del Herrero)
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=485';
+import { crearBestias } from './bestias.js?v=486';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -110,7 +111,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=485';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=486';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -120,7 +121,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=485';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=486';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
@@ -1494,6 +1495,26 @@ function espada(mano, o = {}) {
   }
   return g;
 }
+// v486: el arma propia en 3D, con las mismas piezas que las armas de siempre.
+function armaPropia3(r, A) {
+  const e = A.brillo >= 0.3 ? A.brillo : 0, filo = A.brillo >= 0.8 ? (A.aura || A.hoja) : null;
+  const esp = (o) => espada(r.manoD, Object.assign({ hoja: A.hoja, guarda: A.guarda, e: e || undefined, filo, r: filo ? r : undefined }, o));
+  let g;
+  switch (A.f) {
+    case 'curva': g = esp({ largo: 0.78, ancho: 0.09 }); g.rotation.x += 0.18; break;
+    case 'ancha': g = esp({ largo: 1.1, ancho: 0.13 }); break;
+    case 'sierra': g = esp({ largo: 0.85, ancho: 0.1 }); for (let i = 0; i < 6; i++) M(g, 'cono4', mat(A.hoja, { e: e || 0 }), [0, 0.07, 0.2 + i * 0.12], [0.012, 0.05, 0.03]).userData.sinFlash = true; break;
+    case 'hacha': g = hacha(r.manoD, A.hoja, A.guarda, 1); break;
+    case 'maza': g = maza(r.manoD, A.hoja); break;
+    case 'lanza': g = lanzaA(r.manoD, A.hoja); break;
+    case 'baston': g = baston(r, r.manoD, A.hoja); break;
+    case 'tumi': { g = esp({ largo: 0.42, ancho: 0.06 }); const mh = mat(A.hoja, { e: e || 0 }); M(g, 'caja', mh, [0, 0, 0.56], [0.03, 0.34, 0.09]).userData.sinFlash = true; M(g, 'caja', mh, [0, 0.15, 0.5], [0.03, 0.07, 0.09]).userData.sinFlash = true; M(g, 'caja', mh, [0, -0.15, 0.5], [0.03, 0.07, 0.09]).userData.sinFlash = true; M(g, 'caja', mat(A.guarda), [0, 0, 0.13], [0.1, 0.12, 0.1]); break; }
+    default: g = esp({ largo: 0.8 });
+  }
+  if (e && g && A.f !== 'recta' && A.f !== 'curva' && A.f !== 'ancha' && A.f !== 'sierra' && A.f !== 'tumi') g.traverse(n => { if (n.material && n.material.emissive) { n.material = n.material.clone(); n.material.emissive.set(A.aura || A.hoja); n.material.emissiveIntensity = e * 0.6; } });
+  if (A.aura) auraSuelo(r, A.aura, 0.4);
+  return g;
+}
 function garrote(mano, c = '#6b4a2b') {
   const g = grupoArma(mano);
   MF(g, [['tronco', hx(c), [0, 0, 0.65], [0.1, 0.65, 0.1], [-PI / 2, 0, 0]], ['cono4', '#d8d0b8', [0.08, 0, 0.55], [0.03, 0.08, 0.03], [0, 0, -PI / 2]]]);
@@ -1833,6 +1854,7 @@ try { for (const id in SKINS3D) if (SKINS3D[id]) registrarSkin3D(id, SKINS3D[id]
 // aspecto; si no, la cabeza del traje de la skin; y solo si el traje no define cabeza, el tocado de la clase.
 export function crearDuende(o = {}) {
   const { skin = 'comun', clase = null, arma = 'katana', look = null, atuendo = '', grado = 0, colorGrado = null, ligero = false } = o;
+  const AP = verArmaPropia(o.ap);   // v486: si lleva arma propia, se dibuja esa en vez de la normal
   const sk = SKINS[skin] || SKINS.comun;
   const idSkin = SKINS[skin] ? skin : 'comun';
   const cl = clase && CLASES[clase] ? clase : null;
@@ -1920,8 +1942,9 @@ export function crearDuende(o = {}) {
   formaDuende(r, R0, lk, colorPelo, oh.L);
   // Arma: los de vara (mago, sacerdote) llevan baston.
   const G2 = gr ? { gr, cg } : {};
-  const ga = ARMAS[arma] && ARMAS[arma].clase && ARMAS[arma].clase === cl ? armaClase(arma, r, K) : null;
-  if (ga) {
+  const ga = AP ? null : ARMAS[arma] && ARMAS[arma].clase && ARMAS[arma].clase === cl ? armaClase(arma, r, K) : null;
+  if (AP) armaPropia3(r, AP);
+  else if (ga) {
     if (gr) M(ga, 'cil', mat(cg, { e: gr >= 3 ? 0.9 : gr >= 2 ? 0.7 : 0.4 }), [0, 0, 0.1], [0.05, 0.03, 0.05], [PI / 2, 0, 0]).userData.sinFlash = true;   // anillo de grado junto a la mano
   } else if (cl && CLASES[cl].basico === 'vara') {
     const gb = baston(r, r.manoD, cl === 'sacerdote' ? '#fff3b0' : cc);
@@ -1943,7 +1966,7 @@ export function crearDuende(o = {}) {
   else if (gr >= 3) auraSuelo(r, cg, ligero ? 0.4 : 0.45);   // equipo legendario o forja alta: aura en el suelo (tambien en calidad baja, mas chica)
   // Clave de la fusion compartida: todo lo que cambia las piezas (si aun asi no coinciden, tomarFusion hornea una propia).
   articular(r);
-  const m = new Modelo(r, 1.75 * lk.altura, 'd:' + JSON.stringify([skin, cl, arma, Object.assign({}, lk, { altura: 0 })]) + (gr ? '#g' + gr + cg : '') + (ligero ? '#l' : '') + (atuendo ? '#a' + atuendo : '') + (o._sinTraje ? '#r' : ''));
+  const m = new Modelo(r, 1.75 * lk.altura, 'd:' + JSON.stringify([skin, cl, arma, Object.assign({}, lk, { altura: 0 })]) + (AP ? '#ap' + JSON.stringify(o.ap) : '') + (gr ? '#g' + gr + cg : '') + (ligero ? '#l' : '') + (atuendo ? '#a' + atuendo : '') + (o._sinTraje ? '#r' : ''));
   m.tipo = 'duende';
   m.look = lk;
   if (traje) m.traje = traje;
