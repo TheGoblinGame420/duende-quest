@@ -859,6 +859,9 @@ function cielo(m, v, n) {
 function velo(m, v, n) {
   const k = v.VW + '|' + v.OY + '|' + n;
   if (m.veloK === k) return m.velo;
+  // v483: con la pantalla a medio medir (pestaña oculta, Telegram girando) VW/VH llegan a 0 o NaN y
+  // createRadialGradient lanzaba un error en CADA cuadro. Sin medidas válidas no hay velo.
+  if (!(v.VW > 0 && v.VH + v.OY > 0 && isFinite(v.VW + v.VH + v.OY))) return null;
   const W = v.VW, H = v.VH + v.OY, c = m.velo && m.velo.width === W && m.velo.height === H ? m.velo : lienzo(W, H), g = c.getContext('2d');
   g.clearRect(0, 0, W, H);
   // Noche fría: azul más denso arriba y un poco menos a ras de suelo (la niebla
@@ -911,7 +914,7 @@ function pintado(mp) {
   const k = mp.fondo === 'selva2' ? 'selva' : mp.fondo;
   if (!PINTADOS.has(k)) return null;
   let im = _pint.get(k);
-  if (!im) { im = new Image(); im.decoding = 'async'; im.src = '/assets/fondos/hd/' + k + '.webp?v=482'; _pint.set(k, im); }
+  if (!im) { im = new Image(); im.decoding = 'async'; im.src = '/assets/fondos/hd/' + k + '.webp?v=483'; _pint.set(k, im); }
   return im.complete && im.naturalWidth ? im : null;
 }
 export function fondoCielo(v) {
@@ -954,7 +957,7 @@ export function fondoMundo(v) {
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
   // Velo de noche y viñeta, en una sola copia.
-  g.drawImage(velo(m, v, n), 0, -v.OY);
+  const vl = velo(m, v, n); if (vl) g.drawImage(vl, 0, -v.OY);
   // Ventanas encendidas: su luz cálida atraviesa el velo.
   if (esNoche && !v.ligero && m.luces.size) {
     const F = luzFuego(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5;
