@@ -19,12 +19,12 @@
 // piezas fijas de cada pivote se funden en una malla (fusionarRig): ~6-14 draw calls.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=481';
+import { MONSTRUOS, HOJAS, SKINS, CLASES, ARMAS, MONTURAS, APARIENCIA, LOOK_BASE, limpiarLook, statsMonstruo, DISFRAZ_ID } from '/mmo/js/data.js?v=482';
 // Trajes 3D de las skins: un solo modulo generado por tools/unir_skins.mjs desde mundo/js/skins/*.js.
-import { SKINS3D } from './skins3d.js?v=481';
-import { armaClase } from './armas3.js?v=481';   // las 16 armas de clase
+import { SKINS3D } from './skins3d.js?v=482';
+import { armaClase } from './armas3.js?v=482';   // las 16 armas de clase
 // Monstruos modelados en Blender (se activan con ponerMonstruosPaq).
-import { crearBestias } from './bestias.js?v=481';
+import { crearBestias } from './bestias.js?v=482';
 
 const PX_M = 34;                 // pixeles del 2D por metro
 const PI = Math.PI;
@@ -110,7 +110,7 @@ export const BORDE_FX = { value: new THREE.Vector2(0, 0) };
 // calidad baja o textura sin cargar), uDet.y = repeticiones por unidad del modelo.
 export const DET_TEX = { value: null };
 export const DET_FX = { value: new THREE.Vector2(0, 2.2) };
-const DET_URL = '/assets/3d/acabado_pj.webp?v=481';
+const DET_URL = '/assets/3d/acabado_pj.webp?v=482';
 // ?sinAcabado lo apaga (para comparar).
 const SIN_ACABADO = typeof location !== 'undefined' && /[?&]sinAcabado(=|&|$)/.test(location.search);
 let detPedida = false, detQuiere = true;
@@ -120,7 +120,7 @@ DET_NEUTRA.needsUpdate = true;
 DET_TEX.value = DET_NEUTRA;
 // Matcap del metal (v468, Venice): gris 128 px. Mientras no llega, el gris neutro (casi no cambia nada).
 export const MATCAP_TEX = { value: DET_NEUTRA };
-const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=481';
+const MATCAP_URL = '/assets/3d/matcap_metal.webp?v=482';
 let detListo = null;
 function pedirDetalle() {
   if (detPedida || typeof document === 'undefined') return detListo;
@@ -196,7 +196,8 @@ function ponerContorno(mallas, sinTinta) {   // sinTinta: pivote cuyas mallas no
     if (sinTinta && me.parent === sinTinta) continue;
     if (!me.isMesh || me.isInstancedMesh || me.userData.sinFlash || !m || !m.isMeshLambertMaterial || !m.vertexColors || m.transparent) continue;
     if (!normalesSuaves(me.geometry)) continue;
-    const c = new THREE.Mesh(me.geometry, mc);
+    const c = me.isSkinnedMesh ? new THREE.SkinnedMesh(me.geometry, mc) : new THREE.Mesh(me.geometry, mc);
+    if (me.isSkinnedMesh) { c.bind(me.skeleton, me.bindMatrix); me.userData.contorno = c; }
     c.name = 'contorno';
     c.userData.sinFlash = true;
     c.matrixAutoUpdate = false;
@@ -480,7 +481,7 @@ function fusionarRig(r, clave) {
     const piezas = [];             // [malla, matriz relativa al pivote, brillo]
     const recorrer = (o, mo) => {
       for (const h of o.children) {
-        if (bordes.has(h) || !h.visible) continue;
+        if (bordes.has(h) || !h.visible || h.isSkinnedMesh) continue;   // v482: piernas y brazos con piel (rodilla/codo) no se funden
         if (h.matrixAutoUpdate) h.updateMatrix();
         const mh = mo ? new THREE.Matrix4().multiplyMatrices(mo, h.matrix) : h.matrix.clone();
         const e = brilloFusion(h);
@@ -547,8 +548,108 @@ function articulaciones(r, est, amp, corre, s, c, ataca, aA, eL, muerto, te, t) 
   if (rodI) { rodI.rotation.x += kI; rodD.rotation.x += kD; }
   if (codoI) { codoI.rotation.x -= eI; codoD.rotation.x -= eD; }
 }
+// ── v482: RODILLAS Y CODOS DE LOS MONSTRUOS ──
+// Las piernas y brazos de los monstruos son una sola pieza (modelada en Blender o fundida con MF). Para que se
+// doblen sin abrir rendijas, la pieza pasa a SkinnedMesh con dos huesos: el pivote de siempre (cadera u hombro) y
+// una articulación a media distancia hacia el pie o la mano. Cada vértice pesa entre los dos según cuánto avanza
+// por ese eje (transición suave en el 24 % central), así que la rodilla se dobla como goma y no se parte.
+// Las manos (y el arma) pasan a colgar del codo. Solo en calidad normal (los ligeros siguen rígidos).
+const _pielGeo = new Map();
+function pielGeo(g, ext, mm, b0) {   // ext: extremo (pie/mano) en el espacio del pivote; mm: matriz de la pieza en el pivote; b0: primer hueso
+  const key = b0 + '|' + ext.map(v => v.toFixed(3)).join(',') + '|' + mm.elements.map(v => v.toFixed(3)).join(',');
+  if (g.userData.pielK === key) return g;
+  if (g.userData.pielK !== undefined) {
+    const k2 = g.uuid + '|' + key;
+    let g2 = _pielGeo.get(k2);
+    if (!g2) { g2 = g.clone(); g2.userData = {}; _pielGeo.set(k2, g2); }
+    g = g2;
+    if (g.userData.pielK === key) return g;
+  }
+  const pos = g.attributes.position, n = pos.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  const l2 = ext[0] * ext[0] + ext[1] * ext[1] + ext[2] * ext[2] || 1, v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(mm);
+    const t = (v.x * ext[0] + v.y * ext[1] + v.z * ext[2]) / l2;
+    const x = Math.max(0, Math.min(1, (t - 0.38) / 0.24)), w = x * x * (3 - 2 * x);
+    si[i * 4] = b0; si[i * 4 + 1] = b0 + 1; sw[i * 4] = 1 - w; sw[i * 4 + 1] = w;
+  }
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+  if (!g.boundingBox) g.computeBoundingBox();
+  g.userData.pielK = key;
+  return g;
+}
+// Convierte la pieza principal colgada del pivote p en malla con piel (huesos b0 = p y b0 + 1 = la articulación).
+// ext = extremo (pie o mano) en el espacio de p. Un solo esqueleto por monstruo (una textura de huesos, no cuatro).
+function doblarPieza(r, p, ext, huesos, pieles) {
+  let me = null, nv = 0;
+  for (const h of p.children) if (h.isMesh && !h.isSkinnedMesh && h.visible && h.geometry && h.geometry.attributes.position && h.geometry.attributes.position.count > nv && !h.userData.noAlto) { me = h; nv = h.geometry.attributes.position.count; }
+  if (!me || nv < 12) return null;
+  me.updateMatrix();
+  const mm = me.matrix.clone(), jp = [ext[0] * 0.5, ext[1] * 0.5, ext[2] * 0.5], b0 = huesos.length;
+  const j = piv(r, G(p, jp));
+  huesos.push(p, j);
+  const sk = new THREE.SkinnedMesh(pielGeo(me.geometry, ext, mm, b0), me.material);
+  sk.matrixAutoUpdate = false; sk.matrix.copy(mm); sk.matrix.decompose(sk.position, sk.quaternion, sk.scale);
+  sk.castShadow = me.castShadow; sk.receiveShadow = me.receiveShadow; sk.name = me.name;
+  for (const h of [...me.children]) sk.add(h);
+  p.add(sk); me.removeFromParent();
+  pieles.push(sk);
+  // Nivel de detalle (bestias.js cambia pieza.geometry): la pieza vieja reenvía el cambio a la de piel.
+  Object.defineProperty(me, 'geometry', { configurable: true, get: () => sk.geometry, set: g => { sk.geometry = pielGeo(g, ext, mm, b0); sk.boundingSphere = null; if (sk.userData.contorno) { sk.userData.contorno.geometry = sk.geometry; sk.userData.contorno.boundingSphere = null; } } });
+  return j;
+}
+function atarPieles(r, huesos, pieles) {
+  if (!pieles.length) return;
+  r.raiz.updateMatrixWorld(true);
+  const sq = new THREE.Skeleton(huesos);   // inversas con la pose de reposo de ahora
+  for (const sk of pieles) sk.bind(sq, sk.matrixWorld);
+}
+function articularMonstruo(r) {
+  r.raiz.updateMatrixWorld(true);
+  const huesos = [], pieles = [];
+  const bx = new THREE.Box3(), ce = new THREE.Vector3(), q = new THREE.Vector3();
+  const extremoPie = p => {   // punto mas bajo de la pieza (centro de la suela), en el espacio de p
+    bx.makeEmpty();
+    for (const h of p.children) if (h.isMesh && h.geometry && !h.userData.noAlto) { if (!h.geometry.boundingBox) h.geometry.computeBoundingBox(); h.updateMatrix(); bx.union(_caja.copy(h.geometry.boundingBox).applyMatrix4(h.matrix)); }
+    if (bx.isEmpty()) return null;
+    bx.getCenter(ce);
+    return [ce.x, bx.min.y, ce.z];
+  };
+  if (r.modo === 'bipedo') {
+    for (const [p, k] of [[r.pI, 'rodI'], [r.pD, 'rodD']]) {
+      if (!p || r[k]) continue;
+      const e = extremoPie(p);
+      if (e && e[1] < -0.05) { const j = doblarPieza(r, p, e, huesos, pieles); if (j) r[k] = j; }
+    }
+    for (const [b, mn, k] of [[r.bI, r.manoI, 'codoI'], [r.bD, r.manoD, 'codoD']]) {
+      if (!b || r[k]) continue;
+      let e = null;
+      if (mn && mn.parent === b) e = [mn.position.x, mn.position.y, mn.position.z];
+      else { const e2 = extremoPie(b); if (e2) e = e2; }
+      if (!e || Math.hypot(e[0], e[1], e[2]) < 0.08) continue;
+      const j = doblarPieza(r, b, e, huesos, pieles);
+      if (!j) continue;
+      r[k] = j;
+      if (mn && mn.parent === b) { q.set(mn.position.x - j.position.x, mn.position.y - j.position.y, mn.position.z - j.position.z); j.add(mn); mn.position.copy(q); }
+    }
+    atarPieles(r, huesos, pieles);
+    articular(r);   // grebas, brazaletes y adornos de VARIANTE por debajo de la rodilla o del codo, al tramo de abajo
+  } else if (r.modo === 'cuadrupedo' && r.patas.length) {
+    r.patasJ = [];
+    for (const [p, ph, eje, del] of r.patas) {
+      if (eje !== 'x') continue;
+      const e = extremoPie(p);
+      if (!e || e[1] > -0.06) continue;
+      const j = doblarPieza(r, p, e, huesos, pieles);
+      if (j) r.patasJ.push([j, ph, del]);
+    }
+    atarPieles(r, huesos, pieles);
+  }
+}
 // v477: botas, grebas, guantes y brazaletes que las skins cuelgan de la pierna o del brazo:
 // si su centro queda por debajo de la rodilla o del codo, pasan a ese tramo (y se doblan con el).
+const SIN_ART = typeof location !== 'undefined' && /[?&]sinArt(=|&|$)/.test(location.search);   // ?sinArt: monstruos rígidos (comparar)
 function articular(r) {
   if (!r.rodI && !r.codoI) return;
   r.raiz.updateMatrixWorld(true);
@@ -556,7 +657,7 @@ function articular(r) {
   for (const [p, j] of [[r.pI, r.rodI], [r.pD, r.rodD], [r.bI, r.codoI], [r.bD, r.codoD]]) {
     if (!p || !j) continue;
     for (const h of [...p.children]) {
-      if (h === j) continue;
+      if (h === j || h.isSkinnedMesh) continue;
       bx.setFromObject(h);
       if (bx.isEmpty()) continue;
       p.worldToLocal(bx.getCenter(c));
@@ -928,6 +1029,15 @@ function animarRig(m, est, te, t) {
         else { b.position.y += Math.abs(c) * 0.035 * A; if (cu) cu.rotation.x += s * 0.04; }
       }
       if (est === 'quieto' && cu) cu.scale.y *= 1 + 0.02 * Math.sin(t * 2.2);
+      // v482: rodillas (delante) y corvejones (detrás): se doblan al levantar la pata y se estiran al apoyar.
+      if (r.patasJ) for (const [j, ph, del] of r.patasJ) {
+        const fase = galope ? (del ? 0 : 2.2) + (ph ? 0.35 : 0) : ph;
+        let k = 0.12 + (ampP ? Math.max(0, Math.sin(f + fase + 1.1)) * Math.min(1.1, ampP * 1.3) : 0.03 * Math.sin(t * 2.2));
+        if (est === 'salta' || (est === 'vuela' && r.vuela)) k = 0.9;
+        if (ataca) k += del ? aA * 0.5 : -aA * 0.2;
+        if (muerto) k += 0.8 * Math.min(1, te / 0.6);
+        j.rotation.x += del ? k : -k;
+      }
       if (cb) cb.rotation.x += Math.sin(t * 1.3) * 0.05;
       // Quieto, olfatea y mira a los lados (con pausas, como un animal alerta).
       if (m.mirarK && cb && !muerto) cb.rotation.y += Math.max(-1, Math.min(1, m.mirar || 0)) * m.mirarK * 0.6;   // mira al objetivo
@@ -3743,6 +3853,7 @@ export function crearMonstruo(k, o) {
   if (bes) { const t = tope(r); r.topeCabeza = t.y; r.coronaZ = t.z; r.coronaX = t.x; if (r.coronaEsc == null) r.coronaEsc = Math.min(0.85, t.an * 0.95 / 0.2); }
   if (VARIANTE[k]) try { VARIANTE[k](r, c.ligero); } catch (e) { console.warn('[3D] adornos ' + k + ':', e); }
   if (c.jefe) decorarJefe(r);
+  if (!c.ligero && !SIN_ART) try { articularMonstruo(r); } catch (e) { console.warn('[3D] articular ' + k + ':', e); }
   const m = new Modelo(r, alto, 'm:' + k + (c.jefe ? ':j' : '') + (c.ligero ? '#l' : '') + bes);
   if (c.jefe) m._aura(c.color || '#ff4444');
   m.tipo = 'monstruo'; m.k = k; m.hoja = d.hoja; m.vuela = !!d.vuela; m.jefe = c.jefe;
