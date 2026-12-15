@@ -14,49 +14,49 @@
 import * as THREE from 'three';
 import { esNocheDuendes, TEMPORADAS, temporadaDe, MAPAS, MONSTRUOS, HOJAS, SKINS, CLASES, PODERES, ARMAS, VARA, MISIONES, DIARIA, statsMonstruo, xpParaSubir,
   habsDe, habPorId, costoHab, RECURSOS, GCD_MS, MONTURAS, velMontura, MATERIALES, RECETAS, VASO, precioVaso, APARIENCIA, LOOK_BASE, limpiarLook, ALAS, alaDe,
-  LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, PASE, premioPase, paseMes, HERM_COSTO, HERM_NIVEL, HERM_MAX, HERM_COLORES, GESTA_UMBRALES, GESTA_NOMBRES, GESTA_MIN, CHICHA, RAREZAS, nombreItem, talento, LOGROS, premioAmigo, TINTES, GESTOS, MASCOTAS } from '/mmo/js/data.js?v=484';
-import { iniciarVentanas, talentoPreElegido, TAL_PRE_NIVEL } from './ventanas.js?v=484';
-import { TALENTOS, TALENTO_NIVEL } from '/mmo/js/data.js?v=484';   // meta del talento elegido a Nv 7 en la barra de XP
-import { TALA as TALA_R } from '/mmo/js/data.js?v=484';   // v379: talar cualquier arbol
-import { RUNA_ZONAS as RUNA_ZONAS3, CLASE_FIJA_NV, claseFija } from '/mmo/js/data.js?v=484';   // v412: secretos y clase permanente
-import { EXPEDICION, VERSION, horaFelizTiempos, premioDiaria, BESTIARIO_HITOS, progresoLogro, ESPEC_NIVEL, costoCambioClase, TAREAS_DIA, zonaDeNivel, DEBIL_EMO, statsJugador } from '/mmo/js/data.js?v=484';   // fila 🧭 de las misiones; VERSION: la del cliente frente a la del servidor
-import { diaFiesta, diasFiesta, TEMP_DIAS, premioDiaFiesta, esNochebuena } from '/mmo/js/data.js?v=484';   // tarea del dia de la fiesta en la caja de misiones
-import { waChicha, mesChicha } from '/mmo/js/data.js?v=484';   // WhatsApp de la chicha con el código de reclamo
-import { NOVEDADES, anotarMisSkins } from '/mmo/js/data.js?v=484';
-import { MISTICAS, RAREZAS_MASCOTA, mascotaViaja, GASTOS_DUENDE, MASCOTA_NV_MAX } from '/mmo/js/data.js?v=484';   // mascotas místicas y Huevo Místico
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=484';   // su ventana (la misma de CLASSIC)   // linea «Nuevo» de la tira diaria y aviso tras actualizar
-import { armaDe, armaPara, FACCION_NV } from '/mmo/js/data.js?v=484';
-import { ambienteDe, fiestaDeId } from '/mmo/js/calendario.js?v=484';
-import { crearFiesta3, crearNevada, lookFiesta } from './fiesta3.js?v=484';   // fiestas del Perú: decoración de la plaza y trajes
-import { crearComercio } from '/js/comercio-ui.js?v=484';
-import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=484';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en CLASSIC)
-import { DORMIR_MS } from '/mmo/js/leyendas.js?v=484';
-import { crearPase } from '/js/pase-ui.js?v=484';   // pase de temporada: dos pistas y retos (lo mismo en CLASSIC)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en CLASSIC)
-import { iniciarRegalo } from '/mmo/js/regalo.js?v=484';
-import { iniciarAvisoTg, escribirTgPendiente } from '/mmo/js/avisotg.js?v=484';
-import { abrirCuenta, recordarInvitado } from '/js/cuenta.js?v=484';   // cuenta rápida con correo aquí mismo (antes había que ir a CLASSIC)
-import { crearDuende, crearMonstruo, crearNpc, crearMontura, precalentar, LUZ_BORDE, BORDE_DIA, BORDE_K, BORDE_FX, ponerMonstruosPaq, ponerAcabado, PJ_NOCHE } from './modelos.js?v=484';
-import { crearMusica } from './musica.js?v=484';
-import { crearSonidos } from './sonidos.js?v=484';
-import { crearAtmosfera, GRADO_ZONA } from './atmosfera.js?v=484';
-import { crearAviso, soltarAviso } from './avisos3.js?v=484';   // avisos de ataque en el suelo (un shader por aviso)
-import { construirCueva } from './cueva.js?v=484';
-import { TAPA, transparentar } from './tapa.js?v=484';
-import { construirAbismo } from './abismo.js?v=484';
-import { crearParticulas } from './particulas.js?v=484';
-import { crearCielo } from './cielo.js?v=484';
-import { PERF } from './perf.js?v=484';
-import { cargarKenney, cargarPaquete, piezasCasa, KIT_FX } from './kenney.js?v=484';
-import { construirLugares, faltanPropios } from './lugares.js?v=484';
-import { cargarModelado } from './modelado.js?v=484';
-import { crearRuinas } from './ruinas.js?v=484';   // portal, menhires, arcos, murete, hitos y entradas modelados (assets/3d/dq_ruinas)
-import { texturaSuelo, vestirSuelo, crearSotobosque, generarSotobosque } from './terreno.js?v=484';
-import { vestirKit, crearObra, crearEdificios, animarObra } from './arquitectura.js?v=484';   // piedra, madera y teja procedurales; portal, murete, arcos, antorchas
-import { CORRIENTES, sueloRef, ABISMO, ABISMO_X0, FACCIONES, enAbismo, islaEn, portalBase, VACIO, RANGOS, rangoDe, santuario, PUERTA_NUCLEO, MAQUINA, MAQUINA_DIST, maquinasAbismo, TEMP_ABISMO, FACC_BONO, RECLUTA } from '/mmo/js/abismo3d.js?v=484';
+  LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, PASE, premioPase, paseMes, HERM_COSTO, HERM_NIVEL, HERM_MAX, HERM_COLORES, GESTA_UMBRALES, GESTA_NOMBRES, GESTA_MIN, CHICHA, RAREZAS, nombreItem, talento, LOGROS, premioAmigo, TINTES, GESTOS, MASCOTAS } from '/mmo/js/data.js?v=485';
+import { iniciarVentanas, talentoPreElegido, TAL_PRE_NIVEL } from './ventanas.js?v=485';
+import { TALENTOS, TALENTO_NIVEL } from '/mmo/js/data.js?v=485';   // meta del talento elegido a Nv 7 en la barra de XP
+import { TALA as TALA_R } from '/mmo/js/data.js?v=485';   // v379: talar cualquier arbol
+import { RUNA_ZONAS as RUNA_ZONAS3, CLASE_FIJA_NV, claseFija } from '/mmo/js/data.js?v=485';   // v412: secretos y clase permanente
+import { EXPEDICION, VERSION, horaFelizTiempos, premioDiaria, BESTIARIO_HITOS, progresoLogro, ESPEC_NIVEL, costoCambioClase, TAREAS_DIA, zonaDeNivel, DEBIL_EMO, statsJugador } from '/mmo/js/data.js?v=485';   // fila 🧭 de las misiones; VERSION: la del cliente frente a la del servidor
+import { diaFiesta, diasFiesta, TEMP_DIAS, premioDiaFiesta, esNochebuena } from '/mmo/js/data.js?v=485';   // tarea del dia de la fiesta en la caja de misiones
+import { waChicha, mesChicha } from '/mmo/js/data.js?v=485';   // WhatsApp de la chicha con el código de reclamo
+import { NOVEDADES, anotarMisSkins } from '/mmo/js/data.js?v=485';
+import { MISTICAS, RAREZAS_MASCOTA, mascotaViaja, GASTOS_DUENDE, MASCOTA_NV_MAX } from '/mmo/js/data.js?v=485';   // mascotas místicas y Huevo Místico
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=485';   // su ventana (la misma de CLASSIC)   // linea «Nuevo» de la tira diaria y aviso tras actualizar
+import { armaDe, armaPara, FACCION_NV } from '/mmo/js/data.js?v=485';
+import { ambienteDe, fiestaDeId } from '/mmo/js/calendario.js?v=485';
+import { crearFiesta3, crearNevada, lookFiesta } from './fiesta3.js?v=485';   // fiestas del Perú: decoración de la plaza y trajes
+import { crearComercio } from '/js/comercio-ui.js?v=485';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=485';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en CLASSIC)
+import { DORMIR_MS } from '/mmo/js/leyendas.js?v=485';
+import { crearPase } from '/js/pase-ui.js?v=485';   // pase de temporada: dos pistas y retos (lo mismo en CLASSIC)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en CLASSIC)
+import { iniciarRegalo } from '/mmo/js/regalo.js?v=485';
+import { iniciarAvisoTg, escribirTgPendiente } from '/mmo/js/avisotg.js?v=485';
+import { abrirCuenta, recordarInvitado } from '/js/cuenta.js?v=485';   // cuenta rápida con correo aquí mismo (antes había que ir a CLASSIC)
+import { crearDuende, crearMonstruo, crearNpc, crearMontura, precalentar, LUZ_BORDE, BORDE_DIA, BORDE_K, BORDE_FX, ponerMonstruosPaq, ponerAcabado, PJ_NOCHE } from './modelos.js?v=485';
+import { crearMusica } from './musica.js?v=485';
+import { crearSonidos } from './sonidos.js?v=485';
+import { crearAtmosfera, GRADO_ZONA } from './atmosfera.js?v=485';
+import { crearAviso, soltarAviso } from './avisos3.js?v=485';   // avisos de ataque en el suelo (un shader por aviso)
+import { construirCueva } from './cueva.js?v=485';
+import { TAPA, transparentar } from './tapa.js?v=485';
+import { construirAbismo } from './abismo.js?v=485';
+import { crearParticulas } from './particulas.js?v=485';
+import { crearCielo } from './cielo.js?v=485';
+import { PERF } from './perf.js?v=485';
+import { cargarKenney, cargarPaquete, piezasCasa, KIT_FX } from './kenney.js?v=485';
+import { construirLugares, faltanPropios } from './lugares.js?v=485';
+import { cargarModelado } from './modelado.js?v=485';
+import { crearRuinas } from './ruinas.js?v=485';   // portal, menhires, arcos, murete, hitos y entradas modelados (assets/3d/dq_ruinas)
+import { texturaSuelo, vestirSuelo, crearSotobosque, generarSotobosque } from './terreno.js?v=485';
+import { vestirKit, crearObra, crearEdificios, animarObra } from './arquitectura.js?v=485';   // piedra, madera y teja procedurales; portal, murete, arcos, antorchas
+import { CORRIENTES, sueloRef, ABISMO, ABISMO_X0, FACCIONES, enAbismo, islaEn, portalBase, VACIO, RANGOS, rangoDe, santuario, PUERTA_NUCLEO, MAQUINA, MAQUINA_DIST, maquinasAbismo, TEMP_ABISMO, FACC_BONO, RECLUTA } from '/mmo/js/abismo3d.js?v=485';
 const MAQUINAS = maquinasAbismo();
-import { CUEVA, CUEVA_X0, caminable, enCueva } from '/mmo/js/cueva3d.js?v=484';
-import { lugares3d, LUGAR_DIST } from '/mmo/js/mundo3d.js?v=484';   // v376: lugares con nombre de la franja exterior
-import { MUNDO, ZONAS3D, NPCS3D, NPC_DIST, CASAS, SPAWN3D, ARENA3D, horaMundo, esNoche, climaEn, nodos3d, RECOGER_DIST, alturaEn as alturaExacta, zonaEn, mezclaEn, pendienteEn, campamentos, cofres3d, COFRE3D_DIST, revivirEn3d, corrientesMundo, secretos3d } from '/mmo/js/mundo3d.js?v=484';
+import { CUEVA, CUEVA_X0, caminable, enCueva } from '/mmo/js/cueva3d.js?v=485';
+import { lugares3d, LUGAR_DIST } from '/mmo/js/mundo3d.js?v=485';   // v376: lugares con nombre de la franja exterior
+import { MUNDO, ZONAS3D, NPCS3D, NPC_DIST, CASAS, SPAWN3D, ARENA3D, horaMundo, esNoche, climaEn, nodos3d, RECOGER_DIST, alturaEn as alturaExacta, zonaEn, mezclaEn, pendienteEn, campamentos, cofres3d, COFRE3D_DIST, revivirEn3d, corrientesMundo, secretos3d } from '/mmo/js/mundo3d.js?v=485';
 // v483: el suelo que se VE es una malla (un punto cada LADO/SEG m) y la fórmula del relieve tiene bultos más finos que eso.
 // En los cerros la malla quedaba por encima de la fórmula y el duende, los monstruos y la cámara se metían en la tierra.
 // alturaEn (en todo este archivo) da la altura de la MALLA en cuanto existe: la misma interpolación por triángulos que
@@ -70,19 +70,19 @@ function alturaEn(x, z) {
   const ha = H_MALLA[i], hd = H_MALLA[i + 1], hb = H_MALLA[i + H_N], hc = H_MALLA[i + H_N + 1];
   return u + v <= 1 ? ha + (hd - ha) * u + (hb - ha) * v : hc + (hb - hc) * (1 - u) + (hd - hc) * (1 - v);
 }
-import { encargosDe, hitoDe, ZONAS_ENC } from '/mmo/js/encargos3d.js?v=484';
-import { dentroForma, ESTADOS_MON, ARQ_NOMBRE, ARQ_PISTA } from '/mmo/js/combate3d.js?v=484';   // formas de peligro, estados del objetivo y arquetipos
-import { SECUNDARIAS, INGREDIENTES, ingredientesDe, secundariaDe, contarPistas } from '/mmo/js/secundarias.js?v=484';
-import { PISTAS } from '/mmo/js/caso.js?v=484';
-import { htmlCaso } from './caso.js?v=484';
-import { crearObjetivos, migrarClavesViejas, granMeta } from './objetivos.js?v=484';
-import { crearRituales } from './rituales.js?v=484';
-import { LORE_ZONAS, LORE_NPC, LORE_NPC_CTX, LORE_HITOS, LORE_NIVEL60, LORE_TEMPORADA, AVENTUREROS, FRASES_AVENTUREROS, LORE_MISIONES, LORE_MISIONES_FIN, LORE_MONSTRUOS, LORE_TEMPORADA_LEYENDA, CAPITULOS, capituloDe, CAPITULOS_INTRIGA, ganchoCapitulo, finCapitulo, ganchoActual, epilogoDe, RECETA_DE_CASA } from './lore.js?v=484';
-import { VECINOS, VOCES, comentarioNpc } from './vecinos.js?v=484';
-import { iniciarMenu, crearGfx, fusionarGfx, bajarAuto, PRESETS, NIVELES, NOMBRE_NIVEL } from './menu.js?v=484';
-import { iniciarDios3 } from './dios3.js?v=484';   // panel del Modo Dios en el 3D
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=484';
-import { franjaInstalar } from '/js/instalar.js?v=484';   // «Añadir a pantalla de inicio» al llegar con el enlace de Telegram   // tu cuenta de Telegram en Chrome
+import { encargosDe, hitoDe, ZONAS_ENC } from '/mmo/js/encargos3d.js?v=485';
+import { dentroForma, ESTADOS_MON, ARQ_NOMBRE, ARQ_PISTA } from '/mmo/js/combate3d.js?v=485';   // formas de peligro, estados del objetivo y arquetipos
+import { SECUNDARIAS, INGREDIENTES, ingredientesDe, secundariaDe, contarPistas } from '/mmo/js/secundarias.js?v=485';
+import { PISTAS } from '/mmo/js/caso.js?v=485';
+import { htmlCaso } from './caso.js?v=485';
+import { crearObjetivos, migrarClavesViejas, granMeta } from './objetivos.js?v=485';
+import { crearRituales } from './rituales.js?v=485';
+import { LORE_ZONAS, LORE_NPC, LORE_NPC_CTX, LORE_HITOS, LORE_NIVEL60, LORE_TEMPORADA, AVENTUREROS, FRASES_AVENTUREROS, LORE_MISIONES, LORE_MISIONES_FIN, LORE_MONSTRUOS, LORE_TEMPORADA_LEYENDA, CAPITULOS, capituloDe, CAPITULOS_INTRIGA, ganchoCapitulo, finCapitulo, ganchoActual, epilogoDe, RECETA_DE_CASA } from './lore.js?v=485';
+import { VECINOS, VOCES, comentarioNpc } from './vecinos.js?v=485';
+import { iniciarMenu, crearGfx, fusionarGfx, bajarAuto, PRESETS, NIVELES, NOMBRE_NIVEL } from './menu.js?v=485';
+import { iniciarDios3 } from './dios3.js?v=485';   // panel del Modo Dios en el 3D
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=485';
+import { franjaInstalar } from '/js/instalar.js?v=485';   // «Añadir a pantalla de inicio» al llegar con el enlace de Telegram   // tu cuenta de Telegram en Chrome
 
 const A = '/assets/';
 const PX_M = 34;                       // pixeles del 2D por metro
@@ -7311,7 +7311,7 @@ function avisarSecreto3(id, z) {
 }
 // ── v484: DIARIO DEL EXPLORADOR (js/explorador-ui.js), gesto secreto y duendes dormidos ──
 let EXV3 = null;
-const EX3 = () => EXV3 || (EXV3 = crearExplorador({ mandar, sfx: () => SON.tocar('clic', { vol: 0.6 }) }));
+const EX3 = () => EXV3 || (EXV3 = crearExplorador({ mandar, sfx: () => SON.tocar('clic', { vol: 0.6 }), irCasa: () => { location.href = '/mmo/#casa'; } }));   // v485: la casa vive en CLASSIC
 const LEY_TI = { muki: '#f5c542', pishtaco: '#dc2626', sirena: '#38bdf8', ukuku: '#e5e7eb', chullachaqui: '#4ade80' };
 function pintarGestosSec3() { document.querySelectorAll('#gestos3 [data-sec]').forEach(b => { b.style.display = misSec3.s.has(b.dataset.sec) ? '' : 'none'; }); }
 // A los 5 min sin moverse el duende se duerme: 💤 sobre la cabeza (tú y los demás; solo dibujo).
@@ -11050,7 +11050,7 @@ window.__dq3 = { P, mons, otros, get miId() { return miId; }, get cam() { return
   camara: (yaw, pitch) => { camYaw = yaw; if (pitch !== undefined) camPitch = pitch; } };
 // Modo trailer para grabar videos (mundo/js/trailer.js): ?trailer=1 y SOLO en el servidor local.
 if (/[?&]trailer=1(&|$)/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
-  import('./trailer.js?v=484').then(m => m.iniciarTrailer({ P, mons, otros, camara: window.__dq3.camara, get yo() { return yo; }, get camYaw() { return camYaw; }, get camPitch() { return camPitch; }, get objetivo() { return objetivo; },
+  import('./trailer.js?v=485').then(m => m.iniciarTrailer({ P, mons, otros, camara: window.__dq3.camara, get yo() { return yo; }, get camYaw() { return camYaw; }, get camPitch() { return camPitch; }, get objetivo() { return objetivo; },
     listo: () => arteListo && $('carga').style.display === 'none' })).catch(e => console.error('[trailer]', e));
 
 // ── INICIO ──

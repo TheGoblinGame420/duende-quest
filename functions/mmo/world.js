@@ -46,7 +46,8 @@ import { rangoDe, enAbismo, islaEn } from '../../mmo/js/abismo3d.js';
 import { Combate } from './combate.js';
 import { Armas } from './armas.js';
 import { Secretos } from './secretos.js';
-import { Leyendas } from './leyendas.js';   // v484: leyendas del Perú, diario, capítulos y meta
+import { Leyendas } from './leyendas.js';
+import { Casa } from './casa.js';   // v485: la casa del duende   // v484: leyendas del Perú, diario, capítulos y meta
 import { Mecanicas } from './mecanicas.js';
 import { Tratos } from './tratos.js';
 import { Suerte } from './suerte.js';
@@ -532,6 +533,7 @@ export class MmoWorld {
       case 'gesto': return this.gesto(s, m);
       case 'secreto': return this.secretoAvisar(s, m);   // secretos.js
       case 'diario': return this.diario(s, m);   // leyendas.js (v484)
+      case 'casa': return this.casa(s, m);   // casa.js (v485)
       case 'pase': return this.cobrarPase(s, m);
       case 'cambiarTarea': return this.cambiarTarea(s, m);
       case 'boveda': return this.elegirBoveda(s, m);
@@ -900,7 +902,7 @@ export class MmoWorld {
     // vuelve a la puerta (en el pueblo).
     // (Si la instancia sigue abierta se le devuelve a ella mas abajo.)
     const instGuardada = MAPAS[c.mapa] && MAPAS[c.mapa].instancia && !c.muerto ? { mapa: c.mapa, x: c.x || 150 } : null;
-    if (!MAPAS[c.mapa] || MAPAS[c.mapa].instancia) { c.mapa = 'pueblo'; c.x = MAPAS.pueblo.spawn; }
+    if (!MAPAS[c.mapa] || MAPAS[c.mapa].instancia || MAPAS[c.mapa].casa) { c.mapa = 'pueblo'; c.x = MAPAS.pueblo.spawn; }   // v485: la casa tampoco (su clave lleva el dueño)
 
     // Con cuentas vinculadas, las compras de la cuenta de Telegram cuentan aunque entres con el correo.
     const tgPropio = c.uid.startsWith('tg:');
@@ -2401,6 +2403,7 @@ export class MmoWorld {
     // Por el borde (caminando) se cruza sin corte: se aparece junto al borde
     // de entrada de la zona nueva y el cliente sigue andando sin fundido.
     const dest = MAPAS[p.a];
+    if (dest && dest.casa) return this.entrarCasa(s, s.c.uid);   // v485: la puerta del pueblo lleva a TU casa
     const borde = !!m.borde && dest && !dest.instancia;
     const x = borde ? (p.ax < dest.ancho / 2 ? 70 : dest.ancho - 70) : p.ax;
     s.sinCorte = borde;
@@ -2865,6 +2868,7 @@ export class MmoWorld {
     if (c.nivel >= NIVEL_MAX) { this.sumarXpSemana(s, xp); this.sumarMaestria(s, xp); return false; }
     let subio = false;
     const nivel0 = c.nivel;
+    if (this.xpHogar) xp = this.xpHogar(c, xp);   // v485: bendición del hogar (casa.js)
     c.xp += xp;
     this.sumarXpSemana(s, xp);
     while (c.nivel < NIVEL_MAX && c.xp >= xpParaSubir(c.nivel)) {
@@ -4300,7 +4304,8 @@ Object.assign(MmoWorld.prototype, Armas, Mecanicas, Tratos, Suerte, Calendario);
 Object.assign(MmoWorld.prototype, Eventos3D);
 // Secretos, runas y el Cuy Dorado (v412): functions/mmo/secretos.js
 Object.assign(MmoWorld.prototype, Secretos);
-Object.assign(MmoWorld.prototype, Leyendas);   // v484: functions/mmo/leyendas.js
+Object.assign(MmoWorld.prototype, Leyendas);
+Object.assign(MmoWorld.prototype, Casa);   // v485: functions/mmo/casa.js   // v484: functions/mmo/leyendas.js
 // Equilibrio de facciones y Temporada del Abismo: functions/mmo/temporada.js
 Object.assign(MmoWorld.prototype, Temporada);
 // Copias de seguridad diarias (fuera de Cloudflare) y restauracion: functions/mmo/copias.js

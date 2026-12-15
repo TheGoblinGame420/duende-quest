@@ -1,0 +1,106 @@
+// ═══════════════════════════════════════════════════════
+// LA CASA DEL DUENDE — barra y ventana de construir (CLASSIC) (v485)
+//
+// Solo pinta y manda intenciones; todo lo decide el servidor (functions/mmo/casa.js):
+//   { t: 'casa', a: 'comprar'|'poner', id }  (se coloca donde estás)
+//   { t: 'casa', a: 'quitar', i } · { t: 'casa', a: 'vender', id } · { t: 'casa', a: 'ampliar' } · { t: 'casa', a: 'like' }
+//
+//   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
+//   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
+// ═══════════════════════════════════════════════════════
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe } from '/mmo/js/casa.js?v=485';
+import { MATERIALES } from '/mmo/js/data.js?v=485';
+
+const CSS = `
+.dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
+  background:rgba(30,20,10,.88);border:1px solid rgba(226,180,90,.55);box-shadow:0 6px 18px rgba(0,0,0,.5);font:700 12px var(--sans,system-ui,sans-serif);color:#f3e7c8;max-width:calc(100vw - 16px)}
+.dqk-barra b{color:#ffd77a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.dqk-barra span{white-space:nowrap;color:#cdb98f}
+.dqk-barra button{appearance:none;cursor:pointer;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid #ffe08a;background:linear-gradient(180deg,#ffe08a,#e2a93a);color:#2a1a04;font:900 12px var(--sans,system-ui,sans-serif);white-space:nowrap}
+@media (max-width:520px){.dqk-barra{left:auto;right:8px;transform:none}.dqk-barra span{display:none}.dqk-barra b{max-width:30vw}}
+.dqk-barra button.sec{background:#2a1d0e;color:#ffd77a}
+.dqk-fondo{position:fixed;inset:0;z-index:9000;background:rgba(4,8,6,.55);display:flex;align-items:center;justify-content:center;padding:10px}
+.dqk{position:relative;width:min(500px,100%);max-height:min(88vh,760px);max-height:min(88dvh,760px);overflow:auto;overscroll-behavior:contain;border-radius:16px;padding:16px 14px 14px;
+  background:linear-gradient(180deg,#2a2011,#17120a 40%,#120e08);border:1px solid rgba(226,180,90,.5);box-shadow:0 20px 60px rgba(0,0,0,.7);font:500 13px/1.45 var(--sans,system-ui,sans-serif);color:#e9dcc0}
+.dqk h2{margin:0 34px 2px 0;font:900 20px/1.15 var(--display,Georgia,serif);color:#ffd77a}
+.dqk .dqk-sub{margin:0 0 10px;color:#b9a47c;font-size:12px}
+.dqk .dqk-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(226,180,90,.5);background:#1d160c;color:#ffd77a;font:900 16px sans-serif;cursor:pointer}
+.dqk h3{margin:12px 0 6px;font:900 13px var(--sans,system-ui,sans-serif);color:#ffd77a;letter-spacing:.5px;text-transform:uppercase}
+.dqk-f{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,240,200,.05);border:1px solid rgba(226,180,90,.22);margin-bottom:6px}
+.dqk-f canvas{flex:none;width:56px;height:48px;border-radius:8px;background:#0d0a05}
+.dqk-f div{flex:1;min-width:0}
+.dqk-f b{display:block;color:#fff3d6;font:900 13px var(--sans,system-ui,sans-serif)}
+.dqk-f small{display:block;color:#b9a47c;font-size:11px}
+.dqk-f .dqk-c{color:#e6c98a;font-weight:800}
+.dqk-f .dqk-no{color:#f87171}
+.dqk-f button{appearance:none;cursor:pointer;flex:none;min-height:36px;padding:0 10px;border-radius:10px;border:1px solid #ffe08a;background:linear-gradient(180deg,#ffe08a,#e2a93a);color:#2a1a04;font:900 12px var(--sans,system-ui,sans-serif)}
+.dqk-f button.sec{background:#2a1d0e;color:#ffd77a}
+.dqk-f button[disabled]{opacity:.4;cursor:default}
+.dqk-mat{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+.dqk-mat span{padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid rgba(226,180,90,.2);font:700 11px var(--sans,system-ui,sans-serif);color:#cdb98f}
+`;
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const nomMat = k => (MATERIALES[k] && MATERIALES[k].nombre) || k;
+
+export function crearCasaUI({ mandar, yo, sfx, dibujo }) {
+  if (!document.getElementById('dqk-css')) { const st = document.createElement('style'); st.id = 'dqk-css'; st.textContent = CSS; document.head.appendChild(st); }
+  let info = null, barra = null, fondo = null;
+  const ruido = () => { try { sfx && sfx(); } catch (e) {} };
+  const costo = (oro, mat) => {
+    const Y = yo() || {}, m = Y.mat || {}, partes = [`<span class="${(Y.oro || 0) >= oro ? '' : 'dqk-no'}">${oro.toLocaleString('es')} oro</span>`];
+    for (const k in mat) partes.push(`<span class="${(m[k] || 0) >= mat[k] ? '' : 'dqk-no'}">${mat[k]} ${esc(nomMat(k))}</span>`);
+    return partes.join(' · ');
+  };
+  const alcanza = (oro, mat) => { const Y = yo() || {}, m = Y.mat || {}; return (Y.oro || 0) >= oro && Object.keys(mat).every(k => (m[k] || 0) >= mat[k]); };
+
+  function pintarBarra() {
+    if (!info) { if (barra) barra.remove(); barra = null; return; }
+    if (!barra) { barra = document.createElement('div'); barra.className = 'dqk-barra'; document.body.appendChild(barra); }
+    const N = CASA_NIVELES[info.nv];
+    barra.innerHTML = `<b>${info.mia ? 'Tu casa' : 'Casa de ' + esc(info.n)}</b><span>${esc(N.nombre)} · confort ${info.conf} · ❤ ${info.lk}</span>`
+      + (info.mia ? '<button data-c="abrir">Construir</button>' : '<button data-c="like" class="sec">❤ Me gusta</button>');
+    barra.querySelector('button').onclick = e => { ruido(); if (e.target.dataset.c === 'like') mandar({ t: 'casa', a: 'like' }); else abrir(); };
+  }
+  function cerrar() { if (fondo) fondo.remove(); fondo = null; }
+  function abrir() {
+    if (!info || !info.mia) return;
+    if (!fondo) {
+      fondo = document.createElement('div'); fondo.className = 'dqk-fondo';
+      fondo.innerHTML = '<div class="dqk" role="dialog" aria-label="Construir en tu casa"><button class="dqk-x" aria-label="Cerrar">✕</button><div class="dqk-in"></div></div>';
+      fondo.onclick = e => { if (e.target === fondo) cerrar(); };
+      fondo.querySelector('.dqk-x').onclick = cerrar;
+      fondo.addEventListener('keydown', e => e.stopPropagation());
+      document.body.appendChild(fondo);
+    }
+    pintar();
+  }
+  function fila(id, extra, botones) {
+    const M = MUEBLES[id];
+    return `<div class="dqk-f"><canvas data-dib="${id}" width="112" height="96"></canvas><div><b>${esc(M.nombre)}</b><small>${esc(M.desc)} · confort +${M.confort}${M.pared ? ' · va en la pared' : ''}</small>${extra}</div>${botones}</div>`;
+  }
+  function pintar() {
+    if (!fondo || !info) return;
+    const Y = yo() || {}, N = CASA_NIVELES[info.nv], usados = info.m.length, g = info.g || {}, mat = Y.mat || {};
+    let h = `<h2>${esc(N.nombre)}</h2><p class="dqk-sub">Los muebles se ponen <b>donde está tu duende</b>: camina hasta el sitio y toca Construir o Poner. ${usados}/${N.huecos} muebles · confort ${info.conf} (bendición del día: +${Math.round(bendicionDe(info.conf) * 100)}% XP por 60 min al entrar).</p>`;
+    h += '<div class="dqk-mat">' + ['madera', 'mineral', 'hierba', 'pescado', 'cristal'].map(k => `<span>${esc(nomMat(k))}: ${mat[k] || 0}</span>`).join('') + `<span>Oro: ${(Y.oro || 0).toLocaleString('es')}</span></div>`;
+    if (info.nv < CASA_NV_MAX) { const S = CASA_NIVELES[info.nv + 1]; h += `<div class="dqk-f"><div><b>Ampliar a ${esc(S.nombre)}</b><small>Caben ${S.huecos} muebles y se desbloquean muebles nuevos.</small><small class="dqk-c">${costo(S.oro, S.mat)}</small></div><button data-a="ampliar" ${alcanza(S.oro, S.mat) ? '' : 'disabled'}>Ampliar</button></div>`; }
+    const guard = Object.keys(g).filter(id => g[id] > 0);
+    if (guard.length) { h += '<h3>Guardados</h3>'; for (const id of guard) h += fila(id, `<small class="dqk-c">Tienes ${g[id]}</small>`, `<button data-a="poner" data-id="${id}">Poner aquí</button><button class="sec" data-a="vender" data-id="${id}">Vender ${Math.floor(MUEBLES[id].oro * 0.4)}</button>`); }
+    if (usados) { h += '<h3>En tu casa</h3>'; for (const p of info.m) h += fila(p.id, '', `<button class="sec" data-a="quitar" data-i="${p.i}">Guardar</button>`); }
+    h += '<h3>Construir</h3><p class="dqk-sub" style="margin:0 0 6px">La madera sale talando árboles en ORIGINS; el mineral y la hierba, recogiendo en cualquier zona.</p>';
+    for (const id of MUEBLE_IDS) {
+      const M = MUEBLES[id], bloq = (M.nv || 1) > info.nv;
+      h += fila(id, `<small class="dqk-c">${bloq ? 'Necesita la ' + esc(CASA_NIVELES[M.nv].nombre) : costo(M.oro, M.mat)}</small>`, `<button data-a="comprar" data-id="${id}" ${bloq || !alcanza(M.oro, M.mat) || usados >= N.huecos ? 'disabled' : ''}>Construir</button>`);
+    }
+    const c = fondo.querySelector('.dqk-in');
+    c.innerHTML = h;
+    c.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; const a = b.dataset.a; mandar(a === 'quitar' ? { t: 'casa', a, i: +b.dataset.i } : { t: 'casa', a, id: b.dataset.id }); if (a === 'comprar' || a === 'poner') cerrar(); });
+    c.querySelectorAll('canvas[data-dib]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.dib); } catch (e) {} });
+  }
+  return {
+    info(m) { info = m; pintarBarra(); if (fondo) pintar(); },
+    refrescar() { if (fondo) pintar(); },
+    salir() { info = null; pintarBarra(); cerrar(); },
+    datos: () => info,
+  };
+}

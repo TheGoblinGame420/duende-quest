@@ -18,29 +18,32 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=484';
-import { vasijasDe } from './vasijas2d.js?v=484';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=484';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=484';
-import * as vivo from '/js/vivo.js?v=484';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=484';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=484';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=484';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=484';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=484';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=484';
-import { franjaInstalar } from '/js/instalar.js?v=484';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=485';
+import { vasijasDe } from './vasijas2d.js?v=485';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=485';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=485';
+import * as vivo from '/js/vivo.js?v=485';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=485';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=485';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=485';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=485';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=485';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=485';
+import { franjaInstalar } from '/js/instalar.js?v=485';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=484';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=484';
-import { ambienteDe } from './calendario.js?v=484';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=484';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=484';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=484';
-import { crearPase } from '/js/pase-ui.js?v=484';
-import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=484';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
-import { DORMIR_MS } from './leyendas.js?v=484';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=484';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=485';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=485';
+import { ambienteDe } from './calendario.js?v=485';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=485';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=485';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=485';
+import { crearPase } from '/js/pase-ui.js?v=485';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=485';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
+import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=485';
+import { crearCasaUI } from '/js/casa-ui.js?v=485';   // v485: la casa del duende
+import { CASA_NIVELES, MUEBLES } from './casa.js?v=485';
+//   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=485';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -735,6 +738,7 @@ function recibir(m) {
     }
     case 'bienvenido':
       paso('bienvenido');
+      if (location.hash === '#casa' && !window.__dqCasaHash) { window.__dqCasaHash = 1; setTimeout(() => mandar({ t: 'casa', a: 'ir' }), 1200); }   // v485: desde ORIGINS o el diario
       // Enlace de Telegram recién canjeado: su aviso, una vez. Y dentro de Telegram, la cuenta de correo abierta aquí se une a este duende (js/llave.js).
       if (!window.__dqOttAv) { window.__dqOttAv = 1; const txO = ottRes && !ottRes.ok ? ottRes.m : avisoOtt(); if (txO) setTimeout(() => aviso(txO, ottRes && !ottRes.ok ? undefined : 'ok', 6000), 1500); }
       unirCuentaWeb({ TG, mandar, tokenWeb, invitado: soyInvitado });
@@ -1103,6 +1107,8 @@ function recibir(m) {
     case 'secr': misSec = { s: new Set(m.s || []), r: m.r | 0 }; break;
     case 'secOk': secretoDescubierto(m); break;
     case 'diario': EX().recibir(m); break;
+    case 'casa': casaInfo = m; CU().info(m); break;
+    case 'hogar': for (let i = 0; i < 30; i++) particula(P.x + (Math.random() - .5) * 50, P.y - 10 - Math.random() * 60, i % 2 ? '#ffd77a' : '#fb923c', 3.5); tono('captura'); break;
     case 'leyOk': EX().leyenda(m); tono('captura'); sacudir = Math.max(sacudir || 0, 6); for (let i = 0; i < 40; i++) particula(P.x + (Math.random() - .5) * 60, P.y - 20 - Math.random() * 60, i % 2 ? '#ffd54a' : '#ffffff', 4); break;
     case 'capFin': EX().capitulo(m); tono('captura'); break;
     case 'baile4': EX().baile(m); for (let i = 0; i < 60; i++) particula(P.x + (Math.random() - .5) * 300, P.y - 40 - Math.random() * 120, ['#f472b6', '#ffd54a', '#4ade80', '#38bdf8'][i % 4], 4); break;
@@ -1218,6 +1224,7 @@ let fundido = 0;
 // camara parte de donde estaba el duende en pantalla, asi el mundo "sigue".
 let cruce = 0, cruceC = null;
 function entrarMapa(m) {
+  if (m.mapa !== 'casa' && casaInfo) { casaInfo = null; CU().salir(); }   // v485
   // Antes de tocar mapaId: un mapa desconocido reventaba aqui y dejaba la
   // pantalla de carga colgada (y el bucle de pintado fallando cada fotograma).
   if (!MAPAS[m.mapa]) { versionNueva(); return; }
@@ -2729,9 +2736,10 @@ function enviarChat(v) {
   if (cmd === 'r') { if (!ultimoSusurro) { errorRojo('Nadie te ha susurrado todavía.'); return; } return resto && mandar({ t: 'chat', canal: 'susurro', a: ultimoSusurro, m: resto }); }
   if (cmd === 'invitar' || cmd === 'inv') { const q = [...otros.values()].find(x => x.n.toLowerCase() === resto.toLowerCase()); if (q) mandar({ t: 'invitar', p: q.id }); else errorRojo('Ese jugador no está en tu mapa. Invítalo desde Social → En línea.'); return; }
   if (cmd === 'salir') { mandar({ t: 'salirGrupo' }); return; }
+  if (cmd === 'casa') return mandar(resto ? { t: 'casa', a: 'visitar', n: resto.split(/\s+/)[0] } : { t: 'casa', a: 'ir' });   // v485: /casa o /casa Nombre
   if (cmd === 'ignorar') { if (!resto) { errorRojo('Escribe: /ignorar Nombre'); return; } return mandar({ t: 'ignorar', n: resto.split(/\s+/)[0] }); }
   if (cmd === 'reportar') { const sp = resto.indexOf(' '); if (!resto) { errorRojo('Escribe: /reportar Nombre motivo'); return; } return mandar({ t: 'reportar', n: sp > 0 ? resto.slice(0, sp) : resto, motivo: sp > 0 ? resto.slice(sp + 1) : '' }); }
-  errorRojo('Comandos: /d decir · /g grupo · /h hermandad · /s Nombre susurro · /r responder · /ignorar Nombre · /reportar Nombre motivo · gestos: ' + Object.keys(GESTOS).map(k => '/' + k).join(' '));
+  errorRojo('Comandos: /d decir · /g grupo · /h hermandad · /s Nombre susurro · /r responder · /ignorar Nombre · /reportar Nombre motivo · /casa (tu casa) · /casa Nombre (visitar) · gestos: ' + Object.keys(GESTOS).map(k => '/' + k).join(' '));
 }
 function mensajeChat(m) {
   const canal = m.canal || 'general';
@@ -3902,7 +3910,7 @@ function guiaActual() {
   return ob;
 }
 function dibujarGuia() {
-  if (MAPAS[mapaId].torre) return;   // en la Torre solo cuenta el piso
+  if (MAPAS[mapaId].torre || mapaId === 'casa') return;   // en la Torre solo cuenta el piso (y en casa no hay misión)
   const ob = guiaActual();
   if (!ob) return;
   const x = ob.x - camX;
@@ -6369,16 +6377,18 @@ function dibujar() {
   if (sacudir > 0) { g.translate((Math.random() - .5) * sacudir * (MENOS_MOV_C ? 0.15 : 1), (Math.random() - .5) * sacudir * (MENOS_MOV_C ? 0.15 : 1)); sacudir *= .85; if (sacudir < .5) sacudir = 0; }
   dibujarFondo(mp);
   dibujarSuelo(mp);
+  if (mapaId === 'casa') dibujarCasaFondo();   // v485: interior (tapa el paisaje)
   dibujarAmbiente(mp);
   dibujarZonas();
   dibujarMuros();
   dibujarTemporada(mp);
-  if (hayFiesta(mp)) fiestaFondo(fiestaA, paramFiesta(mp));
+  if (hayFiesta(mp) && mapaId !== 'casa') fiestaFondo(fiestaA, paramFiesta(mp));
   dibujarPortales(mp);
   dibujarPiedra();
   dibujarNPCs(mp);
   dibujarVecinos();
   dibujarSecretos();
+  if (mapaId === 'casa') dibujarCasa();   // v485
   dibujarCofres();
   dibujarNodos();
   dibujarVasijas();
@@ -6392,12 +6402,12 @@ function dibujar() {
   dibujarMarcasEspeciales();
   for (const q of otros.values()) { if (fueraDeFoto(q)) continue; interpolar(q, 260); if (q.atk > 0) q.atk--; if (q.herido > 0) q.herido--; dibujarDuende(q, false); }
   if (yo) dibujarDuende(P, true);
-  if (FONDO2D) fondoFrente(VF);
+  if (FONDO2D && mapaId !== 'casa') fondoFrente(VF);
   if (bombas.length) dibujarBombas();
   dibujarProyectiles();
   dibujarEfectos();
   dibujarClima();
-  if (hayFiesta(mp) && climaDe(mapaId) !== 'lluvia') fiestaFrente(fiestaA, paramFiesta(mp));
+  if (hayFiesta(mp) && mapaId !== 'casa' && climaDe(mapaId) !== 'lluvia') fiestaFrente(fiestaA, paramFiesta(mp));
   dibujarGuia();
   dibujarDuelo();
   g.restore();
@@ -6691,9 +6701,81 @@ function cajaExpedicion() {
   }
   return h + '</div>';
 }
+// ── LA CASA DEL DUENDE (v485; servidor functions/mmo/casa.js, datos mmo/js/casa.js, ventana js/casa-ui.js) ──
+let casaInfo = null, CUV = null;
+const CU = () => CUV || (CUV = crearCasaUI({ mandar, yo: () => yo, sfx: () => sfx('boton', .3), dibujo: casaPrevia }));
+// Dibuja un mueble con los pies en (x, y) sobre el contexto c. t: tiempo en s (para lo que se mueve).
+function casaMueble(c, id, x, y, t, ley) {
+  const R = (col, a, b, w, h) => { c.fillStyle = col; c.fillRect(x + a, y + b, w, h); };
+  const O = (col, a, b, r, i0 = 0, i1 = Math.PI * 2) => { c.fillStyle = col; c.beginPath(); c.arc(x + a, y + b, r, i0, i1); c.fill(); };
+  switch (id) {
+    case 'alfombra': R('#7f1d1d', -60, -5, 120, 6); for (let i = 0; i < 6; i++) R(['#fbbf24', '#16a34a', '#2563eb'][i % 3], -56 + i * 19, -4, 10, 4); R('#fde68a', -60, -6, 120, 1); break;
+    case 'silla': R('#6b3f1d', -15, -22, 30, 5); R('#4a2a12', -13, -17, 4, 17); R('#4a2a12', 9, -17, 4, 17); R('#6b3f1d', 10, -40, 5, 20); break;
+    case 'mesa': R('#7c4a21', -45, -36, 90, 7); R('#f5f0e1', -40, -38, 80, 3); R('#5a3214', -40, -29, 6, 29); R('#5a3214', 34, -29, 6, 29); O('#e5e7eb', -8, -40, 9, Math.PI, 0); O('#fb923c', -8, -42, 4); O('#86efac', -4, -43, 2); R('#7c3aed', 18, -50, 8, 12); break;
+    case 'cama': R('#5a3214', -55, -30, 110, 8); R('#5a3214', -55, -48, 8, 48); R('#5a3214', 47, -38, 8, 38); R('#e8dcc4', -47, -36, 94, 8); R('#b91c1c', -20, -38, 67, 10); for (let i = 0; i < 4; i++) R('#fbbf24', -16 + i * 16, -36, 6, 3); R('#f8fafc', -46, -44, 24, 8); break;
+    case 'baul': R('#7c4a21', -28, -30, 56, 30); R('#9a6b3e', -28, -38, 56, 10); R('#facc15', -28, -31, 56, 3); R('#facc15', -4, -34, 8, 10); R('#facc15', -26, -38, 4, 38); R('#facc15', 22, -38, 4, 38); if (Math.sin(t * 2) > .7) O('rgba(255,236,150,.8)', 14, -40, 2); break;
+    case 'planta': R('#b45309', -11, -18, 22, 18); R('#92400e', -13, -20, 26, 4); R('#16a34a', -2, -38, 3, 18); O('#22c55e', -6, -32, 6); O('#22c55e', 6, -30, 6); O('#f472b6', 0, -42, 5); O('#fde047', 0, -42, 2); O('#f472b6', -9, -36, 4); break;
+    case 'farol': { R('#374151', -2, -70, 4, 70); R('#1f2937', -10, -8, 20, 8); R('#374151', -9, -92, 18, 4); const k = .75 + Math.sin(t * 6) * .08; R(`rgba(253,186,72,${k})`, -7, -88, 14, 18); const gr = c.createRadialGradient(x, y - 80, 2, x, y - 80, 60); gr.addColorStop(0, 'rgba(253,186,72,.28)'); gr.addColorStop(1, 'rgba(253,186,72,0)'); c.fillStyle = gr; c.fillRect(x - 60, y - 140, 120, 120); break; }
+    case 'estante': R('#5a3214', -40, -110, 80, 110); R('#3b200c', -36, -106, 72, 102); for (let f = 0; f < 3; f++) { R('#7c4a21', -36, -76 + f * 34, 72, 4); for (let i = 0; i < 7; i++) R(['#b91c1c', '#1d4ed8', '#15803d', '#a16207', '#7c3aed'][(i + f) % 5], -33 + i * 10, -100 + f * 34, 8, 22 + (i % 3) * 2); } break;
+    case 'fogon': { R('#57534e', -37, -36, 74, 36); R('#44403c', -37, -40, 74, 6); R('#1c1917', -18, -28, 36, 22); const k = Math.sin(t * 9); O('#f97316', -6, -12, 7 + k); O('#fde047', 4, -12, 5 - k); O('#ef4444', 0, -15, 4); R('#292524', -22, -56, 44, 16); O('#6d28d9', 0, -56, 20, Math.PI, 0); for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1; O(`rgba(226,232,240,${.5 * (1 - u)})`, Math.sin(u * 8 + i) * 6, -62 - u * 40, 4 + u * 6); } break; }
+    case 'cantaro': { O('#9a3412', 0, -22, 18); R('#9a3412', -9, -46, 18, 10); R('#c2410c', -12, -48, 24, 4); R('#fbbf24', -18, -26, 36, 3); const gr = c.createRadialGradient(x, y - 24, 2, x, y - 24, 40); gr.addColorStop(0, `rgba(253,224,71,${.25 + Math.sin(t * 2) * .1})`); gr.addColorStop(1, 'rgba(253,224,71,0)'); c.fillStyle = gr; c.fillRect(x - 40, y - 64, 80, 80); break; }
+    case 'muneco': R('#78350f', -3, -60, 6, 60); R('#d6b47a', -16, -58, 32, 34); O('#e7c98f', 0, -68, 11); R('#78350f', -26, -50, 52, 5); R('#b91c1c', -4, -48, 8, 8); R('#1c1917', -5, -71, 3, 3); R('#1c1917', 3, -71, 3, 3); break;
+    case 'yunque': R('#44403c', -12, -16, 24, 16); R('#57534e', -30, -34, 54, 18); R('#57534e', 24, -30, 12, 8); R('#78716c', -30, -34, 54, 3); R('#a8a29e', -18, -46, 4, 12); R('#78350f', -20, -48, 26, 4); break;
+    case 'trofeos': { R('#5a3214', -60, -64, 120, 6); R('#3b200c', -56, -58, 4, 58); R('#3b200c', 52, -58, 4, 58); R('#5a3214', -60, -10, 120, 6);
+      LEYENDA_IDS.forEach((lid, i) => { const ya = (ley | 0) & (1 << i), cx = -46 + i * 23, L = LEYENDAS[lid], sube = Math.sin(t * 2 + i) * 1.5; R('#292524', cx - 7, -70, 14, 6); if (ya) { c.fillStyle = L.ti; c.beginPath(); c.moveTo(x + cx - 7, y - 70); c.lineTo(x + cx, y - 96 - sube); c.lineTo(x + cx + 7, y - 70); c.fill(); O('#fff', cx, -88 - sube, 1.5); } else { c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x + cx - 5, y - 88, 10, 18); } }); break; }
+    case 'cuadro': R('#a16207', -35, -28, 70, 56); R('#fb923c', -31, -24, 62, 24); R('#1e3a8a', -31, 0, 62, 24); O('#fde047', 8, 0, 8, Math.PI, 0); R('#1f2937', -24, -2, 20, 6); R('#f8fafc', -16, -14, 2, 12); break;
+    case 'bandera': { R('#78350f', -26, -34, 3, 70); const o = Math.sin(t * 3) * 2; for (let i = 0; i < 3; i++) { c.fillStyle = i === 1 ? '#f8fafc' : '#dc2626'; c.beginPath(); c.moveTo(x - 23 + i * 15, y - 32 + o * (i / 3)); c.lineTo(x - 8 + i * 15, y - 32 + o * ((i + 1) / 3)); c.lineTo(x - 8 + i * 15, y - 2 + o * ((i + 1) / 3)); c.lineTo(x - 23 + i * 15, y - 2 + o * (i / 3)); c.fill(); } break; }
+    case 'ventana': { R('#5a3214', -40, -34, 80, 68); const n = nocheAhoraCasa(); R(n ? '#0f172a' : '#7dd3fc', -35, -29, 70, 40); R(n ? '#1e3a8a' : '#0ea5e9', -35, 5, 70, 24); if (n) { O('#f8fafc', 16, -14, 7); O('#0f172a', 19, -16, 6); } else O('#fde047', 16, -14, 7); R('#5a3214', -2, -29, 4, 58); R('#5a3214', -35, -1, 70, 3); R('#7c4a21', -44, 32, 88, 5); break; }
+    case 'chimenea': { R('#78716c', -55, -120, 110, 120); for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) R('#57534e', -53 + i * 27 + (f % 2) * 13, -118 + f * 20, 24, 2); R('#1c1917', -30, -55, 60, 55); R('#44403c', -60, -64, 120, 9); const k = Math.sin(t * 10); O('#f97316', -8, -12, 12 + k); O('#fde047', 6, -10, 8 - k); O('#ef4444', 0, -18, 7); const gr = c.createRadialGradient(x, y - 20, 4, x, y - 20, 90); gr.addColorStop(0, 'rgba(251,146,60,.3)'); gr.addColorStop(1, 'rgba(251,146,60,0)'); c.fillStyle = gr; c.fillRect(x - 90, y - 110, 180, 120); break; }
+    case 'arbolito': { R('#78350f', -4, -14, 8, 14); for (let i = 0; i < 3; i++) { c.fillStyle = '#15803d'; c.beginPath(); c.moveTo(x - 28 + i * 6, y - 12 - i * 20); c.lineTo(x, y - 46 - i * 20); c.lineTo(x + 28 - i * 6, y - 12 - i * 20); c.fill(); } for (let i = 0; i < 9; i++) O(['#ef4444', '#fde047', '#38bdf8', '#f472b6'][(i + Math.floor(t * 2)) % 4], Math.sin(i * 2.3) * (16 - i), -18 - i * 6, 2.5); O('#facc15', 0, -88, 5); break; }
+  }
+}
+// La previa de la ventana de construir (canvas de 112×96).
+function casaPrevia(cv, id) {
+  const c = cv.getContext('2d'), M = MUEBLES[id];
+  c.clearRect(0, 0, cv.width, cv.height);
+  const alto = { estante: 112, chimenea: 122, farol: 96, arbolito: 94, trofeos: 100, cama: 50, fogon: 104, cantaro: 66, muneco: 82, yunque: 50 }[id] || 60;
+  const k = Math.min(100 / M.ancho, 88 / alto, 1.4);
+  c.save(); c.translate(56, M.pared ? 48 : 92); c.scale(k, k);
+  casaMueble(c, id, 0, 0, performance.now() / 1000, casaInfo ? casaInfo.ley : 0);
+  c.restore();
+}
+function nocheAhoraCasa() { const h = new Date(Date.now() - 5 * 3600e3).getUTCHours(); return h >= 19 || h < 6; }
+const CASA_PARED_Y = SUELO - 150;
+function dibujarCasaFondo() {
+  const N = CASA_NIVELES[(casaInfo && casaInfo.nv) || 1], ancho = MAPAS.casa.ancho, x0 = -camX;
+  g.fillStyle = '#120b05'; g.fillRect(0, -OY, VW, SUELO + OY);
+  // Paredes con vigas, zócalo y piso de tablas.
+  const gr = g.createLinearGradient(0, 40, 0, SUELO); gr.addColorStop(0, N.pared[1]); gr.addColorStop(1, N.pared[0]);
+  g.fillStyle = gr; g.fillRect(x0, 40 - OY, ancho, SUELO - 40 + OY);
+  g.fillStyle = 'rgba(0,0,0,.14)'; for (let x = x0; x < x0 + ancho; x += 46) g.fillRect(x, 40 - OY, 2, SUELO - 40 + OY);
+  g.fillStyle = '#3b200c'; g.fillRect(x0, SUELO - 46, ancho, 46); g.fillStyle = '#5a3214'; g.fillRect(x0, SUELO - 48, ancho, 4);
+  g.fillStyle = '#3b200c'; for (let x = x0 + 60; x < x0 + ancho; x += 220) g.fillRect(x, 40 - OY, 14, SUELO - 40 + OY);
+  g.fillStyle = '#2a1608'; g.fillRect(x0, 30 - OY, ancho, 22 + OY);
+  g.fillStyle = N.piso; g.fillRect(0, SUELO, VW, VH - SUELO);
+  g.fillStyle = 'rgba(0,0,0,.22)'; for (let x = -(camX % 60); x < VW; x += 60) g.fillRect(x, SUELO, 2, VH - SUELO);
+  g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, SUELO, VW, 3);
+  // Puerta de salida y lo que queda fuera de la casa.
+  const px = 90 - camX; g.fillStyle = '#2a1608'; g.fillRect(px - 34, SUELO - 112, 68, 112); g.fillStyle = '#7c4a21'; g.fillRect(px - 28, SUELO - 106, 56, 106); g.fillStyle = '#facc15'; g.fillRect(px + 16, SUELO - 56, 5, 5);
+  g.fillStyle = '#0b0603'; if (x0 > 0) g.fillRect(0, -OY, x0, VH + OY); if (x0 + ancho < VW) g.fillRect(x0 + ancho, -OY, VW - x0 - ancho, VH + OY);
+}
+function dibujarCasa() {
+  if (!casaInfo) return;
+  const t = performance.now() / 1000, orden = p => (MUEBLES[p.id].pared ? 0 : p.id === 'alfombra' ? 1 : 2);
+  const l = casaInfo.m.slice().sort((a, b) => orden(a) - orden(b));
+  for (const p of l) {
+    const M = MUEBLES[p.id], x = p.x - camX;
+    if (x < -M.ancho || x > VW + M.ancho) continue;
+    g.save();
+    casaMueble(g, p.id, x, M.pared ? CASA_PARED_Y : SUELO, t, casaInfo.ley);
+    g.restore();
+    if (casaInfo.mia && Math.abs(P.x - p.x) < M.ancho / 2 + 10) etiqueta(x, (M.pared ? CASA_PARED_Y - 46 : SUELO - 124), M.nombre, '#fde68a', 6);
+  }
+  if (casaInfo.mia && !casaInfo.m.length) etiqueta(VW / 2, 150, 'Tu casa está vacía: toca «Construir» arriba', '#ffd77a', 8, true);
+}
 // ── DIARIO DEL EXPLORADOR (v484, js/explorador-ui.js): F7 o el botón del libro ──
 let EXV = null;
-const EX = () => EXV || (EXV = crearExplorador({ mandar, sfx: () => sfx('boton', .3) }));
+const EX = () => EXV || (EXV = crearExplorador({ mandar, sfx: () => sfx('boton', .3), irCasa: () => mandar({ t: 'casa', a: 'ir' }) }));
 // ── PASE DE TEMPORADA (ventana m-pase, js/pase-ui.js) ──
 let PA = null;
 const paseUI = () => PA || (PA = crearPase({ mandar, sfx: () => sfx('moneda', .4), vib: () => { try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} },
@@ -7830,5 +7912,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=484').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=485').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

@@ -9,8 +9,8 @@
 //   const EX = crearExplorador({ mandar, sfx });
 //   EX.abrir() · EX.alternar() · EX.recibir(m) · EX.leyenda(m) · EX.capitulo(m) · EX.baile(m)
 // ═══════════════════════════════════════════════════════
-import { SECRETOS, RUNA_ZONAS, MAPAS } from '/mmo/js/data.js?v=484';
-import { LEYENDAS, LEYENDA_IDS, CUANDO_TXT, CAPITULOS, META, CHARLAS_HUAYNO } from '/mmo/js/leyendas.js?v=484';
+import { SECRETOS, RUNA_ZONAS, MAPAS } from '/mmo/js/data.js?v=485';
+import { LEYENDAS, LEYENDA_IDS, CUANDO_TXT, CAPITULOS, META, CHARLAS_HUAYNO } from '/mmo/js/leyendas.js?v=485';
 
 const CSS = `
 .dqx-fondo{position:fixed;inset:0;z-index:9000;background:rgba(4,8,6,.62);display:flex;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(2px)}
@@ -94,7 +94,7 @@ export function tocarHuayno() {
   } catch (e) {}
 }
 
-export function crearExplorador({ mandar, sfx }) {
+export function crearExplorador({ mandar, sfx, irCasa }) {
   if (!document.getElementById('dqx-css')) { const st = document.createElement('style'); st.id = 'dqx-css'; st.textContent = CSS; document.head.appendChild(st); }
   let fondo = null, datos = null, pesta = 'ley', pedidoT = 0;
   const ruido = () => { try { sfx && sfx(); } catch (e) {} };
@@ -105,9 +105,10 @@ export function crearExplorador({ mandar, sfx }) {
     if (!abierto()) {
       fondo = document.createElement('div');
       fondo.className = 'dqx-fondo';
-      fondo.innerHTML = '<div class="dqx" role="dialog" aria-label="Diario del explorador"><button class="dqx-x" aria-label="Cerrar">✕</button><h2>Diario del explorador</h2><p class="dqx-sub">Leyendas, secretos y la historia del Cántaro. F7 abre y cierra.</p><div class="dqx-tabs"></div><div class="dqx-c">Abriendo el diario…</div></div>';
+      fondo.innerHTML = '<div class="dqx" role="dialog" aria-label="Diario del explorador"><button class="dqx-x" aria-label="Cerrar">✕</button><h2>Diario del explorador</h2><p class="dqx-sub">Leyendas, secretos y la historia del Cántaro. F7 abre y cierra.</p><div class="dqx-tabs"></div><div class="dqx-c">Abriendo el diario…</div>' + (irCasa ? '<button class="dqx-btn dqx-casa" style="margin-top:12px;background:#2a1d0e;color:#ffd77a">Ir a mi casa (construir y decorar)</button>' : '') + '</div>';
       fondo.onclick = e => { if (e.target === fondo) cerrar(); };
       fondo.querySelector('.dqx-x').onclick = cerrar;
+      const bc = fondo.querySelector('.dqx-casa'); if (bc) bc.onclick = () => { cerrar(); irCasa(); };
       fondo.addEventListener('keydown', e => e.stopPropagation());
       document.body.appendChild(fondo);
       ruido();

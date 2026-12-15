@@ -599,6 +599,7 @@ async function pruebas() {
   await pruebasTopeBanda();
   await pruebasRunas();
   await pruebasLeyendas();
+  await pruebasCasa();
   await pruebasGesta();
   await pruebasMascotas();
   await pruebasContactos();
@@ -3674,6 +3675,60 @@ async function pruebasLeyendas() {
   chequear(c3.ultimos('diario').some(m => m.ley & 16), 'el diario también responde en ORIGINS');
   for (const x of bs) await dejar(x);
   await dejar(a); await dejar(c3);
+}
+
+async function pruebasCasa() {
+  console.log('v485: la casa del duende');
+  const D = await import('../mmo/js/data.js');
+  const K = await import('../mmo/js/casa.js');
+  const a = await entrar('Casero', 'k1'); ponerNivel(a, 20);
+  await aMapa(a, 'pueblo', 470);
+  a.limpiar(); a.portalT = 0;
+  await a.mandar({ t: 'portal', i: D.MAPAS.pueblo.portales.findIndex(p => p.a === 'casa') });
+  chequear(a.k === 'casa#' + a.c.uid && a.ultimos('casa').some(m => m.mia && m.nv === 1), 'la puerta del pueblo lleva a TU casa (su propio mundo)');
+  a.c.oro = 0; a.c.mat = {}; a.x = 400; a.limpiar();
+  await a.mandar({ t: 'casa', a: 'comprar', id: 'cama' });
+  chequear(!a.c.casa.m.length && a.ultimos('no').some(m => /falta/.test(m.m)), 'sin oro ni materiales no se construye');
+  a.c.oro = 1e6; a.c.mat = { madera: 500, mineral: 500, hierba: 500, pescado: 50, cristal: 50 }; a.casaT = 0;
+  await a.mandar({ t: 'casa', a: 'comprar', id: 'cama' });
+  const cama = a.c.casa.m[0];
+  chequear(cama && cama.id === 'cama' && Math.abs(cama.x - 400) < 5 && a.c.oro === 1e6 - K.MUEBLES.cama.oro && a.c.mat.madera === 500 - K.MUEBLES.cama.mat.madera, 'construir cobra oro y materiales y lo pone donde estás');
+  a.casaT = 0; await a.mandar({ t: 'casa', a: 'comprar', id: 'mesa' });
+  const mesa = a.c.casa.m[1];
+  chequear(mesa && Math.abs(mesa.x - cama.x) >= (K.MUEBLES.cama.ancho + K.MUEBLES.mesa.ancho) / 2, 'un mueble nuevo no se encima: busca el hueco libre más cercano');
+  a.casaT = 0; await a.mandar({ t: 'casa', a: 'comprar', id: 'cuadro' });
+  chequear(a.c.casa.m.some(p => p.id === 'cuadro' && Math.abs(p.x - 400) < 5), 'los de pared no chocan con los del suelo');
+  a.casaT = 0; a.limpiar(); await a.mandar({ t: 'casa', a: 'comprar', id: 'chimenea' });
+  chequear(!a.c.casa.m.some(p => p.id === 'chimenea') && a.ultimos('no').some(m => /Casona/.test(m.m)), 'la chimenea pide la Casona');
+  a.casaT = 0; await a.mandar({ t: 'casa', a: 'quitar', i: cama.i });
+  chequear(!a.c.casa.m.some(p => p.id === 'cama') && a.c.casa.g.cama === 1, 'guardar un mueble lo deja en el almacén');
+  const oroV = a.c.oro; a.casaT = 0; await a.mandar({ t: 'casa', a: 'vender', id: 'cama' });
+  chequear(!a.c.casa.g.cama && a.c.oro === oroV + Math.floor(K.MUEBLES.cama.oro * 0.4), 'venderlo devuelve el 40 % del oro');
+  a.casaT = 0; await a.mandar({ t: 'casa', a: 'ampliar' }); a.casaT = 0; await a.mandar({ t: 'casa', a: 'ampliar' });
+  chequear(a.c.casa.nv === 3 && a.c.logros.includes('casa_nv3') && a.c.logros.includes('casa_1'), 'se amplía hasta la Casona (con sus títulos)');
+  for (let i = 0; i < 6; i++) { a.casaT = 0; a.x = 300 + i * 150; await a.mandar({ t: 'casa', a: 'comprar', id: 'planta' }); }
+  chequear(a.c.casa.m.filter(p => p.id === 'planta').length === K.CASA.maxPorTipo, 'máximo ' + K.CASA.maxPorTipo + ' de cada mueble');
+  // Bendición del hogar: una vez al día y sube la XP.
+  a.c.casa.hd = null; a.limpiar(); mundo.entrarCasa(a, a.c.uid);
+  chequear(a.c.hogar && a.c.hogar.x > 0 && a.ultimos('hogar').length === 1, 'al entrar a tu casa con confort llega la bendición del hogar');
+  a.limpiar(); mundo.entrarCasa(a, a.c.uid);
+  chequear(!a.ultimos('hogar').length, 'la bendición es una vez al día');
+  chequear(mundo.xpHogar(a.c, 100) > 100, 'la bendición da más experiencia');
+  // Visitas y corazones.
+  const b = await entrar('Visita', 'k2'); ponerNivel(b, 10); await aMapa(b, 'pueblo', 700);
+  b.limpiar(); await b.mandar({ t: 'casa', a: 'visitar', n: a.c.nombre });
+  chequear(b.k === 'casa#' + a.c.uid && b.ultimos('casa').some(m => !m.mia && m.m.length > 0), 'otro duende visita la casa (sin poder tocar nada)');
+  b.casaT = 0; b.x = 500; const n0 = a.c.casa.m.length; await b.mandar({ t: 'casa', a: 'comprar', id: 'silla' });
+  chequear(a.c.casa.m.length === n0, 'la visita no puede construir en casa ajena');
+  b.casaT = 0; await b.mandar({ t: 'casa', a: 'like' });
+  b.casaT = 0; b.limpiar(); await b.mandar({ t: 'casa', a: 'like' });
+  chequear(a.c.casa.lk === 1 && b.ultimos('no').some(m => /Ya le diste/.test(m.m)), 'un corazón por casa y día');
+  // Al reconectar dentro de la casa se vuelve al pueblo.
+  a.c.mapa = 'casa';
+  await dejar(b); await dejar(a);
+  const a2 = await entrar('Casero', 'k1');
+  chequear(a2.c.mapa === 'pueblo' && a2.c.casa.nv === 3, 'al volver a entrar aparece en el pueblo y la casa sigue ahí');
+  await dejar(a2);
 }
 
 async function pruebasGesta() {

@@ -1,0 +1,60 @@
+// ═══════════════════════════════════════════════════════
+// DUENDE QUEST — LA CASA DEL DUENDE (v485, 15-dic-2026)
+//
+// Solo datos (sin imports): lo leen el servidor (functions/mmo/casa.js, que decide
+// todo) y el cliente 2D (dibujo y ventana de construir).
+// Cada duende tiene su casa en CLASSIC (mapa 'casa', clave 'casa#<uid>'):
+//   c.casa = { nv, m: [{ i, id, x }], g: { id: n } (guardados), sig, lk (corazones), hd (día de la bendición) }
+// Economía: los muebles cuestan ORO + MATERIALES que se recogen jugando (madera de ORIGINS,
+// mineral, hierba, pescado, cristal…). Es un sumidero de oro y le da valor a recolectar.
+// Nada de esto se compra con dinero real ni paga mTON / $DUENDE.
+// ═══════════════════════════════════════════════════════
+
+// Niveles de la casa: más espacio para muebles y otra fachada por dentro.
+export const CASA_NIVELES = [
+  null,
+  { nombre: 'Choza del Duende',   huecos: 8,  oro: 0,      mat: {},                                         pared: ['#6b4a2b', '#4a3220'], piso: '#7a5530' },
+  { nombre: 'Casa de Adobe',      huecos: 14, oro: 15000,  mat: { madera: 40, mineral: 30 },              pared: ['#b07a4a', '#8a5a33'], piso: '#8b5e34' },
+  { nombre: 'Casona de Chancay',  huecos: 22, oro: 90000,  mat: { madera: 150, mineral: 120, cristal: 10 }, pared: ['#e8dcc4', '#c9b48e'], piso: '#9a6b3e' },
+];
+export const CASA_NV_MAX = CASA_NIVELES.length - 1;
+// Medidas del mapa: la puerta a la izquierda; los muebles van entre MIN_X y MAX_X, sin pisarse.
+export const CASA = { ancho: 1400, puerta: 90, minX: 190, maxX: 1330, sep: 6, venta: 0.4, maxPorTipo: 4, likesDia: 1 };
+
+// Muebles. ancho en px; confort suma para la bendición; pared: se cuelga (no ocupa el suelo).
+// bajo: va en el piso y los demás se ponen encima (solo choca con otras alfombras).
+// nv: nivel de casa necesario. dib: cómo lo pinta el cliente (casaDibujo en client.js).
+export const MUEBLES = {
+  alfombra: { nombre: 'Alfombra andina',    oro: 400,   mat: { hierba: 6 },                 ancho: 120, confort: 2, desc: 'Tejida con los colores de la sierra.', bajo: 1 },
+  silla:    { nombre: 'Banquito de madera', oro: 300,   mat: { madera: 4 },                 ancho: 34,  confort: 1, desc: 'Para descansar los pies después de cazar.' },
+  mesa:     { nombre: 'Mesa del almuerzo',  oro: 700,   mat: { madera: 10 },                ancho: 90,  confort: 2, desc: 'Con su mantel y un plato de ceviche.' },
+  cama:     { nombre: 'Cama de paja',       oro: 900,   mat: { madera: 8, hierba: 10 },     ancho: 110, confort: 4, desc: 'El mejor lugar del mundo después de una mazmorra.' },
+  baul:     { nombre: 'Baúl del tesoro',    oro: 1200,  mat: { madera: 8, mineral: 6 },     ancho: 56,  confort: 2, desc: 'Ahí guarda el duende sus monedas más brillantes.' },
+  planta:   { nombre: 'Maceta con flores',  oro: 350,   mat: { hierba: 8 },                 ancho: 30,  confort: 1, desc: 'Flores de Huaral, regadas cada mañana.' },
+  farol:    { nombre: 'Farol de aceite',    oro: 600,   mat: { mineral: 5 },                ancho: 26,  confort: 1, desc: 'Da una luz cálida de noche.' },
+  estante:  { nombre: 'Estante de libros',  oro: 1500,  mat: { madera: 14 },                ancho: 80,  confort: 3, desc: 'Cuentos de duendes, recetas y un mapa viejo.' },
+  fogon:    { nombre: 'Fogón con olla',     oro: 1800,  mat: { mineral: 10, madera: 6, pescado: 4 }, ancho: 74, confort: 4, desc: 'Siempre hay chicha morada hirviendo.' },
+  cantaro:  { nombre: 'Réplica del Cántaro', oro: 2500, mat: { mineral: 8, cristal: 2 },    ancho: 40,  confort: 3, desc: 'Una copia del Cántaro Eterno. Brilla un poquito.' },
+  muneco:   { nombre: 'Muñeco de práctica', oro: 1000,  mat: { madera: 10, hierba: 4 },     ancho: 44,  confort: 1, desc: 'Para practicar combos. No se queja.' },
+  yunque:   { nombre: 'Yunque del herrero', oro: 3000,  mat: { mineral: 25 },               ancho: 64,  confort: 2, desc: 'Para afilar la espada antes de salir.' },
+  trofeos:  { nombre: 'Repisa de leyendas', oro: 4000,  mat: { madera: 12, cristal: 3 },    ancho: 120, confort: 4, desc: 'Muestra una estatuilla de cada leyenda que venciste.', nv: 2 },
+  cuadro:   { nombre: 'Cuadro del puerto',  oro: 800,   mat: { madera: 3 },                 ancho: 70,  confort: 2, desc: 'El puerto de Chancay al atardecer.', pared: 1 },
+  bandera:  { nombre: 'Bandera del Perú',   oro: 500,   mat: { hierba: 4 },                 ancho: 50,  confort: 2, desc: 'Roja y blanca, siempre en alto.', pared: 1 },
+  ventana:  { nombre: 'Ventana al mar',     oro: 1400,  mat: { madera: 6, cristal: 1 },     ancho: 80,  confort: 3, desc: 'Se ve el mar y, de noche, la luna.', pared: 1, nv: 2 },
+  chimenea: { nombre: 'Chimenea de piedra', oro: 6000,  mat: { mineral: 40, madera: 20 },   ancho: 110, confort: 6, desc: 'Calor de hogar en las noches frías de la sierra.', nv: 3 },
+  arbolito: { nombre: 'Arbolito de Navidad', oro: 1200, mat: { madera: 6, hierba: 6 },      ancho: 60,  confort: 3, desc: 'Con estrella dorada y luces de colores.' },
+};
+export const MUEBLE_IDS = Object.keys(MUEBLES);
+
+// Confort: cada tipo cuenta entero la primera vez y la mitad las siguientes (decorar variado rinde más).
+export function confortCasa(casa) {
+  if (!casa || !Array.isArray(casa.m)) return 0;
+  const vistos = {}; let c = 0;
+  for (const p of casa.m) { const M = MUEBLES[p.id]; if (!M) continue; c += vistos[p.id] ? M.confort / 2 : M.confort; vistos[p.id] = 1; }
+  return Math.floor(c);
+}
+// Bendición del hogar: una vez al día (Lima), al entrar a TU casa: +XP durante 60 min según el confort.
+export const BENDICION = { ms: 60 * 60000, porConfort: 0.004, max: 0.15 };
+export const bendicionDe = confort => Math.min(BENDICION.max, Math.round(confort * BENDICION.porConfort * 1000) / 1000);
+// Títulos de la casa (corazones de las visitas).
+export const CASA_LIKES_TITULOS = [10, 50];

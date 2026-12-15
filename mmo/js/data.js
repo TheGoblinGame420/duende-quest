@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=484';
+import { FIESTAS } from './calendario.js?v=485';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 484;
+export const VERSION = 485;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,13 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 229, fecha: '15 dic 2026', items: [
+    'NUEVO: la Casa del Duende. En el pueblo hay una puerta «Tu casa» (o escribe /casa)',
+    'Construye muebles con oro, madera, mineral y cristal: cama, fogón con chicha, chimenea, árbol de Navidad, ventana, bandera del Perú y más (18 en total)',
+    'Amplía de Choza a Casa de Adobe y a Casona de Chancay para tener más sitio',
+    'El confort de tu casa te da una bendición diaria: hasta +15% de experiencia por 60 minutos',
+    'Visita casas de otros con /casa Nombre y regálales un corazón. La vitrina de trofeos muestra tus leyendas',
+  ] },
   { n: 228, fecha: '15 dic 2026', items: [
     'Leyendas del Perú: el Muki, el Pishtaco, la Sirena de Chancay, el Ukuku y el Chullachaqui despiertan pocas veces, cada uno en su zona y solo de noche, con lluvia o con nieve. La primera vez que vences a una, se une a tus criaturas y te da su título.',
     'Diario del explorador (F7 o el botón del libro): tus leyendas, secretos y runas, con pistas en verso para lo que te falta.',
@@ -2227,6 +2234,10 @@ export const LOGROS = [
   { id: 'ley_todas',   titulo: 'Guardián de las Leyendas', desc: 'Vence a las 5 leyendas del Perú', oro: 0, cond: c => ((c.ley | 0) & 31) === 31 },
   { id: 'cap_1',       titulo: 'Cronista del Cántaro',   desc: 'Termina un capítulo semanal del Cántaro', oro: 0, cond: c => (c.capN || 0) >= 1 },
   { id: 'cap_8',       titulo: 'Guardián del Cántaro',   desc: 'Termina 8 capítulos semanales del Cántaro', oro: 0, cond: c => (c.capN || 0) >= 8 },
+  { id: 'casa_1',      titulo: 'Hogar, Dulce Hogar',     desc: 'Pon tu primer mueble en tu casa del pueblo', oro: 0, cond: c => !!(c.casa && c.casa.m && c.casa.m.length) },
+  { id: 'casa_nv3',    titulo: 'Señor de la Casona',     desc: 'Amplía tu casa hasta la Casona de Chancay', oro: 0, cond: c => !!(c.casa && c.casa.nv >= 3) },
+  { id: 'casa_lk10',   titulo: 'Casa Bonita',            desc: 'Recibe 10 corazones de visitas en tu casa', oro: 0, cond: c => !!(c.casa && c.casa.lk >= 10) },
+  { id: 'casa_lk50',   titulo: 'La Casa Más Linda de Chancay', desc: 'Recibe 50 corazones de visitas en tu casa', oro: 0, cond: c => !!(c.casa && c.casa.lk >= 50) },
   { id: 'meta_1',      titulo: 'Corazón de la Comunidad', desc: 'Ayuda a cumplir la meta semanal de la comunidad y cobra su cofre', oro: 0, cond: c => (c.metaCob || 0) >= 1 },
 ];
 
@@ -3740,4 +3751,13 @@ MAPAS.huaca = {
   monstruos: [], max: 0,
 };
 MAPAS.cavernas.portales.push({ x: HUACA2D.x, a: 'huaca', ax: 160, etiqueta: '', oculto: 1 });
+// v485: la Casa del Duende (cada uno la suya: clave 'casa#<uid>', functions/mmo/casa.js; datos en casa.js).
+MAPAS.casa = {
+  nombre: 'Casa del Duende', fondo: 'pueblo', ancho: 1400, secreto: true, casa: true, nv: [1, 60],
+  paleta: { cielo: ['#3b2412', '#5a3a1e'], suelo: '#6b4526', linea: '#c08a4f' },
+  plataformas: [],
+  portales: [{ x: 90, a: 'pueblo', ax: 470, etiqueta: 'Salir al pueblo', nv: '' }],
+  monstruos: [], max: 0,
+};
+MAPAS.pueblo.portales.push({ x: 470, a: 'casa', ax: 160, etiqueta: 'Tu casa', nv: 'Construye y decora' });
 
