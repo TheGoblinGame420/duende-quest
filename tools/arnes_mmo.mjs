@@ -598,6 +598,7 @@ async function pruebas() {
   await pruebasBanda();
   await pruebasTopeBanda();
   await pruebasRunas();
+  await pruebasLeyendas();
   await pruebasGesta();
   await pruebasMascotas();
   await pruebasContactos();
@@ -3578,6 +3579,101 @@ async function pruebasRunas() {
   mundo.actualizarYo(r);
   chequear(r.ultimos('yo').some(x => x.yo && x.yo.runas && x.yo.runas.vida === 5), 'el cliente recibe sus runas');
   await dejar(r);
+}
+
+async function pruebasLeyendas() {
+  console.log('v484: leyendas del Perú, diario, capítulo del Cántaro, meta, charlas y baile');
+  const D = await import('../mmo/js/data.js');
+  const LY = await import('../mmo/js/leyendas.js');
+  const W3 = await import('../mmo/js/mundo3d.js');
+  // 2D: la leyenda aparece, se pelea y paga; la primera vez da criatura y título.
+  const a = await entrar('Leyendero', 'l1'); ponerNivel(a, 50, 'guerrero');
+  await aMapa(a, 'cavernas', 600);
+  a.c.cri = null; a.limpiar();
+  const o = mundo.aparecerLeyenda2d('cavernas', 'muki');
+  chequear(o && o.ex.ley === 'muki' && o.max >= D.statsMonstruo(o.k, o.nv).hp * 6 && a.ultimos('emote').some(m => /leyenda/i.test(m.m)), 'el Muki aparece en las Cavernas con aviso y mucha vida');
+  a.x = o.x - 60;
+  const oro0 = a.c.oro;
+  mundo.danar(o, 1, a); mundo.danar(o, o.hp + 1, a); tick(1);
+  chequear(((a.c.ley | 0) & 1) && a.c.oro > oro0 && a.ultimos('leyOk').some(m => m.id === 'muki' && m.nueva && m.cri), 'vencerla paga, la marca y avisa (primera vez)');
+  const cr = mundo.criaturasDe(a.c).l.find(x => x.k === LY.LEYENDAS.muki.k);
+  chequear(cr && cr.a === 'Muki', 'su criatura se une con el apodo «Muki»');
+  chequear(a.c.logros.includes('ley_muki'), 'y da el título Amigo del Muki');
+  a.limpiar();
+  const o2 = mundo.aparecerLeyenda2d('cavernas', 'muki'); a.x = o2.x - 60;
+  const nCri = mundo.criaturasDe(a.c).l.length;
+  mundo.danar(o2, 1, a); mundo.danar(o2, o2.hp + 1, a); tick(1);
+  chequear(a.ultimos('leyOk').some(m => !m.nueva) && mundo.criaturasDe(a.c).l.length === nCri, 'la segunda vez paga pero no da otra criatura');
+  // Condiciones: noche (Lima / mundo 3D), lluvia y nieve.
+  const lima20 = Date.UTC(2026, 11, 16, 1, 0), lima12 = Date.UTC(2026, 11, 16, 17, 0);
+  const { leyendaDespierta } = await import('../functions/mmo/leyendas.js');
+  chequear(leyendaDespierta('muki', false, lima20) && !leyendaDespierta('muki', false, lima12), 'el Muki del 2D sale de noche en Lima y no al mediodía');
+  let tNieve = 0; for (let t = Date.now(); t < Date.now() + 864e5 && !tNieve; t += 3600e3) if (D.climaDe('cumbres', t) === 'nieve') tNieve = t + 1000;
+  chequear(tNieve && leyendaDespierta('ukuku', false, tNieve) && !leyendaDespierta('ukuku', false, tNieve + 3600e3), 'el Ukuku del 2D sale solo cuando nieva');
+  let t3 = 0; for (let t = Date.now(); t < Date.now() + 864e5 && !t3; t += 60000) if (W3.climaEn('acantilados', t) === 'lluvia') t3 = t;
+  chequear(t3 && leyendaDespierta('sirena', true, t3), 'la Sirena del 3D sale con la lluvia de los Acantilados');
+  // Diario: el estado llega completo.
+  a.limpiar(); await a.mandar({ t: 'diario' });
+  const di = a.ultimos('diario')[0];
+  chequear(di && (di.ley & 1) && di.cap && di.meta && Array.isArray(di.sec), 'el diario trae leyendas, secretos, capítulo y meta');
+  // Capítulo semanal: los pasos van en orden.
+  const cap = LY.capituloDe(LY.semanaLima()), p0 = cap.pasos[0];
+  a.c.capi = null; mundo.capituloDe(a.c);
+  const otro = cap.pasos.find(p => p.t !== p0.t);
+  mundo.progresoTarea(a, otro.t, null);
+  chequear(a.c.capi.p === 0 && a.c.capi.n === 0, 'un paso que no toca todavía no avanza');
+  const capN0 = a.c.capN || 0, oroC = a.c.oro;
+  for (const p of cap.pasos) for (let i = 0; i < p.n; i++) mundo.progresoTarea(a, p.t, p.t === 'caza' ? { k: 'cangrejo', nv: 50, mapa: 'cavernas' } : null, 1);
+  chequear(a.c.capi.fin && a.c.capN === capN0 + 1 && a.c.oro > oroC && a.ultimos('capFin').length === 1, 'al cumplir los 3 pasos se termina el capítulo y paga');
+  mundo.progresoTarea(a, p0.t, p0.t === 'caza' ? { k: 'cangrejo', nv: 50 } : null, 1);
+  chequear(a.c.capN === capN0 + 1, 'el capítulo se cobra una vez por semana');
+  // Caza de nivel bajo no cuenta.
+  a.c.capi = null; mundo.capituloDe(a.c); const pc = cap.pasos.findIndex(p => p.t === 'caza'); a.c.capi.p = pc;
+  mundo.progresoTarea(a, 'caza', { k: 'conejo', nv: 3 }, 1);
+  chequear(a.c.capi.n === 0, 'cazar monstruos muy bajos no avanza el capítulo');
+  // Meta de la comunidad.
+  mundo.metaG = { sem: LY.semanaLima(), n: 0, hecha: 0 }; a.c.metaA = null;
+  a.limpiar(); await a.mandar({ t: 'diario', a: 'meta' });
+  chequear(a.ultimos('no').some(m => /todavía/.test(m.m)), 'el cofre no se abre antes de la meta');
+  for (let i = 0; i < LY.META.aporte; i++) mundo.progresoTarea(a, 'caza', { k: 'cangrejo', nv: 50, mapa: 'cavernas' }, 1);
+  mundo.metaG.n = LY.META.n - 1; a.limpiar();
+  mundo.progresoTarea(a, 'caza', { k: 'cangrejo', nv: 50, mapa: 'cavernas' }, 1);
+  chequear(mundo.metaG.hecha && a.ultimos('aviso').some(m => /meta/.test(m.m)), 'al llegar a la meta se avisa a todos');
+  const oroM = a.c.oro; a.limpiar(); await a.mandar({ t: 'diario', a: 'meta' });
+  chequear(a.c.oro > oroM && a.c.metaA.cob === 1 && a.c.logros.includes('meta_1'), 'quien aportó abre el cofre y gana el título');
+  a.limpiar(); await a.mandar({ t: 'diario', a: 'meta' });
+  chequear(a.ultimos('no').some(m => /Ya abriste/.test(m.m)), 'el cofre se abre una vez por semana');
+  const b = await entrar('Mirón', 'l2'); ponerNivel(b, 30); b.limpiar(); await b.mandar({ t: 'diario', a: 'meta' });
+  chequear(b.ultimos('no').some(m => /al menos/.test(m.m)), 'quien no cazó lo mínimo no cobra');
+  // Gesto secreto: sin aprender no sale; 10 charlas con el Duende de Chancay lo enseñan.
+  await aMapa(b, 'acantilados', D.CHANCAY2D.x); b.y = D.CHANCAY2D.y;
+  b.limpiar(); b.gestoT = 0; await b.mandar({ t: 'gesto', id: 'huayno' });
+  chequear(!b.ultimos('gesto').length, 'el gesto huayno no se puede usar sin aprenderlo');
+  b.secT = 0; await b.mandar({ t: 'secreto', id: 'chancay' });
+  chequear(b.c.secr.chancay, 'primero se conoce al Duende de Chancay');
+  for (let i = 0; i < LY.CHARLAS_HUAYNO; i++) { b.secT = 0; b.charlaT = 0; b.c.secr.chT = 0; await b.mandar({ t: 'secreto', id: 'chancay' }); }
+  chequear(b.c.secr.huayno && b.ultimos('chancay').length >= 3 && b.c.logros.includes('sec_huayno'), 'tras 10 charlas (con chistes) aprende el huayno');
+  b.limpiar(); b.gestoT = 0; await b.mandar({ t: 'gesto', id: 'huayno' });
+  chequear(b.ultimos('gesto').some(m => m.id === 'huayno'), 'y ya lo puede bailar');
+  chequear(!b.c.logros.includes('sec_todos'), 'el huayno no cuenta para Guardián de los Secretos (solo los 4 de siempre)');
+  // Baile de cuatro.
+  const bs = [b];
+  for (let i = 0; i < 3; i++) { const x = await entrar('Bailón' + i, 'lb' + i); ponerNivel(x, 10); await aMapa(x, 'acantilados', D.CHANCAY2D.x + 40 * (i + 1)); bs.push(x); }
+  for (const x of bs) { x.limpiar(); x.gestoT = 0; await x.mandar({ t: 'gesto', id: 'bailar' }); }
+  chequear(bs.every(x => x.ultimos('baile4').length === 1 && x.c.secr.baile), 'cuatro duendes bailando juntos hacen sonar el huayno y ganan el secreto');
+  for (const x of bs) { x.limpiar(); x.gestoT = 0; await x.mandar({ t: 'gesto', id: 'bailar' }); }
+  chequear(bs.every(x => !x.ultimos('baile4').length), 'el baile de cuatro espera 1 minuto para repetirse');
+  // 3D: la leyenda aparece cerca y al caer da la marca.
+  const c3 = await entrar3d('Leyendero3D', 'l3'); ponerNivel(c3, 30, 'guerrero');
+  const Z = W3.ZONAS3D.selva; c3.p = { x: Z.x, z: Z.z }; c3.limpiar();
+  const l3 = mundo.aparecerLeyenda3d('selva', 'chullachaqui', c3);
+  chequear(l3 && l3.ex3.ley === 'chullachaqui' && c3.ultimos('aviso').some(m => /Chullachaqui/.test(m.m)), 'en ORIGINS el Chullachaqui aparece cerca con aviso');
+  mundo.danar3d(l3, l3.hp + 1, c3);
+  chequear(((c3.c.ley | 0) & 16) && c3.ultimos('leyOk').some(m => m.id === 'chullachaqui'), 'y al vencerlo queda en tu diario');
+  c3.limpiar(); c3.diarioT = 0; await c3.mandar({ t: 'diario' });
+  chequear(c3.ultimos('diario').some(m => m.ley & 16), 'el diario también responde en ORIGINS');
+  for (const x of bs) await dejar(x);
+  await dejar(a); await dejar(c3);
 }
 
 async function pruebasGesta() {

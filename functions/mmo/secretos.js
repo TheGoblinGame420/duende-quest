@@ -48,6 +48,11 @@ export const Secretos = {
       if (ok) this.darRuna(s, i);
       return;
     }
+    if (id === 'chancay' && this.secretosDe(c).chancay) {   // v484: ya amigo → charla (chistes y, a la 10.ª, el gesto secreto)
+      const ok = en3 ? (!s.i3 && cerca3(s.p, secretos3d().chancay)) : (c.mapa === CHANCAY2D.mapa && cerca2(s, CHANCAY2D));
+      if (ok && this.charlaChancay) this.charlaChancay(s);
+      return;
+    }
     if (!Object.hasOwn(SECRETOS, id) || id === 'cuy' || this.secretosDe(c)[id]) return;
     let ok = false;
     if (id === 'chancay') ok = en3 ? (!s.i3 && cerca3(s.p, secretos3d().chancay)) : (c.mapa === CHANCAY2D.mapa && cerca2(s, CHANCAY2D));
@@ -62,7 +67,7 @@ export const Secretos = {
     const c = s.c, sec = this.secretosDe(c);
     if (sec[id]) return;
     sec[id] = 1;
-    c.nSec = Object.keys(SECRETOS).filter(k => sec[k]).length;
+    c.nSec = Object.keys(SECRETOS).filter(k => sec[k]).length;   // v484: también huayno y baile (sec_todos mira solo los 4 de siempre)
     try { if (this.grupoSecreto) this.grupoSecreto(c, id, SECRETOS[id].nombre); } catch (e) {}
     this.alDescubrir(s, { t: 'secOk', id, n: c.nSec, tot: Object.keys(SECRETOS).length, nom: SECRETOS[id].nombre });
   },

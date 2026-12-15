@@ -18,27 +18,29 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=483';
-import { vasijasDe } from './vasijas2d.js?v=483';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=483';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=483';
-import * as vivo from '/js/vivo.js?v=483';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=483';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=483';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=483';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=483';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=483';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=483';
-import { franjaInstalar } from '/js/instalar.js?v=483';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=484';
+import { vasijasDe } from './vasijas2d.js?v=484';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=484';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=484';
+import * as vivo from '/js/vivo.js?v=484';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=484';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=484';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=484';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=484';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=484';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=484';
+import { franjaInstalar } from '/js/instalar.js?v=484';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=483';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=483';
-import { ambienteDe } from './calendario.js?v=483';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=483';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=483';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=483';
-import { crearPase } from '/js/pase-ui.js?v=483';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=483';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=484';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=484';
+import { ambienteDe } from './calendario.js?v=484';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=484';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=484';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=484';
+import { crearPase } from '/js/pase-ui.js?v=484';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=484';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
+import { DORMIR_MS } from './leyendas.js?v=484';   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=484';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -1100,6 +1102,10 @@ function recibir(m) {
     case 'vigia': { const o = mons.get(m.id); if (o) { flotante(o.x, o.y - (o.alto || 40) - 26, '!', '#ff3b3b', 18); if (m.p === undefined || m.p === miId) sfx('boton', .2); } break; }
     case 'secr': misSec = { s: new Set(m.s || []), r: m.r | 0 }; break;
     case 'secOk': secretoDescubierto(m); break;
+    case 'diario': EX().recibir(m); break;
+    case 'leyOk': EX().leyenda(m); tono('captura'); sacudir = Math.max(sacudir || 0, 6); for (let i = 0; i < 40; i++) particula(P.x + (Math.random() - .5) * 60, P.y - 20 - Math.random() * 60, i % 2 ? '#ffd54a' : '#ffffff', 4); break;
+    case 'capFin': EX().capitulo(m); tono('captura'); break;
+    case 'baile4': EX().baile(m); for (let i = 0; i < 60; i++) particula(P.x + (Math.random() - .5) * 300, P.y - 40 - Math.random() * 120, ['#f472b6', '#ffd54a', '#4ade80', '#38bdf8'][i % 4], 4); break;
     case 'chancay': chancayDice = { txt: m.m, hasta: performance.now() + 8000 }; break;
     case 'completada': completada(m); break;
     case 'ev': case 'cofres': case 'cofreA': recibirMundoAbierto(m); break;
@@ -1111,7 +1117,7 @@ function recibir(m) {
     case 'inspeccion': pintarInspeccion(m); break;
     case 'tiendaTemp': ttemp = m.tp ? m : null; if ($('m-mision').classList.contains('on')) pintarMision(); break;   // tienda de la fiesta
     case 'pase': if (yo) { yo.pase = m.pase; if ($('m-mision').classList.contains('on')) pintarMision(); pintarPaseV(); } break;
-    case 'gesto': if (GESTOS[m.id]) { gestos.set(m.p, { id: m.id, t: performance.now() }); if (GESTOS[m.id].frase) burbujas.set(m.p, { txt: GESTOS[m.id].frase, hasta: performance.now() + 2600 }); if (m.p === miId) sfx('boton', .25); } break;
+    case 'gesto': if (m.id === 'huayno' && m.p === miId) tocarHuayno(); if (GESTOS[m.id]) { gestos.set(m.p, { id: m.id, t: performance.now() }); if (GESTOS[m.id].frase) burbujas.set(m.p, { txt: GESTOS[m.id].frase, hasta: performance.now() + 2600 }); if (m.p === miId) sfx('boton', .25); } break;
     case 'on': online = m.n; if (m.h) jugaronHoy = m.h; pintarSubMapa(); break;
     // Año Nuevo en vivo (hora de Lima): el saludo llega como 'toast'; aqui solo la vibracion de fiesta.
     case 'anoNuevo': vibrar('success'); break;
@@ -1862,6 +1868,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyR') volverAlPueblo();
   if (e.code === 'KeyC') capturar();
   if (e.code === 'KeyU') abrirCriaturas();
+  if (e.code === 'F7') { e.preventDefault(); EX().alternar(); }
   if (e.code === 'KeyN') abrirMisticas();
   if (e.code === 'KeyB') COM.ver();
   if (e.code === 'KeyV') COM.infusion();
@@ -2007,7 +2014,7 @@ function retratoHoja(k) {
 // Los vecinos se dibujan como los NPC del pueblo, con un icono de estado encima.
 // ── v412: SECRETOS ── runa por zona (en una cornisa), el Duende de Chancay y la Huaca Olvidada.
 // El cliente solo dibuja y avisa «estoy aquí»; el servidor comprueba la posición y da el secreto.
-let misSec = { s: new Set(), r: 0 }, chancayDice = null, secPide = 0, huacaDesde = 0;
+let misSec = { s: new Set(), r: 0 }, chancayDice = null, secPide = 0, huacaDesde = 0, chancayCharla = 0;
 function secretoDescubierto(m) {
   const runa = m.id === 'runa';
   aviso((runa ? '✨ ¡Runa encontrada! ' : '🔮 ¡Secreto descubierto! ') + m.nom + ' (' + m.n + '/' + m.tot + ')', 'ok', 4500);
@@ -2059,7 +2066,7 @@ function dibujarSecretos() {
       if (chancayDice && ahora < chancayDice.hasta) burbuja(x, y - 74, chancayDice.txt);
       else if (cerca && misSec.s.has('chancay')) burbuja(x, y - 74, '¡Ya kche ya, causa!');
     }
-    if (Math.abs(P.x - CHANCAY2D.x) < 55 && Math.abs(P.y - CHANCAY2D.y) < 65 && !misSec.s.has('chancay')) avisarSecreto('chancay');
+    if (Math.abs(P.x - CHANCAY2D.x) < 55 && Math.abs(P.y - CHANCAY2D.y) < 65 && (!misSec.s.has('chancay') || ahora - (chancayCharla || -1e9) > 12000)) { if (misSec.s.has('chancay')) chancayCharla = ahora; avisarSecreto('chancay'); }   // v484: ya amigos → charla (chistes y el gesto secreto)
   }
   // Grieta de las Cavernas: quieto encima 3 s y se abre el pasaje a la Huaca.
   if (mapaId === HUACA2D.mapa) {
@@ -2203,6 +2210,7 @@ $('cri-lista').addEventListener('click', e => {
 });
 $('b-cri').onclick = abrirCriaturas;
 $('b-pase').onclick = abrirPase;
+if ($('b-expl')) $('b-expl').onclick = () => EX().alternar();
 $('b-elige').onclick = () => abrirClases(false);
 
 // ── MASCOTAS MÍSTICAS Y HUEVO MÍSTICO ──
@@ -2252,7 +2260,8 @@ function abrirChat() {
     const f = $('frases');
     const rotulo = t => { const d = document.createElement('div'); d.className = 'rotulo'; d.textContent = t; return d; };
     if (!f.children.length) f.appendChild(rotulo('Gestos'));
-    if (f.children.length === 1) for (const [k, gs] of Object.entries(GESTOS)) { const b = document.createElement('button'); b.className = 'bt'; b.textContent = gs.e; b.title = '/' + k; b.onmousedown = b.ontouchstart = e => { e.preventDefault(); mandar({ t: 'gesto', id: k }); cerrarChat(); }; f.appendChild(b); }
+    if (f.children.length === 1) for (const [k, gs] of Object.entries(GESTOS)) { const b = document.createElement('button'); b.className = 'bt'; b.textContent = gs.e; b.title = '/' + k; if (gs.sec) b.dataset.sec = gs.sec; b.onmousedown = b.ontouchstart = e => { e.preventDefault(); mandar({ t: 'gesto', id: k }); cerrarChat(); }; f.appendChild(b); }
+    f.querySelectorAll('[data-sec]').forEach(b => { b.style.display = misSec.s.has(b.dataset.sec) ? '' : 'none'; });   // v484: gesto secreto aprendido
     if (f.children.length <= Object.keys(GESTOS).length + 1) { f.appendChild(rotulo('Chat general')); FRASES.forEach(t => { const b = document.createElement('button'); b.className = 'bt'; b.textContent = t; b.onmousedown = b.ontouchstart = e => { e.preventDefault(); mandar({ t: 'chat', canal: 'general', m: t }); cerrarChat(); }; f.appendChild(b); }); }
     ponCss(f, 'display', 'flex');
   }
@@ -3680,7 +3689,11 @@ function dibujarMarcasEspeciales() {
     const arriba = o.y - o.alto - 24;
     // El nombre no se sale por el borde (en movil la vista mide 400).
     const xe = Math.max(80, Math.min(VW - 80, x));
-    if (ex.raro) {
+    if (ex.ley) {   // v484: leyenda del Perú (functions/mmo/leyendas.js)
+      if (frame % 3 === 0) particula(o.x + (Math.random() - .5) * o.w * 1.3, o.y - Math.random() * o.alto * 1.2, ex.ti || '#ffd84a', 2);
+      etiqueta(xe, arriba, 'Leyenda · ' + ex.nom, ex.ti || '#ffd84a', 7, true);
+      barraMini(x, arriba + 4, 70, o.hp / o.mx, ex.ti || '#ffd84a');
+    } else if (ex.raro) {
       if (frame % 6 === 0) particula(o.x + (Math.random() - .5) * o.w, o.y - Math.random() * o.alto, ex.ti || '#ffd84a', 1.4);
       etiqueta(xe, arriba, '★ Raro · ' + ex.nom, ex.ti || '#ffd84a', 6);
     } else if (ex.cap) {
@@ -6002,6 +6015,29 @@ function posturaMovimiento(esYo, anda, atk, enAire) {
   else if (anda) g.rotate(.07 + Math.sin(frame * .3) * .015);
   if (esYo && enAire && P.giro > 0 && !MENOS_MOV_C) { g.translate(0, -30); g.rotate((1 - P.giro) * Math.PI * 2); g.translate(0, 30); }
 }
+const SUENO = new Map();
+function dibujarSueno(x, pies, dz, f, ahora) {
+  // Hongos: hasta 3, cada uno sale a su tiempo y crece en 20 s.
+  const H = [[-16, 0], [14, 25000], [-26, 60000]];
+  for (const [dx, t0] of H) {
+    const k = Math.min(1, Math.max(0, (dz - t0) / 20000));
+    if (k <= 0) continue;
+    const hx = x + dx, r = 6 * k;
+    g.fillStyle = '#efe6d0'; g.fillRect(hx - 1.5 * k, pies - 8 * k, 3 * k, 8 * k);
+    g.fillStyle = '#d63d2f'; g.beginPath(); g.arc(hx, pies - 8 * k, r, Math.PI, 0); g.fill();
+    g.fillStyle = '#fff'; g.fillRect(hx - r * .5, pies - 8 * k - r * .55, 2 * k, 2 * k); g.fillRect(hx + r * .25, pies - 8 * k - r * .35, 2 * k, 2 * k);
+  }
+  // Zzz que suben y se apagan.
+  g.save(); g.font = '900 13px var(--sans, sans-serif)'; g.textAlign = 'center';
+  for (let i = 0; i < 3; i++) {
+    const u = ((ahora / 2400) + i / 3) % 1;
+    g.globalAlpha = Math.sin(u * Math.PI) * .9;
+    g.fillStyle = '#dbeafe'; g.strokeStyle = '#1e293b'; g.lineWidth = 3;
+    const zx = x + f * (10 + u * 14) + Math.sin(u * 6) * 3, zy = pies - 58 - u * 34, tz = 9 + u * 8;
+    g.font = `900 ${tz.toFixed(0)}px sans-serif`; g.strokeText('Z', zx, zy); g.fillText('Z', zx, zy);
+  }
+  g.restore();
+}
 function dibujarDuende(q, esYo) {
   const x = q.x - camX;
   let pies = q.y;
@@ -6020,6 +6056,11 @@ function dibujarDuende(q, esYo) {
   const clase = esYo ? yo.clase : q.cl;
   const mo = !muerto && MONTURAS[esYo ? yo.montado : q.mo];
   sombra(x, pies, mo ? 30 : 18);
+  // v484: a los 5 min sin moverse se duerme: Zzz y hongos que crecen a sus pies (solo dibujo).
+  { const ahS = performance.now(), su = SUENO.get(id) || {}, kq = Math.round(q.x) + ',' + Math.round(pies) + (anda || enAire || atk || muerto || mo ? 'm' + ahS : '');
+    if (su.k !== kq) { su.k = kq; su.t = ahS; SUENO.set(id, su); }
+    const dz = ahS - su.t - DORMIR_MS;
+    if (dz > 0) dibujarSueno(x, pies, dz, f, ahS); }
   // v465: estela de velocidad en el dash (lineas que se quedan atras).
   if (esYo && P.dash > 0 && !muerto) {
     g.save(); g.globalCompositeOperation = aditivo();
@@ -6156,7 +6197,7 @@ function dibujarDuende(q, esYo) {
   if (ge) {
     const k = (performance.now() - ge.t) / 2500;
     if (k >= 1) gestos.delete(esYo ? miId : q.id);
-    else { const salto = ge.id === 'bailar' ? Math.abs(Math.sin(k * 18)) * 10 : Math.sin(k * 3.14) * 6; emoji(GESTOS[ge.id].e, 26, x + (ge.id === 'bailar' ? Math.sin(k * 24) * 6 : 0), pies - 92 - salto); }
+    else { const salto = ge.id === 'bailar' || ge.id === 'huayno' ? Math.abs(Math.sin(k * 18)) * 10 : Math.sin(k * 3.14) * 6; emoji(GESTOS[ge.id].e, 26, x + (ge.id === 'bailar' ? Math.sin(k * 24) * 6 : 0), pies - 92 - salto); }
   }
   const bb = burbujas.get(esYo ? miId : q.id);
   if (bb && performance.now() < bb.hasta) burbuja(x, pies - 84, bb.txt);
@@ -6650,6 +6691,9 @@ function cajaExpedicion() {
   }
   return h + '</div>';
 }
+// ── DIARIO DEL EXPLORADOR (v484, js/explorador-ui.js): F7 o el botón del libro ──
+let EXV = null;
+const EX = () => EXV || (EXV = crearExplorador({ mandar, sfx: () => sfx('boton', .3) }));
 // ── PASE DE TEMPORADA (ventana m-pase, js/pase-ui.js) ──
 let PA = null;
 const paseUI = () => PA || (PA = crearPase({ mandar, sfx: () => sfx('moneda', .4), vib: () => { try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} },
@@ -7786,5 +7830,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=483').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=484').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

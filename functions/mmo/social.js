@@ -792,6 +792,7 @@ export const Social = {
   gesto(s, m) {
     const ahora = Date.now();
     if (typeof m.id !== 'string' || !Object.hasOwn(GESTOS, m.id) || ahora - (s.gestoT || 0) < 1500) return;
+    if (GESTOS[m.id].sec && !(s.c && s.c.secr && s.c.secr[GESTOS[m.id].sec])) return;   // v484: gesto secreto sin aprender
     if (this.silenciado && this.silenciado(s)) return;   // silenciado por un moderador: tampoco gestos
     s.gestoT = ahora;
     if (this.progresoFiesta) this.progresoFiesta(s, 'gesto', 1);   // calendario de la fiesta (tareas.js)
@@ -800,6 +801,7 @@ export const Social = {
     const txt = JSON.stringify({ t: 'gesto', p: s.id, id: m.id });
     for (const x of this.sesiones.values()) if (x.c && x.k === s.k && !meIgnora(x, s.c.uid) && ((s.gid && x.gid === s.gid) || cercaSoc(x, s, 3600))) this.enviar(x, txt);
     if (m.id === 'gracias') this.gratitud(s, ahora);
+    if ((m.id === 'bailar' || m.id === 'huayno') && this.baileGrupal) this.baileGrupal(s);   // leyendas.js (v484): baile de cuatro
   },
   // 🙏 «gracias» que cuenta: al que te levanto hace poco (s.ultRes, combate.js) o, si no, al
   // de tu grupo mas cercano (15 m / 150 px) con ayuda mutua reciente (ultAyuda). Desde Nv 5. Sin oro: solo c.gratitud y sus logros.

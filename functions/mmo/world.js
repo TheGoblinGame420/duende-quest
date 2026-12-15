@@ -46,6 +46,7 @@ import { rangoDe, enAbismo, islaEn } from '../../mmo/js/abismo3d.js';
 import { Combate } from './combate.js';
 import { Armas } from './armas.js';
 import { Secretos } from './secretos.js';
+import { Leyendas } from './leyendas.js';   // v484: leyendas del Perú, diario, capítulos y meta
 import { Mecanicas } from './mecanicas.js';
 import { Tratos } from './tratos.js';
 import { Suerte } from './suerte.js';
@@ -530,6 +531,7 @@ export class MmoWorld {
       case 'inspeccionar': return this.inspeccionar(s, m);
       case 'gesto': return this.gesto(s, m);
       case 'secreto': return this.secretoAvisar(s, m);   // secretos.js
+      case 'diario': return this.diario(s, m);   // leyendas.js (v484)
       case 'pase': return this.cobrarPase(s, m);
       case 'cambiarTarea': return this.cambiarTarea(s, m);
       case 'boveda': return this.elegirBoveda(s, m);
@@ -4298,6 +4300,7 @@ Object.assign(MmoWorld.prototype, Armas, Mecanicas, Tratos, Suerte, Calendario);
 Object.assign(MmoWorld.prototype, Eventos3D);
 // Secretos, runas y el Cuy Dorado (v412): functions/mmo/secretos.js
 Object.assign(MmoWorld.prototype, Secretos);
+Object.assign(MmoWorld.prototype, Leyendas);   // v484: functions/mmo/leyendas.js
 // Equilibrio de facciones y Temporada del Abismo: functions/mmo/temporada.js
 Object.assign(MmoWorld.prototype, Temporada);
 // Copias de seguridad diarias (fuera de Cloudflare) y restauracion: functions/mmo/copias.js

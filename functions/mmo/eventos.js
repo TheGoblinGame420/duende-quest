@@ -134,6 +134,7 @@ export const Eventos = {
       else this.proxEvento = ahora + EVENTO_REINTENTO_MS;
     }
     for (const k in porClave) if (esZonaAbierta(k)) { this.tickRaro(k, ahora); this.tickCuy2d(k, ahora); }
+    if (this.tickLeyendas2d) { const ab = {}; for (const k in porClave) if (esZonaAbierta(k)) ab[k] = porClave[k]; this.tickLeyendas2d(ahora, ab); this.tickMeta(ahora); }   // leyendas.js (v484)
     if (this.tickLluvia) this.tickLluvia(ahora, porClave);   // estrellas2d.js (v462)
     if (this.tickCaravana) this.tickCaravana(ahora, porClave);   // caravana2d.js (v464)
   },
@@ -323,6 +324,7 @@ export const Eventos = {
   alMorirEspecial(o) {
     const ex = o.ex;
     if (ex.cuy) return this.premioCuy(o);   // secretos.js
+    if (ex.ley) return this.premioLeyenda(o, false);   // leyendas.js (v484)
     if (ex.raro) return this.premioRaro(o);
     if (ex.car) return this.alMorirAsaltante(o);   // caravana2d.js
     const ev = this.evento;

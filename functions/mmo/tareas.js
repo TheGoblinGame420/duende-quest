@@ -94,6 +94,7 @@ export const Tareas = {
     if (s.m3 && this.progresoSecundaria) this.progresoSecundaria(s, tipo, o);   // misiones secundarias
     if (!s.m3 && this.progresoVecinos) this.progresoVecinos(s, tipo, o);   // encargos de los vecinos 2D
     if (this.progresoReto && RETO_TIPOS.has(tipo)) this.progresoReto(s, tipo, o);   // retos de temporada (pase.js)
+    if (this.progresoLeyendas) this.progresoLeyendas(s, tipo, o, n);   // capítulo del Cántaro y meta de la comunidad (leyendas.js)
     const { dia, sem } = this.tareasDe(c);
     let cambio = false, acabada = false;
     const revisar = (bloque, defs, semanal) => {

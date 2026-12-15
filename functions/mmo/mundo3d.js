@@ -225,6 +225,7 @@ export const Mundo3D = {
       case 'ignorar': return this.ignorar(s, m);
       case 'reportar': return this.reportar(s, m);
       case 'secreto': return this.secretoAvisar(s, m);   // secretos.js
+      case 'diario': return this.diario(s, m);   // leyendas.js (v484)
       case 'gesto': return this.gesto(s, m);   // social.js: tu grupo y los que están a menos de 60 m (espera 1,5 s)
       case 'marca': return this.marca(s, m);   // social.js: 📍 pilar de luz para tu grupo y los cercanos (espera 3 s)
       case 'chat':
@@ -527,6 +528,7 @@ export const Mundo3D = {
     o.muere = true; o.hp = 0; o.borrarEn = Date.now() + 1600;
     if (o.tel) { o.tel = null; this.aCerca3d(o, { t: 'zona3f', id: o.id, no: 1 }); }   // muere a medio ataque especial: se borra su forma del suelo
     if (o.asedio) return this.caeAsedio(o);
+    if (o.ex3 && o.ex3.ley) { this.premioLeyenda(o, true); this.aClave(K3, { t: 'md3', id: o.id }); return; }   // leyendas.js (v484)
     if (o.ex3 && o.ex3.raro) {
       this.premioRaro3d(o); this.aClave(K3, { t: 'md3', id: o.id });
       // Sus esbirros huyen con el (el tick de eventos los borra con huye:1).

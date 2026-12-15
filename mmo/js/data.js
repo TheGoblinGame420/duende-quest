@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=483';
+import { FIESTAS } from './calendario.js?v=484';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 483;
+export const VERSION = 484;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,13 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 228, fecha: '15 dic 2026', items: [
+    'Leyendas del Perú: el Muki, el Pishtaco, la Sirena de Chancay, el Ukuku y el Chullachaqui despiertan pocas veces, cada uno en su zona y solo de noche, con lluvia o con nieve. La primera vez que vences a una, se une a tus criaturas y te da su título.',
+    'Diario del explorador (F7 o el botón del libro): tus leyendas, secretos y runas, con pistas en verso para lo que te falta.',
+    'Capítulos del Cántaro: cada semana una historia nueva con 3 pasos, en CLASSIC y ORIGINS. Al terminarla: XP, oro y un objeto.',
+    'Meta de la comunidad: todos juntos cazan 2.500 monstruos en la semana. Al llegar despierta un jefe mundial y quien aportó abre un cofre.',
+    'Secretos nuevos: charla muchas veces con el Duende de Chancay (ahora cuenta chistes) y baila con 3 amigos a la vez… Y si te quedas 5 minutos quieto, tu duende se duerme.',
+  ] },
   { n: 227, fecha: '15 dic 2026', items: [
     'Arreglado: en las montañas de ORIGINS el duende, los monstruos y la cámara ya no se meten dentro de la tierra (a veces quedaban hasta 5 m bajo el suelo).',
     'Arreglado: un error del fondo de CLASSIC que podía salir sin parar al girar el celular o volver a la pestaña.',
@@ -2208,7 +2215,19 @@ export const LOGROS = [
   { id: 'sec_huaca',   titulo: 'Guardián de la Huaca',   desc: 'Secreto (CLASSIC): encuentra la Huaca Olvidada', oro: 0, cond: c => !!(c.secr && c.secr.huaca) },
   { id: 'sec_mirador', titulo: 'Vigía de la Noche',      desc: 'Secreto (ORIGINS): llega de noche al Mirador del Cántaro', oro: 0, cond: c => !!(c.secr && c.secr.mirador) },
   { id: 'sec_runas',   titulo: 'Explorador del Duende',  desc: 'Encuentra las 10 runas escondidas, una en cada zona (valen las del 2D y las del 3D)', oro: 0, cond: c => (c.nRunas || 0) >= 10 },
-  { id: 'sec_todos',   titulo: 'Guardián de los Secretos', desc: 'Descubre los 4 secretos y las 10 runas', oro: 0, cond: c => (c.nSec || 0) >= 4 && (c.nRunas || 0) >= 10 },
+  { id: 'sec_todos',   titulo: 'Guardián de los Secretos', desc: 'Descubre los 4 secretos y las 10 runas', oro: 0, cond: c => ['cuy', 'chancay', 'huaca', 'mirador'].every(k => c.secr && c.secr[k]) && (c.nRunas || 0) >= 10 },
+  // v484: leyendas del Perú, gesto secreto, baile en grupo, capítulos del Cántaro y meta de la comunidad (leyendas.js)
+  { id: 'sec_huayno',  titulo: 'Bailarín de Chancay',    desc: 'Secreto: charla muchas veces con el Duende de Chancay', oro: 0, cond: c => !!(c.secr && c.secr.huayno) },
+  { id: 'sec_baile',   titulo: 'Alma de la Fiesta',      desc: 'Secreto: baila junto a otros 3 duendes a la vez', oro: 0, cond: c => !!(c.secr && c.secr.baile) },
+  { id: 'ley_muki',    titulo: 'Amigo del Muki',         desc: 'Leyenda: vence al Muki en las Cavernas (sale de noche)', oro: 0, cond: c => !!((c.ley | 0) & 1) },
+  { id: 'ley_pishtaco', titulo: 'Cazador del Pishtaco',  desc: 'Leyenda: vence al Pishtaco en el Castillo (sale de noche)', oro: 0, cond: c => !!((c.ley | 0) & 2) },
+  { id: 'ley_sirena',  titulo: 'Oído de Sirena',         desc: 'Leyenda: vence a la Sirena de Chancay en los Acantilados (sale con lluvia)', oro: 0, cond: c => !!((c.ley | 0) & 4) },
+  { id: 'ley_ukuku',   titulo: 'Hermano del Ukuku',      desc: 'Leyenda: vence al Ukuku en las Cumbres (sale con nieve)', oro: 0, cond: c => !!((c.ley | 0) & 8) },
+  { id: 'ley_chulla',  titulo: 'Pies Bien Puestos',      desc: 'Leyenda: vence al Chullachaqui en la Selva (sale con lluvia)', oro: 0, cond: c => !!((c.ley | 0) & 16) },
+  { id: 'ley_todas',   titulo: 'Guardián de las Leyendas', desc: 'Vence a las 5 leyendas del Perú', oro: 0, cond: c => ((c.ley | 0) & 31) === 31 },
+  { id: 'cap_1',       titulo: 'Cronista del Cántaro',   desc: 'Termina un capítulo semanal del Cántaro', oro: 0, cond: c => (c.capN || 0) >= 1 },
+  { id: 'cap_8',       titulo: 'Guardián del Cántaro',   desc: 'Termina 8 capítulos semanales del Cántaro', oro: 0, cond: c => (c.capN || 0) >= 8 },
+  { id: 'meta_1',      titulo: 'Corazón de la Comunidad', desc: 'Ayuda a cumplir la meta semanal de la comunidad y cobra su cofre', oro: 0, cond: c => (c.metaCob || 0) >= 1 },
 ];
 
 // ── JEFE MUNDIAL ──
@@ -3304,6 +3323,8 @@ export const GESTOS = {
   victoria: { e: '✊', txt: 'salta con el puño arriba' },
   pelas:    { e: '😜', txt: 'dice ¡Me la pelas!', frase: '¡Me la pelas!' },
   yakche:   { e: '🙌', txt: 'dice ¡Ya kche ya!', frase: '¡Ya kche ya!' },
+  // v484: gesto secreto (sec: lo enseña el Duende de Chancay tras 10 charlas; el servidor lo comprueba).
+  huayno:   { e: '🎶', txt: 'baila un huayno', frase: '¡Huayno de Chancay!', sec: 'huayno' },
 };
 
 // ── HORA FELIZ ──
@@ -3548,7 +3569,7 @@ const PROG_LOGRO = {
   duelista: ['duelosG', 10], mazmorra1: ['mazmorras', 1], desafio5: ['desafioMax', 5], desafio10: ['desafioMax', 10], desafio20: ['desafioMax', 20],
   pesca50: ['peces', 50], pesca500: ['peces', 500], torre10: ['torreMax', 10], torre25: ['torreMax', 25], exped25: ['expediciones', 25],
   amigo1: ['amigos', 1], amigo5: ['amigos', 5], zonas10: ['nVisitadas', 10], especies: ['nEspecies', 11], dorados25: ['dorados', 25], exped8: ['exped8', 10],
-  sec_runas: ['nRunas', 10], sec_todos: ['nSec', 4],
+  sec_runas: ['nRunas', 10], cap_8: ['capN', 8],
 };
 export function progresoLogro(id, c) {
   let p = PROG_LOGRO[id];
@@ -3694,7 +3715,11 @@ export const SECRETOS = {
   chancay: { nombre: 'El Duende de Chancay',    pista: 'Un duende viejo mira el mar desde lo alto de los Acantilados.' },
   huaca:   { nombre: 'La Huaca Olvidada',       pista: 'En las Cavernas hay una piedra rajada que brilla. Quédate quieto encima…', solo: '2d' },
   mirador: { nombre: 'El Mirador del Cántaro',  pista: 'En la cima más alta de las Cumbres, de noche, brilla un cántaro.', solo: '3d' },
+  // v484: se ganan con otros (leyendas.js): charlar 10 veces con el Duende de Chancay y bailar 4 juntos.
+  huayno:  { nombre: 'El Huayno de Chancay',    pista: 'El Duende de Chancay enseña algo a quien vuelve a charlar con él muchas veces.' },
+  baile:   { nombre: 'La Fiesta de Cuatro',     pista: 'Dicen que si cuatro duendes bailan juntos suena una música que nadie ha tocado.' },
 };
+export const SECRETOS_BASE = ['cuy', 'chancay', 'huaca', 'mirador'];   // los 4 del logro sec_todos
 export const RUNA_ZONAS = ['noche', 'amanecer', 'selva', 'tormenta', 'desierto', 'castillo', 'cumbres', 'cavernas', 'abismo', 'acantilados'];
 export const contarRunas = r => { let n = 0; for (let i = 0; i < RUNA_ZONAS.length; i++) if ((r | 0) & (1 << i)) n++; return n; };
 // 2D: la runa de cada zona va en su última cornisa (doble salto); el Duende de Chancay, en la primera de los Acantilados.

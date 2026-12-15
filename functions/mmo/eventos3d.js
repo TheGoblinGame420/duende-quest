@@ -78,6 +78,7 @@ export const Eventos3D = {
     // Duende Ladron (antes de las caducidades: el suyo vence aunque le esten pegando).
     this.tickLadron3d(W, ahora, porZona);
     this.tickCuy3d(W, ahora, porZona);   // secretos.js: el Cuy Dorado (usa la huida del ladrón)
+    if (this.tickLeyendas3d) this.tickLeyendas3d(ahora, porZona);   // leyendas.js (v484)
     // Monstruos especiales que caducan sin pelear (un raro que nadie encontro).
     // Si el raro huye con daño encima: consuelo de bronce a quien hizo al menos el 5 %.
     for (const o of W.mons.values()) if (o.expira && ahora > o.expira && !o.muere && !o.obj) { W.mons.delete(o.id); this.aClave(K3, { t: 'md3', id: o.id, huye: 1 }); if (o.ex3 && o.ex3.raro) { (W.raros || (W.raros = {}))[o.mapa] = { id: 0, prox: ahora + RARO3D_REAPARECE_MS }; if (o.dano && o.dano.size) this.bronceRaro3d(o); } }
