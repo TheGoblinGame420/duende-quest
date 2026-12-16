@@ -3863,8 +3863,33 @@ async function pruebasPatio() {
   t.c.casa.p.huerto.t = Date.now() - 2 * 3600e3; const h3 = t.c.mat.hierba;
   t.p = { x: 0, z: 0 }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'cosechar', id: 'huerto' });
   chequear(t.c.mat.hierba === h3 && t.ultimos('no').some(m => /afueras/.test(m.m)), 'lejos de la base no se recoge');
-  t.p = { x: K.BASE3D.x + 5, z: K.BASE3D.z }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'cosechar', id: 'huerto' });
+  t.p = { x: K.BASE_DEF.x + 5, z: K.BASE_DEF.z }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'cosechar', id: 'huerto' });
   chequear(t.c.mat.hierba - h3 === 2 * K.ESTRUCTURAS.huerto.prod[2] && t.ultimos('patio').length, 'en tu base del 3D se recoge y se repinta');
+  // v495: construir donde quieras, siempre fuera de la aldea.
+  {
+    const W = await import('../mmo/js/mundo3d.js');
+    chequear(W.MUNDO.pueblo.radio === K.ALDEA_RADIO, 'el radio de la aldea de casa.js coincide con el del mundo 3D');
+    chequear(!mundo.sitioBase3d(K.BASE_DEF.x, K.BASE_DEF.z) && Math.hypot(K.BASE_DEF.x, K.BASE_DEF.z) >= K.BASE_LEJOS, 'la base de fábrica es válida y queda fuera de la aldea');
+    const b0 = { ...K.baseCentro(t.c.casa) };
+    t.p = { x: 30, z: 30 }; t.casaT = 0; t.combateT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'sitio' });
+    chequear(!t.c.casa.b3 && t.ultimos('no').some(m => /fuera de la aldea/.test(m.m)), 'dentro de la aldea no se puede fundar la base');
+    let sx = 0, sz = 0;
+    for (let a = 0; a < 64 && !sx; a++) { const x = Math.round(Math.sin(a / 10) * 160), z = Math.round(Math.cos(a / 10) * 160); if (!mundo.sitioBase3d(x, z)) { sx = x; sz = z; } }
+    t.p = { x: sx, z: sz }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'sitio' });
+    chequear(t.c.casa.b3 && t.c.casa.b3.x === sx && t.ultimos('patio').some(m => m.b3[0] === sx), 'fuera de la aldea se funda la base donde estás');
+    t.p = { x: b0.x, z: b0.z }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'cosechar', id: 'huerto' });
+    chequear(t.ultimos('no').length, 'tras mudarla, en el sitio viejo ya no es tu base');
+    t.p = { x: sx, z: sz - 30 }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'sitio' });
+    chequear(t.c.casa.b3.x === sx && t.c.casa.b3.z === sz && t.ultimos('no').some(m => /espera/.test(m.m)), 'la base no se muda dos veces seguidas');
+    t.p = { x: sx, z: sz }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mover', id: 'huerto', dx: 2, dz: -14, ry: 1.57 });
+    chequear(String(t.c.casa.pd && t.c.casa.pd.huerto) === '2,-14,1.57', 'una estructura se coloca y se gira dentro del terreno');
+    t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mover', id: 'corral', dx: 2.5, dz: -13, ry: 0 });
+    chequear(!(t.c.casa.pd && t.c.casa.pd.corral) && t.ultimos('no').some(m => /choca/.test(m.m)), 'no se ponen dos construcciones una encima de otra');
+    t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mover', id: 'casa', dx: 40, dz: 0, ry: 0 });
+    chequear(!(t.c.casa.pd && t.c.casa.pd.casa) && t.ultimos('no').some(m => /terreno/.test(m.m)), 'fuera del terreno no se coloca');
+    t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mover', id: 'estanque', dx: 0, dz: 0, ry: 0 });
+    chequear(!(t.c.casa.pd && t.c.casa.pd.estanque) && t.ultimos('no').some(m => /constr/.test(m.m)), 'lo que no has construido no se coloca');
+  }
   await dejar(t);
 }
 

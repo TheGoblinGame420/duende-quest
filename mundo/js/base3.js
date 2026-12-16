@@ -2,17 +2,17 @@
 // LA BASE DEL DUENDE EN ORIGINS (v488)
 //
 // El mismo patio de CLASSIC (functions/mmo/casa.js: c.casa.p) como un terreno a las afueras del
-// pueblo (BASE3D en mmo/js/casa.js). Cada jugador ve SU base: es solo cliente y se dibuja con los datos
-// del mensaje { t: 'patio' }. Construir, recoger y entrenar mandan { t: 'patio', a, id } y el servidor
-// mira que estés a menos de BASE3D.r metros.
+// pueblo; desde v495, donde el jugador la funde, siempre fuera de la aldea (b3 y pd en mmo/js/casa.js).
+// Cada jugador ve SU base: es solo cliente y se dibuja con los datos del mensaje { t: 'patio' }.
+// Construir, recoger, entrenar y mover mandan { t: 'patio', a, id } y el servidor mira que estés a menos de BASE3D.r m.
 // Estilo del arte de la base (assets/casa/*.webp): techo de paja ichu, adobe, piedra inca con musgo,
 // madera, tejidos andinos y brillos esmeralda/dorados. Piezas de cajas y prismas fundidas con el kit
 // (KIT.fundir + KIT.material: mismo acabado, niebla y luz de noche que el pueblo). Marcas de obra:
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos, piezasCasa } from './kenney.js?v=494';
-import { BASE3D } from '/mmo/js/casa.js?v=494';
+import { triangulos, piezasCasa } from './kenney.js?v=495';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo } from '/mmo/js/casa.js?v=495';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -252,55 +252,92 @@ function casaFuera(L, nv, KIT) {
   return { g, nx, nz };
 }
 
-export function crearBase3({ escena, KIT, alturaEn, ponerSolido, sombras }) {
+// v495: la base va donde el jugador la funde (pat.b3, siempre fuera de la aldea) y cada pieza en su sitio y
+// giro (pat.pd). Cada pieza se asienta en el suelo de su propio sitio. Choques en `solidosExtra` de mundo.js
+// (ponerChoque/quitarChoque) para poder moverlos. fantasma(id) muestra la pieza transparente al colocarla.
+export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, sombras }) {
   const raiz = new THREE.Group();
-  raiz.position.set(BASE3D.x, alturaEn(BASE3D.x, BASE3D.z), BASE3D.z);
-  raiz.rotation.y = BASE3D.ry;
   escena.add(raiz);
-  const partes = {}, hechos = {}, solidos = new Set();
-  const local = (dx, dz) => { const c = Math.cos(BASE3D.ry), s = Math.sin(BASE3D.ry); return { x: BASE3D.x + dx * c + dz * s, z: BASE3D.z - dx * s + dz * c }; };
-  // Linderos: piedras incas con musgo alrededor del terreno.
-  {
+  let B = { ...BASE_DEF }, ultPat = null;
+  const partes = {}, hechos = {};
+  const aMundo = (dx, dz) => baseAMundo(B, dx, dz);
+  function situar() {
+    raiz.position.set(B.x, alturaEn(B.x, B.z), B.z); raiz.rotation.y = baseRy(B);
+    // Linderos: piedras incas con musgo alrededor del terreno, cada una sobre su suelo.
     const L = Lienzo();
-    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; L.caja(Math.cos(a) * 19.4, -.1, Math.sin(a) * 19.4, 1.3, .45 + rnd(i, 4) * .2, .8, C.piedra, 3, -a, C.musgo); }
-    const m = new THREE.Mesh(KIT.fundir(L.piezas()), KIT.material);
-    m.scale.set(1, 1, .72); if (sombras) m.receiveShadow = true; raiz.add(m);
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * 6.28, lx = Math.cos(a) * 19.4, lz = Math.sin(a) * 19.4 * .72, w = aMundo(lx, lz);
+      L.caja(lx, alturaEn(w.x, w.z) - raiz.position.y - .1, lz, 1.3, .45 + rnd(i, 4) * .2, .8, C.piedra, 3, -a, C.musgo);
+    }
+    malla('lindes', L, null, 0, 0, 0, true);
+    const L2 = Lienzo(); poste(L2, -.7, 0, 1.6); poste(L2, .7, 0, 1.6); L2.caja(0, 1.1, .02, 1.8, .6, .1, C.madera); L2.caja(0, 1.25, .09, 1.2, .14, .04, C.oro);
+    L2.caja(1.6, 0, 0, .16, 5.2, .16, C.maderaO); L2.caja(2.15, 3.6, 0, 1, 1.5, .05, '#15803d'); L2.caja(2.15, 4.3, 0, 1.02, .16, .07, C.oro, 7); L2.caja(2.15, 3.75, 0, .3, .3, .07, C.oro, 7);
+    malla('cartel', L2, null, BASE3D.cartel[0], BASE3D.cartel[1], 0);
   }
-  function malla(id, L, extra, dx, dz) {
+  function malla(id, L, extra, dx, dz, ry, plano) {
     if (partes[id]) { raiz.remove(partes[id]); partes[id].traverse(o => o.geometry && o.geometry.dispose()); }
-    const g = new THREE.Group(); g.position.set(dx, 0, dz);
+    const g = new THREE.Group();
+    const w = aMundo(dx, dz);
+    g.position.set(dx, plano ? 0 : alturaEn(w.x, w.z) - raiz.position.y, dz); g.rotation.y = ry || 0;
     if (!L.vacio()) { const m = new THREE.Mesh(KIT.fundir(L.piezas()), KIT.material); if (sombras) m.castShadow = true; g.add(m); }
     if (extra) g.add(extra);
     raiz.add(g); partes[id] = g;
   }
-  function solido(id, dx, dz, r) { if (solidos.has(id) || !ponerSolido) return; solidos.add(id); const p = local(dx, dz); ponerSolido(p.x, p.z, r); }
+  function lienzoDe(id, nv, cnv) {
+    const L = Lienzo();
+    let extra = null;
+    if (id === 'casa') {
+      const K = casaFuera(L, cnv, KIT);
+      if (K) { extra = new THREE.Mesh(K.g, KIT.material); extra.scale.set(1.25, 2.3, 1.25); if (sombras) extra.castShadow = true; }
+    } else (nv ? ESTR[id] : ESTR.vacio)(L, nv);
+    return { L, extra };
+  }
+  function choque(id, dx, dz, r) { const w = aMundo(dx, dz); if (quitarChoque) quitarChoque('b3:' + id); if (ponerChoque) ponerChoque('b3:' + id, w.x, w.z, r); }
   function poner(pat) {
     if (!pat || !pat.mia) return;
-    const cnv = pat.cnv || 1;
-    if (hechos.casa !== cnv) {
-      const L = Lienzo(), [dx, dz] = BASE3D.pos.casa, K = casaFuera(L, cnv, KIT);
-      let extra = null;
-      if (K) { extra = new THREE.Mesh(K.g, KIT.material); extra.scale.set(1.25, 2.3, 1.25); if (sombras) extra.castShadow = true; }
-      malla('casa', L, extra, dx, dz); hechos.casa = cnv;
-      solido('casa', dx, dz, cnv <= 1 ? 2.2 : 3);
-    }
-    for (const id in ESTR) {
-      if (id === 'vacio') continue;
-      const nv = pat.e && pat.e[id] ? pat.e[id].nv : 0;
-      if (hechos[id] === nv) continue;
-      const L = Lienzo(), [dx, dz] = BASE3D.pos[id];
-      (nv ? ESTR[id] : ESTR.vacio)(L, nv);
-      malla(id, L, null, dx, dz); hechos[id] = nv;
+    ultPat = pat;
+    const nb = pat.b3 ? { x: pat.b3[0], z: pat.b3[1] } : BASE_DEF;
+    const movida = nb.x !== B.x || nb.z !== B.z || !hechos._ok;
+    if (movida) { B = nb; for (const k in hechos) delete hechos[k]; hechos._ok = 1; situar(); }
+    const cnv = pat.cnv || 1, pd = pat.pd || {};
+    for (const id of BASE_IDS) {
+      const nv = id === 'casa' ? cnv : pat.e && pat.e[id] ? pat.e[id].nv : 0;
+      const [dx, dz, ry] = pd[id] || [...BASE3D.pos[id], 0];
+      const clave = nv + ':' + dx + ':' + dz + ':' + ry;
+      if (hechos[id] === clave) continue;
+      const { L, extra } = lienzoDe(id, nv, cnv);
+      malla(id, L, extra, dx, dz, ry); hechos[id] = clave;
+      if (id === 'casa') choque(id, dx, dz, cnv <= 1 ? 2.2 : 3);
+      else if (nv) choque(id, dx, dz, 1.6);
     }
   }
-  // Cartel de la entrada (sale siempre, aunque no haya datos todavía).
-  // y un mástil con estandarte esmeralda y dorado para verla desde lejos.
-  { const L = Lienzo(); poste(L, -.7, 0, 1.6); poste(L, .7, 0, 1.6); L.caja(0, 1.1, .02, 1.8, .6, .1, C.madera); L.caja(0, 1.25, .09, 1.2, .14, .04, C.oro);
-    L.caja(1.6, 0, 0, .16, 5.2, .16, C.maderaO); L.caja(2.15, 3.6, 0, 1, 1.5, .05, '#15803d'); L.caja(2.15, 4.3, 0, 1.02, .16, .07, C.oro, 7); L.caja(2.15, 3.75, 0, .3, .3, .07, C.oro, 7);
-    malla('cartel', L, null, -4, 13); }
+  // Pieza transparente para colocar: verde si cabe, roja si no.
+  let fant = null, fantId = '';
+  const matF = new THREE.MeshBasicMaterial({ color: '#4ade80', transparent: true, opacity: 0.5, depthWrite: false });
+  function fantasma(id) {
+    if (fant) { raiz.remove(fant); fant.traverse(o => o.geometry && o.geometry.dispose()); fant = null; }
+    fantId = id || '';
+    if (!id) return;
+    const nv = id === 'casa' ? (ultPat && ultPat.cnv) || 1 : Math.max(1, ultPat && ultPat.e && ultPat.e[id] ? ultPat.e[id].nv : 1);
+    const { L, extra } = lienzoDe(id, nv, nv);
+    fant = new THREE.Group();
+    if (!L.vacio()) fant.add(new THREE.Mesh(KIT.fundir(L.piezas()), matF));
+    if (extra) { const e = new THREE.Mesh(extra.geometry, matF); e.scale.copy(extra.scale); fant.add(e); }
+    fant.renderOrder = 5; raiz.add(fant);
+    if (partes[id]) partes[id].visible = false;
+  }
+  function moverFantasma(dx, dz, ry, ok) {
+    if (!fant) return;
+    const w = aMundo(dx, dz);
+    fant.position.set(dx, alturaEn(w.x, w.z) - raiz.position.y + .05, dz); fant.rotation.y = ry;
+    matF.color.set(ok ? '#4ade80' : '#ef4444');
+  }
+  function quitarFantasma() { if (fantId && partes[fantId]) partes[fantId].visible = true; fantasma(''); }
+  situar(); hechos._ok = 1;
   return {
-    poner,
-    cerca: (x, z, r) => Math.hypot(x - BASE3D.x, z - BASE3D.z) <= (r || BASE3D.r),
+    poner, fantasma, moverFantasma, quitarFantasma,
+    centro: () => B,
+    cerca: (x, z, r) => Math.hypot(x - B.x, z - B.z) <= (r || BASE3D.r),
     raiz,
   };
 }

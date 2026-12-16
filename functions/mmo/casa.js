@@ -13,7 +13,8 @@
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D } from '../../mmo/js/casa.js';
+import { CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase } from '../../mmo/js/casa.js';
+import { MUNDO, alturaEn, pendienteEn, zonaEn } from '../../mmo/js/mundo3d.js';
 import { NIVEL_MAX, nombreCriatura } from '../../mmo/js/data.js';
 
 const hoyLima = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
@@ -33,6 +34,10 @@ export const Casa = {
     k.lk = k.lk | 0;
     if (!k.p || typeof k.p !== 'object') k.p = {};   // v487: patio { id: { nv, t } }
     for (const id in k.p) { const e = k.p[id]; if (!ESTRUCTURAS[id] || !e || !(e.nv >= 1)) delete k.p[id]; else { e.nv = Math.min(e.nv | 0, 3); e.t = Number(e.t) || Date.now(); } }
+    // v495: sitio de la base (b3) y de cada pieza (pd). Lo roto se olvida (vuelve al de fábrica).
+    if (k.b3 && !(k.b3 && Number.isFinite(k.b3.x) && Number.isFinite(k.b3.z))) delete k.b3;
+    if (k.pd && typeof k.pd === 'object') { for (const id in k.pd) { const p = k.pd[id]; if (!BASE_IDS.includes(id) || !Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite)) delete k.pd[id]; } }
+    else delete k.pd;
     return k;
   },
   infoCasa(dueC, paraS) {
@@ -68,7 +73,10 @@ export const Casa = {
   infoPatio(dueC, paraS) {
     const k = this.casaDe(dueC), ahora = Date.now(), e = {};
     for (const id in k.p) e[id] = { nv: k.p[id].nv, d: depositoDe(id, k.p[id], ahora) };
-    return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0 };
+    const b = baseCentro(k), pd = {};
+    for (const id of BASE_IDS) pd[id] = posEstr(k, id);
+    return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0,
+      b3: [b.x, b.z], pd, b3t: Math.max(0, (k.b3T || 0) + BASE_MOVER_MS - ahora) };
   },
   difundirPatio(dueC) {
     const k = 'patio#' + dueC.uid;
@@ -88,13 +96,15 @@ export const Casa = {
     if (Date.now() - (s.combateT || 0) < 5000) return this.no(s, 'No puedes ir a tu base en pleno combate.');
     if (this.enBase3d(s)) return this.enviar(s, this.infoPatio(s.c, s));
     if (this.desmontar) this.desmontar(s);
-    const d = Math.hypot(BASE3D.x, BASE3D.z) || 1, k = (BASE3D.r * 0.75) / d;
-    s.p = { x: Math.round((BASE3D.x - BASE3D.x * k) * 10) / 10, z: Math.round((BASE3D.z - BASE3D.z * k) * 10) / 10 }; s.movBud = undefined; s.cast = null;
+    const e = baseAMundo(baseCentro(this.casaDe(s.c)), BASE3D.cartel[0], BASE3D.cartel[1] + 2.5);
+    s.p = { x: Math.round(e.x * 10) / 10, z: Math.round(e.z * 10) / 10 }; s.movBud = undefined; s.cast = null;
     this.enviar(s, { t: 'tp3', x: s.p.x, z: s.p.z });
     this.enviar(s, this.infoPatio(s.c, s));
     if (this.aClave && this.info3d) this.aClave('~3d', { t: 'pj3', p: this.info3d(s) }, s);
   },
-  enBase3d(s) { return !!(s.m3 && s.p && Math.hypot(s.p.x - BASE3D.x, s.p.z - BASE3D.z) <= BASE3D.r); },
+  enBase3d(s) { if (!s.m3 || !s.p || !s.c) return false; const b = baseCentro(this.casaDe(s.c)); return Math.hypot(s.p.x - b.x, s.p.z - b.z) <= BASE3D.r; },
+  // v495: ¿se puede fundar aquí la base? ('' = sí). Siempre fuera de la aldea, en tierra firme y dentro del mundo.
+  sitioBase3d(x, z) { return sitioBase(x, z, { MUNDO, alturaEn, pendienteEn, zonaEn }); },
   patio(s, m) {
     const c = s.c;
     if (!c || !m) return;
@@ -104,12 +114,35 @@ export const Casa = {
     if (s.m3) {
       if (m.a === 'ver') return this.enviar(s, this.infoPatio(c, s));
       if (m.a === 'ir') return this.irBase3d(s);
+      if (m.a === 'sitio') {   // v495: fundar (o mudar) la base donde estás
+        const k = this.casaDe(c), ahora = Date.now();
+        if (s.muerto || s.i3) return;
+        if (ahora - (s.combateT || 0) < 5000) return this.no(s, 'No puedes mudar tu base en pleno combate.');
+        const falta = (k.b3T || 0) + BASE_MOVER_MS - ahora;
+        if (falta > 0) return this.no(s, 'Acabas de mudar tu base: espera ' + Math.ceil(falta / 60000) + ' min.');
+        const x = Math.round(s.p.x * 10) / 10, z = Math.round(s.p.z * 10) / 10, mal = this.sitioBase3d(x, z);
+        if (mal) return this.no(s, mal);
+        k.b3 = { x, z }; k.b3T = ahora;
+        s.sucio = true;
+        this.enviar(s, this.infoPatio(c, s));
+        return this.enviar(s, { t: 'toast', m: '🏡 Tu base ahora está aquí. Todo lo que construiste se vino contigo.' });
+      }
       if (!this.enBase3d(s)) return this.no(s, 'Eso se hace en tu base, a las afueras del pueblo.');
     } else {
       if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }
       if (this.patioDondeEsta(s) !== c.uid) return this.no(s, 'Eso se hace en tu patio.');
     }
     const a = String(m.a || ''), id = String(m.id || ''), E = ESTRUCTURAS[id], k = this.casaDe(c);
+    if (s.m3 && a === 'mover') {   // v495: colocar y girar una pieza dentro del terreno
+      const dx = Math.round(Number(m.dx) * 10) / 10, dz = Math.round(Number(m.dz) * 10) / 10, ry = Math.round(((Number(m.ry) % 6.2832) + 6.2832) % 6.2832 * 100) / 100;
+      if (![dx, dz, ry].every(Number.isFinite)) return;
+      if (id !== 'casa' && !k.p[id]) return this.no(s, 'Primero constrúyelo.');
+      const mal = huecoEstr(id, dx, dz, k);
+      if (mal) return this.no(s, mal);
+      if (!k.pd) k.pd = {};
+      k.pd[id] = [dx, dz, ry];
+      return this.patioCambio(s, '📐 Colocado.');
+    }
     if (!E) return;
     const e = k.p[id];
     if (a === 'construir') {

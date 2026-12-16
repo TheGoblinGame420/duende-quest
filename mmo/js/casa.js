@@ -69,7 +69,55 @@ export const PATIO = { ancho: 1700, puerta: 90, horasTope: 12 };
 // la suya). r: a menos de r metros se puede construir, recoger y entrenar. ry: hacia dónde mira (al pueblo).
 // pos: sitio de cada estructura en metros, relativo al centro (z+ = frente, hacia el pueblo).
 export const BASE3D = { x: -20, z: 62, r: 24, ry: 2.83,
-  pos: { casa: [0, -8], huerto: [-14, -3], lenera: [-12, 7], herreria: [13, -3], estanque: [5, 10], corral: [14, 8] } };
+  pos: { casa: [0, -8], huerto: [-14, -3], lenera: [-12, 7], herreria: [13, -3], estanque: [5, 10], corral: [14, 8] }, cartel: [-4, 13] };
+// v495 (dueño: «construir donde quiera», «se debe construir fuera de la aldea duende siempre»): cada jugador elige
+// el sitio de su base (b3) en el mundo abierto, siempre FUERA de la aldea (radio 70 de MUNDO.pueblo en
+// mmo/js/mundo3d.js: el arnés comprueba que coincide), y dentro coloca y gira cada estructura (pd).
+// La base de antes caía DENTRO de la aldea (a 65 m): la de fábrica sale por el mismo lado, ya fuera.
+export const ALDEA_RADIO = 70;
+export const BASE_LEJOS = ALDEA_RADIO + BASE3D.r + 4;        // centro de la base a ≥ 98 m del centro de la aldea
+export const BASE_DEF = { x: -48, z: 90 };   // llano, a 102 m de la aldea y a 85 m del campamento más cercano
+export const BASE_MOVER_MS = 10 * 60000;                     // cambiar de sitio la base: cada 10 min
+export const ESTR_RMAX = BASE3D.r - 4, ESTR_SEP = 5;         // estructuras: dentro del terreno y sin pisarse
+export const BASE_IDS = ['casa', 'huerto', 'lenera', 'herreria', 'estanque', 'corral'];
+export function baseCentro(k) { const b = k && k.b3; return b && Number.isFinite(b.x) && Number.isFinite(b.z) ? b : BASE_DEF; }
+export function baseRy(b) { return Math.atan2(-b.x, -b.z); }   // mira hacia la aldea
+// Sitio de cada pieza, relativo al centro y girado con la base: [dx, dz, ry].
+export function posEstr(k, id) { const p = k && k.pd && k.pd[id]; return Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) ? p : [...BASE3D.pos[id], 0]; }
+// Pasa de coordenadas de la base al mundo.
+export function baseAMundo(b, dx, dz) { const ry = baseRy(b), c = Math.cos(ry), s = Math.sin(ry); return { x: b.x + dx * c + dz * s, z: b.z - dx * s + dz * c }; }
+export function mundoABase(b, x, z) { const ry = baseRy(b), c = Math.cos(ry), s = Math.sin(ry), X = x - b.x, Z = z - b.z; return { dx: X * c - Z * s, dz: X * s + Z * c }; }
+// ¿Se puede poner aquí la pieza id? ('' = sí; si no, el motivo). otros: [[id, dx, dz]].
+export function huecoEstr(id, dx, dz, k) {
+  if (!BASE_IDS.includes(id)) return 'Eso no se construye aquí.';
+  if (!(Math.hypot(dx, dz) <= ESTR_RMAX)) return 'Tiene que quedar dentro de tu terreno.';
+  for (const o of BASE_IDS) {
+    if (o === id || (o !== 'casa' && !(k && k.p && k.p[o]))) continue;
+    const [ox, oz] = posEstr(k, o);
+    if (Math.hypot(dx - ox, dz - oz) < ESTR_SEP) return 'Ahí choca con otra construcción.';
+  }
+  if (Math.hypot(dx - BASE3D.cartel[0], dz - BASE3D.cartel[1]) < 3) return 'Ahí está la entrada.';
+  return '';
+}
+// ¿Se puede fundar aquí la base? ('' = sí). W = { MUNDO, alturaEn, pendienteEn, zonaEn } de mmo/js/mundo3d.js
+// (se pasa para que el 2D no cargue el 3D). Lo usan el servidor y la vista previa del cliente.
+export function sitioBase(x, z, W) {
+  const { MUNDO, alturaEn, pendienteEn, zonaEn } = W;
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return 'Sitio no válido.';
+  if (Math.hypot(x - MUNDO.pueblo.x, z - MUNDO.pueblo.z) < BASE_LEJOS) return 'Las bases se construyen fuera de la aldea: aléjate un poco más (' + Math.ceil(BASE_LEJOS - Math.hypot(x, z)) + ' m).';
+  const zn = zonaEn(x, z);
+  if (zn === 'eter' || zn === 'cueva' || zn === 'pueblo') return 'Aquí no se puede construir.';
+  if (Math.abs(x) > MUNDO.limite - BASE3D.r - 8 || Math.abs(z) > MUNDO.limite - BASE3D.r - 8) return 'Demasiado cerca del borde del mundo.';
+  let agua = 0, pend = 0;
+  for (let i = 0; i < 16; i++) for (const r of [0, 9, 17]) {
+    const a = i / 16 * 6.283, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r;
+    if (alturaEn(X, Z) < MUNDO.agua + 0.4) agua++;
+    if (pendienteEn(X, Z) > 0.75) pend++;
+  }
+  if (agua > 4) return 'Ahí hay demasiada agua: busca tierra firme.';
+  if (pend > 8) return 'El terreno es muy empinado: busca un llano.';
+  return '';
+}
 export const PATIO_COSTOS = [null,
   { oro: 8000,   mat: { mineral: 20 } },
   { oro: 30000,  mat: { madera: 60, mineral: 60 } },

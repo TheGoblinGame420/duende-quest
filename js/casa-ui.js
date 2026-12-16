@@ -8,8 +8,8 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura } from '/mmo/js/casa.js?v=494';
-import { MATERIALES } from '/mmo/js/data.js?v=494';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura } from '/mmo/js/casa.js?v=495';
+import { MATERIALES } from '/mmo/js/data.js?v=495';
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -42,7 +42,7 @@ const CSS = `
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const nomMat = k => (MATERIALES[k] && MATERIALES[k].nombre) || k;
 
-export function crearCasaUI({ mandar, yo, sfx, dibujo }) {
+export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar }) {   // v495: mover(id) y mudar() solo en ORIGINS
   if (!document.getElementById('dqk-css')) { const st = document.createElement('style'); st.id = 'dqk-css'; st.textContent = CSS; document.head.appendChild(st); }
   let info = null, barra = null, fondo = null, pat = null;   // pat: el patio (v487)
   const ruido = () => { try { sfx && sfx(); } catch (e) {} };
@@ -88,6 +88,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo }) {
   function pintarPatio() {
     const Y = yo() || {}, mat = Y.mat || {};
     let h = `<h2>Tu base</h2><p class="dqk-sub">Construye y mejora tus estructuras (hasta el nivel de tu casa: ${esc(CASA_NIVELES[pat.cnv].nombre)}). Las de producción se llenan solas, hasta ${PATIO.horasTope} horas: vuelve a recoger.</p>`;
+    if (mover) h += `<p class="dqk-sub" style="margin-top:-4px">Con <b>Colocar</b> pones cada construcción donde quieras dentro de tu terreno, y la giras.</p><div class="dqk-f"><div><b>Tu casa (por fuera)</b><small>Muévela y gírala a tu gusto.</small></div><button class="sec" data-mv="casa">Colocar</button></div>`;
     h += '<div class="dqk-mat">' + ['madera', 'mineral', 'hierba', 'pescado', 'cristal'].map(k => `<span>${esc(nomMat(k))}: ${mat[k] || 0}</span>`).join('') + `<span>Oro: ${(Y.oro || 0).toLocaleString('es')}</span></div>`;
     for (const id of ESTRUCTURA_IDS) {
       const E = ESTRUCTURAS[id], e = pat.e[id], nv = e ? e.nv : 0, sig = nv + 1, K = sig <= 3 ? costoEstructura(id, sig) : null;
@@ -95,12 +96,19 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo }) {
       let bot = '';
       if (nv && E.prod) bot += `<button data-p="cosechar" data-id="${id}" ${e.d > 0 ? '' : 'disabled'}>Recoger ${e.d}</button>`;
       if (nv && E.entrena) bot += `<button data-p="entrenar" data-id="${id}" ${pat.ent ? 'disabled' : ''}>${pat.ent ? 'Mañana' : 'Entrenar'}</button>`;
+      if (nv && mover) bot += `<button class="sec" data-mv="${id}">Colocar</button>`;
       if (K) { const bloq = sig > pat.cnv; bot += `<button class="${nv ? 'sec' : ''}" data-p="construir" data-id="${id}" ${bloq || !alcanza(K.oro, K.mat) ? 'disabled' : ''}>${nv ? 'Mejorar' : 'Construir'}</button>`; }
       const pie = K ? (sig > pat.cnv ? 'Nivel ' + sig + ': amplía tu casa primero' : 'Nivel ' + sig + ': ' + costo(K.oro, K.mat)) : 'Nivel máximo';
       h += `<div class="dqk-f"><canvas data-est="${id}" width="112" height="96"></canvas><div><b>${esc(E.nombre)}${nv ? ' · Nv ' + nv : ''}</b><small>${esc(E.desc)} ${que}</small><small class="dqk-c">${pie}</small></div>${bot}</div>`;
     }
     const c = fondo.querySelector('.dqk-in');
     c.innerHTML = h;
+    if (mudar) {
+      const esp = pat.b3t > 0 ? ` (podrás en ${Math.ceil(pat.b3t / 60000)} min)` : '';
+      c.insertAdjacentHTML('beforeend', `<h3>Mudar tu base</h3><div class="dqk-f"><div><b>Llévala a otro sitio</b><small>Camina hasta donde la quieras, siempre fuera de la aldea, y toca «Fundar aquí». Todo lo que construiste se va contigo.${esc(esp)}</small></div><button class="sec" data-mudar="1">Elegir sitio</button></div>`);
+      c.querySelector('[data-mudar]').onclick = () => { ruido(); cerrar(); mudar(); };
+    }
+    c.querySelectorAll('button[data-mv]').forEach(b => b.onclick = () => { ruido(); cerrar(); mover(b.dataset.mv); });
     c.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: b.dataset.p, id: b.dataset.id }); });
     c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
   }
