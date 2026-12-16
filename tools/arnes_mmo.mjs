@@ -3795,6 +3795,16 @@ async function pruebasArmaPropia() {
 
 async function pruebasPatio() {
   console.log('v487: el patio (la base del duende)');
+  {   // v494: botón «Mi base» del 3D
+    const b = await entrar3d('Viajera3D', '4vb'); ponerNivel(b, 12, 'guerrero');
+    b.p = { x: 4, z: 8 }; b.combateT = Date.now(); b.casaT = 0; b.limpiar();
+    await b.mandar({ t: 'patio', a: 'ir' });
+    chequear(!mundo.enBase3d(b), 'en pleno combate no te lleva a la base');
+    b.combateT = 0; b.casaT = 0; b.limpiar();
+    await b.mandar({ t: 'patio', a: 'ir' });
+    chequear(mundo.enBase3d(b) && b.ultimos('tp3').length === 1 && b.ultimos('patio').length >= 1, 'el botón «Mi base» te lleva a tu base y manda la ventana');
+    await dejar(b);
+  }
   const D = await import('../mmo/js/data.js');
   const K = await import('../mmo/js/casa.js');
   const a = await entrar('Granjera', 'granja1'); ponerNivel(a, 20); mundo.casaDe(a.c); a.c.casa = { nv: 1 }; mundo.casaDe(a.c);

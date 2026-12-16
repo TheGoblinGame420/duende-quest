@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=493';
+import { FIESTAS } from './calendario.js?v=494';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 493;
+export const VERSION = 494;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 238, fecha: '16 dic 2026', items: [
+    'Duende Cazador: los jefes ya no solo lanzan cocos. Cada zona tiene sus ataques avisados: lluvia (busca el hueco), embestida (salta o usa el impulso), terremoto (salta la onda) y abanico (pasa entre los rayos). Con media vida se enfurecen',
+    'Botón «Mi casa» en el menú de CLASSIC y «Mi base» en ORIGINS: te lleva a tu base y abre la ventana de construir',
+  ] },
   { n: 237, fecha: '16 dic 2026', items: [
     'ORIGINS: las casas, torres y puestos del pueblo y de tu base tienen texturas pintadas nuevas: sillares de piedra, tablas de madera, tejas de barro y desgaste con musgo',
   ] },

@@ -82,6 +82,18 @@ export const Casa = {
     this.enviar(s, this.infoPatio(dueC, s));
   },
   // En ORIGINS (v488) la base es tu terreno a las afueras del pueblo: solo cuenta estar cerca.
+  // v494: botón «Mi base» del 3D: te lleva a la entrada de tu base (no en combate, ni en la cueva, ni en el Abismo).
+  irBase3d(s) {
+    if (s.muerto || s.i3 || s.p.x > 2000) return this.no(s, 'Desde aquí no puedes ir a tu base: vuelve al mundo abierto.');
+    if (Date.now() - (s.combateT || 0) < 5000) return this.no(s, 'No puedes ir a tu base en pleno combate.');
+    if (this.enBase3d(s)) return this.enviar(s, this.infoPatio(s.c, s));
+    if (this.desmontar) this.desmontar(s);
+    const d = Math.hypot(BASE3D.x, BASE3D.z) || 1, k = (BASE3D.r * 0.75) / d;
+    s.p = { x: Math.round((BASE3D.x - BASE3D.x * k) * 10) / 10, z: Math.round((BASE3D.z - BASE3D.z * k) * 10) / 10 }; s.movBud = undefined; s.cast = null;
+    this.enviar(s, { t: 'tp3', x: s.p.x, z: s.p.z });
+    this.enviar(s, this.infoPatio(s.c, s));
+    if (this.aClave && this.info3d) this.aClave('~3d', { t: 'pj3', p: this.info3d(s) }, s);
+  },
   enBase3d(s) { return !!(s.m3 && s.p && Math.hypot(s.p.x - BASE3D.x, s.p.z - BASE3D.z) <= BASE3D.r); },
   patio(s, m) {
     const c = s.c;
@@ -91,6 +103,7 @@ export const Casa = {
     s.casaT = ahora;
     if (s.m3) {
       if (m.a === 'ver') return this.enviar(s, this.infoPatio(c, s));
+      if (m.a === 'ir') return this.irBase3d(s);
       if (!this.enBase3d(s)) return this.no(s, 'Eso se hace en tu base, a las afueras del pueblo.');
     } else {
       if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }

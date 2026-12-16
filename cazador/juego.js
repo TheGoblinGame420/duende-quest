@@ -288,7 +288,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=493').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=494').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -592,7 +592,7 @@ let P = null, mons = [], balas = [], redes = [], parts = [], textos = [];
 let puntos = 0, oleada = 0, cola = [], esperaSpawn = 0, entreOleadas = 0, cadena = 0, cadenaT = 0, danoOleada = false;
 let sacudida = 0, congelar = 0, nuevasCap = {}, recordNuevo = false, tiempo = 0, idM = 0;
 // Potenciadores, estrellas, efectos, retos y tutorial (ver «Mejoras» mas abajo).
-let items = [], estrellas = [], poder = {}, vuelos = [], envolturas = [], fantasmas = [], ondas = [], desfile = [];
+let items = [], estrellas = [], poder = {}, vuelos = [], envolturas = [], fantasmas = [], ondas = [], desfile = [], peligros = [], choques = [];
 let stats = null, tuto = null, poderT = 0, destello = 0, avisoJefe = 0, ligero = false, finT = 0, fundido = 0, vista = '';
 const bump = { pts: 0, cap: 0 };
 
@@ -616,7 +616,7 @@ function empezar() {
   zonaRun = ESCENAS[zonaSel]; zonaZ0 = 5 * zonaSel + 1;
   P = nuevoJugador(); mons = []; balas = []; redes = []; parts = []; textos = [];
   puntos = 0; oleada = 0; cola = []; cadena = 0; cadenaT = 0; nuevasCap = {}; recordNuevo = false;
-  items = []; estrellas = []; poder = {}; vuelos = []; envolturas = []; fantasmas = []; ondas = [];
+  items = []; estrellas = []; poder = {}; vuelos = []; envolturas = []; fantasmas = []; ondas = []; peligros = []; choques = [];
   stats = { cap: 0, combo: 0, est: 0, fur: 0, poder: 0, jefe: 0, dash: 0, racha: 0, sinDano: 0, retos: 0, t: 0 };
   poderT = 16; destello = 0; avisoJefe = 0; finT = 0; entreOleadas = 0; esperaSpawn = 0;
   tuto = datos.tuto || zonaSel > 0 ? null : { paso: 1, t: 0 };
@@ -1329,9 +1329,12 @@ function moverMonstruos(dt) {
       const yA = m.y;
       m.vy = Math.min(900, m.vy + 1400 * dt);
       if (!quieto) {
-        if (m.jefe && Math.abs(P.x - m.x) > 24) { m.f = P.x > m.x ? 1 : -1; }
-        const obj = quieto ? 0 : m.f * m.vel;
-        m.vx += (obj - m.vx) * Math.min(1, dt * 6);
+        if (m.jefe && m.hab) { if (m.hab.k !== 'embestida' || m.hab.fase !== 1) m.vx *= 0.8; }
+        else {
+          if (m.jefe && Math.abs(P.x - m.x) > 24) { m.f = P.x > m.x ? 1 : -1; }
+          const obj = quieto ? 0 : m.f * m.vel;
+          m.vx += (obj - m.vx) * Math.min(1, dt * 6);
+        }
       } else m.vx *= 0.85;
       m.x += m.vx * dt; m.y += m.vy * dt;
       if (m.x < 14) { m.x = 14; m.f = 1; } if (m.x > W - 14) { m.x = W - 14; m.f = -1; }
@@ -1352,15 +1355,7 @@ function moverMonstruos(dt) {
       // De vez en cuando se gira hacia el duende para que no sea solo patrullar.
       if (!m.jefe && !quieto && m.suelo && Math.random() < dt * (oleada <= 3 ? 0.15 : 0.4)) m.f = P.x > m.x ? 1 : -1;
     }
-    if (m.jefe) {
-      m.tiro -= dt;
-      if (m.tiro <= 0 && !P.muerto) {
-        m.tiro = Math.max(1.1, 2.4 - oleada * 0.03);
-        const T = 0.9, sx = m.x + m.f * 20, sy = m.y - m.h * 0.7;
-        balas.push({ x: sx, y: sy, vx: (P.x - sx) / T, vy: (P.y - 20 - sy - 0.5 * 900 * T * T) / T, vida: 2.5 });
-        SFX.roca();
-      }
-    }
+    if (m.jefe && !m.muere) habilidadJefe(m, dt, quieto);
     // Toca al duende
     if (!quieto && !(m.nace > 0) && !P.muerto && !(tuto && tuto.paso <= 2 && oleada === 1) && Math.abs(m.x - P.x) < m.w / 2 + (oleada <= 3 ? 5 : 9) && m.y - m.h < P.y - 6 && m.y > P.y - 46) danarJugador(m.x);
   }
@@ -1388,11 +1383,181 @@ function moverRedes(dt) {
 }
 function moverRocas(dt) {
   for (const b of balas) {
-    b.vida -= dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 900 * dt;
-    if (b.y > SUELO()) { b.vida = 0; polvo(b.x, SUELO(), 6, '#a08060'); }
-    if (!P.muerto && Math.hypot(b.x - P.x, b.y - (P.y - 20)) < 18) { b.vida = 0; danarJugador(b.x); }
+    b.vida -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (!b.recta) b.vy += (b.g || 900) * dt;
+    if (b.y > SUELO()) { b.vida = 0; polvo(b.x, SUELO(), 6, b.c || '#a08060'); }
+    if (!P.muerto && Math.hypot(b.x - P.x, b.y - (P.y - 20)) < (b.r || 18)) { b.vida = 0; danarJugador(b.x); }
   }
-  balas = balas.filter(b => b.vida > 0);
+  balas = balas.filter(b => b.vida > 0 && b.x > -40 && b.x < W + 40 && b.y > -200);
+  moverPeligros(dt);
+}
+
+// ── HABILIDADES DE LOS JEFES (v494) ──
+// Dueño: «los jefes solo lanzan cocos… que lancen habilidades difíciles para el jugador pero no imposibles».
+// Cada zona tiene su juego de ataques. Todos se AVISAN antes (marca en el suelo, flecha o carga) y todos
+// tienen salida: hueco en la lluvia, saltar la onda, doble salto o impulso contra la embestida, pasar
+// entre los rayos del abanico. Bajo el 50 % de vida el jefe se enfurece: más seguido y con variantes.
+const HAB_JEFE = {
+  selva:    { set: ['coco', 'lluvia', 'embestida', 'onda'], cae: 'coco', rayo: '#9be15d' },
+  desierto: { set: ['embestida', 'abanico', 'onda', 'coco'], cae: 'roca', rayo: '#f6c453' },
+  cavernas: { set: ['lluvia', 'abanico', 'onda', 'coco'], cae: 'hielo', rayo: '#7ee08a' },
+  noche:    { set: ['abanico', 'lluvia', 'coco', 'abanico'], cae: 'alma', rayo: '#c084fc' },
+  cumbres:  { set: ['embestida', 'onda', 'lluvia', 'abanico'], cae: 'roca', rayo: '#7dd3fc' },
+};
+const NOM_HAB = {
+  es: { lluvia: '¡LLUVIA!', embestida: '¡EMBESTIDA!', onda: '¡TERREMOTO!', abanico: '¡ABANICO!', furia: '¡EL JEFE SE ENFURECE!' },
+  en: { lluvia: 'RAIN!', embestida: 'CHARGE!', onda: 'QUAKE!', abanico: 'FAN!', furia: 'THE BOSS IS ENRAGED!' },
+};
+const nomHab = k => NOM_HAB[L === T.es ? 'es' : 'en'][k];
+function habilidadJefe(m, dt, quieto) {
+  const z = HAB_JEFE[zonaRun] || HAB_JEFE.selva, nivel = Math.max(1, oleada / 5);
+  const furia = m.hp <= m.hpMax * 0.5;
+  if (furia && !m.enfurecido) {
+    m.enfurecido = true; m.vel *= 1.15; texto(W / 2, AH * 0.3, nomHab('furia'), '#ff5566', 15, 1.6); SFX.furia();
+    chispas(m.x, m.y - m.h / 2, '#ff5566', 18); sacudida = Math.max(sacudida, 5);
+  }
+  if (quieto || P.muerto) { m.hab = null; return; }
+  if (!m.hab) {
+    if (m.tiro === undefined) m.tiro = 2.2;
+    m.tiro -= dt;
+    if (m.tiro > 0 || (m.nace > 0)) return;
+    // Nunca la misma dos veces seguidas.
+    let k = z.set[Math.floor(Math.random() * z.set.length)];
+    if (k === m.ultHab) k = z.set[(z.set.indexOf(k) + 1) % z.set.length];
+    m.ultHab = k;
+    m.hab = { k, t: 0, fase: 0, n: 0 };
+    iniciarHab(m, z, furia);
+    return;
+  }
+  const h = m.hab; h.t += dt;
+  if (h.k === 'coco') {
+    const T = 0.9, sx = m.x + m.f * 20, sy = m.y - m.h * 0.7;
+    const tiro = (dx) => balas.push({ x: sx, y: sy, vx: (P.x + dx - sx) / T, vy: (P.y - 20 - sy - 0.5 * 900 * T * T) / T, vida: 2.5 });
+    tiro(0); if (furia) { tiro(-70); tiro(70); }
+    SFX.roca(); acabarHab(m, nivel, furia, 0.6);
+  } else if (h.k === 'lluvia') {
+    if (h.fase === 0 && h.t >= h.aviso) {
+      h.fase = 1;
+      for (const x of h.xs) balas.push({ x, y: -20 - Math.random() * 30, vx: 0, vy: 320, g: 700, vida: 3, r: 17, cae: z.cae, c: colorCae(z.cae) });
+      SFX.roca();
+      if (furia && !h.otra) { h.otra = true; h.fase = 0; h.t = -0.35; h.xs = columnasLluvia(furia); marcarLluvia(h); }
+    } else if (h.fase === 1 && h.t > 0.5) acabarHab(m, nivel, furia, 0.4);
+  } else if (h.k === 'embestida') {
+    if (h.fase === 0) {
+      m.flash = Math.sin(h.t * 30) > 0 ? 0.05 : 0;
+      if (h.t >= h.aviso) { h.fase = 1; h.t = 0; SFX.dash(); sacudida = Math.max(sacudida, 4); }
+    } else if (h.fase === 1) {
+      m.vx = h.dir * (430 + nivel * 25); m.f = h.dir;
+      if (Math.random() < dt * 30) polvo(m.x - h.dir * m.w * 0.4, m.y, 2, '#d8c8a8');
+      if ((h.dir > 0 && m.x >= W - 30) || (h.dir < 0 && m.x <= 30) || h.t > 2.2) {
+        m.vx = 0; sacudida = Math.max(sacudida, 7); polvo(m.x, m.y, 10, '#d8c8a8'); SFX.roca();
+        if (furia && !h.vuelta) { h.vuelta = true; h.dir = -h.dir; h.fase = 0; h.t = 0; h.aviso = 0.55; peligros.push({ tipo: 'franja', y: m.y - m.h * 0.5, h: m.h * 0.9, dir: h.dir, t: 0, vida: 0.55 }); }
+        else { h.fase = 2; h.t = 0; texto(m.x, m.y - m.h - 10, L === T.es ? '¡ATURDIDO!' : 'STUNNED!', '#ffe27a', 12, 0.9); }
+      }
+    } else if (h.t > 1.1) acabarHab(m, nivel, furia, 0);   // se queda mareado contra la pared: tu ocasión
+  } else if (h.k === 'onda') {
+    if (h.fase === 0 && h.t >= h.aviso) { h.fase = 1; m.vy = -620; m.suelo = null; h.t = 0; }
+    else if (h.fase === 1 && h.t > 0.15 && m.suelo) {
+      h.fase = 2; h.t = 0; sacudida = Math.max(sacudida, 9); congelar = Math.max(congelar, 0.05); SFX.roca();
+      polvo(m.x, m.y, 14, '#d8c8a8');
+      ondas.push({ x: m.x, y: SUELO() - 4, t: 0, vida: 0.45, r: 70, c: '#ffd0a0', plana: 1 });
+      const v = 250 + nivel * 15;
+      for (const d of [-1, 1]) choques.push({ x: m.x, dir: d, v, h: furia ? 30 : 24, vida: 3 });
+      if (furia) setTimeout(() => { if (pantalla === 'juego' && !m.muere) for (const d of [-1, 1]) choques.push({ x: m.x, dir: d, v: v * 0.8, h: 24, vida: 3 }); }, 550);
+    } else if (h.fase === 2 && h.t > 0.5) acabarHab(m, nivel, furia, 0.3);
+    else if (h.fase === 1 && h.t > 2) acabarHab(m, nivel, furia, 0);
+  } else if (h.k === 'abanico') {
+    if (h.fase === 0 && h.t >= h.aviso) {
+      h.fase = 1; h.t = 0;
+      const sx = m.x + m.f * 18, sy = m.y - m.h * 0.6, v = 210 + nivel * 12;
+      for (const a of h.angs) balas.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 4, recta: true, r: 14, rayo: z.rayo, c: z.rayo });
+      SFX.roca();
+    } else if (h.fase === 1 && h.t > 0.4) acabarHab(m, nivel, furia, 0.3);
+  }
+}
+function iniciarHab(m, z, furia) {
+  const h = m.hab;
+  if (h.k === 'lluvia') {
+    h.aviso = 1.0; h.xs = columnasLluvia(furia); marcarLluvia(h);
+    texto(m.x, m.y - m.h - 12, nomHab('lluvia'), '#ffb86b', 12, 1);
+  } else if (h.k === 'embestida') {
+    h.aviso = 0.85; h.dir = P.x > m.x ? 1 : -1; m.f = h.dir;
+    peligros.push({ tipo: 'franja', y: m.y - m.h * 0.5, h: m.h * 0.9, dir: h.dir, t: 0, vida: h.aviso });
+    texto(m.x, m.y - m.h - 12, nomHab('embestida'), '#ff7a7a', 12, 1); SFX.furia();
+  } else if (h.k === 'onda') {
+    h.aviso = 0.6; m.vx = 0;
+    peligros.push({ tipo: 'suelo', x: W / 2, w: W, t: 0, vida: 0.95 });
+    texto(m.x, m.y - m.h - 12, nomHab('onda'), '#ffd0a0', 12, 1);
+  } else if (h.k === 'abanico') {
+    h.aviso = 0.7; m.f = P.x > m.x ? 1 : -1;
+    const sx = m.x + m.f * 18, sy = m.y - m.h * 0.6, base = Math.atan2(P.y - 20 - sy, P.x - sx);
+    const n = furia ? 5 : 3, paso = 0.36;
+    h.angs = []; for (let i = 0; i < n; i++) h.angs.push(base + (i - (n - 1) / 2) * paso);
+    for (const a of h.angs) peligros.push({ tipo: 'rayo', x: sx, y: sy, a, t: 0, vida: h.aviso, c: z.rayo });
+    texto(m.x, m.y - m.h - 12, nomHab('abanico'), z.rayo, 12, 1);
+  }
+}
+function acabarHab(m, nivel, furia, extra) {
+  m.hab = null;
+  m.tiro = Math.max(1.0, 2.3 - nivel * 0.12) * (furia ? 0.7 : 1) + extra + Math.random() * 0.5;
+}
+// Columnas de la lluvia: ~55 % de las franjas caen, y siempre queda un hueco cerca del duende.
+function columnasLluvia(furia) {
+  const anchoF = 52, n = Math.floor(W / anchoF), libres = new Set();
+  const cerca = Math.max(0, Math.min(n - 1, Math.floor(P.x / anchoF) + (Math.random() < 0.5 ? -1 : 1) * (Math.random() < 0.5 ? 1 : 2)));
+  libres.add(cerca);
+  const pLibre = furia ? 0.32 : 0.45;
+  for (let i = 0; i < n; i++) if (Math.random() < pLibre) libres.add(i);
+  const xs = [];
+  for (let i = 0; i < n; i++) if (!libres.has(i)) xs.push(i * anchoF + anchoF / 2 + (W - n * anchoF) / 2);
+  return xs;
+}
+function marcarLluvia(h) { for (const x of h.xs) peligros.push({ tipo: 'marca', x, w: 40, t: 0, vida: h.aviso + 0.6, cae: h.aviso }); }
+function colorCae(k) { return k === 'hielo' ? '#a5d8ff' : k === 'alma' ? '#c084fc' : k === 'coco' ? '#8a5a2a' : '#a08060'; }
+function moverPeligros(dt) {
+  for (const p of peligros) p.t += dt;
+  peligros = peligros.filter(p => p.t < p.vida);
+  for (const c of choques) {
+    c.vida -= dt; c.x += c.dir * c.v * dt;
+    if (Math.random() < dt * 25) polvo(c.x, SUELO(), 1, '#d8c8a8');
+    // Solo hiere al que está en el suelo de abajo (saltarla o estar en una plataforma te salva).
+    if (!P.muerto && Math.abs(c.x - P.x) < 14 && P.y > SUELO() - c.h) { danarJugador(c.x); c.vida = 0; }
+  }
+  choques = choques.filter(c => c.vida > 0 && c.x > -20 && c.x < W + 20);
+}
+function dibujarPeligros() {
+  const S = SUELO();
+  for (const p of peligros) {
+    const k = p.t / p.vida, pulso = 0.5 + 0.5 * Math.sin(p.t * 22);
+    if (p.tipo === 'marca') {
+      if (p.t > p.cae) continue;
+      const kk = p.t / p.cae;
+      const gr = g.createLinearGradient(0, 0, 0, S);
+      gr.addColorStop(0, 'rgba(255,60,60,0)'); gr.addColorStop(1, 'rgba(255,60,60,' + (0.22 + 0.2 * kk).toFixed(2) + ')');
+      g.fillStyle = gr; g.fillRect(p.x - p.w / 2, 0, p.w, S);
+      g.globalAlpha = 0.55 + 0.45 * pulso; g.fillStyle = '#ff3b3b'; g.fillRect(p.x - p.w / 2, S - 4, p.w, 6);
+      g.beginPath(); g.moveTo(p.x - 9, 6); g.lineTo(p.x + 9, 6); g.lineTo(p.x, 18); g.closePath(); g.fill();
+      g.globalAlpha = 0.5 * kk; g.fillStyle = '#000'; g.beginPath(); g.ellipse(p.x, S + 1, p.w * 0.45 * kk, 4, 0, 0, Math.PI * 2); g.fill();
+    } else if (p.tipo === 'franja') {
+      g.globalAlpha = 0.14 + 0.18 * pulso; g.fillStyle = '#ff3b3b'; g.fillRect(0, p.y - p.h / 2, W, p.h);
+      g.globalAlpha = 0.7; g.fillStyle = '#ffd0d0';
+      for (let i = 0; i < 5; i++) {
+        const x = ((p.t * 260 * p.dir + i * W / 5) % W + W) % W, y = p.y;
+        g.beginPath(); g.moveTo(x + p.dir * 12, y); g.lineTo(x - p.dir * 6, y - 10); g.lineTo(x - p.dir * 6, y + 10); g.closePath(); g.fill();
+      }
+    } else if (p.tipo === 'suelo') {
+      g.globalAlpha = (0.2 + 0.3 * pulso) * (1 - k * 0.5); g.fillStyle = '#ff7a3b'; g.fillRect(0, S - 26, W, 26);
+    } else if (p.tipo === 'rayo') {
+      g.globalAlpha = 0.25 + 0.45 * k; g.strokeStyle = p.c; g.lineWidth = 1 + 3 * k; g.setLineDash([8, 6]);
+      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + Math.cos(p.a) * 900, p.y + Math.sin(p.a) * 900); g.stroke(); g.setLineDash([]);
+    }
+  }
+  g.globalAlpha = 1;
+  for (const c of choques) {
+    const x = c.x;
+    g.fillStyle = 'rgba(255,190,120,.35)'; g.fillRect(x - 16, S - c.h, 32, c.h);
+    g.fillStyle = '#e8c79a'; g.beginPath(); g.moveTo(x - 14, S); g.lineTo(x - 6, S - c.h); g.lineTo(x + 2, S - c.h * 0.55); g.lineTo(x + 9, S - c.h * 0.9); g.lineTo(x + 15, S); g.closePath(); g.fill();
+    g.fillStyle = '#7a5a3a'; g.fillRect(x - 15, S - 3, 30, 3);
+  }
 }
 
 // Comportamientos propios de las criaturas (desvanecerse, misticas que se van solas).
@@ -1834,6 +1999,35 @@ function dibujarVuelos() {
   g.globalAlpha = 1;
 }
 function dibujarRoca(b) {
+  if (b.recta) {
+    g.globalAlpha = 0.35; g.fillStyle = b.c; g.beginPath(); g.arc(b.x - b.vx * 0.04, b.y - b.vy * 0.04, 9, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 1; g.beginPath(); g.arc(b.x, b.y, 8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(b.x, b.y, 3.5, 0, Math.PI * 2); g.fill();
+    return;
+  }
+  if (b.cae === 'hielo') {
+    g.fillStyle = '#5b7fa6'; g.beginPath(); g.moveTo(b.x - 9, b.y - 14); g.lineTo(b.x + 9, b.y - 14); g.lineTo(b.x, b.y + 12); g.closePath(); g.fill();
+    g.fillStyle = '#cfe8ff'; g.beginPath(); g.moveTo(b.x - 4, b.y - 12); g.lineTo(b.x + 1, b.y - 12); g.lineTo(b.x - 1, b.y + 4); g.closePath(); g.fill();
+    return;
+  }
+  if (b.cae === 'alma') {
+    g.globalAlpha = 0.4; g.fillStyle = '#c084fc'; g.beginPath(); g.ellipse(b.x, b.y - 10, 7, 14, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+    g.fillStyle = '#efe3ff'; g.beginPath(); g.arc(b.x, b.y, 8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3b0764'; g.fillRect(b.x - 4, b.y - 2, 3, 3); g.fillRect(b.x + 1, b.y - 2, 3, 3); g.fillRect(b.x - 2, b.y + 3, 4, 2);
+    return;
+  }
+  const r = b.cae ? 1.35 : 1;
+  if (r !== 1) { g.save(); g.translate(b.x, b.y); g.scale(r, r); g.translate(-b.x, -b.y); }
+  if (b.cae === 'coco') {
+    g.fillStyle = '#3a2412'; g.beginPath(); g.arc(b.x, b.y, 8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#6b4423'; g.beginPath(); g.arc(b.x, b.y, 6.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#2a1608'; g.fillRect(b.x - 3, b.y - 3, 2, 2); g.fillRect(b.x + 1, b.y - 3, 2, 2); g.fillRect(b.x - 1, b.y + 1, 2, 2);
+    g.restore(); return;
+  }
+  dibujarRocaBase(b);
+  if (r !== 1) g.restore();
+}
+function dibujarRocaBase(b) {
   g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(b.x, b.y, 8, 0, Math.PI * 2); g.fill();
   g.fillStyle = '#7a5a3a'; g.beginPath(); g.arc(b.x, b.y, 6.5, 0, Math.PI * 2); g.fill();
   g.fillStyle = '#a07a50'; g.fillRect(b.x - 3, b.y - 4, 3, 3);
@@ -3029,7 +3223,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=493';
+const VSK = '?v=494';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {
@@ -3469,6 +3663,7 @@ function dibujar() {
     for (const m of mons) dibujarMonstruo(m);
     if (compa && P && pantalla === 'juego') dibujarCompa();
     for (const e of envolturas) dibujarEnvoltura(e);
+    dibujarPeligros();
     for (const b of balas) dibujarRoca(b);
     if (P) dibujarDuende();
     for (const r of redes) dibujarRed(r);
@@ -3589,10 +3784,11 @@ async function iniciar() {
     window.__caz = { get P() { return P; }, get mons() { return mons; }, get pantalla() { return pantalla; }, get puntos() { return puntos; },
       get oleada() { return oleada; }, get datos() { return datos; }, empezar, atacar, lanzarRed, saltar, siguienteOleada, crearMonstruo,
       ponerMons(a) { mons = a; }, get voces() { return voces; }, get audioEstado() { return ac ? ac.state : 'sin'; }, paso(n) { for (let i = 0; i < n; i++) actualizar(PASO); dibujar(); }, get balas() { return balas; }, ponerOleada(n) { oleada = n; }, get datos() { return datos; }, get compa() { return compa; }, get zonaRun() { return zonaRun; }, vaciarCola() { cola = []; } };
+    Object.assign(window.__caz, { forzarHab(k) { const j = mons.find(m => m.jefe && !m.muere); if (j) { j.hab = { k, t: 0, fase: 0, n: 0 }; iniciarHab(j, HAB_JEFE[zonaRun] || HAB_JEFE.selva, j.hp <= j.hpMax * 0.5); } }, ponerZona(z) { zonaRun = z; } });
     Object.assign(window.__caz, { siguienteOleada: nuevaOleada, dash, bajar, soltarPoder, soltarEstrellas, irTitulo, terminar, ponerPausa,
       ponerPoder(k, s) { poder[k] = s || PODERES[k].dur; }, saltarTuto() { tuto = null; datos.tuto = 1; }, ponerTuto(n) { tuto = { paso: n || 1, t: 0 }; },
       ponerLigero(v) { ligero = !!v; }, hornearMalla, estiloMalla, img(k) { return IMG[k]; }, abrirRanking, tarjetaRecord, ir(p) { pantalla = p; armarBotones(); }, ponerEntre(n) { entreOleadas = n; }, tecla(k, v) { tecla[k] = !!v; }, boton(k, v) { boton[k] = !!v; }, abrirTienda, abrirPase, ponerPase(o) { paseC = o; armarBotones(); }, ponerCuenta(o) { cuenta = Object.assign({}, cuenta, o); cargarSkins(); armarBotones(); }, elegir(set, h) { tiSet = set; tiSel = h; armarBotones(); } });
-    const ver = { poder: () => poder, items: () => items, estrellas: () => estrellas, stats: () => stats, tuto: () => tuto, ligero: () => ligero,
+    const ver = { peligros: () => peligros, choques: () => choques, poder: () => poder, items: () => items, estrellas: () => estrellas, stats: () => stats, tuto: () => tuto, ligero: () => ligero,
       plataformas: () => plataformas, partida: () => partida, cuenta: () => cuenta, resFin: () => resFin, misRun: () => misRun, insNuevas: () => insNuevas, cadena: () => cadena, cola: () => cola, escVista: () => escVista, W: () => W, AH: () => AH, parts: () => parts, tactiles: () => botonesTactiles, joy: () => joy, escala: () => escala, boton: () => boton, bon: () => bon, tienda: () => tienda, pase: () => paseC };
     for (const k in ver) Object.defineProperty(window.__caz, k, { get: ver[k] });
   }
