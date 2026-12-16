@@ -227,6 +227,7 @@ export const Mundo3D = {
       case 'secreto': return this.secretoAvisar(s, m);   // secretos.js
       case 'diario': return this.diario(s, m);   // leyendas.js (v484)
       case 'ap': return this.armaPropia(s, m);   // armapropia.js (v486)
+      case 'patio': return this.patio(s, m);   // casa.js (v488): la base a las afueras del pueblo
       case 'gesto': return this.gesto(s, m);   // social.js: tu grupo y los que están a menos de 60 m (espera 1,5 s)
       case 'marca': return this.marca(s, m);   // social.js: 📍 pilar de luz para tu grupo y los cercanos (espera 3 s)
       case 'chat':

@@ -3825,6 +3825,16 @@ async function pruebasPatio() {
   const a2 = await entrar('Granjera', 'granja1');
   chequear(a2.c.mapa === 'pueblo' && a2.c.casa.p.corral, 'al volver aparece en el pueblo y la base sigue ahí');
   await dejar(a2);
+  // v488: la misma base en ORIGINS (terreno a las afueras del pueblo).
+  const t = await entrar3d('Granjera', 'granja1'); t.limpiar(); t.casaT = 0;
+  await t.mandar({ t: 'patio', a: 'ver' });
+  chequear(t.ultimos('patio').some(m => m.mia && m.e.corral && m.e.huerto.nv === 2), 'en el 3D llega tu base para dibujarla');
+  t.c.casa.p.huerto.t = Date.now() - 2 * 3600e3; const h3 = t.c.mat.hierba;
+  t.p = { x: 0, z: 0 }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'cosechar', id: 'huerto' });
+  chequear(t.c.mat.hierba === h3 && t.ultimos('no').some(m => /afueras/.test(m.m)), 'lejos de la base no se recoge');
+  t.p = { x: K.BASE3D.x + 5, z: K.BASE3D.z }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'cosechar', id: 'huerto' });
+  chequear(t.c.mat.hierba - h3 === 2 * K.ESTRUCTURAS.huerto.prod[2] && t.ultimos('patio').length, 'en tu base del 3D se recoge y se repinta');
+  await dejar(t);
 }
 
 async function pruebasGesta() {

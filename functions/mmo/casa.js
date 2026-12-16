@@ -13,7 +13,7 @@
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura } from '../../mmo/js/casa.js';
+import { CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D } from '../../mmo/js/casa.js';
 import { NIVEL_MAX, nombreCriatura } from '../../mmo/js/data.js';
 
 const hoyLima = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
@@ -81,14 +81,21 @@ export const Casa = {
     this.entrarMapa(s, 'patio', PATIO.puerta + 70, false, 'patio#' + uid);
     this.enviar(s, this.infoPatio(dueC, s));
   },
+  // En ORIGINS (v488) la base es tu terreno a las afueras del pueblo: solo cuenta estar cerca.
+  enBase3d(s) { return !!(s.m3 && s.p && Math.hypot(s.p.x - BASE3D.x, s.p.z - BASE3D.z) <= BASE3D.r); },
   patio(s, m) {
     const c = s.c;
-    if (!c || !m || s.m3) return;
+    if (!c || !m) return;
     const ahora = Date.now();
     if (ahora - (s.casaT || 0) < 250) return;
     s.casaT = ahora;
-    if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }
-    if (this.patioDondeEsta(s) !== c.uid) return this.no(s, 'Eso se hace en tu patio.');
+    if (s.m3) {
+      if (m.a === 'ver') return this.enviar(s, this.infoPatio(c, s));
+      if (!this.enBase3d(s)) return this.no(s, 'Eso se hace en tu base, a las afueras del pueblo.');
+    } else {
+      if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }
+      if (this.patioDondeEsta(s) !== c.uid) return this.no(s, 'Eso se hace en tu patio.');
+    }
     const a = String(m.a || ''), id = String(m.id || ''), E = ESTRUCTURAS[id], k = this.casaDe(c);
     if (!E) return;
     const e = k.p[id];
@@ -138,9 +145,10 @@ export const Casa = {
   patioCambio(s, txt) {
     s.sucio = true;
     this.enviar(s, { t: 'toast', ok: true, m: txt });
-    this.difundirPatio(s.c);
     this.revisarLogros(s, true);
-    this.actualizarYo(s);
+    this.actualizarYo(s);   // antes que el patio: la ventana repinta con el bolso ya al día
+    this.difundirPatio(s.c);
+    if (s.m3) this.enviar(s, this.infoPatio(s.c, s));   // v488: la base de ORIGINS
   },
 
   // Una vez al día (Lima): +XP durante 60 min según el confort.

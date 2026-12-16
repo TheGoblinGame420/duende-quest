@@ -65,6 +65,11 @@ export const CASA_LIKES_TITULOS = [10, 50];
 // (prod por hora, tope = 12 h) y se cosechan a mano. El corral entrena criaturas una vez al día.
 // Todo se paga con oro y materiales del juego: nada de dinero real, mTON ni $DUENDE.
 export const PATIO = { ancho: 1700, puerta: 90, horasTope: 12 };
+// La base en ORIGINS (v488): un terreno a las afueras del pueblo del 3D con las mismas estructuras (cada uno ve
+// la suya). r: a menos de r metros se puede construir, recoger y entrenar. ry: hacia dónde mira (al pueblo).
+// pos: sitio de cada estructura en metros, relativo al centro (z+ = frente, hacia el pueblo).
+export const BASE3D = { x: -20, z: 62, r: 24, ry: 2.83,
+  pos: { casa: [0, -8], huerto: [-14, -3], lenera: [-12, 7], herreria: [13, -3], estanque: [5, 10], corral: [14, 8] } };
 export const PATIO_COSTOS = [null,
   { oro: 8000,   mat: { mineral: 20 } },
   { oro: 30000,  mat: { madera: 60, mineral: 60 } },
