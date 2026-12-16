@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=490';
+import { FIESTAS } from './calendario.js?v=491';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 490;
+export const VERSION = 491;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,12 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 235, fecha: '16 dic 2026', items: [
+    'CLASSIC: los monstruos de Nv 8+ ahora tienen ataques especiales avisados, como en ORIGINS',
+    'Embestida (franja roja): corren hacia ti; salta por encima o apártate. Tajo (media luna roja): ponte a su espalda o aléjate',
+    'Cántico (anillo verde): curan a los suyos; aturde o silencia al curandero para cortarlo',
+    'Los monstruos heridos entran en furia («¡Furioso!») y pegan más rápido también en CLASSIC',
+  ] },
   { n: 234, fecha: '16 dic 2026', items: [
     'NUEVOS poderes de área: Pisotón del Apu (Guerrero Nv 15, daña y aturde), Anillo de Fuego (Mago Nv 12) y Nube de Veneno (Pícaro Nv 12, envenena)',
     'ORIGINS: la barra tiene una casilla más (tecla 0). El Sacerdote ya ve su Estallido del Inti, que ahora también cura en el 3D',

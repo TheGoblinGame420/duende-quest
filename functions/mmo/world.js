@@ -50,6 +50,8 @@ import { Leyendas } from './leyendas.js';
 import { Casa } from './casa.js';   // v485: la casa del duende   // v484: leyendas del Perú, diario, capítulos y meta
 import { ArmaPropia } from './armapropia.js';   // v486: el arma propia (Taller del Herrero)
 import { Mecanicas } from './mecanicas.js';
+import { Especiales2D } from './especiales2d.js';
+import { FURIA_MON } from '../../mmo/js/combate3d.js';
 import { Tratos } from './tratos.js';
 import { Suerte } from './suerte.js';
 import { Calendario } from './calendario.js';
@@ -4197,6 +4199,7 @@ export class MmoWorld {
       }
     }
     o.obj = obj ? obj.id : 0;
+    if (this.especial2d(o, obj, jugadores, ahora, mapa)) return;   // v491: embestida, tajo o cántico avisados (especiales2d.js)
 
     const golpeado = ahora < o.golpeHasta;
     let vx = 0;
@@ -4292,7 +4295,10 @@ export class MmoWorld {
           // la mision del jefe en solitario, y hoy casi siempre se juega solo.
           const dmg = o.jefe ? (o.embiste ? o.atk * 2.4 : o.atk * (o.mazmorra ? 1 : 0.7)) : o.atk;
           this.herir(s, dmg, { id: o.id, jefe: o.jefe, mundial: !!def.mundial, embiste: o.embiste });
-          o.ataqueEn = ahora + (o.jefe ? 1250 : 1300);
+          // v491: furia del común herido (como en el 3D): pega un 25 % más seguido y lo avisa una vez.
+          const furiaM = this.furia2d(o);
+          if (furiaM && !o.furiaM) { o.furiaM = 1; this.aClave(o.cl, { t: 'mfur', id: o.id }); } else if (!furiaM && o.hp > o.max * 0.6) o.furiaM = 0;
+          o.ataqueEn = ahora + (o.jefe ? 1250 : 1300) * (furiaM ? FURIA_MON.ritmo : 1);
           break;
         }
       }
@@ -4303,7 +4309,7 @@ export class MmoWorld {
 // Combate al estilo WoW (clases, habilidades, amenaza, auras): functions/mmo/combate.js
 Object.assign(MmoWorld.prototype, Combate);
 // Arsenal de clase, enemigos con mecanica, tratos entre jugadores y Bloques de la Suerte (2-dic-2026)
-Object.assign(MmoWorld.prototype, Armas, Mecanicas, Tratos, Suerte, Calendario);
+Object.assign(MmoWorld.prototype, Armas, Mecanicas, Tratos, Suerte, Calendario, Especiales2D);   // v491: especiales2d.js
 // Raros, invasiones y cofres del mundo 3D: functions/mmo/eventos3d.js
 Object.assign(MmoWorld.prototype, Eventos3D);
 // Secretos, runas y el Cuy Dorado (v412): functions/mmo/secretos.js

@@ -451,7 +451,7 @@ async function pruebas() {
   await q1.mandar({ t: 'invitar', p: q2.id }); await q2.mandar({ t: 'grupoResp', si: true });
   await aMapa(q1, 'castillo', 1000); await aMapa(q2, 'castillo', 1200); limpiarMapa(q1);
   q2.c.diaria = { d: new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10), p: 0, ok: false };   // dia de juego (Lima)
-  const v1 = monstruo(q1, 'guardia_real', 30); q1.f = 1;
+  const v1 = monstruo(q1, 'guardia_real', 30); v1.e2En = Date.now() + 1e12; q1.f = 1;   // v491: sin especial (aquí se prueba la caza del día)
   for (let i = 0; i < 80 && !v1.muere; i++) { avanzar(400); q1.hp = q1.st.maxHp; q1.muerto = false; await q1.mandar({ t: 'atk', s: i % 3 }); }   // v490: con la defensa nueva tarda más (y que el guardia no lo tumbe)
   chequear(v1.muere && q2.c.diaria.p === 0 && q2.c.xp > 0, 'el compañero quieto cobra XP pero no avanza la caza del día');
   // Escudo sin absorber no da participacion
@@ -6040,6 +6040,52 @@ async function pruebasDificultad3d() {
       limpiarMapa(d);
     }
     dejar(d);
+  }
+  // ── v491: especiales avisados y furia en CLASSIC ──
+  {
+    const E2 = await import('../functions/mmo/especiales2d.js');
+    const d = await entrar('Esp2D', 'e2d0');
+    ponerNivel(d, 40, 'guerrero');
+    await aMapa(d, 'desierto', 1200); limpiarMapa(d);
+    const listo = () => { d.hp = d.st.maxHp; d.muerto = false; d.inv = 0; d.escudo = 0; d.esqInv = 0; d.au = {}; };
+    const pon = (k, dx) => { const o = monstruo(d, k, dx); o.nv = 30; o.amen.set(d.id, 50); o.e2En = Date.now() - 1; o.ataqueEn = Date.now() + 1e7; o.disparoEn = Date.now() + 1e7; o.pasoEn = Date.now() + 1e7; return o; };
+    const hasta = (fn, n = 40) => { for (let i = 0; i < n && !fn(); i++) { d.x = xd; tick(1); } };
+    const xd = d.x;
+    // Tajo en abanico: delante te da; a su espalda no.
+    listo(); let o = pon('goblin_samurai', 80); d.limpiar(); tick(1);
+    chequear(d.ultimos('esp2').some(m => m.id === o.id && m.k === 'barr' && m.f === -1), 'CLASSIC: el Goblin Samurái avisa su Tajo en abanico (esp2 barr)');
+    let hp0 = d.hp; hasta(() => d.ultimos('esp2f').length);
+    chequear(d.hp < hp0 && d.ultimos('esp2f').some(m => m.id === o.id && !m.no), 'el tajo da a quien se queda delante');
+    o.e2En = Date.now() - 1; o.ataqueEn = Date.now() + 1e7; listo(); d.limpiar(); tick(1);
+    const xo = o.x; o.x = xd - 80; o.e2.f = 1; hp0 = d.hp;   // ahora el jugador queda a su espalda
+    d.x = xo + 300; const xd2 = d.x; for (let i = 0; i < 15; i++) { d.x = xd2; tick(1); }
+    chequear(d.hp === hp0, 'a su espalda (o lejos) el tajo no da');
+    mundo.mundoDe(d).mons.delete(o.id); d.x = xd;
+    // Embestida: corre y arrolla; saltando por encima no.
+    listo(); o = pon('conejo', 200); d.limpiar(); tick(1);
+    chequear(d.ultimos('esp2').some(m => m.id === o.id && m.k === 'emb'), 'CLASSIC: el Conejo Salvaje avisa su embestida');
+    hp0 = d.hp; const x0 = o.x; hasta(() => d.ultimos('esp2f').length);
+    chequear(d.hp < hp0 && Math.abs(o.x - x0) > 150, 'la embestida recorre su línea y arrolla al que sigue en ella');
+    o.x = x0; o.e2En = Date.now() - 1; o.ataqueEn = Date.now() + 1e7; listo(); d.limpiar(); tick(1); hp0 = d.hp;
+    for (let i = 0; i < 20 && !d.ultimos('esp2f').length; i++) { d.x = xd; d.y = SUELO - 220; tick(1); }
+    chequear(d.hp === hp0, 'saltando por encima, la embestida no da');
+    d.y = SUELO; mundo.mundoDe(d).mons.delete(o.id);
+    // Cántico: cura a los suyos; aturdirlo lo corta.
+    listo(); const herido = monstruo(d, 'goblin_samurai', 260); herido.hp = Math.round(herido.max * 0.4); herido.ataqueEn = Date.now() + 1e7; herido.pasoEn = Date.now() + 1e7;
+    o = pon('baba', 160); o.ataqueEn = Date.now() + 1e7; d.limpiar(); tick(1);
+    chequear(d.ultimos('esp2').some(m => m.id === o.id && m.k === 'cura'), 'CLASSIC: la Babosa avisa su Cántico de Savia');
+    const hh = herido.hp; hasta(() => d.ultimos('esp2f').length);
+    chequear(herido.hp > hh, 'el cántico cura a los suyos');
+    o.e2En = Date.now() - 1; herido.hp = Math.round(herido.max * 0.4); d.limpiar(); tick(1);
+    mundo.ponerAuraMon(o, 'aturdido', 1500); tick(1);
+    chequear(d.ultimos('esp2f').some(m => m.id === o.id && m.no === 1) && !o.e2, 'aturdirlo a tiempo corta el especial');
+    limpiarMapa(d);
+    // Furia: herido de verdad, pega más seguido y avisa.
+    listo(); o = monstruo(d, 'goblin_samurai', 10); o.nv = 30; o.amen.set(d.id, 50); o.e2En = Date.now() + 1e9; o.hp = Math.round(o.max * 0.2); o.ataqueEn = Date.now(); o.disparoEn = Date.now() + 1e7;
+    d.limpiar(); let ritmo = 0; for (let i = 0; i < 20 && !d.ultimos('mfur').length; i++) { d.x = o.x; listo(); tick(1); ritmo = o.ataqueEn - Date.now(); }
+    chequear(d.ultimos('mfur').some(m => m.id === o.id) && ritmo <= 1300 * C3.FURIA_MON.ritmo + 1, 'CLASSIC: el monstruo herido entra en furia y pega más seguido (' + ritmo + ' ms)');
+    chequear(E2.ESP2D.emb && !mundo.arq2d({ k: 'goblin_samurai', nv: 30, jefe: true, cl: 'desierto' }) && !mundo.arq2d({ k: 'goblin_samurai', nv: 30, cl: 'dun#1' }), 'ni los jefes ni las mazmorras usan estos especiales');
+    limpiarMapa(d); dejar(d);
   }
   chequear(['goblin_samurai', 'conejo', 'nigromante_osario', 'acechador'].every(k => C3.ARQUETIPOS[k]), 'más monstruos con ataque especial (conejo, nigromante, acechador…)');
   s.muerto = false;
