@@ -55,8 +55,25 @@ function texturaObra(N) {
 }
 
 // Encadena el shader de obra al material del kit. Llamar ANTES del primer dibujo.
+// v493 (dueño: «genera los assets para las casas en Gemini para el 3D… calidad AAA»): la misma textura de 4 canales,
+// pero pintada (sillares, tablas, tejas y manchas de Gemini, hechas mosaico y empaquetadas con
+// tools/obra_hd.py). Mientras carga, o si falla, queda la procedural.
+function cargarObraHD(tam) {
+  try {
+    const v = new URL(import.meta.url).searchParams.get('v') || '0';
+    const url = new URL('../../assets/3d/' + (tam <= 128 ? 'obra_hd_512' : 'obra_hd') + '.webp?v=' + v, import.meta.url).href;
+    new THREE.TextureLoader().load(url, t => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = false; t.needsUpdate = true;
+      const viejo = OBRA_FX.uObraTex.value;
+      OBRA_FX.uObraTex.value = t;
+      if (viejo && viejo.dispose) viejo.dispose();
+    });
+  } catch (e) {}
+}
 export function vestirKit(material, tam) {
   OBRA_FX.uObraTex.value = texturaObra(tam || 256);
+  cargarObraHD(tam || 256);
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (sh, r) => {
     prev(sh, r);
