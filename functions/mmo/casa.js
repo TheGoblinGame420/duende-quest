@@ -13,7 +13,8 @@
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION } from '../../mmo/js/casa.js';
+import { CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura } from '../../mmo/js/casa.js';
+import { NIVEL_MAX, nombreCriatura } from '../../mmo/js/data.js';
 
 const hoyLima = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
 const clampX = x => Math.max(CASA.minX, Math.min(CASA.maxX, Math.round(x)));
@@ -30,6 +31,8 @@ export const Casa = {
     for (const id in k.g) if (!MUEBLES[id] || !(k.g[id] > 0)) delete k.g[id];
     k.sig = Math.max(k.sig | 0, 1 + Math.max(0, ...k.m.map(p => p.i | 0)));
     k.lk = k.lk | 0;
+    if (!k.p || typeof k.p !== 'object') k.p = {};   // v487: patio { id: { nv, t } }
+    for (const id in k.p) { const e = k.p[id]; if (!ESTRUCTURAS[id] || !e || !(e.nv >= 1)) delete k.p[id]; else { e.nv = Math.min(e.nv | 0, 3); e.t = Number(e.t) || Date.now(); } }
     return k;
   },
   infoCasa(dueC, paraS) {
@@ -45,13 +48,13 @@ export const Casa = {
     for (const o of this.sesiones.values()) if (o.c && o.k === k && !o.m3) this.enviar(o, this.infoCasa(dueC, o));
   },
 
-  entrarCasa(s, uid) {
+  entrarCasa(s, uid, x) {
     if (!s.c || s.m3 || s.muerto) return;
     const mp = MAPAS[s.c.mapa];
     if (mp && (mp.instancia || PROHIBIDO.has(s.c.mapa) || mp.torre) && !mp.casa) return this.no(s, 'Sal primero de la mazmorra para ir a una casa.');
     const dueS = uid === s.c.uid ? s : this.sesionDeUid(uid), dueC = dueS && dueS.c;
     if (!dueC) return this.no(s, 'Ese duende no está en línea: solo se visitan casas de quien está jugando.');
-    this.entrarMapa(s, 'casa', CASA.puerta + 70, false, 'casa#' + uid);
+    this.entrarMapa(s, 'casa', Number.isFinite(x) ? x : CASA.puerta + 70, false, 'casa#' + uid);
     this.enviar(s, this.infoCasa(dueC, s));
     if (dueS === s) this.bendicionCasa(s);
     else {
@@ -60,6 +63,86 @@ export const Casa = {
     }
     this.guardarSuave && this.guardarSuave(s);
   },
+  // ── EL PATIO (v487) ── Mensaje { t: 'patio', a: 'construir' | 'cosechar' | 'entrenar', id }
+  patioDondeEsta(s) { return s && !s.m3 && typeof s.k === 'string' && s.k.startsWith('patio#') ? s.k.slice(6) : null; },
+  infoPatio(dueC, paraS) {
+    const k = this.casaDe(dueC), ahora = Date.now(), e = {};
+    for (const id in k.p) e[id] = { nv: k.p[id].nv, d: depositoDe(id, k.p[id], ahora) };
+    return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0 };
+  },
+  difundirPatio(dueC) {
+    const k = 'patio#' + dueC.uid;
+    for (const o of this.sesiones.values()) if (o.c && o.k === k && !o.m3) this.enviar(o, this.infoPatio(dueC, o));
+  },
+  entrarPatio(s, uid) {
+    if (!s.c || s.m3 || s.muerto) return;
+    const dueS = uid === s.c.uid ? s : this.sesionDeUid(uid), dueC = dueS && dueS.c;
+    if (!dueC) return this.no(s, 'Ese duende ya no está en línea.');
+    this.entrarMapa(s, 'patio', PATIO.puerta + 70, false, 'patio#' + uid);
+    this.enviar(s, this.infoPatio(dueC, s));
+  },
+  patio(s, m) {
+    const c = s.c;
+    if (!c || !m || s.m3) return;
+    const ahora = Date.now();
+    if (ahora - (s.casaT || 0) < 250) return;
+    s.casaT = ahora;
+    if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }
+    if (this.patioDondeEsta(s) !== c.uid) return this.no(s, 'Eso se hace en tu patio.');
+    const a = String(m.a || ''), id = String(m.id || ''), E = ESTRUCTURAS[id], k = this.casaDe(c);
+    if (!E) return;
+    const e = k.p[id];
+    if (a === 'construir') {
+      const nv = ((e && e.nv) | 0) + 1;
+      if (nv > 3) return this.no(s, E.nombre + ' ya está al máximo.');
+      if (nv > k.nv) return this.no(s, 'Para subir ' + E.nombre + ' al nivel ' + nv + ' primero amplía tu casa (' + CASA_NIVELES[nv].nombre + ').');
+      const K = costoEstructura(id, nv), falta = this.faltaPagar(c, K.oro, K.mat);
+      if (falta) return this.no(s, 'Para ' + E.nombre + ' (nivel ' + nv + ') te falta: ' + falta + '.');
+      this.cobrar(c, K.oro, K.mat);
+      if (e && E.prod) this.cosecharEn(c, id, e, ahora);   // lo que tenía no se pierde
+      k.p[id] = { nv, t: e && E.prod ? e.t : ahora };
+      return this.patioCambio(s, (nv === 1 ? '🛠 Construiste ' : '⬆ Mejoraste ') + E.nombre + (nv > 1 ? ' a nivel ' + nv : '') + '.');
+    }
+    if (!e) return this.no(s, 'Primero construye ' + E.nombre + '.');
+    if (a === 'cosechar') {
+      if (!E.prod) return;
+      const n = this.cosecharEn(c, id, e, ahora);
+      if (!n) return this.no(s, 'Aún no hay nada que recoger: vuelve en un rato.');
+      return this.patioCambio(s, '🧺 Recogiste ' + n + ' de ' + E.mat + ' de tu ' + E.nombre.toLowerCase() + '.');
+    }
+    if (a === 'entrenar') {
+      if (!E.entrena) return;
+      const hoy = hoyLima();
+      if (k.ce === hoy) return this.no(s, 'Tus criaturas ya entrenaron hoy. Vuelve mañana.');
+      const cri = this.criaturasDe(c), tope = Math.min(NIVEL_MAX, c.nivel || 1);
+      const orden = cri.l.filter(cr => cr.nv < tope).sort((x, y) => (cri.eq.includes(y.i) - cri.eq.includes(x.i)) || x.nv - y.nv);
+      const sube = orden.slice(0, E.entrena[e.nv] || 0);
+      if (!sube.length) return this.no(s, cri.l.length ? 'Tus criaturas ya están a tu nivel: sube tú primero.' : 'Aún no tienes criaturas: captúralas con la red (tecla C).');
+      for (const cr of sube) cr.nv++;
+      k.ce = hoy;
+      this.enviar(s, this.infoCriaturas(c));
+      return this.patioCambio(s, '🐾 Entrenaron: ' + sube.map(cr => nombreCriatura(cr) + ' (Nv ' + cr.nv + ')').join(', ') + '.');
+    }
+  },
+  // Pasa el depósito al bolso y guarda el resto de tiempo (no se pierde la fracción).
+  cosecharEn(c, id, e, ahora) {
+    const E = ESTRUCTURAS[id], r = E.prod[e.nv] || 0, n = depositoDe(id, e, ahora);
+    if (!n) return 0;
+    const lleno = n >= Math.floor(r * PATIO.horasTope);
+    e.t = lleno ? ahora : e.t + n / r * 3600e3;
+    c.mat = c.mat || {};
+    c.mat[E.mat] = (c.mat[E.mat] || 0) + n;
+    c.patioN = (c.patioN || 0) + n;
+    return n;
+  },
+  patioCambio(s, txt) {
+    s.sucio = true;
+    this.enviar(s, { t: 'toast', ok: true, m: txt });
+    this.difundirPatio(s.c);
+    this.revisarLogros(s, true);
+    this.actualizarYo(s);
+  },
+
   // Una vez al día (Lima): +XP durante 60 min según el confort.
   bendicionCasa(s) {
     const c = s.c, k = this.casaDe(c), hoy = hoyLima(), conf = confortCasa(k), x = bendicionDe(conf);

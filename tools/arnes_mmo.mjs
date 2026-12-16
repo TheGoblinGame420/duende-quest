@@ -601,6 +601,7 @@ async function pruebas() {
   await pruebasLeyendas();
   await pruebasCasa();
   await pruebasArmaPropia();
+  await pruebasPatio();
   await pruebasGesta();
   await pruebasMascotas();
   await pruebasContactos();
@@ -3768,6 +3769,61 @@ async function pruebasArmaPropia() {
   await dejar(a); await dejar(b);
   const a2 = await entrar('Herrera', 'h1');
   chequear(a2.c.ap && a2.c.ap.n === 'Escama', 'el diseño se guarda');
+  await dejar(a2);
+}
+
+async function pruebasPatio() {
+  console.log('v487: el patio (la base del duende)');
+  const D = await import('../mmo/js/data.js');
+  const K = await import('../mmo/js/casa.js');
+  const a = await entrar('Granjera', 'granja1'); ponerNivel(a, 20); mundo.casaDe(a.c); a.c.casa = { nv: 1 }; mundo.casaDe(a.c);
+  mundo.entrarCasa(a, a.c.uid); a.x = 1345; a.portalT = 0; a.limpiar();
+  await a.mandar({ t: 'portal', i: D.MAPAS.casa.portales.findIndex(p => p.a === 'patio') });
+  chequear(a.k === 'patio#' + a.c.uid && a.ultimos('patio').some(m => m.mia), 'la puerta trasera de la casa lleva a TU patio');
+  a.c.oro = 0; a.c.mat = {}; a.limpiar(); a.casaT = 0;
+  await a.mandar({ t: 'patio', a: 'construir', id: 'huerto' });
+  chequear(!a.c.casa.p.huerto && a.ultimos('no').some(m => /falta/.test(m.m)), 'sin oro ni materiales no se construye');
+  a.c.oro = 1e6; a.c.mat = { madera: 900, mineral: 900, cristal: 90 }; a.casaT = 0;
+  await a.mandar({ t: 'patio', a: 'construir', id: 'huerto' });
+  const k1 = K.costoEstructura('huerto', 1);
+  chequear(a.c.casa.p.huerto && a.c.casa.p.huerto.nv === 1 && a.c.mat.mineral === 900 - k1.mat.mineral && a.c.oro < 1e6 && a.c.logros.includes('patio_1'), 'construir cobra y deja el huerto a nivel 1');
+  a.casaT = 0; a.limpiar(); await a.mandar({ t: 'patio', a: 'construir', id: 'huerto' });
+  chequear(a.c.casa.p.huerto.nv === 1 && a.ultimos('no').some(m => /amplía tu casa/.test(m.m)), 'no sube por encima del nivel de la casa');
+  a.casaT = 0; a.limpiar(); await a.mandar({ t: 'patio', a: 'cosechar', id: 'huerto' });
+  chequear(!(a.c.mat.hierba > 0) && a.ultimos('no').length, 'recién construido no hay nada que recoger');
+  a.c.casa.p.huerto.t = Date.now() - 3 * 3600e3; a.casaT = 0;
+  await a.mandar({ t: 'patio', a: 'cosechar', id: 'huerto' });
+  chequear(a.c.mat.hierba === 3 * K.ESTRUCTURAS.huerto.prod[1], 'en 3 horas da lo suyo');
+  a.c.casa.p.huerto.t = Date.now() - 100 * 3600e3; a.casaT = 0; const h0 = a.c.mat.hierba;
+  await a.mandar({ t: 'patio', a: 'cosechar', id: 'huerto' });
+  chequear(a.c.mat.hierba - h0 === K.PATIO.horasTope * K.ESTRUCTURAS.huerto.prod[1], 'el depósito tiene tope de ' + K.PATIO.horasTope + ' horas');
+  a.c.casa.nv = 3; a.casaT = 0; await a.mandar({ t: 'patio', a: 'construir', id: 'lenera' });
+  const kl = K.costoEstructura('lenera', 1), kl3 = K.costoEstructura('lenera', 3);
+  chequear(a.c.casa.p.lenera && !kl3.mat.madera, 'la leñera no pide madera (es la que la da)');
+  a.c.casa.p.huerto.t = Date.now() - 2 * 3600e3; a.casaT = 0; const h1 = a.c.mat.hierba;
+  await a.mandar({ t: 'patio', a: 'construir', id: 'huerto' });
+  chequear(a.c.casa.p.huerto.nv === 2 && a.c.mat.hierba - h1 === 2 * K.ESTRUCTURAS.huerto.prod[1], 'al mejorar se recoge lo que había (no se pierde)');
+  // Corral: entrena criaturas una vez al día.
+  mundo.darCriatura(a, 'goblin_normal', 3); mundo.darCriatura(a, 'goblin_normal', 25);
+  a.casaT = 0; await a.mandar({ t: 'patio', a: 'construir', id: 'corral' });
+  a.casaT = 0; await a.mandar({ t: 'patio', a: 'entrenar', id: 'corral' });
+  const niv = a.c.cri.l.map(cr => cr.nv).sort((x, y) => x - y);
+  chequear(niv[0] === 4 && niv[1] === 25, 'el corral sube +1 nivel (y no entrena a las que ya pasan tu nivel)');
+  a.casaT = 0; a.limpiar(); await a.mandar({ t: 'patio', a: 'entrenar', id: 'corral' });
+  chequear(a.c.cri.l.map(cr => cr.nv).sort((x, y) => x - y)[0] === 4 && a.ultimos('no').some(m => /mañana/.test(m.m)), 'una vez al día');
+  // Visitas: miran, no tocan.
+  const b = await entrar('Vecina', 'granja2'); ponerNivel(b, 10); await aMapa(b, 'pueblo', 700);
+  mundo.entrarCasa(b, a.c.uid); b.x = 1345; b.portalT = 0; b.limpiar();
+  await b.mandar({ t: 'portal', i: D.MAPAS.casa.portales.findIndex(p => p.a === 'patio') });
+  chequear(b.k === 'patio#' + a.c.uid && b.ultimos('patio').some(m => !m.mia), 'la visita pasa al patio de esa casa');
+  a.c.casa.p.huerto.t = Date.now() - 3600e3; const h2 = a.c.mat.hierba; b.casaT = 0;
+  await b.mandar({ t: 'patio', a: 'cosechar', id: 'huerto' });
+  chequear(a.c.mat.hierba === h2 && !(b.c.mat && b.c.mat.hierba), 'la visita no puede cosechar');
+  b.x = 90; b.portalT = 0; await b.mandar({ t: 'portal', i: 0 });
+  chequear(b.k === 'casa#' + a.c.uid && Math.abs(b.x - 1290) < 5, 'del patio se vuelve a la casa de ese mismo dueño');
+  await dejar(b); await dejar(a);
+  const a2 = await entrar('Granjera', 'granja1');
+  chequear(a2.c.mapa === 'pueblo' && a2.c.casa.p.corral, 'al volver aparece en el pueblo y la base sigue ahí');
   await dejar(a2);
 }
 

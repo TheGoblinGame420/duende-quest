@@ -6,8 +6,8 @@
 //   const TA = crearTaller({ mandar, yo: () => yo, sfx });   TA.abrir() · TA.refrescar() · TA.forjada(ap)
 //   dibujarArmaPropia(ctx, ap, x, y, escala, t)  → dibuja el arma de lado (mango en x,y, la hoja hacia arriba)
 // ═══════════════════════════════════════════════════════
-import { FORMAS_AP, FORMA_IDS, COLORES_AP, MATERIALES_AP, MATERIAL_AP_IDS, ARMA_PROPIA, costoArmaPropia, materialAbierto, verArmaPropia } from '/mmo/js/armapropia.js?v=486';
-import { MATERIALES } from '/mmo/js/data.js?v=486';
+import { FORMAS_AP, FORMA_IDS, COLORES_AP, MATERIALES_AP, MATERIAL_AP_IDS, ARMA_PROPIA, costoArmaPropia, materialAbierto, verArmaPropia } from '/mmo/js/armapropia.js?v=487';
+import { MATERIALES } from '/mmo/js/data.js?v=487';
 
 const CSS = `
 .dqa-fondo{position:fixed;inset:0;z-index:9000;background:rgba(4,8,6,.6);display:flex;align-items:center;justify-content:center;padding:10px}

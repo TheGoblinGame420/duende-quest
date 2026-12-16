@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=486';
+import { FIESTAS } from './calendario.js?v=487';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -552,7 +552,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 486;
+export const VERSION = 487;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +571,13 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 231, fecha: '15 dic 2026', items: [
+    'NUEVO: tu base. La puerta trasera de tu casa lleva a tu patio',
+    'Construye y mejora 5 estructuras: Huerto (hierba), Leñera (madera), Herrería (mineral), Estanque (pescado) y Corral',
+    'Producen solas hasta 12 horas: vuelve y toca «Recoger». Suben hasta el nivel de tu casa',
+    'El Corral entrena a tus criaturas una vez al día: +1 nivel (hasta tu nivel)',
+    'Tus visitas también pueden pasear por tu patio. 3 títulos nuevos',
+  ] },
   { n: 230, fecha: '15 dic 2026', items: [
     'NUEVO: Taller del Herrero. Diseña tu arma propia desde Nv 5: nombre, forma, color de hoja y empuñadura, y material',
     '9 formas (espada, sable, mandoble, sierra, hacha, maza, lanza, bastón y tumi ceremonial) y 10 materiales que brillan distinto',
@@ -2245,6 +2252,9 @@ export const LOGROS = [
   { id: 'casa_nv3',    titulo: 'Señor de la Casona',     desc: 'Amplía tu casa hasta la Casona de Chancay', oro: 0, cond: c => !!(c.casa && c.casa.nv >= 3) },
   { id: 'casa_lk10',   titulo: 'Casa Bonita',            desc: 'Recibe 10 corazones de visitas en tu casa', oro: 0, cond: c => !!(c.casa && c.casa.lk >= 10) },
   { id: 'casa_lk50',   titulo: 'La Casa Más Linda de Chancay', desc: 'Recibe 50 corazones de visitas en tu casa', oro: 0, cond: c => !!(c.casa && c.casa.lk >= 50) },
+  { id: 'patio_1',     titulo: 'Colono',                 desc: 'Construye tu primera estructura en el patio de tu casa', oro: 0, cond: c => !!(c.casa && c.casa.p && Object.keys(c.casa.p).length) },
+  { id: 'patio_todo',  titulo: 'Señor de la Hacienda',   desc: 'Ten las 5 estructuras del patio a nivel 3', oro: 0, cond: c => !!(c.casa && c.casa.p && ['huerto', 'lenera', 'herreria', 'estanque', 'corral'].every(id => c.casa.p[id] && c.casa.p[id].nv >= 3)) },
+  { id: 'patio_500',   titulo: 'Buena Cosecha',          desc: 'Recoge 500 materiales en tu patio', oro: 0, cond: c => (c.patioN || 0) >= 500 },
   { id: 'meta_1',      titulo: 'Corazón de la Comunidad', desc: 'Ayuda a cumplir la meta semanal de la comunidad y cobra su cofre', oro: 0, cond: c => (c.metaCob || 0) >= 1 },
 ];
 
@@ -3763,7 +3773,15 @@ MAPAS.casa = {
   nombre: 'Casa del Duende', fondo: 'pueblo', ancho: 1400, secreto: true, casa: true, nv: [1, 60],
   paleta: { cielo: ['#3b2412', '#5a3a1e'], suelo: '#6b4526', linea: '#c08a4f' },
   plataformas: [],
-  portales: [{ x: 90, a: 'pueblo', ax: 470, etiqueta: 'Salir al pueblo', nv: '' }],
+  portales: [{ x: 90, a: 'pueblo', ax: 470, etiqueta: 'Salir al pueblo', nv: '' }, { x: 1345, a: 'patio', ax: 160, etiqueta: 'Patio', nv: 'Tu base' }],
+  monstruos: [], max: 0,
+};
+// v487: el patio (la base), detrás de la casa. Clave 'patio#<uid>'.
+MAPAS.patio = {
+  nombre: 'Patio del Duende', fondo: 'pueblo', ancho: 1700, secreto: true, casa: true, patio: true, nv: [1, 60],
+  paleta: { cielo: ['#7dd3fc', '#bae6fd'], suelo: '#4d7c0f', linea: '#84cc16' },
+  plataformas: [],
+  portales: [{ x: 90, a: 'casa', ax: 1290, etiqueta: 'Volver a la casa', nv: '' }],
   monstruos: [], max: 0,
 };
 MAPAS.pueblo.portales.push({ x: 470, a: 'casa', ax: 160, etiqueta: 'Tu casa', nv: 'Construye y decora' });

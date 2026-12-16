@@ -18,34 +18,34 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=486';
-import { vasijasDe } from './vasijas2d.js?v=486';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=486';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=486';
-import * as vivo from '/js/vivo.js?v=486';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=486';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=486';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=486';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=486';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=486';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=486';
-import { franjaInstalar } from '/js/instalar.js?v=486';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=487';
+import { vasijasDe } from './vasijas2d.js?v=487';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=487';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=487';
+import * as vivo from '/js/vivo.js?v=487';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=487';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=487';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=487';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=487';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=487';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=487';
+import { franjaInstalar } from '/js/instalar.js?v=487';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=486';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=486';
-import { ambienteDe } from './calendario.js?v=486';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=486';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=486';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=486';
-import { crearPase } from '/js/pase-ui.js?v=486';
-import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=486';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
-import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=486';
-import { crearCasaUI } from '/js/casa-ui.js?v=486';
-import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=486';   // v486: arma propia
-import { verArmaPropia } from './armapropia.js?v=486';   // v485: la casa del duende
-import { CASA_NIVELES, MUEBLES } from './casa.js?v=486';
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=487';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=487';
+import { ambienteDe } from './calendario.js?v=487';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=487';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=487';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=487';
+import { crearPase } from '/js/pase-ui.js?v=487';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=487';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
+import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=487';
+import { crearCasaUI } from '/js/casa-ui.js?v=487';
+import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=487';   // v486: arma propia
+import { verArmaPropia } from './armapropia.js?v=487';   // v485: la casa del duende
+import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=487';
 //   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=486';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=487';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -1110,6 +1110,7 @@ function recibir(m) {
     case 'secOk': secretoDescubierto(m); break;
     case 'diario': EX().recibir(m); break;
     case 'casa': casaInfo = m; CU().info(m); break;
+    case 'patio': patioInfo = m; patioT = performance.now(); CU().patio(m); break;
     case 'apOk': for (let i = 0; i < 36; i++) particula(P.x + (Math.random() - .5) * 40, P.y - 20 - Math.random() * 50, i % 2 ? '#fdba74' : (verArmaPropia(m.ap) || {}).hoja || '#fff', 4); tono('captura'); sacudir = Math.max(sacudir, 6); break;
     case 'hogar': for (let i = 0; i < 30; i++) particula(P.x + (Math.random() - .5) * 50, P.y - 10 - Math.random() * 60, i % 2 ? '#ffd77a' : '#fb923c', 3.5); tono('captura'); break;
     case 'leyOk': EX().leyenda(m); tono('captura'); sacudir = Math.max(sacudir || 0, 6); for (let i = 0; i < 40; i++) particula(P.x + (Math.random() - .5) * 60, P.y - 20 - Math.random() * 60, i % 2 ? '#ffd54a' : '#ffffff', 4); break;
@@ -1228,6 +1229,7 @@ let fundido = 0;
 let cruce = 0, cruceC = null;
 function entrarMapa(m) {
   if (m.mapa !== 'casa' && casaInfo) { casaInfo = null; CU().salir(); }   // v485
+  if (m.mapa !== 'patio' && patioInfo) { patioInfo = null; CU().salir(); }   // v487
   // Antes de tocar mapaId: un mapa desconocido reventaba aqui y dejaba la
   // pantalla de carga colgada (y el bucle de pintado fallando cada fotograma).
   if (!MAPAS[m.mapa]) { versionNueva(); return; }
@@ -3918,7 +3920,7 @@ function guiaActual() {
   return ob;
 }
 function dibujarGuia() {
-  if (MAPAS[mapaId].torre || mapaId === 'casa') return;   // en la Torre solo cuenta el piso (y en casa no hay misión)
+  if (MAPAS[mapaId].torre || MAPAS[mapaId].casa) return;   // en la Torre solo cuenta el piso (y en casa no hay misión)
   const ob = guiaActual();
   if (!ob) return;
   const x = ob.x - camX;
@@ -6389,6 +6391,7 @@ function dibujar() {
   dibujarFondo(mp);
   dibujarSuelo(mp);
   if (mapaId === 'casa') dibujarCasaFondo();   // v485: interior (tapa el paisaje)
+  if (mapaId === 'patio') dibujarPatioFondo();   // v487
   dibujarAmbiente(mp);
   dibujarZonas();
   dibujarMuros();
@@ -6400,6 +6403,7 @@ function dibujar() {
   dibujarVecinos();
   dibujarSecretos();
   if (mapaId === 'casa') dibujarCasa();   // v485
+  if (mapaId === 'patio') dibujarPatio();   // v487
   dibujarCofres();
   dibujarNodos();
   dibujarVasijas();
@@ -6742,9 +6746,10 @@ function casaMueble(c, id, x, y, t, ley) {
   }
 }
 // La previa de la ventana de construir (canvas de 112×96).
-function casaPrevia(cv, id) {
+function casaPrevia(cv, id, est, nv) {
   const c = cv.getContext('2d'), M = MUEBLES[id];
   c.clearRect(0, 0, cv.width, cv.height);
+  if (est) { c.save(); c.translate(56, 90); c.scale(.5, .5); patioEstructura(c, id, nv || 1, 0, 0, performance.now() / 1000); c.restore(); return; }
   const alto = { estante: 112, chimenea: 122, farol: 96, arbolito: 94, trofeos: 100, cama: 50, fogon: 104, cantaro: 66, muneco: 82, yunque: 50 }[id] || 60;
   const k = Math.min(100 / M.ancho, 88 / alto, 1.4);
   c.save(); c.translate(56, M.pared ? 48 : 92); c.scale(k, k);
@@ -6783,6 +6788,82 @@ function dibujarCasa() {
     if (casaInfo.mia && Math.abs(P.x - p.x) < M.ancho / 2 + 10) etiqueta(x, (M.pared ? CASA_PARED_Y - 46 : SUELO - 124), M.nombre, '#fde68a', 6);
   }
   if (casaInfo.mia && !casaInfo.m.length) etiqueta(VW / 2, 150, 'Tu casa está vacía: toca «Construir» arriba', '#ffd77a', 8, true);
+}
+// ── EL PATIO (v487; servidor en functions/mmo/casa.js, datos en mmo/js/casa.js) ──
+let patioInfo = null, patioT = 0;
+function patioEstructura(c, id, nv, x, y, t) {
+  const R = (col, a, b, w, h) => { c.fillStyle = col; c.fillRect(x + a, y + b, w, h); };
+  const O = (col, a, b, r) => { c.fillStyle = col; c.beginPath(); c.arc(x + a, y + b, r, 0, Math.PI * 2); c.fill(); };
+  const E = (col, a, b, rx, ry) => { c.fillStyle = col; c.beginPath(); c.ellipse(x + a, y + b, rx, ry, 0, 0, Math.PI * 2); c.fill(); };
+  if (!nv) {   // terreno vacío: estacas y cuerda
+    c.save(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.setLineDash([6, 5]); c.lineWidth = 2; c.strokeRect(x - 70, y - 50, 140, 50); c.restore();
+    R('#7c4a21', -72, -60, 5, 60); R('#7c4a21', 67, -60, 5, 60); R('#9a6b3e', -30, -86, 60, 28); R('#7c4a21', -3, -58, 6, 58);
+    return;
+  }
+  switch (id) {
+    case 'huerto': {
+      for (let i = 0; i < 2 + nv; i++) { const px = -70 + i * (140 / (1 + nv)); R('#5b3a1e', px, -8, 34, 8); for (let j = 0; j < 3; j++) { const sw = Math.sin(t * 2 + i + j) * 1.5; R('#16a34a', px + 5 + j * 10 + sw, -24, 3, 16); O(j % 2 ? '#22c55e' : '#4ade80', px + 6 + j * 10 + sw, -26, 5); if (nv >= 2 && j === 1) O('#f472b6', px + 6 + j * 10 + sw, -30, 3); } }
+      R('#a16207', -82, -30, 4, 30); R('#a16207', 80, -30, 4, 30); R('#ca8a04', -82, -26, 166, 3);
+      if (nv >= 3) { R('#78350f', 66, -62, 4, 62); R('#e7c98f', 54, -58, 28, 20); O('#e7c98f', 68, -66, 7); R('#78350f', 50, -54, 36, 3); }
+      break;
+    }
+    case 'lenera': {
+      R('#5a3214', -70, -80, 8, 80); R('#5a3214', 62, -80, 8, 80); c.fillStyle = '#7c2d12'; c.beginPath(); c.moveTo(x - 82, y - 78); c.lineTo(x, y - 104); c.lineTo(x + 82, y - 78); c.fill();
+      for (let f = 0; f < nv + 1; f++) for (let i = 0; i < 5 - f % 2; i++) { O('#92400e', -48 + i * 22 + (f % 2) * 11, -10 - f * 18, 10); O('#fbbf24', -48 + i * 22 + (f % 2) * 11, -10 - f * 18, 5); }
+      R('#78350f', 84, -14, 22, 14); R('#9ca3af', 92, -34, 10, 8); R('#5a3214', 95, -30, 3, 18);
+      break;
+    }
+    case 'herreria': {
+      R('#57534e', -50, -60, 70, 60); R('#78716c', -50, -64, 70, 6); R('#1c1917', -36, -44, 40, 30);
+      const k = Math.sin(t * 8); O('#f97316', -16, -24, 10 + k); O('#fde047', -12, -22, 6 - k);
+      R('#44403c', -10, -110, 22, 50); for (let i = 0; i < 4; i++) { const u = (t * .4 + i / 4) % 1; O(`rgba(203,213,225,${.5 * (1 - u)})`, 1 + Math.sin(u * 6 + i) * 6, -114 - u * 60, 6 + u * 10); }
+      R('#44403c', 42, -16, 20, 16); R('#57534e', 30, -30, 44, 14); R('#78716c', 30, -30, 44, 3);
+      if (nv >= 2) { R('#7c2d12', -62, -84, 136, 8); R('#5a3214', 68, -84, 6, 84); }
+      if (nv >= 3) { O('#9ca3af', 52, -42, 8); R('#5a3214', 51, -50, 2, 10); }
+      break;
+    }
+    case 'estanque': {
+      const rx = 60 + nv * 14;
+      E('#3f6212', 0, -2, rx + 10, 16); E('#0369a1', 0, -2, rx, 12); E('rgba(186,230,253,.5)', -rx * .3, -6, rx * .4, 3);
+      for (let i = 0; i < nv + 1; i++) { const u = (t * .5 + i * .37) % 1; if (u < .25) { const k = u / .25, px = -rx * .6 + i * rx * .5; c.save(); c.fillStyle = '#fb923c'; c.translate(x + px + k * 20, y - 6 - Math.sin(k * Math.PI) * 24); c.rotate(-1 + k * 2); c.fillRect(-6, -3, 12, 6); c.restore(); } }
+      for (let i = 0; i < 4; i++) { R('#4d7c0f', rx - 4 + i * 4, -26 - i % 2 * 6, 2, 24); R('#78350f', rx - 4 + i * 4, -30 - i % 2 * 6, 3, 7); }
+      if (nv >= 3) { O('#16a34a', -rx * .4, -4, 8); O('#f9a8d4', -rx * .4, -6, 3); }
+      break;
+    }
+    case 'corral': {
+      R('#7c4a21', -90, -30, 180, 4); R('#7c4a21', -90, -16, 180, 4); for (let i = 0; i <= 6; i++) R('#5a3214', -90 + i * 30, -38, 5, 38);
+      R('#ca8a04', -60, -22, 34, 22); R('#eab308', -60, -24, 34, 4);
+      for (let i = 0; i < nv; i++) { const b = Math.abs(Math.sin(t * 3 + i * 2)) * 6, px = 10 + i * 26; E('#a78bfa', px, -10 - b, 10, 8); O('#1e1b4b', px + 4, -13 - b, 1.5); }
+      R('#5a3214', 70, -66, 4, 36); R('#9a6b3e', 52, -80, 40, 16);
+      break;
+    }
+  }
+}
+function dibujarPatioFondo() {
+  // La pared trasera de la casa (con su puerta) a la izquierda.
+  const x0 = -camX;
+  g.fillStyle = '#7c4a21'; g.fillRect(x0 - 40, 140 - OY * 0, 80, SUELO - 140); g.fillStyle = '#5a3214'; for (let y = 150; y < SUELO; y += 22) g.fillRect(x0 - 40, y, 80, 3);
+  g.fillStyle = '#7c2d12'; g.beginPath(); g.moveTo(x0 - 60, 150); g.lineTo(x0 + 60, 120); g.lineTo(x0 + 60, 150); g.fill();
+  g.fillStyle = '#3b200c'; g.fillRect(x0 + 60, SUELO - 100, 60, 100); g.fillStyle = '#9a6b3e'; g.fillRect(x0 + 66, SUELO - 94, 48, 94);
+  // Cerco del fondo.
+  const ancho = MAPAS.patio.ancho;
+  g.fillStyle = 'rgba(120,53,15,.75)';
+  for (let x = 160; x < ancho; x += 46) { const sx = x - camX; if (sx < -20 || sx > VW + 20) continue; g.fillRect(sx, SUELO - 58, 8, 58); g.fillRect(sx - 2, SUELO - 62, 12, 6); }
+  g.fillRect(160 - camX, SUELO - 46, ancho - 160, 5); g.fillRect(160 - camX, SUELO - 24, ancho - 160, 5);
+}
+function dibujarPatio() {
+  if (!patioInfo) return;
+  const t = performance.now() / 1000, horas = (performance.now() - patioT) / 3600e3;
+  for (const id of ESTRUCTURA_IDS) {
+    const E = ESTRUCTURAS[id], x = E.x - camX, e = patioInfo.e[id], nv = e ? e.nv : 0;
+    if (x < -160 || x > VW + 160) continue;
+    g.save(); patioEstructura(g, id, nv, x, SUELO, t); g.restore();
+    const cerca = Math.abs(P.x - E.x) < 120;
+    if (!nv) { if (cerca || !limpia) etiqueta(x, SUELO - 96, E.nombre, 'rgba(255,255,255,.75)', 6); continue; }
+    if (cerca) etiqueta(x, SUELO - 132, E.nombre + ' · Nv ' + nv, '#fde68a', 6);
+    if (patioInfo.mia && E.prod) { const r = E.prod[nv], d = Math.min(Math.floor(r * PATIO.horasTope), Math.floor(e.d + horas * r)); if (d > 0) etiqueta(x, SUELO - 118 + Math.sin(t * 3) * 2, 'Recoger ' + d, '#bbf7d0', 7); }
+    if (patioInfo.mia && E.entrena && !patioInfo.ent) etiqueta(x, SUELO - 118 + Math.sin(t * 3) * 2, '¡A entrenar!', '#ddd6fe', 7);
+  }
 }
 // ── DIARIO DEL EXPLORADOR (v484, js/explorador-ui.js): F7 o el botón del libro ──
 let EXV = null;
@@ -7925,5 +8006,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=486').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=487').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

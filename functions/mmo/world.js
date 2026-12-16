@@ -535,6 +535,7 @@ export class MmoWorld {
       case 'secreto': return this.secretoAvisar(s, m);   // secretos.js
       case 'diario': return this.diario(s, m);   // leyendas.js (v484)
       case 'casa': return this.casa(s, m);
+      case 'patio': return this.patio(s, m);
       case 'ap': return this.armaPropia(s, m);   // casa.js (v485)
       case 'pase': return this.cobrarPase(s, m);
       case 'cambiarTarea': return this.cambiarTarea(s, m);
@@ -2405,7 +2406,8 @@ export class MmoWorld {
     // Por el borde (caminando) se cruza sin corte: se aparece junto al borde
     // de entrada de la zona nueva y el cliente sigue andando sin fundido.
     const dest = MAPAS[p.a];
-    if (dest && dest.casa) return this.entrarCasa(s, s.c.uid);   // v485: la puerta del pueblo lleva a TU casa
+    if (dest && dest.patio) return this.entrarPatio(s, this.casaDondeEsta(s) || s.c.uid);   // v487: la puerta trasera lleva al patio de esa casa
+    if (dest && dest.casa) return this.entrarCasa(s, this.patioDondeEsta(s) || s.c.uid, p.ax);   // v485: la puerta del pueblo lleva a TU casa
     const borde = !!m.borde && dest && !dest.instancia;
     const x = borde ? (p.ax < dest.ancho / 2 ? 70 : dest.ancho - 70) : p.ax;
     s.sinCorte = borde;

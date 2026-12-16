@@ -19,7 +19,7 @@ export const CASA_NIVELES = [
 ];
 export const CASA_NV_MAX = CASA_NIVELES.length - 1;
 // Medidas del mapa: la puerta a la izquierda; los muebles van entre MIN_X y MAX_X, sin pisarse.
-export const CASA = { ancho: 1400, puerta: 90, minX: 190, maxX: 1330, sep: 6, venta: 0.4, maxPorTipo: 4, likesDia: 1 };
+export const CASA = { ancho: 1400, puerta: 90, trasera: 1345, minX: 190, maxX: 1270, sep: 6, venta: 0.4, maxPorTipo: 4, likesDia: 1 };
 
 // Muebles. ancho en px; confort suma para la bendición; pared: se cuelga (no ocupa el suelo).
 // bajo: va en el piso y los demás se ponen encima (solo choca con otras alfombras).
@@ -58,3 +58,36 @@ export const BENDICION = { ms: 60 * 60000, porConfort: 0.004, max: 0.15 };
 export const bendicionDe = confort => Math.min(BENDICION.max, Math.round(confort * BENDICION.porConfort * 1000) / 1000);
 // Títulos de la casa (corazones de las visitas).
 export const CASA_LIKES_TITULOS = [10, 50];
+
+// ── EL PATIO (v487): la base del duende ──
+// Puerta trasera de la casa (x CASA.trasera) → mapa 'patio', clave 'patio#<uid>'. Cinco estructuras en sitios
+// fijos; cada una sube hasta el nivel de la casa. Las de producción llenan un depósito con el tiempo
+// (prod por hora, tope = 12 h) y se cosechan a mano. El corral entrena criaturas una vez al día.
+// Todo se paga con oro y materiales del juego: nada de dinero real, mTON ni $DUENDE.
+export const PATIO = { ancho: 1700, puerta: 90, horasTope: 12 };
+export const PATIO_COSTOS = [null,
+  { oro: 8000,   mat: { mineral: 20 } },
+  { oro: 30000,  mat: { madera: 60, mineral: 60 } },
+  { oro: 100000, mat: { madera: 160, mineral: 150, cristal: 12 } },
+];
+export const ESTRUCTURAS = {
+  huerto:  { nombre: 'Huerto de hierbas', x: 330,  mat: 'hierba',  prod: [0, 2, 4, 6],   desc: 'Da Hierba Duende para las pociones.' },
+  lenera:  { nombre: 'Leñera',            x: 600,  mat: 'madera',  prod: [0, 1, 2, 3],   desc: 'Da madera sin ir a talar a ORIGINS.', costoSinMadera: true },
+  herreria:{ nombre: 'Herrería',          x: 870,  mat: 'mineral', prod: [0, 1, 2, 3],   desc: 'Funde Mineral de Hierro para tu forja y tu arma propia.' },
+  estanque:{ nombre: 'Estanque',          x: 1140, mat: 'pescado', prod: [0, 1, 1.5, 2], desc: 'Los peces se crían solos.' },
+  corral:  { nombre: 'Corral de criaturas', x: 1430, entrena: [0, 1, 2, 3],            desc: 'Cada día entrena a tus criaturas: +1 nivel (hasta tu nivel).' },
+};
+export const ESTRUCTURA_IDS = Object.keys(ESTRUCTURAS);
+// Lo que lleva acumulado una estructura de producción (entero, con tope).
+export function depositoDe(id, e, ahora = Date.now()) {
+  const E = ESTRUCTURAS[id], r = E && E.prod ? E.prod[e && e.nv | 0] || 0 : 0;
+  if (!r || !e) return 0;
+  return Math.floor(Math.min(r * PATIO.horasTope, Math.max(0, ahora - (e.t || ahora)) / 3600e3 * r));
+}
+// Costo de llevarla al nivel nv (la leñera no pide madera: es la que la da).
+export function costoEstructura(id, nv) {
+  const k = PATIO_COSTOS[nv]; if (!k) return null;
+  const mat = { ...k.mat };
+  if (ESTRUCTURAS[id] && ESTRUCTURAS[id].costoSinMadera && mat.madera) { mat.mineral = (mat.mineral || 0) + mat.madera; delete mat.madera; }
+  return { oro: k.oro, mat };
+}

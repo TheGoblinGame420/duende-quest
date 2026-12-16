@@ -8,8 +8,8 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe } from '/mmo/js/casa.js?v=486';
-import { MATERIALES } from '/mmo/js/data.js?v=486';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura } from '/mmo/js/casa.js?v=487';
+import { MATERIALES } from '/mmo/js/data.js?v=487';
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -44,7 +44,7 @@ const nomMat = k => (MATERIALES[k] && MATERIALES[k].nombre) || k;
 
 export function crearCasaUI({ mandar, yo, sfx, dibujo }) {
   if (!document.getElementById('dqk-css')) { const st = document.createElement('style'); st.id = 'dqk-css'; st.textContent = CSS; document.head.appendChild(st); }
-  let info = null, barra = null, fondo = null;
+  let info = null, barra = null, fondo = null, pat = null;   // pat: el patio (v487)
   const ruido = () => { try { sfx && sfx(); } catch (e) {} };
   const costo = (oro, mat) => {
     const Y = yo() || {}, m = Y.mat || {}, partes = [`<span class="${(Y.oro || 0) >= oro ? '' : 'dqk-no'}">${oro.toLocaleString('es')} oro</span>`];
@@ -54,8 +54,14 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo }) {
   const alcanza = (oro, mat) => { const Y = yo() || {}, m = Y.mat || {}; return (Y.oro || 0) >= oro && Object.keys(mat).every(k => (m[k] || 0) >= mat[k]); };
 
   function pintarBarra() {
-    if (!info) { if (barra) barra.remove(); barra = null; return; }
+    if (!info && !pat) { if (barra) barra.remove(); barra = null; return; }
     if (!barra) { barra = document.createElement('div'); barra.className = 'dqk-barra'; document.body.appendChild(barra); }
+    if (pat) {
+      const n = Object.keys(pat.e).length;
+      barra.innerHTML = `<b>${pat.mia ? 'Tu patio' : 'Patio de ' + esc(pat.n)}</b><span>${n}/${ESTRUCTURA_IDS.length} estructuras</span>` + (pat.mia ? '<button data-c="abrir">Mi base</button>' : '');
+      const bp = barra.querySelector('button'); if (bp) bp.onclick = () => { ruido(); abrir(); };
+      return;
+    }
     const N = CASA_NIVELES[info.nv];
     barra.innerHTML = `<b>${info.mia ? 'Tu casa' : 'Casa de ' + esc(info.n)}</b><span>${esc(N.nombre)} · confort ${info.conf} · ❤ ${info.lk}</span>`
       + (info.mia ? '<button data-c="abrir">Construir</button>' : '<button data-c="like" class="sec">❤ Me gusta</button>');
@@ -63,7 +69,8 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo }) {
   }
   function cerrar() { if (fondo) fondo.remove(); fondo = null; }
   function abrir() {
-    if (!info || !info.mia) return;
+    if (pat ? !pat.mia : !info || !info.mia) return;
+    if (pat) mandar({ t: 'patio', a: 'ver' });
     if (!fondo) {
       fondo = document.createElement('div'); fondo.className = 'dqk-fondo';
       fondo.innerHTML = '<div class="dqk" role="dialog" aria-label="Construir en tu casa"><button class="dqk-x" aria-label="Cerrar">✕</button><div class="dqk-in"></div></div>';
@@ -78,7 +85,27 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo }) {
     const M = MUEBLES[id];
     return `<div class="dqk-f"><canvas data-dib="${id}" width="112" height="96"></canvas><div><b>${esc(M.nombre)}</b><small>${esc(M.desc)} · confort +${M.confort}${M.pared ? ' · va en la pared' : ''}</small>${extra}</div>${botones}</div>`;
   }
+  function pintarPatio() {
+    const Y = yo() || {}, mat = Y.mat || {};
+    let h = `<h2>Tu base</h2><p class="dqk-sub">Construye y mejora tus estructuras (hasta el nivel de tu casa: ${esc(CASA_NIVELES[pat.cnv].nombre)}). Las de producción se llenan solas, hasta ${PATIO.horasTope} horas: vuelve a recoger.</p>`;
+    h += '<div class="dqk-mat">' + ['madera', 'mineral', 'hierba', 'pescado', 'cristal'].map(k => `<span>${esc(nomMat(k))}: ${mat[k] || 0}</span>`).join('') + `<span>Oro: ${(Y.oro || 0).toLocaleString('es')}</span></div>`;
+    for (const id of ESTRUCTURA_IDS) {
+      const E = ESTRUCTURAS[id], e = pat.e[id], nv = e ? e.nv : 0, sig = nv + 1, K = sig <= 3 ? costoEstructura(id, sig) : null;
+      const que = E.prod ? (nv ? `Da ${E.prod[nv]} de ${esc(nomMat(E.mat))} por hora.` : `Dará ${esc(nomMat(E.mat))}.`) : nv ? `Entrena ${E.entrena[nv]} criatura${E.entrena[nv] > 1 ? 's' : ''} al día.` : 'Entrena a tus criaturas.';
+      let bot = '';
+      if (nv && E.prod) bot += `<button data-p="cosechar" data-id="${id}" ${e.d > 0 ? '' : 'disabled'}>Recoger ${e.d}</button>`;
+      if (nv && E.entrena) bot += `<button data-p="entrenar" data-id="${id}" ${pat.ent ? 'disabled' : ''}>${pat.ent ? 'Mañana' : 'Entrenar'}</button>`;
+      if (K) { const bloq = sig > pat.cnv; bot += `<button class="${nv ? 'sec' : ''}" data-p="construir" data-id="${id}" ${bloq || !alcanza(K.oro, K.mat) ? 'disabled' : ''}>${nv ? 'Mejorar' : 'Construir'}</button>`; }
+      const pie = K ? (sig > pat.cnv ? 'Nivel ' + sig + ': amplía tu casa primero' : 'Nivel ' + sig + ': ' + costo(K.oro, K.mat)) : 'Nivel máximo';
+      h += `<div class="dqk-f"><canvas data-est="${id}" width="112" height="96"></canvas><div><b>${esc(E.nombre)}${nv ? ' · Nv ' + nv : ''}</b><small>${esc(E.desc)} ${que}</small><small class="dqk-c">${pie}</small></div>${bot}</div>`;
+    }
+    const c = fondo.querySelector('.dqk-in');
+    c.innerHTML = h;
+    c.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: b.dataset.p, id: b.dataset.id }); });
+    c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
+  }
   function pintar() {
+    if (fondo && pat) return pintarPatio();
     if (!fondo || !info) return;
     const Y = yo() || {}, N = CASA_NIVELES[info.nv], usados = info.m.length, g = info.g || {}, mat = Y.mat || {};
     let h = `<h2>${esc(N.nombre)}</h2><p class="dqk-sub">Los muebles se ponen <b>donde está tu duende</b>: camina hasta el sitio y toca Construir o Poner. ${usados}/${N.huecos} muebles · confort ${info.conf} (bendición del día: +${Math.round(bendicionDe(info.conf) * 100)}% XP por 60 min al entrar).</p>`;
@@ -98,9 +125,11 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo }) {
     c.querySelectorAll('canvas[data-dib]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.dib); } catch (e) {} });
   }
   return {
-    info(m) { info = m; pintarBarra(); if (fondo) pintar(); },
+    info(m) { info = m; pat = null; pintarBarra(); if (fondo) pintar(); },
+    patio(m) { pat = m; info = null; pintarBarra(); if (fondo) pintar(); },
+    patioDatos: () => pat,
     refrescar() { if (fondo) pintar(); },
-    salir() { info = null; pintarBarra(); cerrar(); },
+    salir() { info = null; pat = null; pintarBarra(); cerrar(); },
     datos: () => info,
   };
 }
