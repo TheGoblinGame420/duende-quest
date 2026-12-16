@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=489';
+import { FIESTAS } from './calendario.js?v=490';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -73,7 +73,7 @@ export const HOJAS = {
 // en pantalla del dibujo (no de la caja de choque).
 // Debilidades por tipo de daño: el golpe del tipo justo hace ×1,3 (solo a monstruos).
 export const TIPO_HAB = { bola_fuego: 'fuego', meteoros: 'fuego', estallido: 'luz', nova: 'hielo', castigo: 'luz', dolor: 'sombra', chispa: 'rayo',
-  golpe_heroico: 'luz', torbellino: 'fuego', eviscerar: 'sombra', abanico: 'hielo' };   // Guerrero y Pícaro también ven ¡DÉBIL! (solo ORIGINS: CLASSIC no lee TIPO_HAB)
+  golpe_heroico: 'luz', torbellino: 'fuego', eviscerar: 'sombra', abanico: 'hielo', llamarada: 'fuego', nube_veneno: 'sombra' };   // Guerrero y Pícaro también ven ¡DÉBIL! (solo ORIGINS: CLASSIC no lee TIPO_HAB)
 export const DEBIL_EMO = { fuego: '🔥', hielo: '❄️', luz: '✨', sombra: '🌑', rayo: '⚡' };
 export const MONSTRUOS = {
   goblin_normal:     { nombre: 'Goblin',            hoja: 'goblin_normal',     nivel: 1 },
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 489;
+export const VERSION = 490;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,12 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 234, fecha: '16 dic 2026', items: [
+    'NUEVOS poderes de área: Pisotón del Apu (Guerrero Nv 15, daña y aturde), Anillo de Fuego (Mago Nv 12) y Nube de Veneno (Pícaro Nv 12, envenena)',
+    'ORIGINS: la barra tiene una casilla más (tecla 0). El Sacerdote ya ve su Estallido del Inti, que ahora también cura en el 3D',
+    'Enemigos más listos: 17 monstruos más cargan en línea, barren en abanico, disparan o curan a los suyos',
+    'Los monstruos heridos entran en furia («¡Furioso!») y atacan más rápido: remátalos pronto',
+  ] },
   { n: 233, fecha: '16 dic 2026', items: [
     'Combate más justo en ORIGINS: esquivar ahora se recarga en 2,4 s. Ya no se puede esquivar cada golpe: elige bien cuándo',
     'Los monstruos que te sacan varios niveles atacan más seguido y aguantan más tus golpes. Sube de nivel antes de ir a zonas altas',
@@ -1962,6 +1968,14 @@ export const HABS = [
     desc: 'Esquivas el 60% de los golpes durante 10 s.' },
   { id: 'desvanecer', clase: 'picaro', nombre: 'Paso de Neblina', nv: 34, icono: '../iconos/hab_S_Shadow16', costo: 0, cd: 90000, obj: 'yo', gcd: false,
     desc: 'Desapareces: los monstruos se olvidan de ti y entras en Sigilo aunque estés en combate.' },
+  // v490 (dueño: «dale también poder de daño en área a las clases»): un segundo golpe de área a media partida.
+  // Van al final para no mover las teclas de las demás.
+  { id: 'terremoto', clase: 'guerrero', nombre: 'Pisotón del Apu', nv: 15, icono: 'S_Wind03', costo: 30, cd: 15000, radio: 170, obj: 'area', mult: 2.6, aturde: 1200, amenaza: 1.5,
+    desc: 'Golpeas la tierra: daña a todo lo cercano (×2,6) y aturde 1,2 s a los que no son jefes.' },
+  { id: 'llamarada', clase: 'mago', nombre: 'Anillo de Fuego', nv: 12, icono: 'S_Fire06', costo: 12, cd: 10000, radio: 170, obj: 'area', mult: 3.2,
+    desc: 'Un anillo de llamas sale de ti y quema a todo lo cercano (×3,2). Al instante.' },
+  { id: 'nube_veneno', clase: 'picaro', nombre: 'Nube de Veneno', nv: 12, icono: 'S_Poison03', costo: 40, cd: 12000, radio: 160, obj: 'area', mult: 1, veneno: 2.4, venenoMs: 6000, combo: 1,
+    desc: 'Rompes un frasco de veneno: daña a todo lo cercano (×1) y los envenena 6 s (×2,4 más). Suma 1 punto de combo.' },
 ];
 export const habsDe = clase => HABS.filter(h => h.clase === clase && h.barra !== false);
 export const habPorId = id => HABS.find(h => h.id === id);

@@ -452,7 +452,7 @@ async function pruebas() {
   await aMapa(q1, 'castillo', 1000); await aMapa(q2, 'castillo', 1200); limpiarMapa(q1);
   q2.c.diaria = { d: new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10), p: 0, ok: false };   // dia de juego (Lima)
   const v1 = monstruo(q1, 'guardia_real', 30); q1.f = 1;
-  for (let i = 0; i < 45 && !v1.muere; i++) { avanzar(400); await q1.mandar({ t: 'atk', s: i % 3 }); }
+  for (let i = 0; i < 80 && !v1.muere; i++) { avanzar(400); q1.hp = q1.st.maxHp; q1.muerto = false; await q1.mandar({ t: 'atk', s: i % 3 }); }   // v490: con la defensa nueva tarda más (y que el guardia no lo tumbe)
   chequear(v1.muere && q2.c.diaria.p === 0 && q2.c.xp > 0, 'el compañero quieto cobra XP pero no avanza la caza del día');
   // Escudo sin absorber no da participacion
   const pr = await entrar('Escudera', '1d'); ponerNivel(pr, 30, 'sacerdote');
@@ -5988,6 +5988,60 @@ async function pruebasDificultad3d() {
     chequear(golpes >= 8 && esquivas <= Math.ceil(golpes / 2) + 1 && s.hp < hp0, 'contra uno de tu nivel, esquivar salva como mucho uno de cada dos golpes');
     mundo.m3.mons.delete(o.id);
   }
+  // ── v490: segundos golpes de área (3D) ──
+  const C3 = await import('../mmo/js/combate3d.js');
+  const dos = (k = 'goblin_samurai') => [0, 1].map(i => {
+    const o = mundo.crear3d({ id: 9310 + i, x: B.x + 1.5, z: B.z + (i ? 1.5 : -1.5), k, n: 1, jefe: false, vivos: new Set(), zona: 'amanecer' });
+    o.x = B.x + 1.5; o.z = B.z + (i ? 1.5 : -1.5); o.hx = o.x; o.hz = o.z; o.paseo = Date.now() + 1e9; o.destino = null; o.noct = 0; o.fi = 0; o.hp = o.max = 1e6; o.nv = 15; o.atkEn = Date.now() + 1e7;
+    return o;
+  });
+  const usar = async (clase, id) => {
+    ponerNivel(s, 15, clase);
+    s.p = { x: B.x, z: B.z }; s.movBud = undefined; s.muerto = false; s.au = {}; s.cdHab = {}; s.gcdHasta = 0; s.cast = null; s.rec = s.st.recMax || 100; s.combo = 0;
+    const m = dos(); s.limpiar();
+    await s.mandar({ t: 'hab3', id });
+    const r = { m, hb: s.ultimos('hb').pop() };
+    return r;
+  };
+  let r = await usar('guerrero', 'terremoto');
+  chequear(r.m.every(o => o.hp < o.max) && r.m.every(o => mundo.auraMon(o, 'aturdido')), 'Pisotón del Apu (guerrero Nv 15): daña a los dos y los aturde');
+  for (const o of r.m) mundo.m3.mons.delete(o.id);
+  r = await usar('mago', 'llamarada');
+  chequear(r.m.every(o => o.hp < o.max) && r.hb && r.hb.h.length === 2, 'Anillo de Fuego (mago Nv 12): quema a todo lo cercano');
+  for (const o of r.m) mundo.m3.mons.delete(o.id);
+  r = await usar('picaro', 'nube_veneno');
+  const hpV = r.m.map(o => o.hp);
+  chequear(r.m.every(o => o.hp < o.max && mundo.auraMon(o, 'toxina')) && s.combo === 1, 'Nube de Veneno (pícaro Nv 12): daña, envenena y suma 1 combo');
+  tick(25);
+  chequear(r.m.every((o, i) => o.hp < hpV[i]), 'el veneno sigue haciendo daño después');
+  for (const o of r.m) mundo.m3.mons.delete(o.id);
+  ponerNivel(s, 15, 'sacerdote'); s.p = { x: B.x, z: B.z }; s.au = {}; s.cdHab = {}; s.gcdHasta = 0; s.cast = null; s.rec = s.st.recMax;
+  { const m = dos(); s.hp = 10; await s.mandar({ t: 'hab3', id: 'estallido' }); chequear(s.hp > 10 && m.every(o => o.hp < o.max), 'el Estallido del Inti también cura en el 3D'); for (const o of m) mundo.m3.mons.delete(o.id); }
+  // ── v490: furia del común herido ──
+  ponerNivel(s, 15, 'guerrero'); s.p = { x: B.x, z: B.z }; s.au = {}; s.hp = s.st.maxHp; s.muerto = false; s.inv = 0;
+  {
+    const [o, o2] = dos(); mundo.m3.mons.delete(o2.id);
+    o.obj = s.id; o.amen.set(s.id, 50); o.hp = o.max * 0.2; o.atkEn = Date.now() + 50; s.limpiar();
+    let ritmo = 0;
+    for (let i = 0; i < 30 && !s.ultimos('mfur').length; i++) { s.hp = s.st.maxHp; tick(1); ritmo = o.atkEn - Date.now(); }
+    chequear(s.ultimos('mfur').some(x => x.id === o.id), 'el monstruo herido avisa «¡Furioso!»');
+    chequear(ritmo <= 1600 * C3.FURIA_MON.ritmo + 1, 'y ataca más seguido (' + ritmo + ' ms)');
+    mundo.m3.mons.delete(o.id);
+  }
+  // ── v490: los mismos poderes en CLASSIC (2D) ──
+  {
+    const d = await entrar('Area2D', 'a2d0');
+    await aMapa(d, 'noche', 1500); limpiarMapa(d);
+    for (const [clase, id] of [['guerrero', 'terremoto'], ['mago', 'llamarada'], ['picaro', 'nube_veneno']]) {
+      ponerNivel(d, 15, clase); d.cdHab = {}; d.gcdHasta = 0; d.rec = d.st.recMax || 100; d.au = {}; d.f = 1;
+      const m = [monstruo(d, 'goblin_normal', 40, { hpX: 100 }), monstruo(d, 'goblin_normal', -40, { hpX: 100 })];
+      avanzar(2000); await d.mandar({ t: 'hab', id });
+      chequear(m.every(o => o.hp < o.max) && (id !== 'terremoto' || m.every(o => mundo.auraMon(o, 'aturdido'))) && (id !== 'nube_veneno' || m.every(o => mundo.auraMon(o, 'toxina'))), 'CLASSIC: ' + id + ' (' + clase + ') daña a los dos lados' + (id === 'terremoto' ? ' y aturde' : id === 'nube_veneno' ? ' y envenena' : ''));
+      limpiarMapa(d);
+    }
+    dejar(d);
+  }
+  chequear(['goblin_samurai', 'conejo', 'nigromante_osario', 'acechador'].every(k => C3.ARQUETIPOS[k]), 'más monstruos con ataque especial (conejo, nigromante, acechador…)');
   s.muerto = false;
 }
 

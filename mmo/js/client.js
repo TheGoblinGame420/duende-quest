@@ -18,34 +18,34 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=489';
-import { vasijasDe } from './vasijas2d.js?v=489';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=489';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=489';
-import * as vivo from '/js/vivo.js?v=489';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=489';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=489';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=489';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=489';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=489';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=489';
-import { franjaInstalar } from '/js/instalar.js?v=489';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=490';
+import { vasijasDe } from './vasijas2d.js?v=490';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=490';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=490';
+import * as vivo from '/js/vivo.js?v=490';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=490';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=490';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=490';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=490';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=490';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=490';
+import { franjaInstalar } from '/js/instalar.js?v=490';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=489';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=489';
-import { ambienteDe } from './calendario.js?v=489';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=489';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=489';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=489';
-import { crearPase } from '/js/pase-ui.js?v=489';
-import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=489';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
-import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=489';
-import { crearCasaUI } from '/js/casa-ui.js?v=489';
-import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=489';   // v486: arma propia
-import { verArmaPropia } from './armapropia.js?v=489';   // v485: la casa del duende
-import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=489';
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=490';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=490';
+import { ambienteDe } from './calendario.js?v=490';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=490';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=490';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=490';
+import { crearPase } from '/js/pase-ui.js?v=490';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=490';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
+import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=490';
+import { crearCasaUI } from '/js/casa-ui.js?v=490';
+import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=490';   // v486: arma propia
+import { verArmaPropia } from './armapropia.js?v=490';   // v485: la casa del duende
+import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=490';
 //   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=489';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=490';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -2686,6 +2686,26 @@ function habilidadRemota(m) {
         sfx('explosion', .35); if (mio) sacudir = Math.max(sacudir, 4); break;
       }
       case 'evasion': case 'sigilo': case 'desvanecer': for (let k = 0; k < 20; k++) particula(quien.x, quien.y - 30, '#64748b', 3); sfx('salto', .3); break;
+      // v490: los segundos golpes de área
+      case 'terremoto': {
+        const r = (habPorId('terremoto') || {}).radio || 170;
+        onda(quien.x, quien.y, r, '#c79c6e', 30, true); onda(quien.x, quien.y, r * .55, '#fde68a', 18);
+        for (let k = 0; k < (ligero ? 14 : 34); k++) particula(quien.x + (Math.random() - .5) * r * 2, quien.y - 4, k % 2 ? '#8b6b4a' : '#c79c6e', 5);
+        flotante(quien.x, quien.y - 95, '¡PISOTÓN!', '#fde68a', 9);
+        sfx('explosion', .45); if (mio) sacudir = Math.max(sacudir, 9); break;
+      }
+      case 'llamarada': {
+        const r = (habPorId('llamarada') || {}).radio || 170;
+        onda(quien.x, quien.y, r, '#ff7a1a', 28, true); onda(quien.x, quien.y, r * .7, '#ffd166', 20);
+        for (let k = 0; k < (ligero ? 16 : 40); k++) { const a = k / 40 * 6.28; particula(quien.x + Math.cos(a) * 26, quien.y - 24 + Math.sin(a) * 14, k % 3 ? '#ff7a1a' : '#ffd166', 6); }
+        sfx('explosion', .4); if (mio) sacudir = Math.max(sacudir, 5); break;
+      }
+      case 'nube_veneno': {
+        const r = (habPorId('nube_veneno') || {}).radio || 160;
+        onda(quien.x, quien.y, r, '#84cc16', 24, true);
+        for (let k = 0; k < (ligero ? 14 : 36); k++) particula(quien.x + (Math.random() - .5) * r * 1.6, quien.y - 10 - Math.random() * 50, k % 2 ? '#65a30d' : '#bef264', 6);
+        sfx('salto', .35); break;
+      }
     }
   }
   // Los proyectiles marcan su daño al llegar; lo demas, en el acto.
@@ -8074,5 +8094,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=489').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=490').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

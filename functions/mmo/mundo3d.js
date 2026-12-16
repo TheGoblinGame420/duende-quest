@@ -24,7 +24,7 @@ import {
 } from '../../mmo/js/data.js';
 import { MUNDO, NPCS3D, NPC_DIST, SPAWN3D, ARENA3D, CASAS, campamentos, revivirEn3d, zonaEn, esNoche, nodos3d, RECOGER_DIST, alturaEn, corrienteEnMundo } from '../../mmo/js/mundo3d.js';
 import { CUEVA, CUEVA_X0, caminable, enCueva, vistaCueva, pasoCueva, PORTAL_PUEBLO } from '../../mmo/js/cueva3d.js';
-import { ARQUETIPOS, ARQ_NIVEL_MIN, ESPECIAL, TIRADOR, CURANDERO, JEFE_FORMAS, JEFE_CONO, JEFE_LINEA, dentroForma, REMATES, ESTADOS_REMATE, REMATE_X, SINERGIA_X } from '../../mmo/js/combate3d.js';
+import { ARQUETIPOS, ARQ_NIVEL_MIN, ESPECIAL, TIRADOR, CURANDERO, JEFE_FORMAS, JEFE_CONO, JEFE_LINEA, dentroForma, FURIA_MON, REMATES, ESTADOS_REMATE, REMATE_X, SINERGIA_X } from '../../mmo/js/combate3d.js';
 import { CORRIENTES, CORRIENTE_CD, corrienteEn } from '../../mmo/js/abismo3d.js';
 import { ABISMO, ABISMO_X0, FACCIONES, enAbismo, islaEn, baseDe, portalBase, VACIO, rangoDe, santuario, ASEDIO, proximoAsedio, CENTRO_NUCLEO, PUERTA_NUCLEO, MAQUINA, MAQUINA_DIST, maquinasAbismo } from '../../mmo/js/abismo3d.js';
 const MAQUINAS = maquinasAbismo();
@@ -1718,7 +1718,10 @@ export const Mundo3D = {
           if (o.jefe) this.aCerca3d(o, pre, 40); else this.enviar(s, pre);
         }
         if (ahora >= o.atkEn) {
-          o.atkEn = ahora + (o.jefe ? 1250 : 1600) * ritmoMon3(o, s);   // v489: el que te saca niveles ataca más seguido
+          // v490: furia del común herido (Nv 8+, < 30 % de vida): ataca más seguido y lo avisa una vez.
+          const furiaM = !o.jefe && !o.mundial3 && !o.guardian && !(o.ex && o.ex.cuy) && nvMon3(o) >= FURIA_MON.nivel && o.hp < o.max * FURIA_MON.bajo;
+          if (furiaM && !o.furiaM) { o.furiaM = 1; this.aCerca3d(o, { t: 'mfur', id: o.id }, 60); } else if (!furiaM && o.hp > o.max * 0.6) o.furiaM = 0;
+          o.atkEn = ahora + (o.jefe ? 1250 : 1600) * ritmoMon3(o, s) * (furiaM ? FURIA_MON.ritmo : 1);   // v489: el que te saca niveles ataca más seguido
           if (o.jefe && o.campo >= 0 && !o.cueva && o.expuesto > ahora) o.atkEn = Math.max(o.atkEn, o.expuesto + 300);   // la apertura ¡AHORA! empieza tras la mordida avisada
           const golpe = o.atk * (o.jefe ? 0.7 : 1) * (o.dispara ? 0.9 : 1) * (1 + 0.06 * (o.furia || 0)) * (o.ex3 && o.ex3.af === 'furioso' && o.hp < o.max * 0.3 ? 1.5 : 1);   // élite Furioso: +50 % bajo el 30 % de vida
           if (o.dispara) this.aCerca3d(o, { t: 'b3', de: o.id, a: s.id });
@@ -2014,9 +2017,17 @@ export const Mundo3D = {
         this.ponerAuraMon(obj, 'provoca', 3000, { sid: s.id });
         break;
       }
-      case 'torbellino': case 'abanico': case 'estallido':
+      case 'torbellino': case 'abanico': case 'estallido': case 'llamarada':
         for (const o of vivos()) if (dist(o, s.p) <= radio + 0.6) g(pegar(o, h.mult, h.amenaza));
         if (h.combo && golpes.length) this.sumarCombo(s, h.combo);
+        if (h.curaPor && golpes.length) this.curar(s, s, s.st.atk * h.curaPor * Math.min(golpes.length, h.curaMax));   // v490: el Estallido también cura en el 3D
+        break;
+      case 'terremoto':
+        for (const o of vivos()) if (dist(o, s.p) <= radio + 0.6 && g(pegar(o, h.mult, h.amenaza)) && !o.muere && !o.jefe) this.ponerAuraMon(o, 'aturdido', h.aturde, { de: s.id });
+        break;
+      case 'nube_veneno':
+        for (const o of vivos()) if (dist(o, s.p) <= radio + 0.6 && g(pegar(o, h.mult)) && !o.muere) this.envenenarHab(s, o, h, mh);
+        if (golpes.length) this.sumarCombo(s, h.combo);
         break;
       case 'grito': for (const a of this.aliadosCerca3d(s, radio)) this.ponerAura(a, 'grito', h.dura); break;
       case 'muro': this.ponerAura(s, 'muro', h.dura); break;

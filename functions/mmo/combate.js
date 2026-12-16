@@ -571,6 +571,17 @@ export const Combate = {
       case 'meteoros':
         for (const o of vivos()) if (Math.abs(o.x - s.x) < h.radio) g(pegar(o, o.jefe ? h.multJefe : h.mult));
         break;
+      // v490: segundo golpe de área de cada clase
+      case 'terremoto':
+        for (const o of vivos()) if (enRadio(o, h.radio) && g(pegar(o, h.mult, h.amenaza)) && !o.muere && !o.jefe) this.ponerAuraMon(o, 'aturdido', h.aturde);
+        break;
+      case 'llamarada':
+        for (const o of vivos()) if (enRadio(o, h.radio)) g(pegar(o, h.mult));
+        break;
+      case 'nube_veneno':
+        for (const o of vivos()) if (enRadio(o, h.radio) && g(pegar(o, h.mult)) && !o.muere) this.envenenarHab(s, o, h, mh);
+        if (golpes.length) this.sumarCombo(s, h.combo);
+        break;
       // Sacerdote
       case 'sanar': this.curar(s, obj, s.st.atk * h.cura); break;
       case 'escudo_poder': {

@@ -156,6 +156,14 @@ export const Armas = {
       for (const a of cerca) if (a.hp < a.st.maxHp && ahora >= (a.humoT || 0)) { a.humoT = ahora + 950; a.hp = Math.min(a.st.maxHp, a.hp + a.st.maxHp * P.k); }
     }
   },
+  // v490: Nube de Veneno (pícaro). Usa la misma aura que la Cerbatana; si ya tenía una más fuerte, se queda la fuerte.
+  envenenarHab(s, o, h, mh) {
+    const ahora = Date.now(), cada = PASIVAS.toxina.cada, n = Math.max(1, Math.round(h.venenoMs / cada));
+    const tick = Math.max(1, Math.round(s.st.atk * h.veneno * (mh || 1) / n));
+    const ya = o.au.toxina && o.au.toxina.hasta > ahora ? o.au.toxina : null;
+    if (ya && ya.tick >= tick && ya.hasta >= ahora + h.venenoMs) return;
+    this.ponerAuraMon(o, 'toxina', h.venenoMs, { de: s.id, tick: Math.max(tick, ya ? ya.tick : 0), prox: ya ? ya.prox : ahora + cada });
+  },
   // Veneno de la Cerbatana sobre un monstruo. true: murio.
   armaTickMon(o, ahora) {
     const tx = o.au.toxina;

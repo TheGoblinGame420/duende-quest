@@ -26,7 +26,14 @@ export const ARQUETIPOS = {
   cangrejo: 'barredor', pez_grande: 'barredor', paladin_goblin: 'barredor',
   goblin_mage: 'tirador', hechicero_corte: 'tirador', pulpo: 'tirador', espectro: 'tirador', fantasma_halo: 'tirador',
   hongo: 'curandero', esqueleto_arcano: 'curandero', esqueleto_capa: 'curandero', cosa: 'curandero',
+  // v490 (dueño: «mejora las mecánicas de los enemigos»): los de Nv 8+ que solo pegaban normal.
+  goblin_guard: 'barredor', cangrejo_espinas: 'barredor', ghoul_ardiente: 'barredor', esqueleto_real: 'barredor', arana: 'barredor',
+  goblin_bomba: 'embestidor', pajaro: 'embestidor', rana: 'embestidor', serpiente: 'embestidor', conejo: 'embestidor',
+  berserker_goblin: 'embestidor', murcielago: 'embestidor', pez: 'embestidor', aguila: 'embestidor', acechador: 'embestidor',
+  nigromante_osario: 'tirador', baba: 'curandero',
 };
+// v490: furia. Un común de Nv 8+ con menos del 30 % de vida ataca un 25 % más seguido (avisa con «¡Furioso!»).
+export const FURIA_MON = { bajo: 0.3, ritmo: 0.75, nivel: 8 };
 export const ARQ_NIVEL_MIN = 8;   // los monstruos de novato (Nv 1-7) no cambian
 export const ARQ_NOMBRE = { embestidor: 'Embestidor', barredor: 'Barredor', tirador: 'Tirador', curandero: 'Curandero' };
 // Pista corta para el marco del objetivo (cómo se juega contra él).
