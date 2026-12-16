@@ -86,6 +86,7 @@ export function limpiarMapa(s) { mundo.mundoDe(s).mons.clear(); mundo.mundoDe(s)
 
 // ── PRUEBAS ──
 async function pruebas() {
+  if (process.env.DQ_SOLO === 'dif3d') { await pruebasDificultad3d(); return; }
   console.log('Clases');
   const g = await entrar('Tanque', 1);
   chequear(g.c && g.c.clase === null, 'personaje nuevo sin clase');
@@ -451,7 +452,7 @@ async function pruebas() {
   await aMapa(q1, 'castillo', 1000); await aMapa(q2, 'castillo', 1200); limpiarMapa(q1);
   q2.c.diaria = { d: new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10), p: 0, ok: false };   // dia de juego (Lima)
   const v1 = monstruo(q1, 'guardia_real', 30); q1.f = 1;
-  for (let i = 0; i < 30 && !v1.muere; i++) { avanzar(400); await q1.mandar({ t: 'atk', s: i % 3 }); }
+  for (let i = 0; i < 45 && !v1.muere; i++) { avanzar(400); await q1.mandar({ t: 'atk', s: i % 3 }); }
   chequear(v1.muere && q2.c.diaria.p === 0 && q2.c.xp > 0, 'el compañero quieto cobra XP pero no avanza la caza del día');
   // Escudo sin absorber no da participacion
   const pr = await entrar('Escudera', '1d'); ponerNivel(pr, 30, 'sacerdote');
@@ -641,6 +642,7 @@ async function pruebas() {
   await pruebas3d();
   await pruebasHabs3d();
   await pruebasCombate3d();
+  await pruebasDificultad3d();
   await pruebasMundial3d();
   await pruebasDanoJefes();
   await pruebasDios416();
@@ -5935,6 +5937,60 @@ async function pruebasHabs3d() {
 // Pack de bienvenida (SOLO 1 VEZ): el servidor solo deja pedirlo si la cuenta
 // nunca pagó nada; se entrega a mano como el resto y no cambia el precio del oro.
 // ── COMBATE v372: formas de peligro, arquetipos de IA, remates y objetivo del objetivo (mmo/js/combate3d.js) ──
+// v489 (dueño: «un invitado Nv 5 le ganó a los Goblin Samurái de Nv 25»): un duende muy bajo no debe poder
+// tumbar a uno 20 niveles por encima esquivando cada golpe.
+async function pruebasDificultad3d() {
+  console.log('Mundo 3D: dificultad contra monstruos muy superiores (v489)');
+  const D = await import('../mmo/js/data.js');
+  const W = await import('../mmo/js/mundo3d.js');
+  const campo = W.campamentos(D.MAPAS, D.MONSTRUOS).find(c => c.zona === 'amanecer' && !c.jefe);
+  const s = await entrar3d('Novato3D', 'd1f3');
+  const B = { x: campo.x + 40, z: campo.z + 25 };
+  for (const x of [...mundo.m3.mons.values()]) if (!x.i3 && Math.hypot(x.hx - B.x, x.hz - B.z) < 40) mundo.m3.mons.delete(x.id);
+  const pelea = (clase, esquiva, ms = 90000) => {
+    ponerNivel(s, 5, clase);
+    s.p = { x: B.x, z: B.z }; s.movBud = undefined; s.hp = s.st.maxHp; s.inv = 0; s.escudo = 0; s.esqInv = 0; s.muerto = false; s.au = {}; s.esqUlt = 0; s.atkT = 0;
+    const o = mundo.crear3d({ id: 9301, x: B.x + 2, z: B.z, k: 'goblin_samurai', n: 1, jefe: false, vivos: new Set(), zona: 'amanecer' });
+    o.x = B.x + 2; o.z = B.z; o.hx = o.x; o.hz = o.z; o.paseo = Date.now() + 1e9; o.destino = null; o.noct = 0; o.fi = 0;
+    o.obj = s.id; o.amen.set(s.id, 50);
+    const hp0 = o.max; let golpes = 0, t = 0;
+    while (t < ms && !o.muere && !s.muerto) {
+      s.p = { x: B.x, z: B.z }; s.movBud = undefined;
+      if (Date.now() >= (s.atkT || 0)) { s.atkT = 0; mundo.recibir(s, JSON.stringify({ t: 'atk3', tg: o.id })); golpes++; }
+      // Esquiva "perfecta" de bot: justo antes de cada golpe avisado, si la recarga lo deja.
+      if (esquiva && o.atkEn - Date.now() <= 150 && o.atkEn > Date.now()) mundo.recibir(s, JSON.stringify({ t: 'esq3' }));
+      tick(1); t += 100;
+    }
+    const r = { gana: !!o.muere, muere: !!s.muerto, t, golpes, quito: Math.round((1 - Math.max(0, o.hp) / hp0) * 100) };
+    mundo.m3.mons.delete(o.id);
+    return r;
+  };
+  for (const cl of ['guerrero', 'picaro', 'mago']) {
+    const a = pelea(cl, false), b = pelea(cl, true);
+    console.log('   ', cl, 'sin esquivar:', JSON.stringify(a), '| esquivando:', JSON.stringify(b));
+    chequear(!a.gana, cl + ' Nv 5 sin esquivar no le gana a un Goblin Samurái Nv 25');
+    chequear(!b.gana, cl + ' Nv 5 esquivando cada golpe tampoco le gana (ataca más seguido que la recarga de esquivar)');
+  }
+  // Contra uno de tu nivel, esquivar ya no lo evita todo: la recarga (2,4 s) es más larga que su ritmo (1,6 s).
+  {
+    ponerNivel(s, 25, 'guerrero');
+    s.p = { x: B.x, z: B.z }; s.movBud = undefined; s.hp = s.st.maxHp; s.inv = 0; s.escudo = 0; s.esqInv = 0; s.muerto = false; s.au = {}; s.esqUlt = 0;
+    const o = mundo.crear3d({ id: 9302, x: B.x + 2, z: B.z, k: 'goblin_samurai', n: 1, jefe: false, vivos: new Set(), zona: 'amanecer' });
+    o.x = B.x + 2; o.z = B.z; o.hx = o.x; o.hz = o.z; o.paseo = Date.now() + 1e9; o.destino = null; o.noct = 0; o.fi = 0; o.hp = o.max = 1e6;
+    o.obj = s.id; o.amen.set(s.id, 50);
+    let golpes = 0, esquivas = 0; const hp0 = s.hp;
+    for (let t = 0; t < 16000 && !s.muerto; t += 100) {
+      s.p = { x: B.x, z: B.z }; s.movBud = undefined;
+      if (o.atkEn - Date.now() <= 150 && o.atkEn > Date.now()) { const u = s.esqUlt; mundo.recibir(s, JSON.stringify({ t: 'esq3' })); if (s.esqUlt !== u) esquivas++; }
+      const antes = o.atkEn; tick(1); if (o.atkEn !== antes) golpes++;
+    }
+    console.log('    mismo nivel, esquivando a máquina: golpes', golpes, 'esquivas', esquivas, 'vida', s.hp + '/' + hp0);
+    chequear(golpes >= 8 && esquivas <= Math.ceil(golpes / 2) + 1 && s.hp < hp0, 'contra uno de tu nivel, esquivar salva como mucho uno de cada dos golpes');
+    mundo.m3.mons.delete(o.id);
+  }
+  s.muerto = false;
+}
+
 async function pruebasCombate3d() {
   console.log('Mundo 3D: combate v372 (formas, arquetipos, remates)');
   const W = await import('../mmo/js/mundo3d.js');

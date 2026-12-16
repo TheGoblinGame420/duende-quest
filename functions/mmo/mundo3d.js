@@ -65,7 +65,16 @@ const durezaPresa3d = nv => {
 };
 // ESQUIVAR (mensaje 'esq3'): 180 ms sin recibir golpes de monstruo; dentro de los ultimos 200 ms del aviso rojo es
 // esquiva perfecta: +15 % de recurso y critico asegurado en el siguiente golpe (hay 4 s para darlo).
-const ESQ_INV_MS = 180, ESQ_PERFECTA_MS = 200, ESQ_CD_MS = 1200, ESQ_CRIT_MS = 4000;
+// v489 (dueño: «es muy fácil esquivar los golpes de cualquier enemigo»): recarga 1,2 s → 2,4 s. Un monstruo pega cada
+// 1,6 s: antes se esquivaba cada golpe; ahora, como mucho uno de cada dos.
+const ESQ_INV_MS = 180, ESQ_PERFECTA_MS = 200, ESQ_CD_MS = 2400, ESQ_CRIT_MS = 4000;
+// v489 (dueño: «un invitado de nivel bajo mató a varios de nivel 25»): el monstruo atacaba cada 1,6 s y esquivar
+// se recarga en 1,2 s, así que uno muy superior se podía esquivar entero (y cada perfecta daba crítico seguro).
+// Ahora, desde 3 niveles por encima de ti, ataca más seguido (hasta el 62 % del tiempo: ~1 s, menos que la recarga
+// de esquivar) y la esquiva perfecta contra uno que te saca 5+ niveles salva el golpe pero no da crítico ni recurso.
+const nvMon3 = o => o.nv || (MONSTRUOS[o.k] || {}).nivel || 1;
+const ritmoMon3 = (o, s) => Math.max(0.62, 1 - 0.04 * Math.max(0, nvMon3(o) - ((s && s.c && s.c.nivel) || 1) - 2));
+const SUPERIOR_ESQ = 5;
 const FOTO_CADA = 2;            // ticks entre fotos (200 ms)
 // Margen para el jitter de la red: un golpe o una habilidad que llega hasta
 // 150 ms antes de su recarga cuenta (la cadencia se mide desde el golpe
@@ -330,8 +339,11 @@ export const Mundo3D = {
     if (i >= 0) {
       const [e] = avisos.splice(i, 1);   // un premio por golpe
       s.esqInv = Math.max(s.esqInv, e.en + 150);   // el golpe cae en el primer tick tras atkEn: la perfecta siempre lo evita
-      s.esqCrit = ahora + ESQ_CRIT_MS;
-      if (s.st.recMax > 0) s.rec = Math.min(s.st.recMax, (s.rec || 0) + s.st.recMax * 0.15);   // 15 de Ira (sobre 100); en mana, a escala
+      const om = mons.get(e.id), muySup = om && !om.jefe && nvMon3(om) - (s.c.nivel || 1) >= SUPERIOR_ESQ;
+      if (!muySup) {   // v489: contra uno muy superior solo te salva del golpe
+        s.esqCrit = ahora + ESQ_CRIT_MS;
+        if (s.st.recMax > 0) s.rec = Math.min(s.st.recMax, (s.rec || 0) + s.st.recMax * 0.15);   // 15 de Ira (sobre 100); en mana, a escala
+      }
       this.enviar(s, { t: 'esqp', id: e.id });
     }
     s.esqAv = avisos;
@@ -1706,7 +1718,7 @@ export const Mundo3D = {
           if (o.jefe) this.aCerca3d(o, pre, 40); else this.enviar(s, pre);
         }
         if (ahora >= o.atkEn) {
-          o.atkEn = ahora + (o.jefe ? 1250 : 1600);
+          o.atkEn = ahora + (o.jefe ? 1250 : 1600) * ritmoMon3(o, s);   // v489: el que te saca niveles ataca más seguido
           if (o.jefe && o.campo >= 0 && !o.cueva && o.expuesto > ahora) o.atkEn = Math.max(o.atkEn, o.expuesto + 300);   // la apertura ¡AHORA! empieza tras la mordida avisada
           const golpe = o.atk * (o.jefe ? 0.7 : 1) * (o.dispara ? 0.9 : 1) * (1 + 0.06 * (o.furia || 0)) * (o.ex3 && o.ex3.af === 'furioso' && o.hp < o.max * 0.3 ? 1.5 : 1);   // élite Furioso: +50 % bajo el 30 % de vida
           if (o.dispara) this.aCerca3d(o, { t: 'b3', de: o.id, a: s.id });

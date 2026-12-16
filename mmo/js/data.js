@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=488';
+import { FIESTAS } from './calendario.js?v=489';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -332,11 +332,13 @@ export function statsMonstruo(key, nivel) {
 
 // ── DEFENSA DE LOS MONSTRUOS ── (solo la usa el servidor; el cliente puede mostrarla)
 // Defensa: hasta un 38% menos de daño en Nv 53+. Nivel: cada nivel que el monstruo te saca por
-// encima de 2 resta un 9% (minimo, el 12% de tu daño). ignora: parte de la defensa que se salta el arma.
+// encima de 2 resta un 12% (minimo, el 6% de tu daño; v489). ignora: parte de la defensa que se salta el arma.
 export function mitigaMon(nvMon, nvJug, ignora) {
   const def = Math.min(0.38, Math.max(0, (nvMon - 5) * 0.008)) * (1 - (ignora || 0));
   const dif = nvMon - nvJug;
-  return (1 - def) * (dif > 2 ? Math.max(0.12, Math.pow(0.91, dif - 2)) : 1);
+  // v489: cada nivel de más resta un 12 % (antes 9 %) y el mínimo baja al 6 % (antes 12 %): uno de Nv 25 ya no se
+  // tumba con paciencia siendo Nv 8 (le hacías el 26 % de tu daño; ahora el 13 %).
+  return (1 - def) * (dif > 2 ? Math.max(0.06, Math.pow(0.88, dif - 2)) : 1);
 }
 // Lo maximo que un solo golpe le quita a un monstruo comun (fraccion de su vida). Nunca se borra de un toque
 // a uno de tu nivel o mas. Los novatos (monstruos de menos de Nv 10) siguen igual.
@@ -552,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 488;
+export const VERSION = 489;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -571,6 +573,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 233, fecha: '16 dic 2026', items: [
+    'Combate más justo en ORIGINS: esquivar ahora se recarga en 2,4 s. Ya no se puede esquivar cada golpe: elige bien cuándo',
+    'Los monstruos que te sacan varios niveles atacan más seguido y aguantan más tus golpes. Sube de nivel antes de ir a zonas altas',
+    'Contra uno muy superior, la esquiva perfecta te salva del golpe pero ya no da crítico ni recurso',
+  ] },
   { n: 232, fecha: '15 dic 2026', items: [
     'Tu casa y tu base, con arte nuevo pintado al estilo del duende: adobe, techos de ichu y piedra inca',
     'Los 18 muebles y las 5 estructuras (en sus 3 niveles) tienen dibujo propio. El patio mira a la sierra con andenes',
