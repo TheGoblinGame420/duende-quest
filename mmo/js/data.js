@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=491';
+import { FIESTAS } from './calendario.js?v=492';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 491;
+export const VERSION = 492;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 236, fecha: '16 dic 2026', items: [
+    'Arreglo: en el Abismo de Éter, al dar el primer paso tras entrar por el portal, el juego te sacaba del sitio. Ya no',
+    'Arreglo: en las islas del Abismo había partes que se cruzaban en un sentido y en el otro no. El suelo ya es continuo',
+    'La Cueva de los Goblins se repone 20 min después de vencer al Rey (el portal te dice cuánto falta). Abrir otra sin acabarla pide 5 min',
+  ] },
   { n: 235, fecha: '16 dic 2026', items: [
     'CLASSIC: los monstruos de Nv 8+ ahora tienen ataques especiales avisados, como en ORIGINS',
     'Embestida (franja roja): corren hacia ti; salta por encima o apártate. Tajo (media luna roja): ponte a su espalda o aléjate',

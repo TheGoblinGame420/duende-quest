@@ -76,13 +76,22 @@ export function islaEn(x, z) {
   return null;
 }
 // Altura del suelo: la isla con una loma suave y el borde que cae; fuera, el vacio.
+// v492 (dueño: «hay una parte donde no puedo pasar de izquierda a derecha y de derecha a izquierda sí»): el ruido
+// iba en casillas de 6 m sin suavizar y dejaba escalones de hasta 0,4 m; subirlos contaba como ladera imposible
+// (en un sentido frenaba y en el otro no). Ahora se interpola entre las casillas: el suelo es continuo.
+function ruidoSuave(fx, fz) {
+  const ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz;
+  const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+  const a = hsh(ix, iz), b = hsh(ix + 1, iz), c = hsh(ix, iz + 1), d = hsh(ix + 1, iz + 1);
+  return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+}
 export function alturaAbismo(x, z) {
   const lx = x - ABISMO_X0;
   for (const is of ABISMO.islas) {
     const d2 = (lx - is.x) ** 2 + (z - is.z) ** 2;
     if (d2 >= is.r * is.r) continue;
     const k = Math.sqrt(d2) / is.r;
-    const loma = (1 - k * k) * 2.5 + (hsh(Math.floor(x / 6), Math.floor(z / 6)) - 0.5) * 0.4;
+    const loma = (1 - k * k) * 2.5 + (ruidoSuave(x / 6, z / 6) - 0.5) * 0.4;
     return is.h + loma - Math.max(0, k - 0.9) * 30;   // el borde se desploma
   }
   return VACIO;

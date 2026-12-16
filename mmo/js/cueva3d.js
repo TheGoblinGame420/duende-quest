@@ -10,6 +10,9 @@
 // (CUEVA_X0, 0). Se camina por su union.
 // ═══════════════════════════════════════════════════════
 export const CUEVA_X0 = 3000;
+// v492 (dueño: «en la cueva a cada rato puedes entrar, solo esperas unos minutos»): tras vencer al Rey la cueva
+// se repone 20 min; abrir otra sin acabarla pide 5 min (antes 1).
+export const CUEVA_REPONE_MS = 20 * 60000, CUEVA_NUEVA_MS = 5 * 60000;
 export const CUEVA = {
   id: 'cueva',
   nombre: 'Cueva de los Goblins',

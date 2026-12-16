@@ -1355,6 +1355,25 @@ async function pruebasCueva3d() {
   chequear(!a.i3 && Math.abs(a.p.x - C.PORTAL_PUEBLO.x) < 6, 'por el portal de la entrada se vuelve al pueblo');
   avanzar(6 * 60 * 1000); tick(1);
   chequear(!mundo.cuevas3().has(inst.id) && !mundo.m3.mons.has(jefe.id + 1), 'la cueva vacía se borra a los 5 minutos');
+  // v492: tras vencer al Rey, la cueva se repone 20 min antes de abrir otra.
+  a.p = { x: C.PORTAL_PUEBLO.x, z: C.PORTAL_PUEBLO.z }; a.cuevaT = 0; a.combateT = 0; a.limpiar();
+  await a.mandar({ t: 'cueva' });
+  chequear(!a.i3 && a.ultimos('no').some(m => /reponiendo/.test(m.m || m.txt || '')), 'a los 6 min de vencer al Rey aún no se abre otra cueva (se repone)');
+  avanzar(15 * 60000); a.cuevaT = 0; a.combateT = 0;
+  await a.mandar({ t: 'cueva' });
+  chequear(!!a.i3, 'pasados 20 min sí se abre una cueva nueva');
+  a.p = { x: C.CUEVA_X0 + C.CUEVA.salida.x, z: C.CUEVA.salida.z + 1 }; a.cuevaT = 0; await a.mandar({ t: 'salirCueva' });
+  // v492: el suelo de las islas del Abismo no tiene escalones (antes frenaba en un sentido y no en el otro).
+  {
+    const AB = await import('../mmo/js/abismo3d.js');
+    let peor = 0;
+    for (const is of AB.ABISMO.islas) for (let i = 0; i < 600; i++) {
+      const an = i * 2.4, r = (i % 37) / 37 * is.r * 0.85, x = AB.ABISMO_X0 + is.x + Math.cos(an) * r, z = is.z + Math.sin(an) * r;
+      const h1 = AB.alturaAbismo(x, z);
+      peor = Math.max(peor, Math.abs(AB.alturaAbismo(x + 0.1, z) - h1) / 0.1, Math.abs(AB.alturaAbismo(x, z + 0.1) - h1) / 0.1);
+    }
+    chequear(peor < 1, 'el suelo del Abismo es continuo: pendiente máxima ' + peor.toFixed(2) + ' (caminar admite 1,4)');
+  }
   for (const s of [a, fuera]) await dejar(s);
 }
 

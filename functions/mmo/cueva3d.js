@@ -15,7 +15,7 @@
 // mazmorra completada. Una instancia vacia 5 minutos se borra.
 // ═══════════════════════════════════════════════════════
 import { MONSTRUOS, statsMonstruo, xpParaSubir, RAREZAS, nombreItem, ALAS, hoyUTC, PASE } from '../../mmo/js/data.js';
-import { CUEVA, CUEVA_X0, PORTAL_PUEBLO, nivelCueva } from '../../mmo/js/cueva3d.js';
+import { CUEVA, CUEVA_X0, PORTAL_PUEBLO, nivelCueva, CUEVA_REPONE_MS, CUEVA_NUEVA_MS } from '../../mmo/js/cueva3d.js';
 
 const VACIA_MS = 5 * 60 * 1000;
 const PISOTON = { cada: 11000, aviso: 2200, r: 7 };
@@ -45,7 +45,10 @@ export const Cueva3D = {
     if (inst && inst.hecha && !this.dentroCueva(inst).length) { const W = this.iniciar3d(); for (const id of inst.mons) W.mons.delete(id); cuevas.delete(inst.id); inst = null; }
     if (!inst) {
       const ahora = Date.now();
-      if (ahora - (s.c.cuevaCreadaT || 0) < 60000) return this.no(s, 'Espera un minuto antes de abrir otra cueva.');
+      const repone = (s.c.cuevaFinT || 0) + CUEVA_REPONE_MS - ahora;
+      if (repone > 0) return this.no(s, `La cueva se está reponiendo tras tu última victoria: vuelve en ${Math.ceil(repone / 60000)} min.`);
+      const nueva = (s.c.cuevaCreadaT || 0) + CUEVA_NUEVA_MS - ahora;
+      if (nueva > 0) return this.no(s, `Espera ${Math.ceil(nueva / 60000)} min antes de abrir otra cueva.`);
       // Con el tope lleno se libera la vacia mas antigua: si no, crear y abandonar cuevas en bucle las agotaba
       if (cuevas.size >= 40) {
         const vieja = [...cuevas.values()].filter(i => !this.dentroCueva(i).length).sort((a, b) => (a.vacia || a.creada) - (b.vacia || b.creada))[0];
@@ -204,6 +207,7 @@ export const Cueva3D = {
       const peleo = dano >= o.max * 0.03 || o.amen.has(s.id);
       if (!peleo || (s.muerto && !(dano > 0))) { this.enviar(s, { t: 'toast', m: 'Para el cofre hay que pelear contra el Rey.' }); continue; }
       const hoy = hoyUTC();
+      c.cuevaFinT = Date.now();   // v492: la cueva se repone (CUEVA_REPONE_MS) antes de poder abrir otra
       if (!c.cuevaDia || c.cuevaDia.d !== hoy) c.cuevaDia = { d: hoy, n: 0 };
       const completo = c.cuevaDia.n++ < 3, nvOk = inst.nv >= c.nivel - 10;
       const xp = Math.round(xpParaSubir(c.nivel) * (completo && nvOk ? 0.3 : 0.05));
