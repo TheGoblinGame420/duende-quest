@@ -144,3 +144,34 @@ export function costoEstructura(id, nv) {
   if (ESTRUCTURAS[id] && ESTRUCTURAS[id].costoSinMadera && mat.madera) { mat.mineral = (mat.mineral || 0) + mat.madera; delete mat.madera; }
   return { oro: k.oro, mat };
 }
+
+// ── TALLER Y CASA POR PARTES (v497, ORIGINS) ──
+// Dueño: «hazlo todo» (mesa de crafteo con recetas, casa por partes, bonos, cartel y votos). En tu base del 3D:
+//   el TALLER convierte materiales del juego en materiales de obra (k.mt = { tabla, adobe, teja, vidrio }),
+//   con ellos se levantan las PARTES de tu casa (k.pt = { id: 1 }): se ven por fuera y suman confort;
+//   la cama, el altar y la cocina dan un BONO una vez al día. Nada de esto se compra con dinero real.
+export const OBRA_MAT = {
+  tabla:  { nombre: 'Tablas',  pide: { madera: 3 },             desc: 'Madera cepillada para puertas y muebles.' },
+  adobe:  { nombre: 'Adobes',  pide: { mineral: 2, hierba: 1 }, desc: 'Barro con paja secado al sol.' },
+  teja:   { nombre: 'Tejas',   pide: { mineral: 3 },            desc: 'Arcilla cocida, roja como la de Chancay.' },
+  vidrio: { nombre: 'Vidrio',  pide: { cristal: 1, mineral: 2 }, desc: 'Cristal fundido, claro como el agua.' },
+};
+export const OBRA_IDS = Object.keys(OBRA_MAT);
+export const TALLER_MAX = 10;   // de una vez
+export const PARTES = {
+  puerta:   { nombre: 'Puerta tallada',     pide: { tabla: 10 },           conf: 3, desc: 'Madera tallada con un sol inca y aldaba de bronce.' },
+  ventanas: { nombre: 'Ventanas de vidrio', pide: { vidrio: 6, tabla: 4 }, conf: 3, desc: 'Entra la luz y de noche brillan desde fuera.' },
+  techo:    { nombre: 'Techo de tejas',     pide: { teja: 24 },            conf: 4, desc: 'Cambia el ichu por tejas rojas que no gotean.' },
+  muro:     { nombre: 'Muro de adobe',      pide: { adobe: 30 },           conf: 4, desc: 'Un muro bajo alrededor de tu casa, con entrada al frente.' },
+  cama:     { nombre: 'Cama de descanso',   pide: { tabla: 8, adobe: 2 },  conf: 3, bono: 'dormir', desc: 'Dormir una vez al día: experiencia de descanso para tus próximas cazas.' },
+  altar:    { nombre: 'Altar del Cántaro',  pide: { adobe: 10, vidrio: 4 }, conf: 4, bono: 'orar', desc: 'Orar una vez al día: +8 % de experiencia durante 60 min.' },
+  cocina:   { nombre: 'Cocina de barro',    pide: { adobe: 8, tabla: 6 },  conf: 3, bono: 'cocinar', desc: 'Sopa del duende (2 pescado + 2 hierba): 2 pociones. Hasta 3 veces al día.' },
+};
+export const PARTE_IDS = Object.keys(PARTES);
+export const BONO_CASA = {
+  dormir: 0.25,                                  // de la XP para subir de nivel, a tu descanso (con su tope)
+  orar: { x: 0.08, ms: 60 * 60000 },
+  sopa: { pide: { pescado: 2, hierba: 2 }, pociones: 2, dia: 3 },
+};
+export const confortBase = k => PARTE_IDS.reduce((s, id) => s + (k && k.pt && k.pt[id] ? PARTES[id].conf : 0), 0);
+export const VISITA_LISTA = 12;   // bases que se ven en «Visitar»

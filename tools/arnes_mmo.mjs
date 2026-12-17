@@ -3889,6 +3889,49 @@ async function pruebasPatio() {
     chequear(!(t.c.casa.pd && t.c.casa.pd.casa) && t.ultimos('no').some(m => /terreno/.test(m.m)), 'fuera del terreno no se coloca');
     t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mover', id: 'estanque', dx: 0, dz: 0, ry: 0 });
     chequear(!(t.c.casa.pd && t.c.casa.pd.estanque) && t.ultimos('no').some(m => /constr/.test(m.m)), 'lo que no has construido no se coloca');
+    // v497: taller, casa por partes y bonos del día.
+    const ok = async (msg) => { t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', ...msg }); };
+    t.c.mat = { madera: 4, mineral: 0, hierba: 0, pescado: 0, cristal: 0 };
+    await ok({ a: 'taller', id: 'tabla', n: 2 });
+    chequear(!(t.c.casa.mt.tabla) && t.c.mat.madera === 4 && t.ultimos('no').some(m => /falta/.test(m.m)), 'el taller no hace tablas sin madera suficiente');
+    await ok({ a: 'taller', id: 'tabla', n: 1 });
+    chequear(t.c.casa.mt.tabla === 1 && t.c.mat.madera === 1 && t.ultimos('patio').some(m => m.mt && m.mt.tabla === 1), 'el taller cambia 3 de madera por 1 tabla');
+    t.c.mat = { madera: 999, mineral: 999, hierba: 999, pescado: 10, cristal: 99 };
+    await ok({ a: 'taller', id: 'adobe', n: 50 });
+    chequear(t.c.casa.mt.adobe === K.TALLER_MAX, 'el taller hace como mucho ' + K.TALLER_MAX + ' de una vez');
+    await ok({ a: 'parte', id: 'muro' });
+    chequear(!t.c.casa.pt.muro && t.ultimos('no').some(m => /falta/.test(m.m)), 'una parte no se construye sin sus materiales de obra');
+    t.c.casa.mt = { tabla: 99, adobe: 99, teja: 99, vidrio: 99 };
+    for (const id of K.PARTE_IDS) await ok({ a: 'parte', id });
+    chequear(K.PARTE_IDS.every(id => t.c.casa.pt[id]) && t.c.casa.mt.adobe === 99 - 30 - 2 - 10 - 8, 'se levantan las partes y se gastan sus materiales');
+    chequear(t.ultimos('patio').some(m => m.pt.length === K.PARTE_IDS.length && m.conf === K.confortBase(t.c.casa)), 'la base dice qué partes tiene y su confort');
+    await ok({ a: 'parte', id: 'muro' });
+    chequear(t.c.casa.mt.adobe === 49 && t.ultimos('no').some(m => /ya tiene/.test(m.m)), 'una parte no se paga dos veces');
+    t.c.descanso = 0; await ok({ a: 'dormir' });
+    const d1 = t.c.descanso; await ok({ a: 'dormir' });
+    chequear(d1 > 0 && t.c.descanso === d1 && t.ultimos('no').some(m => /mañana/.test(m.m)), 'la cama da descanso una vez al día');
+    t.c.hogar = null; await ok({ a: 'orar' });
+    chequear(t.c.hogar && t.c.hogar.x === K.BONO_CASA.orar.x && t.c.hogar.h > Date.now(), 'el altar bendice con +XP por un rato');
+    t.c.pw = t.c.pw || {}; t.c.pw.pocion = 0;
+    for (let i = 0; i < 5; i++) await ok({ a: 'cocinar' });
+    chequear(t.c.pw.pocion === K.BONO_CASA.sopa.pociones * K.BONO_CASA.sopa.dia && t.c.mat.pescado === 10 - 2 * K.BONO_CASA.sopa.dia, 'la cocina da pociones hasta ' + K.BONO_CASA.sopa.dia + ' veces al día');
+    const tj = t.c.casa.mt.teja; t.p = { x: sx + 60, z: sz + 60 }; await ok({ a: 'taller', id: 'teja', n: 1 });
+    chequear(t.c.casa.mt.teja === tj && t.ultimos('no').some(m => /afueras/.test(m.m)), 'el taller solo funciona en tu base');
+    // Visitas y corazones.
+    const v = await entrar3d('Visitante', 'granja3');
+    v.p = { x: 0, z: 0 }; v.limpiar(); v.casaT = 0; await v.mandar({ t: 'patio', a: 'visitas' });
+    chequear(v.ultimos('visitas').some(m => m.l.some(x => x.n === 'Granjera' && x.conf === K.confortBase(t.c.casa))), 'la lista de visitas muestra las bases de quien juega');
+    v.casaT = 0; v.limpiar(); await v.mandar({ t: 'patio', a: 'like' });
+    chequear(!t.c.casa.lk && v.ultimos('no').length, 'sin visitar no se da corazón');
+    v.casaT = 0; v.limpiar(); await v.mandar({ t: 'patio', a: 'visitar', n: 'granjera' });
+    const bc = K.baseCentro(t.c.casa);
+    chequear(Math.hypot(v.p.x - bc.x, v.p.z - bc.z) < K.BASE3D.r && v.ultimos('patio').some(m => !m.mia && m.n === 'Granjera'), 'visitar te lleva a esa base y te la manda para dibujarla');
+    const lk0 = t.c.casa.lk | 0; v.casaT = 0; await v.mandar({ t: 'patio', a: 'like' });
+    v.casaT = 0; v.limpiar(); await v.mandar({ t: 'patio', a: 'like' });
+    chequear(t.c.casa.lk === lk0 + 1 && v.ultimos('no').some(m => /hoy/.test(m.m)), 'un corazón por base y día');
+    v.casaT = 0; v.limpiar(); await v.mandar({ t: 'patio', a: 'taller', id: 'tabla', n: 1 });
+    chequear(!(v.c.casa && v.c.casa.mt && v.c.casa.mt.tabla) && v.ultimos('no').length, 'en una base ajena no se usa el taller');
+    await dejar(v);
   }
   await dejar(t);
 }

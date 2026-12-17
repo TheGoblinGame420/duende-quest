@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=496';
+import { FIESTAS } from './calendario.js?v=497';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 496;
+export const VERSION = 497;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,13 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 241, fecha: '16 dic 2026', items: [
+    'ORIGINS: tu base ya tiene Taller. Convierte madera, mineral, hierba y cristal en tablas, adobes, tejas y vidrio.',
+    'Casa por partes: puerta tallada, ventanas de vidrio, techo de tejas, muro de adobe, cama, altar del Cántaro y cocina de barro. Se ven por fuera y suben el confort.',
+    'Cada día en tu casa: duerme para ganar XP de descanso, ora en el altar para tener +8 % de XP durante 60 min y cocina sopa para conseguir pociones.',
+    'El cartel de tu base muestra tu nombre y tus corazones, y tu base sale en el minimapa (de lejos, con la distancia).',
+    'Visitas: en «Mi base» → Ver bases puedes ir a las bases de quienes están jugando y darles un corazón.',
+  ] },
   { n: 240, fecha: '16 dic 2026', items: [
     'Duende Cazador: 8 héroes nuevos en la tienda (pestaña HÉROES), cada uno con sus corazones, su daño y su poder: Caballero de Hierro, Duende Noel, Dragón Escarlata, Samurái Carmesí, Rey Calavera, Guardián Glaciar, Caballero del Vacío y Paladín del Sol. Se compran con monedas de caza',
     'Duende Cazador: armas arrojadizas que caen de los monstruos raros y de los jefes: arco, kunai, shuriken, lanza, bastón de caramelo y la bomba de los jefes (daño en área). Mientras tengas munición, GOLPE las lanza',

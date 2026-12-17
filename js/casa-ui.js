@@ -8,8 +8,8 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura } from '/mmo/js/casa.js?v=496';
-import { MATERIALES } from '/mmo/js/data.js?v=496';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA } from '/mmo/js/casa.js?v=497';
+import { MATERIALES } from '/mmo/js/data.js?v=497';
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -58,8 +58,10 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar }) {   // v4
     if (!barra) { barra = document.createElement('div'); barra.className = 'dqk-barra'; document.body.appendChild(barra); }
     if (pat) {
       const n = Object.keys(pat.e).length;
-      barra.innerHTML = `<b>${pat.mia ? 'Tu patio' : 'Patio de ' + esc(pat.n)}</b><span>${n}/${ESTRUCTURA_IDS.length} estructuras</span>` + (pat.mia ? '<button data-c="abrir">Mi base</button>' : '');
-      const bp = barra.querySelector('button'); if (bp) bp.onclick = () => { ruido(); abrir(); };
+      const lk = pat.lk != null ? ' · ❤ ' + pat.lk : '';
+      barra.innerHTML = `<b>${pat.mia ? (mover ? 'Tu base' : 'Tu patio') : (mover ? 'Base de ' : 'Patio de ') + esc(pat.n)}</b><span>${n}/${ESTRUCTURA_IDS.length} estructuras${lk}</span>`
+        + (pat.mia ? '<button data-c="abrir">Mi base</button>' : mover ? '<button data-c="like" class="sec">❤ Corazón</button>' : '');
+      const bp = barra.querySelector('button'); if (bp) bp.onclick = () => { ruido(); if (bp.dataset.c === 'like') mandar({ t: 'patio', a: 'like' }); else abrir(); };
       return;
     }
     const N = CASA_NIVELES[info.nv];
@@ -76,6 +78,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar }) {   // v4
       fondo.innerHTML = '<div class="dqk" role="dialog" aria-label="Construir en tu casa"><button class="dqk-x" aria-label="Cerrar">✕</button><div class="dqk-in"></div></div>';
       fondo.onclick = e => { if (e.target === fondo) cerrar(); };
       fondo.querySelector('.dqk-x').onclick = cerrar;
+      fondo.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('[data-ir]')) return; const hT = fondo.querySelector('#dqk-taller'); if (hT) { ruido(); hT.scrollIntoView({ block: 'start' }); } });
       fondo.addEventListener('keydown', e => e.stopPropagation());
       document.body.appendChild(fondo);
     }
@@ -88,7 +91,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar }) {   // v4
   function pintarPatio() {
     const Y = yo() || {}, mat = Y.mat || {};
     let h = `<h2>Tu base</h2><p class="dqk-sub">Construye y mejora tus estructuras (hasta el nivel de tu casa: ${esc(CASA_NIVELES[pat.cnv].nombre)}). Las de producción se llenan solas, hasta ${PATIO.horasTope} horas: vuelve a recoger.</p>`;
-    if (mover) h += `<p class="dqk-sub" style="margin-top:-4px">Con <b>Colocar</b> pones cada construcción donde quieras dentro de tu terreno, y la giras.</p><div class="dqk-f"><div><b>Tu casa (por fuera)</b><small>Muévela y gírala a tu gusto.</small></div><button class="sec" data-mv="casa">Colocar</button></div>`;
+    if (mover) h += `<p class="dqk-sub" style="margin-top:-4px">Con <b>Colocar</b> pones cada construcción donde quieras dentro de tu terreno, y la giras.</p><div class="dqk-f"><div><b>Tu casa (por fuera)</b><small>Muévela y gírala a tu gusto. En el Taller haces tablas, adobes, tejas y vidrio para su puerta, techo, cama, altar y cocina.</small></div><button data-ir="1">Taller</button><button class="sec" data-mv="casa">Colocar</button></div>`;
     h += '<div class="dqk-mat">' + ['madera', 'mineral', 'hierba', 'pescado', 'cristal'].map(k => `<span>${esc(nomMat(k))}: ${mat[k] || 0}</span>`).join('') + `<span>Oro: ${(Y.oro || 0).toLocaleString('es')}</span></div>`;
     for (const id of ESTRUCTURA_IDS) {
       const E = ESTRUCTURAS[id], e = pat.e[id], nv = e ? e.nv : 0, sig = nv + 1, K = sig <= 3 ? costoEstructura(id, sig) : null;
@@ -108,9 +111,56 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar }) {   // v4
       c.insertAdjacentHTML('beforeend', `<h3>Mudar tu base</h3><div class="dqk-f"><div><b>Llévala a otro sitio</b><small>Camina hasta donde la quieras, siempre fuera de la aldea, y toca «Fundar aquí». Todo lo que construiste se va contigo.${esc(esp)}</small></div><button class="sec" data-mudar="1">Elegir sitio</button></div>`);
       c.querySelector('[data-mudar]').onclick = () => { ruido(); cerrar(); mudar(); };
     }
+    if (mover) c.insertAdjacentHTML('beforeend', pintarObra());
     c.querySelectorAll('button[data-mv]').forEach(b => b.onclick = () => { ruido(); cerrar(); mover(b.dataset.mv); });
+    c.querySelectorAll('button[data-o]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; const o = b.dataset; if (o.o === 'visitas') return mandar({ t: 'patio', a: 'visitas' }); mandar({ t: 'patio', a: o.o, id: o.id, n: o.n ? +o.n : undefined }); });
     c.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: b.dataset.p, id: b.dataset.id }); });
     c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
+  }
+  // v497 (ORIGINS): taller, partes de la casa, bonos del día y visitas.
+  function pintarObra() {
+    const Y = yo() || {}, mat = Y.mat || {}, mt = pat.mt || {}, pt = new Set(pat.pt || []), bd = pat.bd || {};
+    const tiene = (pide, bolsa) => Object.keys(pide).every(k => (bolsa[k] || 0) >= pide[k]);
+    const lista = (pide, bolsa, nom) => Object.keys(pide).map(k => `<span class="${(bolsa[k] || 0) >= pide[k] ? '' : 'dqk-no'}">${pide[k]} ${esc(nom(k))}</span>`).join(' · ');
+    const nomObra = k => OBRA_MAT[k].nombre.toLowerCase();
+    let h = `<h3 id="dqk-taller">Taller</h3><p class="dqk-sub" style="margin:0 0 6px">Convierte lo que recoges en materiales de obra para las partes de tu casa.</p>`;
+    h += '<div class="dqk-mat">' + OBRA_IDS.map(k => `<span>${esc(OBRA_MAT[k].nombre)}: ${mt[k] || 0}</span>`).join('') + '</div>';
+    for (const id of OBRA_IDS) {
+      const R = OBRA_MAT[id], x5 = {}; for (const k in R.pide) x5[k] = R.pide[k] * 5;
+      h += `<div class="dqk-f"><div><b>${esc(R.nombre)}</b><small>${esc(R.desc)}</small><small class="dqk-c">1 = ${lista(R.pide, mat, nomMat)}</small></div>`
+        + `<button data-o="taller" data-id="${id}" data-n="1" ${tiene(R.pide, mat) ? '' : 'disabled'}>Hacer 1</button><button class="sec" data-o="taller" data-id="${id}" data-n="5" ${tiene(x5, mat) ? '' : 'disabled'}>×5</button></div>`;
+    }
+    h += `<h3>Partes de tu casa</h3><p class="dqk-sub" style="margin:0 0 6px">Se ven por fuera y suben el confort (${pat.conf || 0}).</p>`;
+    for (const id of PARTE_IDS) {
+      const P = PARTES[id], hay = pt.has(id);
+      h += `<div class="dqk-f"><div><b>${esc(P.nombre)}${hay ? ' ✓' : ''}</b><small>${esc(P.desc)} · confort +${P.conf}</small>${hay ? '' : `<small class="dqk-c">${lista(P.pide, mt, nomObra)}</small>`}</div>`
+        + (hay ? '' : `<button data-o="parte" data-id="${id}" ${tiene(P.pide, mt) ? '' : 'disabled'}>Construir</button>`) + '</div>';
+    }
+    const S = BONO_CASA.sopa, bonos = [
+      ['cama', 'dormir', 'Dormir', bd.dormir ? 'Mañana' : ''],
+      ['altar', 'orar', 'Orar', bd.orar ? 'Mañana' : ''],
+      ['cocina', 'cocinar', 'Cocinar sopa', (bd.sopa | 0) >= S.dia ? 'Mañana' : !tiene(S.pide, mat) ? '' : ''],
+    ].filter(([p]) => pt.has(p));
+    if (bonos.length) {
+      h += '<h3>Hoy en tu casa</h3>';
+      for (const [p, a, txt, hecho] of bonos) {
+        const sopa = a === 'cocinar', falta = sopa && !tiene(S.pide, mat);
+        h += `<div class="dqk-f"><div><b>${esc(PARTES[p].nombre)}</b><small>${esc(PARTES[p].desc)}${sopa ? ' Hoy: ' + (bd.sopa | 0) + '/' + S.dia + '.' : ''}</small>${sopa ? `<small class="dqk-c">${lista(S.pide, mat, nomMat)}</small>` : ''}</div><button data-o="${a}" ${hecho || falta ? 'disabled' : ''}>${hecho || esc(txt)}</button></div>`;
+      }
+    }
+    h += `<h3>Visitas</h3><div class="dqk-f"><div><b>Bases de otros duendes</b><small>Visita las bases de quienes están jugando y dales un corazón (uno por base al día). Las tuyas: ❤ ${pat.lk | 0}.</small></div><button class="sec" data-o="visitas">Ver bases</button></div>`;
+    return h;
+  }
+  function pintarVisitas(m) {
+    if (!fondo) { abrir(); if (!fondo) return; }
+    const c = fondo.querySelector('.dqk-in');
+    let h = `<h2>Bases para visitar</h2><p class="dqk-sub">Duendes en línea, de más a menos corazones. Tu base tiene ❤ ${m.lk | 0}.</p>`;
+    if (!m.l || !m.l.length) h += '<p class="dqk-sub">Ahora no hay nadie más jugando. Vuelve en un rato.</p>';
+    for (const b of m.l || []) h += `<div class="dqk-f"><div><b>${esc(b.n)}</b><small>Nv ${b.nv} · ❤ ${b.lk} · confort ${b.conf} · ${b.e} construcciones</small></div><button data-vis="${esc(b.n)}">Visitar</button></div>`;
+    h += '<div class="dqk-f"><div><b>Volver</b></div><button class="sec" data-vol="1">A mi base</button></div>';
+    c.innerHTML = h;
+    c.querySelectorAll('button[data-vis]').forEach(b => b.onclick = () => { ruido(); cerrar(); mandar({ t: 'patio', a: 'visitar', n: b.dataset.vis }); });
+    c.querySelector('[data-vol]').onclick = () => { ruido(); pintar(); };
   }
   function pintar() {
     if (fondo && pat) return pintarPatio();
@@ -136,6 +186,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar }) {   // v4
     info(m) { info = m; pat = null; pintarBarra(); if (fondo) pintar(); },
     patio(m) { pat = m; info = null; pintarBarra(); if (fondo) pintar(); },
     patioDatos: () => pat,
+    visitas(m) { pintarVisitas(m); },
     abrir() { if (info || pat) abrir(); },   // v494: botón «Mi casa» / «Mi base»
     refrescar() { if (fondo) pintar(); },
     salir() { info = null; pat = null; pintarBarra(); cerrar(); },
