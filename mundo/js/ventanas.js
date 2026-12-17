@@ -25,9 +25,9 @@ import {
   temporadaDe, TEMPORADAS, TEMP_DIAS, premioDiaFiesta, esNochebuena, diaFiesta, diasFiesta,
   ESPECIES, MAPAS, MONSTRUOS, BESTIARIO_HITOS, premioBestiario, DEBIL_EMO,
   skinVisible,
-} from '/mmo/js/data.js?v=497';
-import { LORE_MONSTRUOS } from './lore.js?v=497';
-import * as vivo from '/js/vivo.js?v=497';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+} from '/mmo/js/data.js?v=498';
+import { LORE_MONSTRUOS } from './lore.js?v=498';
+import * as vivo from '/js/vivo.js?v=498';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
 
 const A = '/assets/';
 const TACTIL = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -85,6 +85,16 @@ const CSS = `
 .vv-ico{width:52px;height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);border-radius:8px;overflow:hidden;}
 .vv-ico img{max-width:44px;max-height:44px;image-rendering:pixelated;}
 .vv-ico canvas{width:52px;height:52px;image-rendering:pixelated;}
+.vv-tt .vv-ico{position:relative;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rz,#4ade80) 30%,transparent),rgba(0,0,0,.35) 70%);box-shadow:0 0 0 1px color-mix(in srgb,var(--rz,#4ade80) 45%,transparent) inset}
+.vv-tt .vv-ico img{max-width:48px;max-height:48px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:vvFlota 3.2s ease-in-out infinite}
+.vv-tt .vv-item:nth-child(2n) .vv-ico img{animation-delay:-1.6s}
+.vv-tt .vv-ico .vv-mini{position:absolute;right:2px;bottom:2px;width:22px;height:22px;animation:none}
+.vv-tt .vv-item.puede .vv-ico::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);background-size:250% 100%;animation:vvBrillo 3.6s linear infinite}
+.vv-tt .vv-quedan{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.3);font-size:11px;font-weight:700}
+.vv-mon{width:20px;height:20px;vertical-align:-4px;image-rendering:pixelated}
+@keyframes vvFlota{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes vvBrillo{0%{background-position:150% 0}60%,100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.vv-tt .vv-ico img,.vv-tt .vv-item.puede .vv-ico::after{animation:none}}
 .vv-ico .muestra{width:36px;height:36px;border-radius:8px;box-shadow:0 0 0 2px rgba(255,255,255,.15) inset;}
 .vv-txt{flex:1 1 160px;min-width:0;}
 .vv-txt>b{display:block;font:700 14px/1.3 var(--sans);margin-bottom:3px;}
@@ -1528,6 +1538,9 @@ function calendarioFiesta(tp, fd) {
     + `<div style="display:flex;flex-wrap:wrap;gap:6px">${cas}</div>`
     + `<div class="vv-nota" style="margin:8px 0 0">${pend || '¡Al día! Todas las tareas abiertas están hechas.'}${pend ? '<div style="opacity:.8">Los días pasados siguen abiertos: ponte al día cuando quieras.</div>' : ''}<div style="margin-top:4px">${man}</div></div></div>`;
 }
+// v498: iconos pintados (assets/items/iconos); si falta el de la moneda, queda el emoji.
+const icoTT = n => `${A}items/iconos/${n}.png`;
+const monedaTT = tp => tp.ico ? `<img class="vv-mon" src="${icoTT(tp.ico)}" alt="${esc(tp.emoji)}" onerror="this.replaceWith(document.createTextNode('${tp.emoji}'))">` : tp.emoji;
 function pintarTiendaTemp() {
   const y = H.yo(); if (!y) return;
   const tp = tempDelServidor(y), sub = parte(IDS.ttemp, 'sub'), cu = parte(IDS.ttemp, 'cuerpo');
@@ -1541,7 +1554,8 @@ function pintarTiendaTemp() {
   const est0 = ttemp && ttemp.tp === tp.id ? ttemp : null;
   const saldo = est0 ? est0.saldo : null, comprado = est0 ? est0.comprado || [] : [];
   const sacoHoy = est0 && typeof est0.sacoHoy === 'number' ? est0.sacoHoy : null;   // sacos de oro que quedan hoy (tope 5)
-  sub.innerHTML = `<span>Tienes <b style="color:${tp.color}">${saldo === null ? '…' : fmt(saldo)} ${esc(tp.cosas)} ${tp.emoji}</b></span><span>hasta el ${esc(tp.hasta)}</span>`;
+  const quedan = est0 && est0.quedan || {};
+  sub.innerHTML = `<span>Tienes <b style="color:${tp.color}">${saldo === null ? '…' : fmt(saldo)} ${esc(tp.cosas)} ${monedaTT(tp)}</b></span><span>hasta el ${esc(tp.hasta)}</span>`;
   // Puente: en los ultimos 3 dias, la fiesta que viene despues (para no irse sin plan).
   const luego = tp.fin - Date.now() < 3 * 86400000 ? TEMPORADAS.filter(x => x.ini >= tp.fin - 3600000 && x.id !== tp.id).sort((a, b) => a.ini - b.ini)[0] : null;
   if (luego) sub.innerHTML += `<span style="flex-basis:100%;color:${luego.color}">Luego: ${luego.emoji} ${esc(luego.nombre)} desde el ${esc(fechaLuego(luego.ini))}</span>`;
@@ -1551,16 +1565,24 @@ function pintarTiendaTemp() {
   // El mas avanzado de los dos (la tienda lo trae al abrir; el 'yo', al cumplir un dia).
   const avance = f => f && f.id === tp.id ? (f.ok || []).length * 1e4 + Object.values(f.p || {}).reduce((a, b) => a + b, 0) : -1;
   const fdA = est0 && est0.fiestaDias, fdB = y.fiestaDias;
-  let h = calendarioFiesta(tp, avance(fdA) >= avance(fdB) ? fdA : fdB) + '<div class="vv-lista">';
+  let h = calendarioFiesta(tp, avance(fdA) >= avance(fdB) ? fdA : fdB) + '<div class="vv-lista vv-tt">';
   for (const a of tp.tienda) {
     const ya = a.una && comprado.includes(a.id);
-    const desc = a.premio.titulo ? 'Exclusivo de esta fiesta: sale bajo tu nombre. Es tuyo para siempre.'
-      : a.premio.tinte ? 'Tu nombre de este color en ORIGINS y CLASSIC. Es tuyo para siempre (cámbialo en la tienda).'
-      : a.premio.oroNivel ? `Ahora: ${fmt(a.premio.oroNivel * (y.nivel || 1))} de oro. Hasta 5 por día${sacoHoy === null ? '' : `: <b>${sacoHoy ? `quedan ${sacoHoy} hoy` : 'vuelve mañana'}</b>`}.`
+    const P = a.premio, q = a.dia ? (a.id in quedan ? quedan[a.id] : a.id === 'saco' && sacoHoy !== null ? sacoHoy : null) : null;
+    const desc = P.titulo ? 'Exclusivo de esta fiesta: sale bajo tu nombre. Es tuyo para siempre.'
+      : P.tinte ? 'Tu nombre de este color en ORIGINS y CLASSIC. Es tuyo para siempre (cámbialo en la tienda).'
+      : P.oroNivel ? `Ahora: ${fmt(P.oroNivel * (y.nivel || 1))} de oro.`
+      : P.xpFiesta ? `+${Math.round(P.xpFiesta * 100)} % de experiencia por caza durante 60 min. Se suma a la Hora Feliz.`
+      : P.descanso ? 'Experiencia de descanso: tus próximas cazas dan el doble hasta gastarla.'
+      : P.mat ? Object.entries(P.mat).map(([k, n]) => `${n} ${esc((MATERIALES[k] && MATERIALES[k].nombre) || k)}`).join(', ') + '. Para el taller de tu base y la forja.'
       : 'Para el camino. Cómpralo las veces que quieras.';
-    const ico = a.premio.tinte && TINTES[a.premio.tinte] ? muestraTinte(TINTES[a.premio.tinte]) : `<span style="font-size:28px">${a.emoji}</span>`;
-    const acc = ya ? etq('✓ Ya es tuyo', 'vv-ok') : `<span class="vv-precio" style="color:${tp.color}">${tp.emoji} ${a.costo}</span>` + btn('Canjear', 'ttemp', { id: a.id, una: a.una ? '1' : '0' }, '', saldo === null || saldo < a.costo || (a.premio.oroNivel && sacoHoy === 0));
-    h += tarjeta(ico, esc(a.nombre), desc, acc, ` style="--rz:${tp.color}"`);
+    const pie = a.dia ? `<span class="vv-quedan" style="color:${q === 0 ? '#fca5a5' : tp.color}">${q === null ? `Hasta ${a.dia} por día` : q ? `Quedan ${q} hoy` : 'Vuelve mañana'}</span>` : '';
+    const ico = P.tinte && TINTES[P.tinte] ? muestraTinte(TINTES[P.tinte])
+      : a.ico ? `<img src="${icoTT(a.ico)}" alt="" onerror="this.replaceWith(document.createTextNode('${a.emoji}'))">${P.pw ? `<img class="vv-mini" src="${icoTT('pw_escudo')}" alt="">` : ''}`
+      : `<span style="font-size:28px">${a.emoji}</span>`;
+    const no = saldo === null || saldo < a.costo || q === 0;
+    const acc = ya ? etq('✓ Ya es tuyo', 'vv-ok') : `<span class="vv-precio" style="color:${tp.color}">${monedaTT(tp)} ${a.costo}</span>` + btn('Canjear', 'ttemp', { id: a.id, una: a.una ? '1' : '0' }, '', no);
+    h += tarjeta(ico, esc(a.nombre), desc + (pie ? '<br>' + pie : ''), acc, ` style="--rz:${tp.color}"`, !ya && !no ? 'puede' : '');
   }
   const pierdeHoy = tp.fin - Date.now() < 86400000 && saldo > 0 ? '<b style="color:#ff5a5a">⏰ Último día: lo que no canjees hoy se pierde a medianoche (hora de Perú)</b><br>' : '';
   cu.innerHTML = h + `</div><p class="vv-nota">${pierdeHoy}Los monstruos sueltan ${esc(tp.cosas)} durante la fiesta (los jefes, varias). Canjear no te quita los logros: cuentan todo lo que juntaste.</p>`;

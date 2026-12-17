@@ -87,6 +87,8 @@ export function limpiarMapa(s) { mundo.mundoDe(s).mons.clear(); mundo.mundoDe(s)
 // ── PRUEBAS ──
 async function pruebas() {
   if (process.env.DQ_SOLO === 'dif3d') { await pruebasDificultad3d(); return; }
+  if (process.env.DQ_SOLO === 'patio') { await pruebasPatio(); return; }
+  if (process.env.DQ_SOLO === 'fiesta') { await pruebasTiendaFiesta(); return; }
   console.log('Clases');
   const g = await entrar('Tanque', 1);
   chequear(g.c && g.c.clase === null, 'personaje nuevo sin clase');
@@ -604,6 +606,7 @@ async function pruebas() {
   await pruebasArmaPropia();
   await pruebasPatio();
   await pruebasGesta();
+  await pruebasTiendaFiesta();
   await pruebasMascotas();
   await pruebasContactos();
   await pruebasSkinsDinero();
@@ -2556,7 +2559,7 @@ async function pruebasTemporada() {
   chequear(t.c.tantas > 0, "del 3 al 12 de noviembre (puente hasta la Cosecha) caen t'anta wawas (" + t.c.tantas + ')');
   reloj = Date.UTC(2026, 10, 8, 12);
   const pr = await entrar('Anticipado', '63');
-  chequear(pr.ultimos('toast').some(x => /Semana de la T'anta Wawa: hasta el 12 de noviembre/.test(x.m)), 'el puente se anuncia al entrar');
+  chequear(pr.ultimos('toast').some(x => /Semana de la T'anta Wawa hasta el 12 de noviembre/.test(x.m)), 'el puente se anuncia al entrar');
   await dejar(pr);
   reloj = Date.UTC(2026, 10, 20, 12);
   for (let i = 0; i < 40; i++) { const o4 = monstruo(t, 'goblin_normal', 40); mundo.danar(o4, o4.hp + 1, t); tick(1); }
@@ -3881,9 +3884,9 @@ async function pruebasPatio() {
     chequear(t.ultimos('no').length, 'tras mudarla, en el sitio viejo ya no es tu base');
     t.p = { x: sx, z: sz - 30 }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'sitio' });
     chequear(t.c.casa.b3.x === sx && t.c.casa.b3.z === sz && t.ultimos('no').some(m => /espera/.test(m.m)), 'la base no se muda dos veces seguidas');
-    t.p = { x: sx, z: sz }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mover', id: 'huerto', dx: 2, dz: -14, ry: 1.57 });
-    chequear(String(t.c.casa.pd && t.c.casa.pd.huerto) === '2,-14,1.57', 'una estructura se coloca y se gira dentro del terreno');
-    t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mover', id: 'corral', dx: 2.5, dz: -13, ry: 0 });
+    t.p = { x: sx, z: sz }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mover', id: 'huerto', dx: 12, dz: -14, ry: 1.57 });
+    chequear(String(t.c.casa.pd && t.c.casa.pd.huerto) === '12,-14,1.57', 'una estructura se coloca y se gira dentro del terreno');
+    t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mover', id: 'corral', dx: 12.5, dz: -13, ry: 0 });
     chequear(!(t.c.casa.pd && t.c.casa.pd.corral) && t.ultimos('no').some(m => /choca/.test(m.m)), 'no se ponen dos construcciones una encima de otra');
     t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mover', id: 'casa', dx: 40, dz: 0, ry: 0 });
     chequear(!(t.c.casa.pd && t.c.casa.pd.casa) && t.ultimos('no').some(m => /terreno/.test(m.m)), 'fuera del terreno no se coloca');
@@ -3904,7 +3907,7 @@ async function pruebasPatio() {
     t.c.casa.mt = { tabla: 99, adobe: 99, teja: 99, vidrio: 99 };
     for (const id of K.PARTE_IDS) await ok({ a: 'parte', id });
     chequear(K.PARTE_IDS.every(id => t.c.casa.pt[id]) && t.c.casa.mt.adobe === 99 - 30 - 2 - 10 - 8, 'se levantan las partes y se gastan sus materiales');
-    chequear(t.ultimos('patio').some(m => m.pt.length === K.PARTE_IDS.length && m.conf === K.confortBase(t.c.casa)), 'la base dice qué partes tiene y su confort');
+    chequear(t.ultimos('patio').some(m => m.pt.length === K.PARTE_IDS.length && m.conf === K.confortBase(t.c.casa) + K.confortCasa(t.c.casa)), 'la base dice qué partes tiene y su confort');
     await ok({ a: 'parte', id: 'muro' });
     chequear(t.c.casa.mt.adobe === 49 && t.ultimos('no').some(m => /ya tiene/.test(m.m)), 'una parte no se paga dos veces');
     t.c.descanso = 0; await ok({ a: 'dormir' });
@@ -3917,6 +3920,15 @@ async function pruebasPatio() {
     chequear(t.c.pw.pocion === K.BONO_CASA.sopa.pociones * K.BONO_CASA.sopa.dia && t.c.mat.pescado === 10 - 2 * K.BONO_CASA.sopa.dia, 'la cocina da pociones hasta ' + K.BONO_CASA.sopa.dia + ' veces al día');
     const tj = t.c.casa.mt.teja; t.p = { x: sx + 60, z: sz + 60 }; await ok({ a: 'taller', id: 'teja', n: 1 });
     chequear(t.c.casa.mt.teja === tj && t.ultimos('no').some(m => /afueras/.test(m.m)), 'el taller solo funciona en tu base');
+    // v498: muebles desde la casa 3D.
+    t.p = { x: sx, z: sz }; t.c.oro = 1e6; t.c.mat = { madera: 999, mineral: 999, hierba: 999, pescado: 99, cristal: 99 };
+    const m0 = t.c.casa.m.length; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mueble', b: 'comprar', id: 'mesa' });
+    chequear(t.c.casa.m.length === m0 + 1 && t.ultimos('patio').some(m => m.mb.some(x => x[1] === 'mesa')), 'en la casa 3D se construye un mueble y llega a la base');
+    const im = t.c.casa.m[t.c.casa.m.length - 1].i; t.casaT = 0; await t.mandar({ t: 'patio', a: 'mueble', b: 'quitar', i: im });
+    chequear(t.c.casa.m.length === m0 && t.c.casa.g.mesa >= 1, 'y se guarda');
+    reloj += 1100; t.p = { x: sx + 60, z: sz + 60 }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mueble', b: 'poner', id: 'mesa' });
+    chequear(t.c.casa.m.length === m0 && t.ultimos('no').length, 'lejos de tu base no se ponen muebles');
+    t.p = { x: sx, z: sz };
     // Visitas y corazones.
     const v = await entrar3d('Visitante', 'granja3');
     v.p = { x: 0, z: 0 }; v.limpiar(); v.casaT = 0; await v.mandar({ t: 'patio', a: 'visitas' });
@@ -3934,6 +3946,30 @@ async function pruebasPatio() {
     await dejar(v);
   }
   await dejar(t);
+}
+
+// v498: tienda de la fiesta con farol, pergamino, cofre y topes por día.
+async function pruebasTiendaFiesta() {
+  console.log('v498: tienda de la fiesta');
+  const antes = reloj; reloj = Date.UTC(2026, 11, 10, 18);
+  const t = await entrar('Fiestero', 'fies1'); ponerNivel(t, 20);
+  t.c.regalos = 500; t.c.regalosG = 0; t.c.tempGId = 'navidad2026'; t.c.descanso = 0; t.c.hogar = null; t.c.mat = {};
+  const ir = async id => { t.tiendaTempT = 0; t.limpiar(); reloj += 400; await t.mandar({ t: 'tiendaTemp', id }); };
+  await ir('farol');
+  chequear(t.c.hogar && t.c.hogar.x === 0.10, 'el farol da +10 % de XP');
+  await ir('farol');
+  chequear(t.c.regalosG === 25 && t.ultimos('toast').some(m => /mañana/.test(m.m)), 'el farol, una vez al día');
+  await ir('sabio');
+  chequear(t.c.descanso > 0 && t.c.regalosG === 55, 'el pergamino da descanso');
+  for (let i = 0; i < 4; i++) await ir('cofre');
+  chequear(t.c.mat.madera === 36 && t.c.mat.cristal === 6 && t.c.regalosG === 55 + 60, 'el cofre da materiales, 3 por día');
+  chequear(t.ultimos('tiendaTemp').some(m => m.quedan && m.quedan.cofre === 0 && m.quedan.saco === 5), 'la tienda dice cuántos quedan hoy');
+  t.c.ttDia = null; t.c.sacoDia = { d: (await import('../functions/mmo/retencion.js')).diaNum(), n: 5 };
+  await ir('saco');
+  chequear(t.ultimos('toast').some(m => /Máximo 5/.test(m.m)) && !t.c.sacoDia, 'los sacos de antes cuentan en el tope nuevo');
+  await t.mandar({ t: 'errc', m: 'x is not defined', f: 'client.js', l: 42, v: 498 });
+  chequear((mundo.erroresCli || []).some(e => e.d === '2D' && e.l === 42), 'los fallos del 2D llegan al Modo Dios');
+  await dejar(t); reloj = Math.max(antes, reloj);
 }
 
 async function pruebasGesta() {

@@ -1,0 +1,18 @@
+# v498: cada push y cada pull request pasan las mismas pruebas que se corren antes de publicar
+# (sintaxis, versiones ?v=, tema, mudanza y el arnés del MMO con el world.js real).
+# Cloudflare despliega por su cuenta: si esto sale en rojo, arreglar y volver a publicar.
+name: Pruebas
+on:
+  push:
+    branches: [master]
+  pull_request:
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/verificar.mjs

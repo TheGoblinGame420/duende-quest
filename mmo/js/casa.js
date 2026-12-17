@@ -78,7 +78,7 @@ export const ALDEA_RADIO = 70;
 export const BASE_LEJOS = ALDEA_RADIO + BASE3D.r + 4;        // centro de la base a ≥ 98 m del centro de la aldea
 export const BASE_DEF = { x: -48, z: 90 };   // llano, a 102 m de la aldea y a 85 m del campamento más cercano
 export const BASE_MOVER_MS = 10 * 60000;                     // cambiar de sitio la base: cada 10 min
-export const ESTR_RMAX = BASE3D.r - 4, ESTR_SEP = 5;         // estructuras: dentro del terreno y sin pisarse
+export const ESTR_RMAX = BASE3D.r - 4, ESTR_SEP = 5, ESTR_SEP_CASA = 9.5;   // v498: la casa ya se puede recorrer por dentro (hasta 11 x 8 m)         // estructuras: dentro del terreno y sin pisarse
 export const BASE_IDS = ['casa', 'huerto', 'lenera', 'herreria', 'estanque', 'corral'];
 export function baseCentro(k) { const b = k && k.b3; return b && Number.isFinite(b.x) && Number.isFinite(b.z) ? b : BASE_DEF; }
 export function baseRy(b) { return Math.atan2(-b.x, -b.z); }   // mira hacia la aldea
@@ -94,7 +94,7 @@ export function huecoEstr(id, dx, dz, k) {
   for (const o of BASE_IDS) {
     if (o === id || (o !== 'casa' && !(k && k.p && k.p[o]))) continue;
     const [ox, oz] = posEstr(k, o);
-    if (Math.hypot(dx - ox, dz - oz) < ESTR_SEP) return 'Ahí choca con otra construcción.';
+    if (Math.hypot(dx - ox, dz - oz) < (o === 'casa' || id === 'casa' ? ESTR_SEP_CASA : ESTR_SEP)) return 'Ahí choca con otra construcción.';
   }
   if (Math.hypot(dx - BASE3D.cartel[0], dz - BASE3D.cartel[1]) < 3) return 'Ahí está la entrada.';
   return '';

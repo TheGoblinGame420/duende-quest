@@ -39,7 +39,7 @@ import { Caravana2d } from './caravana2d.js';
 import { Eventos3D } from './eventos3d.js';
 import { Temporada } from './temporada.js';
 import { Copias } from './copias.js';
-import { VERSION as VERSION_JUEGO, ENTREGA, VASO, claseElegida, DENSIDAD_2D, VIGIA } from '../../mmo/js/data.js';   // va en 'bienvenido': el cliente viejo se recarga solo
+import { VERSION as VERSION_JUEGO, ENTREGA, VASO, claseElegida, DENSIDAD_2D, VIGIA, MATERIALES } from '../../mmo/js/data.js';   // va en 'bienvenido': el cliente viejo se recarga solo
 import { Vincular } from './vincular.js';
 import { Llave, cookieSesion } from './llave.js';   // «Jugar en Chrome»: la cuenta de Telegram fuera de Telegram
 import { rangoDe, enAbismo, islaEn } from '../../mmo/js/abismo3d.js';
@@ -611,6 +611,7 @@ export class MmoWorld {
       case 'ping': return this.enviar(s, { t: 'pong', ts: m.ts });
       case 'visto': return this.buzonVisto(s, m);
       case 'dios': return this.dios(s, m);
+      case 'errc': return this.errorCliente(s, m);   // v498: fallos de JavaScript del 2D (como en el 3D)
       case 'viajar': return this.viajar(s, m);
       case 'cri': return this.criatura(s, m);   // criaturas.js (Fase 2)
       case 'capturar': return this.capturar(s, m);   // criaturas.js (Fase 3)
@@ -1046,7 +1047,7 @@ export class MmoWorld {
       const sig = TEMPORADAS.filter(x => x.ini >= tp.fin - 60000 && x.ini - tp.fin < 3 * 86400000).sort((a, b) => a.ini - b.ini)[0];
       const fechaSig = sig ? new Date(sig.ini).toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'America/Lima' }) : '';
       const tras = sig && tp.fin - ahoraT < 3 * 86400000 ? ` Y desde el ${fechaSig} llega ${sig.emoji} ${sig.nombre}.` : '';
-      this.enviar(s, { t: 'toast', m: `${tp.nombre}: hasta ${hasta} los monstruos sueltan ${tp.cosas}; con 50 ganas 3.000 de oro y un título; con 200, 12.000 de oro y otro título. Llevas ${c[tp.campo] || 0}. Entre todos: ${tgI.n.toLocaleString('es-PE')} / ${tgI.meta.toLocaleString('es-PE')} (${tgI.n >= tgI.meta ? '¡todas las metas cumplidas!' : 'cada meta da 1 h de Hora Feliz para todos'}).${pierde}${dto}${tras}`, ok: true, tg: tgI });
+      this.enviar(s, { t: 'toast', m: `${tp.emoji} ${tp.nombre} hasta ${hasta}: los monstruos sueltan ${tp.cosas} (llevas ${c[tp.campo] || 0}). Canjéalas en la tienda de la Abuela.${pierde}${dto}${tras}`, ok: true, tg: tgI });
     } else if (!tp) {
       // Sin evento: si el siguiente empieza en 10 dias o menos, se anuncia
       // (un motivo para volver ese dia).
@@ -2573,13 +2574,15 @@ export class MmoWorld {
   tiendaTemp(s, m) {
     const c = s.c, tp = temporadaDe();
     this.edicionTemp(c, tp);
-    // Saco de oro: tope de 5 por dia de Lima (una razon para volver cada dia de la fiesta).
+    // Topes por dia de Lima (a.dia; v498): saco 5, cofre 3, farol y pergamino 1. c.sacoDia (de antes) se pasa a c.ttDia.
     const hoy = diaNum();
-    if (!c.sacoDia || c.sacoDia.d !== hoy) c.sacoDia = { d: hoy, n: 0 };
+    if (!c.ttDia || c.ttDia.d !== hoy) c.ttDia = { d: hoy, n: { saco: c.sacoDia && c.sacoDia.d === hoy ? c.sacoDia.n | 0 : 0 } };
+    delete c.sacoDia;
+    const quedan = () => { const q = {}; for (const x of (tp && tp.tienda) || []) if (x.dia) q[x.id] = Math.max(0, x.dia - (c.ttDia.n[x.id] | 0)); return q; };
     const estado = () => {
       if (!tp) return this.enviar(s, { t: 'tiendaTemp', tp: '' });
-      const saldo = Math.max(0, (c[tp.campo] || 0) - (c[tp.campo + 'G'] || 0));
-      this.enviar(s, { t: 'tiendaTemp', tp: tp.id, saldo, sacoHoy: Math.max(0, 5 - c.sacoDia.n), fiestaDias: c.fiestaDias && c.fiestaDias.id === tp.id ? c.fiestaDias : null, comprado: (c.tempComprado || []).filter(id => tp.tienda.some(a => a.id === id)) });
+      const saldo = Math.max(0, (c[tp.campo] || 0) - (c[tp.campo + 'G'] || 0)), q = quedan();
+      this.enviar(s, { t: 'tiendaTemp', tp: tp.id, saldo, sacoHoy: q.saco, quedan: q, fiestaDias: c.fiestaDias && c.fiestaDias.id === tp.id ? c.fiestaDias : null, comprado: (c.tempComprado || []).filter(id => tp.tienda.some(a => a.id === id)) });
     };
     if (!tp || m.id === undefined) return estado();
     if (Date.now() - (s.tiendaTempT || 0) < 300) return;   // doble toque
@@ -2591,19 +2594,23 @@ export class MmoWorld {
       const pa = 0.3 + Math.PI / 10, px = Math.cos(pa) * 9.5, pz = Math.sin(pa) * 9.5;
       if (s.i3 || s.muerto || !s.p || Math.hypot(s.p.x - px, s.p.z - pz) > 9) { this.enviar(s, { t: 'toast', m: 'Acércate al puesto de la Abuela para canjear' }); return estado(); }
     }
-    if (a.id === 'saco' && c.sacoDia.n >= 5) { this.enviar(s, { t: 'toast', m: 'Máximo 5 sacos por día: vuelve mañana' }); return estado(); }
+    if (a.dia && (c.ttDia.n[a.id] | 0) >= a.dia) { this.enviar(s, { t: 'toast', m: a.dia > 1 ? `Máximo ${a.dia} por día: vuelve mañana` : 'Ya lo canjeaste hoy: vuelve mañana' }); return estado(); }
     c.tempComprado = Array.isArray(c.tempComprado) ? c.tempComprado : [];
     if (a.una && c.tempComprado.includes(a.id)) { this.no(s, 'Ya lo tienes.'); return estado(); }
     const saldo = (c[tp.campo] || 0) - (c[tp.campo + 'G'] || 0);
     if (saldo < a.costo) { this.enviar(s, { t: 'toast', m: `Te faltan ${a.costo - Math.max(0, saldo)} ${tp.cosas} ${tp.emoji}: los monstruos las sueltan durante la fiesta.` }); return estado(); }
     const p = a.premio || {};
+    if (p.descanso) { const tope = Math.round(xpParaSubir(c.nivel || 1) * DESCANSO_MAX); if ((c.descanso || 0) >= tope) { this.no(s, 'Ya estás descansado del todo: caza un poco y vuelve.'); return estado(); } }
     if (p.pw && Object.entries(p.pw).some(([k, n]) => (c.pw[k] || 0) + n > 99)) { this.no(s, 'Máximo 99 de cada consumible: usa algunas antes.'); return estado(); }
     c[tp.campo + 'G'] = (c[tp.campo + 'G'] || 0) + a.costo;
     let txt = a.nombre;
     if (p.titulo) c.tempComprado.push(a.id);
     if (p.tinte) { c.tempComprado.push(a.id); c.tintes = c.tintes || []; if (!c.tintes.includes(p.tinte)) c.tintes.push(p.tinte); c.tinte = p.tinte; this.difundirApariencia(s); }
     if (p.pw) for (const [k, n] of Object.entries(p.pw)) c.pw[k] = Math.min(99, (c.pw[k] || 0) + n);
-    if (a.id === 'saco') c.sacoDia.n++;
+    if (a.dia) c.ttDia.n[a.id] = (c.ttDia.n[a.id] | 0) + 1;
+    if (p.mat) { c.mat = c.mat || {}; for (const [k, n] of Object.entries(p.mat)) c.mat[k] = (c.mat[k] || 0) + n; txt = Object.entries(p.mat).map(([k, n]) => '+' + n + ' ' + ((MATERIALES[k] && MATERIALES[k].nombre) || k)).join(', '); }
+    if (p.descanso) { const nv = c.nivel || 1, antes = c.descanso || 0; c.descanso = Math.min(Math.round(xpParaSubir(nv) * DESCANSO_MAX), antes + Math.round(xpParaSubir(nv) * p.descanso)); txt = `+${(c.descanso - antes).toLocaleString('es')} XP de descanso`; }
+    if (p.xpFiesta) { const ah = Date.now(), act = c.hogar && ah < c.hogar.h ? c.hogar.x || 0 : 0; c.hogar = { h: ah + 3600000, x: Math.max(act, p.xpFiesta) }; this.enviar(s, { t: 'hogar', h: 3600000, x: c.hogar.x }); txt = `+${Math.round(c.hogar.x * 100)}% de experiencia por 60 min`; }
     if (p.oroNivel) { const oro = p.oroNivel * (c.nivel || 1); c.oro += oro; txt = `+${oro.toLocaleString('es', { useGrouping: 'always' })} de oro`; }
     this.revisarLogros(s);   // el titulo comprado se desbloquea como logro (oro 0)
     if (p.titulo && c.logros.includes(p.titulo)) { c.titulo = p.titulo; s.tituloT = Date.now(); this.aClave(s.k, { t: 'pa', ...this.infoApariencia(s) }); }

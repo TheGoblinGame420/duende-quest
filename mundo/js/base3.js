@@ -11,8 +11,8 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos, piezasCasa } from './kenney.js?v=497';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo } from '/mmo/js/casa.js?v=497';
+import { triangulos } from './kenney.js?v=498';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase } from '/mmo/js/casa.js?v=498';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -235,63 +235,134 @@ const ESTR = {
   },
 };
 
-// La casa vista desde fuera, según el nivel de la casa (CASA_NIVELES).
-function casaFuera(L, nv, KIT, pt) {
-  pt = pt || {};
-  const TEJA = '#b4532a', choza = nv <= 1;
-  let out = null, W, D;
-  if (choza) {   // choza redonda de adobe con techo cónico de ichu (o de tejas, v497)
-    L.prisma(0, 0, 0, 2, 2, 10, C.adobe, 0, 'y', C.adobeO);
-    L.cono(0, 2, 0, 2.7, 2.2, 10, pt.techo ? TEJA : C.ichu, 2);
-    if (!pt.puerta) L.caja(0, 0, 1.95, .9, 1.5, .12, '#5e3b1c');
-    L.caja(0, 1.55, 1.98, 1.2, .15, .1, C.piedra, 3);
-    tejido(L, 1.2, .9, 1.7, .6, .7, -.55); farol(L, -1.1, 2.4, 1.5);
-    W = 2; D = 2;
-  } else {
-    // Casa de Adobe / Casona de Chancay: la casa del kit (como las del pueblo) con techo de ichu (o de tejas).
-    const nx = nv === 2 ? 3 : 4, nz = nv === 2 ? 2 : 3;
-    const g = KIT.fundir(piezasCasa(nx, nz, 77 + nv, pt.techo ? TEJA : C.ichu, nv === 2 ? 1 : 2));
-    tejido(L, nx * .625 + .03, .5, .4, .8, .9, Math.PI / 2);
-    farol(L, -.9, nz / 2 + .9, 1.6);
-    out = { g, nx, nz }; W = nx * .625; D = nz * .625;
-  }
-  // v497: partes de la casa (mmo/js/casa.js PARTES). El frente es +z.
-  const fz = choza ? 1.97 : D + .03;
-  if (pt.puerta) {   // puerta tallada con sol inca y aldaba
-    L.caja(0, 0, fz, 1, 1.7, .12, '#7a4a20'); L.caja(0, 1.7, fz, 1.15, .14, .16, C.maderaO);
-    L.caja(0, 1.15, fz + .07, .36, .36, .04, C.oro, 7); L.caja(.32, .8, fz + .07, .08, .12, .05, C.oro);
-    for (const y of [.35, .75]) L.caja(0, y, fz + .07, .9, .05, .03, C.maderaO);
-  }
-  if (pt.ventanas) {
-    if (choza) for (const a of [-1.05, 1.05]) { L.caja(Math.sin(a) * 2.02, .85, Math.cos(a) * 2.02, .55, .5, .06, '#bfe7ff', 7, a); L.caja(Math.sin(a) * 2.05, .83, Math.cos(a) * 2.05, .65, .06, .08, C.madera, 0, a); }
-    else for (const x of [-W * .58, W * .58]) { L.caja(x, 1.1, fz + .02, .65, .6, .05, '#bfe7ff', 7); L.caja(x, 1.05, fz + .05, .75, .07, .08, C.madera); L.caja(x, 1.1, fz + .06, .05, .6, .04, C.madera); }
-  }
-  const RM = Math.max(W, D) + 2.8;
-  if (pt.muro) {   // muro bajo de adobe con la entrada al frente
-    const n = 18;
-    for (let i = 0; i < n; i++) {
-      const a = (i + .5) / n * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < .38) continue;
-      L.caja(Math.sin(a) * RM, 0, Math.cos(a) * RM, RM * 2 * Math.PI / n + .05, .85, .4, C.adobe, 0, a, C.adobeO);
+// ── v498: LA CASA POR DENTRO ──
+// El dueño: «el duende no puede entrar a su casa, solo es de adorno». Ahora es una casa de verdad, a escala del
+// duende: zócalo de piedra inca, paredes de adobe con vigas, puerta abierta al frente (+z), piso de tablas y los
+// muebles de la casa (c.casa.m, los mismos de CLASSIC) repartidos dentro. Dos mallas: «bajo» (piso, zócalo,
+// paredes hasta CORTE y muebles) y «alto» (paredes de arriba, vigas y techo), que se esconde cuando entras para
+// ver dentro (como una maqueta). Choques: una cadena de círculos por las paredes, con el hueco de la puerta.
+export const CASA_TAM = { 1: [7, 6], 2: [9, 7], 3: [11, 8] };   // ancho (x) y fondo (z), en metros
+const ALTO = 2.7, CORTE = 1.15, GRUESO = .32, PUERTA = 2.1;
+function casaDentro(nv, pt, mb) {
+  pt = pt || {}; mb = mb || [];
+  const [W, D] = CASA_TAM[Math.min(3, Math.max(1, nv || 1))], w = W / 2, d = D / 2;
+  const B = Lienzo(), A = Lienzo(), choques = [];
+  const TEJA = '#b4532a', TEJAO = '#8a3a1c', techoCol = pt.techo ? TEJA : C.ichu, techoO = pt.techo ? TEJAO : C.ichuO;
+  // Zócalo de piedra (baja hasta -0,7 para tapar la ladera) y piso de tablas.
+  B.caja(0, -.7, 0, W + .5, .78, D + .5, C.piedra, 3, 0, C.musgo);
+  for (let i = 0; i < Math.round(W / .55); i++) B.caja(-w + .3 + i * .55, .08, 0, .5, .04, D - .2, i % 2 ? '#9a6a3a' : '#a87444');
+  B.caja(0, -.7, d + .75, PUERTA + .8, .62, 1, C.piedra, 3, 0, C.musgo);   // escalón de la puerta
+  // Paredes: lados [x0, z0, x1, z1, hueco de puerta?]
+  const lados = [[-w, d, w, d, true], [w, d, w, -d], [w, -d, -w, -d], [-w, -d, -w, d]];
+  const ventanas = [];
+  for (const [x0, z0, x1, z1, puerta] of lados) {
+    const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, ry = Math.atan2(-uz, ux);
+    const tramos = puerta ? [[0, L / 2 - PUERTA / 2], [L / 2 + PUERTA / 2, L]] : [[0, L]];
+    for (const [a, b] of tramos) {
+      const m = (a + b) / 2, cx = x0 + ux * m, cz = z0 + uz * m, lg = b - a + GRUESO;
+      B.caja(cx, .1, cz, lg, CORTE - .1, GRUESO, C.adobe, 0, ry, C.adobeO);
+      A.caja(cx, CORTE, cz, lg, ALTO - CORTE, GRUESO, C.adobe, 0, ry, C.adobeO);
+      A.caja(cx, ALTO - .18, cz, lg + .1, .2, GRUESO + .12, C.maderaO, 0, ry);   // viga de remate
+      for (let t = a + .2; t <= b - .2; t += .45) choques.push([x0 + ux * t, z0 + uz * t, .25]);
     }
-    for (const s of [-1, 1]) { const a = s * .45; L.caja(Math.sin(a) * RM, 0, Math.cos(a) * RM, .55, 1.25, .55, C.adobeO, 3, a, C.piedra); }
+    if (puerta) {   // marco de la puerta
+      for (const sg of [-1, 1]) A.caja(sg * (PUERTA / 2 + .08), CORTE, d, .2, ALTO - CORTE - .2, GRUESO + .1, C.maderaO);
+      for (const sg of [-1, 1]) B.caja(sg * (PUERTA / 2 + .08), .1, d, .2, CORTE - .1, GRUESO + .1, C.maderaO);
+      A.caja(0, 2.05, d, PUERTA + .4, .22, GRUESO + .14, C.maderaO);
+      A.caja(0, 2.27, d, PUERTA, ALTO - 2.45, GRUESO, C.adobe, 0, 0, C.adobeO);
+    } else if (L > 5) for (const f of [.3, .7]) ventanas.push([x0 + ux * L * f, z0 + uz * L * f, ry]);
   }
-  const lado = W + 1.35;
-  if (pt.cama) {   // cama de madera con manta andina, a la izquierda
-    L.caja(-lado, 0, 0, 1.05, .38, 2, C.madera); L.caja(-lado, .38, .1, .95, .16, 1.75, '#efe6d2');
-    L.caja(-lado, .52, .35, .97, .06, 1.2, C.rojo); L.caja(-lado, .52, -.72, .7, .14, .36, '#fff7e6'); L.caja(-lado, 0, -1, 1.05, .9, .12, C.maderaO);
+  // Ventanas: con vidrio si ya las construiste; si no, postigos de madera.
+  for (const [x, z, ry] of ventanas) {
+    A.caja(x, 1.35, z, .95, .75, GRUESO + .04, pt.ventanas ? '#bfe7ff' : '#3a2414', pt.ventanas ? 7 : 0, ry);
+    A.caja(x, 1.3, z, 1.1, .08, GRUESO + .16, C.madera, 0, ry); A.caja(x, 2.12, z, 1.1, .08, GRUESO + .16, C.madera, 0, ry);
+    if (pt.ventanas) A.caja(x, 1.35, z, .06, .75, GRUESO + .08, C.madera, 0, ry);
   }
-  if (pt.altar) {   // altar de adobe con el Cántaro que brilla, a la derecha
-    L.caja(lado, 0, -.2, .95, .75, .95, C.adobe, 0, 0, C.adobeO); L.caja(lado, .75, -.2, 1.1, .1, 1.1, C.piedra, 3);
-    L.prisma(lado, .85, -.2, .26, .5, 8, '#5eead4', 7, 'y', '#99f6e4'); L.cono(lado, 1.35, -.2, .16, .2, 8, '#5eead4', 7);
-    L.caja(lado - .38, .85, .2, .1, .2, .1, C.fuego, 7); L.caja(lado + .38, .85, .2, .1, .2, .1, C.fuego, 7);
+  // Pilares de piedra en las esquinas.
+  for (const [x, z] of [[-w, -d], [w, -d], [-w, d], [w, d]]) { B.caja(x, .1, z, .55, CORTE - .1, .55, C.piedra, 3, 0, C.musgo); A.caja(x, CORTE, z, .55, ALTO - CORTE, .55, C.piedra, 3, 0, C.musgo); }
+  // Vigas a la vista y techo a dos aguas (ichu o tejas).
+  for (let i = -1; i <= 1; i++) A.caja(i * w * .6, ALTO - .05, 0, .18, .18, D + .3, C.maderaO);
+  A.tejado(0, ALTO, 0, w + .55, d + .7, Math.max(1.6, D * .28), techoCol, techoO);
+  if (pt.techo) for (let k = 0; k < 4; k++) A.caja(0, ALTO + .25 + k * .33, d + .45 - k * (d + .7) / 4.6, W + .9, .06, .08, TEJAO);   // hileras de tejas
+  A.caja(w * .55, ALTO + .4, -d * .4, .5, 1.6, .5, C.piedra, 3);   // chimenea
+  // Puerta: abierta hacia dentro, pegada a la pared (con sol inca si es la tallada).
+  const px = -PUERTA / 2 + .05, pz = d - .6;
+  B.caja(px, .1, pz, .1, 1.9, 1.1, pt.puerta ? '#7a4a20' : '#5e3b1c', 0, 0);
+  if (pt.puerta) { B.caja(px + .06, 1.1, pz, .04, .36, .36, C.oro, 7); B.caja(px + .06, .75, pz - .38, .05, .1, .08, C.oro); }
+  // Faroles a los lados de la entrada y alero de manta.
+  farol(B, -PUERTA / 2 - .7, d + .55, 1.8); farol(B, PUERTA / 2 + .7, d + .55, 1.8);
+  tejido(A, w - .9, CORTE + .25, d + .19, .8, .9, 0);
+  // ── Muebles dentro ──
+  const huecos = {
+    pared: [[0, -d + .25, 0], [-w * .55, -d + .25, 0], [w * .55, -d + .25, 0], [-w + .25, -d * .2, Math.PI / 2], [w - .25, -d * .2, -Math.PI / 2], [-w + .25, d * .45, Math.PI / 2]],
+    fondo: [[-w * .3, -d + .55, 0], [w * .3, -d + .55, 0], [-w * .75, -d + .55, 0], [w * .75, -d + .55, 0]],
+    lado: [[-w + .6, -d * .05, Math.PI / 2], [w - .6, -d * .05, -Math.PI / 2], [-w + .6, d * .4, Math.PI / 2], [w - .6, d * .4, -Math.PI / 2], [-w + .6, -d * .5, Math.PI / 2], [w - .6, -d * .5, -Math.PI / 2]],
+    rinc: [[-w + .55, -d + .55, 0], [w - .55, -d + .55, 0], [-w + .55, d - .6, 0], [w - .55, d - .6, 0]],
+  };
+  huecos.camas = [[-w + .8, -d + 1.25, 0], [w - .8, -d + 1.25, 0]];
+  const usar = (pool) => huecos[pool].shift() || (pool === 'camas' ? null : huecos.lado.shift() || huecos.rinc.shift()) || null;
+  const ids = mb.map(x => Array.isArray(x) ? x[1] : x);
+  if (pt.cama && !ids.includes('cama')) ids.unshift('cama3');
+  if (pt.altar) ids.push('altar3');
+  if (ids.includes('alfombra')) MUEBLE3D.alfombra(B, 0, .3, 0, W, D);
+  if (ids.includes('mesa')) MUEBLE3D.mesa(B, 0, .3, 0, ids.filter(x => x === 'silla').length);
+  for (const id of ids) {
+    if (id === 'alfombra' || id === 'mesa' || id === 'silla') continue;
+    const f = MUEBLE3D[id]; if (!f) continue;
+    const h = usar(f.pool); if (!h) continue;
+    f(B, h[0], h[1], h[2], W, D);
   }
-  if (pt.cocina) {   // horno de barro detrás, con su fuego
-    const z = -(D + 1.45);
-    L.prisma(0, 0, z, .8, .7, 10, C.adobeO, 0, 'y', C.adobe); L.cono(0, .7, z, .82, .6, 10, C.adobe, 0);
-    L.caja(0, .15, z + .72, .45, .35, .1, '#2a1208'); L.caja(0, .2, z + .7, .3, .2, .06, C.fuego, 7);
-    L.caja(.95, 0, z, .5, .55, .5, C.madera); L.caja(.95, .55, z, .4, .2, .4, '#6b7280');
+  return { B, A, choques, W, D };
+}
+// Muebles en 3D (ids de MUEBLES de mmo/js/casa.js + cama3/altar3 de las partes). f(L, x, z, ry) y f.pool = dónde va.
+const MUEBLE3D = {
+  alfombra(L, x, z, ry, W, D) { const a = Math.min(3.2, W * .45), b = Math.min(2.2, D * .42); L.caja(x, .1, z, a, .03, b, C.rojo); for (let i = 0; i < 4; i++) L.caja(x, .11, z - b / 2 + .25 + i * (b - .5) / 3, a * .96, .03, .12, ['#f2c14e', '#2f855a', '#2563eb', '#f2c14e'][i]); },
+  mesa(L, x, z, ry, sillas) {
+    L.caja(x, .1, z, 1.5, .72, .9, C.madera, 0, 0, '#a87444'); L.caja(x, .82, z, 1.65, .07, 1.0, '#a87444');
+    L.prisma(x - .3, .89, z, .14, .12, 8, '#c2410c', 0, 'y'); L.caja(x + .35, .89, z + .1, .3, .04, .3, '#f1ece0'); L.prisma(x + .35, .93, z + .1, .08, .1, 6, C.fuego, 7);   // olla, plato y vela
+    const n = Math.max(2, Math.min(4, sillas || 0));
+    for (let i = 0; i < n; i++) { const sx = i < 2 ? (i ? .45 : -.45) : (i === 2 ? -.45 : .45), sz = i < 2 ? .85 : -.85; L.caja(x + sx, .1, z + sz, .45, .42, .42, C.maderaO); }
+  },
+  cama(L, x, z, ry) { L.caja(x, .1, z, 1.2, .42, 2.1, C.madera, 0, ry); L.caja(x, .52, z, 1.1, .14, 1.9, C.paja, 0, ry); L.caja(x, .66, z + .2, 1.12, .07, 1.3, C.rojo, 0, ry); L.caja(x, .66, z - .7, .8, .14, .35, '#fff7e6', 0, ry); L.caja(x, .1, z - 1.05, 1.2, 1.05, .14, C.maderaO, 0, ry); },
+  cama3(L, x, z, ry) { MUEBLE3D.cama(L, x, z, ry); L.caja(x, .74, z + .2, 1.14, .04, .3, C.oro, 0, ry); },
+  baul(L, x, z, ry) { L.caja(x, .1, z, .95, .5, .6, '#7a4a20', 0, ry); L.prisma(x, .6, z, .3, .95, 8, '#7a4a20', 0, 'x', null, ry); L.caja(x, .2, z, 1, .08, .64, C.oro, 0, ry); L.caja(x, .5, z + .31, .16, .16, .04, C.oro, 7, ry); },
+  planta(L, x, z) { L.prisma(x, .1, z, .26, .45, 8, '#b45309', 0, 'y', '#5b3a1a'); for (let i = 0; i < 5; i++) L.cono(x + Math.cos(i * 1.3) * .12, .55, z + Math.sin(i * 1.3) * .12, .14, .55, 5, i % 2 ? C.hoja : C.hojaC); L.caja(x + .1, .95, z, .1, .1, .1, '#f472b6', 7); L.caja(x - .12, 1, z + .05, .1, .1, .1, '#fde047', 7); },
+  farol(L, x, z) { farol(L, x, z, 1.5); },
+  estante(L, x, z, ry) { L.caja(x, .1, z, 1.5, 2, .4, C.maderaO, 0, ry); for (let k = 0; k < 4; k++) { L.caja(x, .3 + k * .45, z + .05, 1.4, .05, .38, C.madera, 0, ry); for (let b = 0; b < 6; b++) L.caja(x - .55 + b * .22 + rnd(k, b) * .05, .35 + k * .45, z + .06, .14, .28 + rnd(b, k) * .1, .26, ['#b91c1c', '#1d4ed8', '#15803d', '#a16207', '#7c3aed'][(b + k) % 5], 0, ry); } },
+  fogon(L, x, z, ry) { L.caja(x, .1, z, 1.2, .7, .8, C.adobeO, 0, ry, C.adobe); L.caja(x, .3, z + .41, .5, .3, .04, C.fuego, 7, ry); L.prisma(x, .8, z, .28, .35, 8, '#334155', 0, 'y'); L.caja(x, 1.15, z, .3, .2, .3, '#e2e8f0', 7); },
+  cantaro(L, x, z) { L.caja(x, .1, z, .6, .6, .6, C.piedra, 3, 0, C.musgo); L.prisma(x, .7, z, .25, .45, 10, '#7c3aed', 0, 'y'); L.cono(x, 1.15, z, .16, .2, 10, '#a855f7', 7); },
+  muneco(L, x, z) { poste(L, x, z, 1.6); L.caja(x, .8, z, .6, .65, .35, C.paja); L.caja(x, 1.5, z, .36, .36, .32, C.paja); L.caja(x, 1.05, z, .9, .1, .1, C.maderaO); L.caja(x, .95, z + .18, .3, .3, .02, C.rojo); },
+  yunque(L, x, z) { L.prisma(x, .1, z, .32, .5, 8, C.madera, 0, 'y', C.tierraC); L.caja(x, .6, z, .55, .18, .28, C.hierro); L.caja(x, .78, z, .85, .14, .32, C.hierro); },
+  trofeos(L, x, z, ry) { L.caja(x, .1, z, 1.4, .9, .45, C.maderaO, 0, ry); L.caja(x, 1, z, 1.5, .06, .5, C.madera, 0, ry); L.prisma(x - .45, 1.06, z, .12, .3, 8, C.oro, 7, 'y'); L.cono(x, 1.06, z, .18, .45, 4, C.esmeralda, 7); L.caja(x + .45, 1.06, z, .26, .32, .08, '#cbd5e1', 0, ry); },
+  cuadro(L, x, z, ry) { L.caja(x, .3, z, 1.1, .8, .06, '#5e3b1c', 0, ry); L.caja(x, .36, z, .95, .66, .08, '#38bdf8', 0, ry); L.caja(x, .36, z, .95, .2, .09, '#1d7f9a', 0, ry); L.caja(x + .2, .55, z, .3, .2, .1, '#f1ece0', 0, ry); },
+  bandera(L, x, z, ry) { for (const [k, c] of [[-1, '#d91023'], [0, '#ffffff'], [1, '#d91023']]) L.caja(x + Math.cos(ry || 0) * k * .32, .38, z - Math.sin(ry || 0) * k * .32, .32, .7, .05, c, 0, ry); },
+  ventana(L, x, z, ry) { L.caja(x, .3, z, 1, .8, .06, C.madera, 0, ry); L.caja(x, .35, z, .85, .65, .08, '#7dd3fc', 7, ry); L.caja(x, .35, z, .05, .65, .1, C.madera, 0, ry); },
+  chimenea(L, x, z, ry) { L.caja(x, .1, z, 1.5, 1.2, .7, C.piedra, 3, ry, C.musgo); L.caja(x, .2, z, .8, .6, .74, '#1c1007', 0, ry); L.caja(x, .22, z, .6, .4, .76, C.fuego, 7, ry); L.caja(x, 1.3, z, 1.7, .12, .8, C.madera, 0, ry); L.caja(x, 1.42, z, .5, 1.3, .5, C.piedra, 3, ry); },
+  arbolito(L, x, z) { L.prisma(x, .1, z, .1, .3, 6, C.maderaO, 0, 'y'); for (let k = 0; k < 3; k++) L.cono(x, .35 + k * .4, z, .6 - k * .15, .7, 8, '#166534'); L.cono(x, 1.6, z, .12, .2, 5, '#fde047', 7); for (let i = 0; i < 7; i++) L.caja(x + Math.cos(i * 2.1) * (.4 - i * .04), .5 + i * .16, z + Math.sin(i * 2.1) * (.4 - i * .04), .08, .08, .08, ['#ef4444', '#fde047', '#38bdf8'][i % 3], 7); },
+  altar3(L, x, z, ry) { L.caja(x, .1, z, 1, .8, .8, C.adobe, 0, ry, C.adobeO); L.caja(x, .9, z, 1.15, .1, .9, C.piedra, 3, ry); L.prisma(x, 1, z, .26, .5, 8, '#5eead4', 7, 'y', '#99f6e4'); L.cono(x, 1.5, z, .16, .2, 8, '#5eead4', 7); L.caja(x - .4, 1, z + .2, .1, .2, .1, C.fuego, 7); L.caja(x + .4, 1, z + .2, .1, .2, .1, C.fuego, 7); },
+};
+for (const [k, pool] of Object.entries({ cama: 'camas', cama3: 'camas', baul: 'lado', planta: 'rinc', farol: 'rinc', estante: 'fondo', fogon: 'lado', cantaro: 'fondo', muneco: 'lado', yunque: 'lado', trofeos: 'fondo', cuadro: 'pared', bandera: 'pared', ventana: 'pared', chimenea: 'fondo', arbolito: 'rinc', altar3: 'fondo' })) MUEBLE3D[k].pool = pool;
+// Lo que se ve FUERA de la casa: muro del patio, cocina de barro y un camino de lajas hasta el cartel.
+function casaFuera(L, nv, pt) {
+  pt = pt || {};
+  const [W, D] = CASA_TAM[Math.min(3, Math.max(1, nv || 1))], w = W / 2, d = D / 2;
+  for (let i = 0; i < 8; i++) L.caja((rnd(i, 3) - .5) * .5, -.04, d + 1.5 + i * 1.15, 1.1 + rnd(3, i) * .3, .12, .8, C.piedra, 3, rnd(i, 7) - .5);
+  for (const sg of [-1, 1]) for (let i = 0; i < 3; i++) MUEBLE3D.planta(L, sg * (PUERTA / 2 + 1.6 + i * .9), d + .9);
+  const RM = Math.max(w, d) + 2.6;
+  if (pt.muro) {
+    const n = 22;
+    for (let i = 0; i < n; i++) {
+      const a = (i + .5) / n * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < .3) continue;
+      L.caja(Math.sin(a) * RM, -.1, Math.cos(a) * RM, RM * 2 * Math.PI / n + .05, .95, .4, C.adobe, 0, a, C.adobeO);
+    }
+    for (const sg of [-1, 1]) { const a = sg * .36; L.caja(Math.sin(a) * RM, -.1, Math.cos(a) * RM, .6, 1.4, .6, C.adobeO, 3, a, C.piedra); farol(L, Math.sin(a) * RM, Math.cos(a) * RM, 1.9); }
   }
-  return out;
+  if (pt.cocina) {   // horno de barro detrás, con su fuego y la leña
+    const z = -(d + 1.6);
+    L.prisma(0, 0, z, .85, .75, 10, C.adobeO, 0, 'y', C.adobe); L.cono(0, .75, z, .87, .65, 10, C.adobe, 0);
+    L.caja(0, .15, z - .76, .5, .38, .1, '#2a1208'); L.caja(0, .2, z - .74, .32, .22, .06, C.fuego, 7);
+    for (let k = 0; k < 3; k++) L.prisma(1.2, .15 + k * .25, z, .12, 1, 6, C.madera, 0, 'x', C.tierraC, Math.PI / 2);
+  }
 }
 
 // v495: la base va donde el jugador la funde (pat.b3, siempre fuera de la aldea) y cada pieza en su sitio y
@@ -307,13 +378,43 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
     raiz.position.set(B.x, alturaEn(B.x, B.z), B.z); raiz.rotation.y = baseRy(B);
     // Linderos: piedras incas con musgo alrededor del terreno, cada una sobre su suelo.
     const L = Lienzo();
-    for (let i = 0; i < 16; i++) {
-      const a = i / 16 * 6.28, lx = Math.cos(a) * 19.4, lz = Math.sin(a) * 19.4 * .72, w = aMundo(lx, lz);
-      L.caja(lx, alturaEn(w.x, w.z) - raiz.position.y - .1, lz, 1.3, .45 + rnd(i, 4) * .2, .8, C.piedra, 3, -a, C.musgo);
+    // v498: cerco rústico de troncos con baranda, mojones de piedra con flores y una entrada libre junto al cartel.
+    const N = 28, pts = [];
+    for (let i = 0; i < N; i++) { const a = i / N * 6.2832, lx = Math.cos(a) * 19.4, lz = Math.sin(a) * 19.4 * .72, w = aMundo(lx, lz); pts.push([lx, alturaEn(w.x, w.z) - raiz.position.y, lz]); }
+    const [ex, ez] = BASE3D.cartel, ent = pts.map((p, i) => [Math.hypot(p[0] - ex, p[2] - ez), i]).sort((u, v) => u[0] - v[0])[0][1];
+    for (let i = 0; i < N; i++) {
+      const [x, y, z] = pts[i], [x2, y2, z2] = pts[(i + 1) % N];
+      if (i % 7 === 0) {   // mojón de piedra con flores
+        L.caja(x, y - .15, z, .8, .8, .8, C.piedra, 3, -i, C.musgo);
+        L.caja(x, y + .65, z, .5, .12, .5, C.hoja, 0, 0, C.hojaC);
+        L.caja(x - .1, y + .77, z, .12, .12, .12, ['#f472b6', '#fde047', '#f87171', '#c084fc'][i % 4]);
+      } else L.caja(x, y - .2, z, .22, 1.25, .22, C.maderaO);
+      if (i === ent || (i + 1) % N === ent) continue;   // entrada
+      const dx = x2 - x, dz = z2 - z, lg = Math.hypot(dx, dz), ry = -Math.atan2(dz, dx), ym = (y + y2) / 2;
+      L.caja((x + x2) / 2, ym + .75, (z + z2) / 2, lg, .1, .1, C.madera, 0, ry);
+      L.caja((x + x2) / 2, ym + .35, (z + z2) / 2, lg, .08, .08, C.madera, 0, ry);
     }
     malla('lindes', L, null, 0, 0, 0, true);
-    const L2 = Lienzo(); poste(L2, -.7, 0, 1.6); poste(L2, .7, 0, 1.6); L2.caja(0, 1.1, .02, 1.8, .6, .1, C.madera); L2.caja(0, 1.25, .09, 1.2, .14, .04, C.oro);
-    L2.caja(1.6, 0, 0, .16, 5.2, .16, C.maderaO); L2.caja(2.15, 3.6, 0, 1, 1.5, .05, '#15803d'); L2.caja(2.15, 4.3, 0, 1.02, .16, .07, C.oro, 7); L2.caja(2.15, 3.75, 0, .3, .3, .07, C.oro, 7);
+    // v498: portada de madera con techito de tejas, faroles y macetas (antes: dos palos y un banderín verde).
+    const L2 = Lienzo();
+    for (const sx of [-1.25, 1.25]) {
+      L2.caja(sx, -.4, 0, .6, .75, .6, C.piedra, 3, 0, C.musgo);          // zócalo de piedra
+      L2.caja(sx, .3, 0, .28, 2.35, .28, C.maderaO);                      // pilar
+      L2.caja(sx, 2.2, 0, .4, .12, .4, C.madera);
+      L2.caja(sx * 1.22, 1.55, .22, .14, .2, .14, C.hierro);             // farol
+      L2.caja(sx * 1.22, 1.2, .22, .2, .32, .2, '#ffd27a', 7);
+      L2.caja(sx * 1.22, 1.15, .22, .26, .06, .26, C.hierro);
+      L2.caja(sx * 1.22, 1.52, .22, .26, .06, .26, C.hierro);
+      L2.caja(sx * 1.5, 0, .55, .5, .4, .4, '#a0522d');                   // maceta con flores
+      L2.caja(sx * 1.5, .4, .55, .44, .18, .34, C.hoja, 0, 0, C.hojaC);
+      for (const [fx, fc] of [[-.13, '#f472b6'], [.02, '#fde047'], [.15, '#f87171']]) L2.caja(sx * 1.5 + fx, .58, .55, .1, .1, .1, fc);
+    }
+    L2.caja(0, 2.32, 0, 3.1, .22, .34, C.madera);                         // viga
+    L2.caja(0, 2.54, 0, 2.5, .08, .2, C.oro);
+    L2.tejado(0, 2.6, 0, 1.75, .55, .42, C.rojo, '#7a2a1c');              // techito de tejas
+    L2.caja(0, .95, -.02, 2.1, .95, .16, C.maderaO);                     // tablero (el rótulo va encima)
+    L2.caja(0, 1.88, 0, .06, .45, .06, C.hierro); L2.caja(-.8, 1.88, 0, .06, .45, .06, C.hierro); L2.caja(.8, 1.88, 0, .06, .45, .06, C.hierro);
+    L2.caja(0, .82, .02, 2.2, .1, .2, C.oro); L2.caja(0, 1.88, .02, 2.2, .1, .2, C.oro);
     malla('cartel', L2, null, BASE3D.cartel[0], BASE3D.cartel[1], 0);
   }
   function malla(id, L, extra, dx, dz, ry, plano) {
@@ -325,14 +426,27 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
     if (extra) g.add(extra);
     raiz.add(g); partes[id] = g;
   }
-  function lienzoDe(id, nv, cnv, pt) {
+  // v498: la casa son dos mallas (bajo + alto, que se esconde al entrar) y una cadena de choques.
+  let casaInfo = null;
+  function lienzoDe(id, nv, cnv, pt, mb) {
     const L = Lienzo();
     let extra = null;
     if (id === 'casa') {
-      const K = casaFuera(L, cnv, KIT, pt);
-      if (K) { extra = new THREE.Mesh(K.g, KIT.material); extra.scale.set(1.25, 2.3, 1.25); if (sombras) extra.castShadow = true; }
-    } else (nv ? ESTR[id] : ESTR.vacio)(L, nv);
+      const K = casaDentro(cnv, pt, mb);
+      casaFuera(K.B, cnv, pt);
+      extra = new THREE.Group();
+      if (!K.A.vacio()) { const m = new THREE.Mesh(KIT.fundir(K.A.piezas()), KIT.material); if (sombras) m.castShadow = true; m.name = 'alto'; extra.add(m); }
+      return { L: K.B, extra, K };
+    }
+    (nv ? ESTR[id] : ESTR.vacio)(L, nv);
     return { L, extra };
+  }
+  let nChoqCasa = 0;
+  function choquesCasa(K, dx, dz, ry) {
+    for (let i = 0; i < nChoqCasa; i++) if (quitarChoque) quitarChoque(pre + 'casa' + i);
+    nChoqCasa = 0;
+    const c = Math.cos(ry || 0), s = Math.sin(ry || 0);
+    for (const [x, z, r] of K.choques) { const w = aMundo(dx + x * c + z * s, dz - x * s + z * c); if (ponerChoque) ponerChoque(pre + 'casa' + nChoqCasa, w.x, w.z, r); nChoqCasa++; }
   }
   const pre = ajena ? 'b3v:' : 'b3:';
   function choque(id, dx, dz, r) { const w = aMundo(dx, dz); if (quitarChoque) quitarChoque(pre + id); if (ponerChoque) ponerChoque(pre + id, w.x, w.z, r); }
@@ -341,13 +455,16 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
   function rotular(n, lk) {
     const t = (n || '') + '|' + (lk | 0); if (t === cartelTxt) return; cartelTxt = t;
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; const x = cv.getContext('2d');
-    x.fillStyle = '#6b4423'; x.fillRect(0, 0, 256, 96); x.strokeStyle = '#e3b25b'; x.lineWidth = 6; x.strokeRect(3, 3, 250, 90);
+    const gr = x.createLinearGradient(0, 0, 0, 96); gr.addColorStop(0, '#8a5a2e'); gr.addColorStop(1, '#5e3b1c'); x.fillStyle = gr; x.fillRect(0, 0, 256, 96);
+    x.globalAlpha = .18; x.fillStyle = '#2a1608'; for (let i = 0; i < 7; i++) x.fillRect(0, 8 + i * 13 + (i * 5 % 4), 256, 2); x.globalAlpha = 1;   // vetas
+    x.strokeStyle = '#e3b25b'; x.lineWidth = 5; x.strokeRect(4, 4, 248, 88); x.fillStyle = '#e3b25b'; for (const [cx, cy] of [[12, 12], [244, 12], [12, 84], [244, 84]]) { x.beginPath(); x.arc(cx, cy, 4, 0, 7); x.fill(); }
+    x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowOffsetY = 2; x.shadowBlur = 3;
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff3d6'; x.font = '900 30px system-ui,sans-serif';
     let nom = String(n || 'Duende'); while (x.measureText(nom).width > 230 && nom.length > 3) nom = nom.slice(0, -1);
     x.fillText(nom, 128, 36); x.fillStyle = '#fca5a5'; x.font = '800 24px system-ui,sans-serif'; x.fillText('❤ ' + (lk | 0), 128, 72);
     const g = partes.cartel; if (!g) return;
     let pl = g.getObjectByName('rotulo');
-    if (!pl) { pl = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .62), new THREE.MeshBasicMaterial({ transparent: true })); pl.name = 'rotulo'; pl.position.set(0, 1.4, .135); g.add(pl); }
+    if (!pl) { pl = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .72), new THREE.MeshBasicMaterial({ transparent: true })); pl.name = 'rotulo'; pl.position.set(0, 1.42, .1); g.add(pl); }
     if (pl.material.map) pl.material.map.dispose();
     pl.material.map = new THREE.CanvasTexture(cv); pl.material.needsUpdate = true;
   }
@@ -363,17 +480,29 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
     for (const id of BASE_IDS) {
       const nv = id === 'casa' ? cnv : pat.e && pat.e[id] ? pat.e[id].nv : 0;
       const [dx, dz, ry] = pd[id] || [...BASE3D.pos[id], 0];
-      const clave = nv + ':' + dx + ':' + dz + ':' + ry + (id === 'casa' ? ':' + Object.keys(pt).join(',') : '');
+      const clave = nv + ':' + dx + ':' + dz + ':' + ry + (id === 'casa' ? ':' + Object.keys(pt).join(',') + ':' + JSON.stringify(pat.mb || []) : '');
       if (hechos[id] === clave) continue;
-      const { L, extra } = lienzoDe(id, nv, cnv, pt);
+      const { L, extra, K } = lienzoDe(id, nv, cnv, pt, pat.mb);
       malla(id, L, extra, dx, dz, ry); hechos[id] = clave;
-      if (id === 'casa') choque(id, dx, dz, cnv <= 1 ? 2.2 : 3);
+      if (id === 'casa') { choquesCasa(K, dx, dz, ry); casaInfo = { dx, dz, ry, W: K.W, D: K.D }; cortar(cortado, true); }
       else if (nv) choque(id, dx, dz, 1.6);
     }
     rotular(pat.n, pat.lk);
   }
   // La base visitada se esconde al irte (sus choques también).
-  function ocultar() { raiz.visible = false; for (const id of BASE_IDS) if (quitarChoque) quitarChoque(pre + id); for (const k in hechos) delete hechos[k]; }
+  function ocultar() { raiz.visible = false; for (const id of BASE_IDS) if (quitarChoque) quitarChoque(pre + id); for (let i = 0; i < nChoqCasa; i++) if (quitarChoque) quitarChoque(pre + 'casa' + i); nChoqCasa = 0; casaInfo = null; for (const k in hechos) delete hechos[k]; }
+  // ¿Estás dentro de la casa? (con un margen para que el techo no parpadee en la puerta)
+  function dentro(x, z, m) {
+    if (!casaInfo || !raiz.visible) return false;
+    const { dx, dz, ry, W, D } = casaInfo, b = baseLocal(x, z), c = Math.cos(ry), s = Math.sin(ry), X = b.dx - dx, Z = b.dz - dz;
+    const lx = X * c - Z * s, lz = X * s + Z * c;
+    return Math.abs(lx) < W / 2 + (m || 0) && Math.abs(lz) < D / 2 + (m || 0);
+  }
+  let cortado = false;
+  function cortar(si, forzar) {
+    if (si === cortado && !forzar) return; cortado = si;
+    const g = partes.casa, a = g && g.getObjectByName('alto'); if (a) a.visible = !si;
+  }
   // Pieza transparente para colocar: verde si cabe, roja si no.
   let fant = null, fantId = '';
   const matF = new THREE.MeshBasicMaterial({ color: '#4ade80', transparent: true, opacity: 0.5, depthWrite: false });
@@ -382,10 +511,11 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
     fantId = id || '';
     if (!id) return;
     const nv = id === 'casa' ? (ultPat && ultPat.cnv) || 1 : Math.max(1, ultPat && ultPat.e && ultPat.e[id] ? ultPat.e[id].nv : 1);
-    const { L, extra } = lienzoDe(id, nv, nv);
+    const pt = {}; for (const x of (ultPat && ultPat.pt) || []) pt[x] = 1;
+    const { L, extra } = lienzoDe(id, nv, nv, pt, []);
     fant = new THREE.Group();
     if (!L.vacio()) fant.add(new THREE.Mesh(KIT.fundir(L.piezas()), matF));
-    if (extra) { const e = new THREE.Mesh(extra.geometry, matF); e.scale.copy(extra.scale); fant.add(e); }
+    if (extra) extra.traverse(o => { if (o.isMesh) { const e = new THREE.Mesh(o.geometry, matF); e.scale.copy(o.scale); fant.add(e); } });
     fant.renderOrder = 5; raiz.add(fant);
     if (partes[id]) partes[id].visible = false;
   }
@@ -396,9 +526,10 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
     matF.color.set(ok ? '#4ade80' : '#ef4444');
   }
   function quitarFantasma() { if (fantId && partes[fantId]) partes[fantId].visible = true; fantasma(''); }
+  const baseLocal = (x, z) => mundoABase(B, x, z);
   situar(); hechos._ok = 1;
   return {
-    poner, fantasma, moverFantasma, quitarFantasma, ocultar,
+    poner, fantasma, moverFantasma, quitarFantasma, ocultar, dentro, cortar,
     centro: () => B,
     cerca: (x, z, r) => Math.hypot(x - B.x, z - B.z) <= (r || BASE3D.r),
     raiz,

@@ -30,10 +30,14 @@ export function iniciarDios3(H) {
     const dueno = (X.nivel || yo.diosNv) !== 'mod';
     if (!dueno && tab === 'pedidos') tab = 'poderes';
     const pend = (X.pedidos || []).filter(x => x.estado !== 'esperando_pago').length;
-    let h = '<div style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 10px">' + [['poderes', '⚡ Poderes'], ['jugadores', '👥 Jugadores'], ['pedidos', '🛒 Pedidos (' + pend + ')'], ['mod', '⛔ Moderación']]
+    let h = '<div style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 10px">' + [['poderes', '⚡ Poderes'], ['jugadores', '👥 Jugadores'], ['pedidos', '🛒 Pedidos (' + pend + ')'], ['mod', '⛔ Moderación'], ['fallos', '🐞 Fallos (' + (X.errc || []).length + ')']]
       .filter(([k]) => dueno || k !== 'pedidos')
       .map(([k, t]) => `<button class="btn ${tab === k ? '' : 'sec'}" data-t="${k}" style="padding:6px 10px;font-size:12px">${t}</button>`).join('') + '</div>';
-    if (tab === 'poderes') {
+    if (tab === 'fallos') {   // v498: errores de JavaScript que les salen a los jugadores (2D y 3D), agrupados
+      const L = (X.errc || []).slice().reverse();
+      h += '<p class="vv-p" style="margin:0 0 6px">Fallos del juego en los celulares y PC de los jugadores (desde el último reinicio del servidor). «×N» = a cuántos les pasó.</p>';
+      h += L.length ? L.map(e => `<div ${FILA}><b>${esc(e.d || '')} v${e.v} · ${esc(e.f || '?')}:${e.l}</b> <span style="color:#fca5a5">×${e.n}</span>${e.tg ? ' · Telegram' : ''}<br><span style="font-size:12px;opacity:.85">${esc(e.m)}</span><br><small style="opacity:.6">${new Date(e.t).toLocaleString('es-PE')}</small></div>`).join('') : '<p class="vv-p">Sin fallos. 👍</p>';
+    } else if (tab === 'poderes') {
       h += `<p class="vv-p" style="font-size:12px">Eres <b>${dueno ? 'dueño' : 'moderador'}</b>. Con un poder encendido no ganas mTON ni subes en el ranking.</p>`;
       h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0">'
         + [['inv', '🛡️ Invencible'], ['golpe', '💥 Golpe divino'], ['vel', '⚡ Velocidad x3']].filter(([k]) => dueno || k !== 'golpe')

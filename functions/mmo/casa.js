@@ -80,7 +80,8 @@ export const Casa = {
     for (const id of BASE_IDS) pd[id] = posEstr(k, id);
     return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0,
       b3: [b.x, b.z], pd, b3t: Math.max(0, (k.b3T || 0) + BASE_MOVER_MS - ahora),
-      pt: Object.keys(k.pt), lk: k.lk | 0, conf: confortBase(k), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k) } : {}) };
+      pt: Object.keys(k.pt), lk: k.lk | 0, conf: confortBase(k) + confortCasa(k), mb: k.m.map(p => [p.i, p.id]),
+      ...(paraS && paraS.c === dueC ? { g: k.g } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k) } : {}) };
   },
   // v497: lo que ya se usó hoy (Lima) de la cama, el altar y la cocina.
   bonosHoy(k) { const hoy = hoyLima(); if (!k.bd || k.bd.d !== hoy) k.bd = { d: hoy }; return k.bd; },
@@ -136,6 +137,7 @@ export const Casa = {
       if (m.a === 'visitas' || m.a === 'visitar' || m.a === 'like') return this.visita3d(s, m);
       if (!this.enBase3d(s)) return this.no(s, 'Eso se hace en tu base, a las afueras del pueblo.');
       if (['taller', 'parte', 'dormir', 'orar', 'cocinar'].includes(m.a)) return this.obra3d(s, m);
+      if (m.a === 'mueble') { s.casaT = 0; return this.casa(s, { a: String(m.b || ''), id: m.id, i: m.i }, true); }   // v498: muebles desde la casa 3D
     } else {
       if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }
       if (this.patioDondeEsta(s) !== c.uid) return this.no(s, 'Eso se hace en tu patio.');
@@ -324,9 +326,9 @@ export const Casa = {
   // sumarXp: multiplicador de la bendición (world.js).
   xpHogar(c, xp) { return c.hogar && Date.now() < c.hogar.h && xp > 0 ? Math.round(xp * (1 + Math.min(BENDICION.max, c.hogar.x || 0))) : xp; },
 
-  casa(s, m) {
+  casa(s, m, en3) {   // en3 (v498): desde la casa de tu base en ORIGINS (patio a: 'mueble'); ya se miró enBase3d
     const c = s.c;
-    if (!c || !m || s.m3) return;
+    if (!c || !m || (s.m3 && !en3)) return;
     const ahora = Date.now();
     if (ahora - (s.casaT || 0) < 250) return;
     s.casaT = ahora;
@@ -341,7 +343,7 @@ export const Casa = {
     }
     if (a === 'like') return this.likeCasa(s);
     // Lo demás: solo dentro de TU casa.
-    if (this.casaDondeEsta(s) !== c.uid) return this.no(s, 'Eso se hace dentro de tu casa.');
+    if (!en3 && this.casaDondeEsta(s) !== c.uid) return this.no(s, 'Eso se hace dentro de tu casa.');
     const k = this.casaDe(c), N = CASA_NIVELES[k.nv];
     if (a === 'ampliar') {
       if (k.nv >= CASA_NV_MAX) return this.no(s, 'Tu casa ya es la más grande.');
@@ -360,7 +362,7 @@ export const Casa = {
       if (k.m.length >= N.huecos) return this.no(s, 'Tu casa está llena (' + N.huecos + ' muebles). Amplíala o guarda alguno.');
       if (k.m.filter(p => p.id === id).length >= CASA.maxPorTipo) return this.no(s, 'Máximo ' + CASA.maxPorTipo + ' de cada mueble.');
       if (a === 'poner' && !(k.g[id] > 0)) return this.no(s, 'No tienes ' + M.nombre + ' guardado.');
-      const x = this.huecoCasa(k, M, s.x);
+      const x = this.huecoCasa(k, M, en3 ? (CASA.minX + CASA.maxX) / 2 : s.x);
       if (x === null) return this.no(s, 'Aquí no cabe: muévete a un espacio libre.');
       if (a === 'comprar') {
         const falta = this.faltaPagar(c, M.oro, M.mat);
@@ -406,6 +408,7 @@ export const Casa = {
     for (const k in mat || {}) c.mat[k] = (c.mat[k] || 0) - mat[k];
   },
   casaCambio(s, txt) {
+    if (s.m3) { this.difundirCasa(s.c); this.revisarLogros(s, true); return this.patioCambio(s, txt); }
     s.sucio = true;
     this.enviar(s, { t: 'toast', ok: true, m: txt });
     this.difundirCasa(s.c);

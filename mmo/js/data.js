@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=497';
+import { FIESTAS } from './calendario.js?v=498';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 497;
+export const VERSION = 498;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,14 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 242, fecha: '17 dic 2026', items: [
+    '🏠 ORIGINS: ya puedes ENTRAR a tu casa. Tiene puerta, piso de tablas, paredes de adobe y, al cruzar la puerta, el techo se esconde para que veas por dentro.',
+    '🪑 Tus muebles aparecen dentro de la casa 3D y se acomodan solos. En «Mi base» → «Muebles de tu casa» los construyes, pones, guardas o amplías la casa (hasta 11 × 8 m).',
+    '🪵 Base más bonita: cerco de troncos con mojones de piedra y flores, portada con techito de tejas, faroles y macetas, y camino de piedra a la puerta. Ya no quedan árboles secos dentro.',
+    '🎉 Tienda de la fiesta con más cosas: Farol de la fiesta (+10 % de XP 1 hora), Pergamino del sabio (descanso), Cofre de materiales y Pack de pociones. Cada objeto dice cuántos te quedan hoy.',
+    '🎨 Iconos nuevos para las monedas de todas las fiestas y para los objetos de la tienda.',
+    '🐞 Si el juego falla en tu celular, ahora nos llega el aviso para arreglarlo (también en CLASSIC).'
+  ] },
   { n: 241, fecha: '16 dic 2026', items: [
     'ORIGINS: tu base ya tiene Taller. Convierte madera, mineral, hierba y cristal en tablas, adobes, tejas y vidrio.',
     'Casa por partes: puerta tallada, ventanas de vidrio, techo de tejas, muro de adobe, cama, altar del Cántaro y cocina de barro. Se ven por fuera y suben el confort.',
@@ -2808,9 +2816,15 @@ for (const t of TEMPORADAS) {
   t.tienda = [
     { id: tid, nombre: `Título «${tit}»`, emoji: '🏷️', costo: 120, una: true, premio: { titulo: tid } },
     { id: cid, nombre: `Color de nombre «${col}»`, emoji: '🎨', costo: 80, una: true, premio: { tinte: cid } },
-    { id: 'pociones', nombre: '5 pociones y 2 escudos', emoji: '🧪', costo: 15, premio: { pw: { pocion: 5, escudo: 2 } } },
-    { id: 'saco', nombre: 'Saco de oro (50 × tu nivel)', emoji: '💰', costo: 10, premio: { oroNivel: 50 } },
+    { id: 'pociones', nombre: '5 pociones y 2 escudos', emoji: '🧪', ico: 'pw_pocion', costo: 15, premio: { pw: { pocion: 5, escudo: 2 } } },
+    // v498: más para canjear cada día (topes por día de Lima en c.ttDia; servidor world.js tiendaTemp).
+    { id: 'farol', nombre: 'Farol de la fiesta', emoji: '🏮', ico: 'fi_farol', costo: 25, dia: 1, premio: { xpFiesta: 0.10 } },
+    { id: 'sabio', nombre: 'Pergamino del sabio', emoji: '📜', ico: 'fi_pergamino', costo: 30, dia: 1, premio: { descanso: 0.30 } },
+    { id: 'cofre', nombre: 'Cofre de materiales', emoji: '🧰', ico: 'tienda_cofre', costo: 20, dia: 3, premio: { mat: { madera: 12, mineral: 12, hierba: 8, cristal: 2 } } },
+    { id: 'saco', nombre: 'Saco de oro (50 × tu nivel)', emoji: '💰', ico: 'tienda_saco', costo: 10, dia: 5, premio: { oroNivel: 50 } },
   ];
+  t.tienda[0].ico = 'fi_titulo';
+  t.ico = 'fi_' + t.campo;   // v498: icono pintado de la moneda de la fiesta (assets/items/iconos/fi_<campo>.png)
 }
 // Recuerdos de las fiestas del Peru (calendario.js): titulo que solo sueltan sus enemigos tematicos.
 for (const f of FIESTAS) if (f.recuerdo) LOGROS.push({ id: 'rec_' + f.id, titulo: f.recuerdo, desc: `Recuerdo de ${f.nombre}: lo sueltan muy rara vez sus enemigos de fiesta (0,4 %) y su élite (2,5 %)`, oro: 0, tienda: true, cond: c => !!(c.recu && c.recu[f.id]) });

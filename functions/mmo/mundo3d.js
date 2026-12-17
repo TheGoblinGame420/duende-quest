@@ -167,11 +167,11 @@ export const Mundo3D = {
   // del servidor (Cloudflare) y los 100 ultimos en memoria para /interno.
   errorCliente(s, m) {
     if ((s.errc = (s.errc || 0) + 1) > 5) return;
-    const e = { t: Date.now(), u: String(s.c.uid).slice(0, 12), v: m.v | 0, m: String(m.m || '').slice(0, 200), f: String(m.f || '').slice(0, 120), l: m.l | 0, tg: m.tg ? 1 : 0, n: 1 };
+    const e = { t: Date.now(), u: String(s.c.uid).slice(0, 12), d: s.m3 ? '3D' : '2D', v: m.v | 0, m: String(m.m || '').slice(0, 200), f: String(m.f || '').slice(0, 120), l: m.l | 0, tg: m.tg ? 1 : 0, n: 1 };
     const L = this.erroresCli || (this.erroresCli = []);
     // El mismo fallo (version|archivo|linea) de muchos jugadores se agrupa: n cuenta las veces.
-    const k = e.v + '|' + e.f + '|' + e.l + (e.l ? '' : '|' + e.m.slice(0, 40));
-    const ya = L.find(x => (x.v + '|' + x.f + '|' + x.l + (x.l ? '' : '|' + x.m.slice(0, 40))) === k);
+    const k = e.d + e.v + '|' + e.f + '|' + e.l + (e.l ? '' : '|' + e.m.slice(0, 40));
+    const ya = L.find(x => ((x.d || '') + x.v + '|' + x.f + '|' + x.l + (x.l ? '' : '|' + x.m.slice(0, 40))) === k);
     if (ya) { ya.n = (ya.n || 1) + 1; ya.t = e.t; ya.u = e.u; if (ya.n % 20 !== 1) return; }
     else { L.push(e); if (L.length > 100) L.shift(); }
     console.log('[errc]', JSON.stringify(ya || e));
