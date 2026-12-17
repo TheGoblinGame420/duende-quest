@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=495';
+import { FIESTAS } from './calendario.js?v=496';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 495;
+export const VERSION = 496;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 240, fecha: '16 dic 2026', items: [
+    'Duende Cazador: 8 héroes nuevos en la tienda (pestaña HÉROES), cada uno con sus corazones, su daño y su poder: Caballero de Hierro, Duende Noel, Dragón Escarlata, Samurái Carmesí, Rey Calavera, Guardián Glaciar, Caballero del Vacío y Paladín del Sol. Se compran con monedas de caza',
+    'Duende Cazador: armas arrojadizas que caen de los monstruos raros y de los jefes: arco, kunai, shuriken, lanza, bastón de caramelo y la bomba de los jefes (daño en área). Mientras tengas munición, GOLPE las lanza',
+    'Duende Cazador: el Trébol de la suerte (30 s de puntos y monedas dobles por captura) y 6 monstruos nuevos: Reno Navideño, Chinchilla de Fuego, Halcón de Roca, Araña de Amatista, Sapo Gigante (su salto suelta una onda: sáltala) y Dragón Místico',
+  ] },
   { n: 239, fecha: '16 dic 2026', items: [
     'ORIGINS: construye donde quieras. Tu base ya no está pegada a la aldea: puedes fundarla en cualquier sitio del mundo abierto, siempre fuera de la aldea (Mi base → Mudar tu base → Elegir sitio). Todo lo que construiste se va contigo',
     'Dentro de tu terreno, cada construcción se coloca y se gira a tu gusto (Colocar): verde si cabe, roja si no. R gira y Enter la deja',

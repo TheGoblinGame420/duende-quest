@@ -31,16 +31,18 @@ export const CZ_NORMALES = {
   campesino: [1, 150], cangrejo: [3, 250], escudero: [4, 250], guardia: [5, 300], saltarin: [5, 300], piranha: [6, 350],
   bomba: [8, 400], chaman: [9, 450], pulpo: [10, 450], alma: [10, 500], dardo: [11, 500], cristal: [12, 550],
   ghoul: [13, 600], nigromante: [15, 700], acechador: [17, 800],
+  // Arte del dueño (v496)
+  reno: [3, 250], chinchilla: [5, 300], halcon: [6, 350], amatista: [8, 450], sapo: [9, 500], dragonm: [14, 700],
 };
 // Zonas (v461): se eligen en el juego. Cada una empieza en su oleada (5·i + 1) y solo saca sus especies.
 // Misma lista que ZONAS en cazador/juego.js (el arnes lo comprueba). La zona i se abre al vencer
 // al jefe de la anterior (llegar a su 6.ª oleada) o si ya se llego antes a esa oleada sin zonas.
 export const CZ_ZONAS = [
-  { id: 'selva',    es: 'Selva Esmeralda',        t: ['goblin', 'hongo', 'campesino', 'rana', 'pajaro', 'serpiente', 'conejo', 'saltarin'] },
-  { id: 'desierto', es: 'Desierto de las Huacas', t: ['lagarto', 'cangrejo', 'escudero', 'guardia', 'asesino', 'samurai', 'zarigueya', 'bomba', 'aguila', 'chaman', 'esqueleto'] },
-  { id: 'cavernas', es: 'Cavernas de Cristal',    t: ['arana', 'baba', 'cosa', 'mago', 'pulpo', 'dardo', 'piranha', 'murcielago', 'cristal', 'ghoul', 'caballero'] },
-  { id: 'noche',    es: 'Valle de la Luna',       t: ['esqueleto', 'pajaro', 'fantasma', 'alma', 'espectro', 'murcielago', 'nigromante', 'sabueso', 'acechador'] },
-  { id: 'cumbres',  es: 'Cumbres del Apu',        t: ['aguila', 'guardia', 'samurai', 'caballero', 'murcielago', 'espectro', 'sabueso', 'gato'] },
+  { id: 'selva',    es: 'Selva Esmeralda',        t: ['goblin', 'hongo', 'campesino', 'rana', 'pajaro', 'serpiente', 'conejo', 'saltarin', 'sapo'] },
+  { id: 'desierto', es: 'Desierto de las Huacas', t: ['lagarto', 'cangrejo', 'escudero', 'guardia', 'asesino', 'samurai', 'zarigueya', 'bomba', 'aguila', 'chaman', 'esqueleto', 'chinchilla', 'halcon'] },
+  { id: 'cavernas', es: 'Cavernas de Cristal',    t: ['arana', 'baba', 'cosa', 'mago', 'pulpo', 'dardo', 'piranha', 'murcielago', 'cristal', 'ghoul', 'caballero', 'amatista', 'sapo'] },
+  { id: 'noche',    es: 'Valle de la Luna',       t: ['esqueleto', 'pajaro', 'fantasma', 'alma', 'espectro', 'murcielago', 'nigromante', 'sabueso', 'acechador', 'dragonm'] },
+  { id: 'cumbres',  es: 'Cumbres del Apu',        t: ['aguila', 'guardia', 'samurai', 'caballero', 'murcielago', 'espectro', 'sabueso', 'gato', 'halcon', 'reno', 'dragonm'] },
 ];
 export const czZonaAbierta = (r, z) => z === 0 || ((r.zon && r.zon[z - 1]) || 0) >= 6 || (r.mejorOla || 0) >= 5 * z + 1;
 export const CZ_BESTIARIO_MON = 1500;   // monedas al completar el bestiario de una zona (una vez)
@@ -117,8 +119,8 @@ function czSegundosOla(w) {
   return Math.max(0, czMonstruosOla(w) - 1) * espera * 0.65 + 1;
 }
 // Tope de puntos posible hasta la oleada ol con m misticas capturadas.
-function czTopePuntos(ol, m, z0 = 1) {
-  let p = 3000;   // tres retos del dia
+function czTopePuntos(ol, m, z0 = 1, tre = 0) {
+  let p = 3000 + tre * (850 * 2 * 5 + 120);   // con el trébol una captura vale el doble   // tres retos del dia
   for (let w = z0; w <= ol; w++) p += czMonstruosOla(w) * (850 * 2 * 5 + 120) + 500 + (w % 5 === 0 ? 2300 : 0);
   return p + m * 3000 * 2 * 5;
 }
@@ -152,6 +154,17 @@ export const CZ_TIENDA = {
     { id: 'solar', t: 4, es: 'Solar', en: 'Solar', c: '#ffd84a' },
     // No se vende: pieza a pieza en la pista Dorada del pase de temporada (v458).
     { id: 'inti', t: 4, es: 'Sol de los Andes', en: 'Andean Sun', c: '#f5b82e', pase: 1 },
+    // Héroes (v496, arte y poderes del dueño): solo skin, sin piezas. Cambian los corazones, el daño de cada
+    // golpe y traen un poder propio. hab: tajo (golpe a un monstruo al azar), ultima (+1 corazón si te queda 1),
+    // escudo, lento (cámara lenta), prisa (más rápido), regalo (suelta un poder). crit: % de golpe de 3.
+    { id: 'hierro', t: 1, es: 'Caballero de Hierro', en: 'Iron Knight', c: '#cbd5e1', solo: 1, h: { cor: 4, dano: 1, bloqueo: 12 } },
+    { id: 'noel', t: 1, es: 'Duende Noel', en: 'Noel Goblin', c: '#ef4444', solo: 1, h: { cor: 3, dano: 1, hab: 'regalo', cada: 45 } },
+    { id: 'dragon', t: 2, es: 'Dragón Escarlata', en: 'Scarlet Dragon', c: '#f87171', solo: 1, h: { cor: 2, dano: 1, crit: 15 } },
+    { id: 'samurai', t: 2, es: 'Samurái Carmesí', en: 'Crimson Samurai', c: '#fb923c', solo: 1, h: { cor: 2, dano: 1, hab: 'tajo', cada: 60 } },
+    { id: 'calavera', t: 3, es: 'Rey Calavera', en: 'Skull King', c: '#e7d7b0', solo: 1, h: { cor: 3, dano: 2, hab: 'prisa', cada: 70, dur: 8 } },
+    { id: 'glaciar', t: 3, es: 'Guardián Glaciar', en: 'Glacier Guard', c: '#67e8f9', solo: 1, h: { cor: 3, dano: 2, hab: 'lento', cada: 60, dur: 6 } },
+    { id: 'vacio', t: 3, es: 'Caballero del Vacío', en: 'Void Knight', c: '#a78bfa', solo: 1, h: { cor: 4, dano: 1, crit: 12, hab: 'ultima', cada: 50 } },
+    { id: 'paladin', t: 4, es: 'Paladín del Sol', en: 'Sun Paladin', c: '#fcd34d', solo: 1, h: { cor: 5, dano: 2, hab: 'escudo', cada: 30 } },
   ],
   piezas: ['arma', 'escudo', 'casco', 'camisa', 'pantalon', 'botas'],
   precio: { pieza: [0, 3500, 7000, 12000, 20000], skin: [0, 15000, 28000, 45000, 75000] },
@@ -173,19 +186,20 @@ const CZ_HUECOS = [...CZ_TIENDA.piezas, 'skin'];
 export function czPrecio(item) {
   const [set, hueco] = String(item || '').split(':');
   const st = CZ_SETS[set];
-  if (!st || st.pase || !CZ_HUECOS.includes(hueco)) return 0;   // las del pase no se compran
+  if (!st || st.pase || !CZ_HUECOS.includes(hueco) || (st.solo && hueco !== 'skin')) return 0;   // las del pase no se compran
   return CZ_TIENDA.precio[hueco === 'skin' ? 'skin' : 'pieza'][st.t];
 }
 // Suma de lo que lleva puesto: { doble, bloqueo, mareo, vida, inv, vel, salto, dash, monedas, lento, esquiva, iman, skin }.
 export function czBonos(eq) {
-  const b = { doble: 0, bloqueo: 0, mareo: 0, vida: 0, inv: 0, vel: 0, salto: 0, dash: 0, monedas: 0, lento: 0, esquiva: 0, iman: 0, skin: '' };
+  const b = { doble: 0, bloqueo: 0, mareo: 0, vida: 0, inv: 0, vel: 0, salto: 0, dash: 0, monedas: 0, lento: 0, esquiva: 0, iman: 0, skin: '', h: null };
   if (!eq) return b;
   for (const h of CZ_HUECOS) {
-    const st = CZ_SETS[eq[h]]; if (!st) continue;
+    const st = CZ_SETS[eq[h]]; if (!st || (st.solo && h !== 'skin')) continue;
     for (const [k, v] of Object.entries(CZ_TIENDA.stats[h])) b[k] += v[st.t];
   }
   if (CZ_SETS[eq.skin]) {
     b.skin = eq.skin;
+    if (CZ_SETS[eq.skin].h) { b.h = CZ_SETS[eq.skin].h; b.bloqueo += b.h.bloqueo || 0; }
     if (CZ_HUECOS.every(h => eq[h] === eq.skin)) for (const [k, v] of Object.entries(CZ_TIENDA.conjunto[eq.skin])) b[k] += v;
   }
   b.inv = Math.round(b.inv * 10) / 10;
@@ -194,7 +208,8 @@ export function czBonos(eq) {
 // Monedas de una partida confirmada: unas 1500-1800 por hora jugando bien (una pieza de escarcha ~2 h, el conjunto solar ~100 h).
 export function czMonedas(v, bonoPct) {
   const caps = Object.entries(v.cap).reduce((s, [k, n]) => s + (CZ_NORMALES[k] ? n : 0), 0), mis = Object.keys(v.cap).filter(k => CZ_MISTICAS[k]).reduce((s, k) => s + v.cap[k], 0);
-  const base = 6 * v.ola + 2 * caps + 10 * mis + Math.floor(v.puntos / 600);
+  // Trébol de la suerte (v496): cada captura con el trébol puesto paga el doble (+2).
+  const base = 6 * v.ola + 2 * caps + 2 * (v.tre || 0) + 10 * mis + Math.floor(v.puntos / 600);
   return Math.floor(base * (1 + (bonoPct || 0) / 100));
 }
 
@@ -332,9 +347,11 @@ export const Cazador = {
       ofrecidas.splice(i, 1);
       cap[k] = (cap[k] || 0) + 1;
     }
-    if (puntos > czTopePuntos(ola, mis.length, z0)) return no('puntos');
+    // Capturas con trébol: no más que las capturas, ni más de 16 por cada 3 oleadas jugadas (dura 30 s y cae poco).
+    const tre = Math.max(0, Math.min(Math.floor(Number(b.tre)) || 0, normales + mis.length, 16 * Math.ceil((ola - z0 + 1) / 3)));
+    if (puntos > czTopePuntos(ola, mis.length, z0, tre)) return no('puntos');
     if (combo > 1 && normales + mis.length < combo) return no('combo');
-    return { ok: true, ola, puntos, combo, cap };
+    return { ok: true, ola, puntos, combo, cap, tre };
   },
 
   async czNombre(id) {

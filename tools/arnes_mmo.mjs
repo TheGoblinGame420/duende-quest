@@ -6847,7 +6847,7 @@ async function pruebasCazador() {
   r = await pedir('comprar', { item: 'escarcha:arma' });
   chequear(!r.ok && r.registro, 'tienda: un invitado no puede comprar');
   r = await pedir('tienda');
-  chequear(r.ok && r.tienda.sets.length === 5 && r.tienda.precio.pieza[1] === 3500 && czPrecio('inti:arma') === 0, 'tienda: el catalogo llega con precios');
+  chequear(r.ok && r.tienda.sets.filter(x => !x.solo).length === 5 && r.tienda.sets.filter(x => x.solo).length === 8 && r.tienda.precio.pieza[1] === 3500 && czPrecio('inti:arma') === 0, 'tienda: el catalogo llega con precios');
   const tg = { k: 'tg', d: await initDataTg(770001, 'comprador') };
   r = await pedir('cargar', { inv: tok }, tg);
   chequear(r.ok && r.cuenta && r.yo.reg && r.yo.mon === monInv, 'tienda: al entrar con cuenta, las monedas del invitado de este aparato pasan a la cuenta');
@@ -6872,6 +6872,23 @@ async function pruebasCazador() {
   r = await pedir('equipar', { hueco: 'arma', set: 'escarcha' }, tg);
   chequear(r.ok && r.yo.bonos.lento === 15 && r.yo.bonos.skin === 'escarcha' && r.yo.bonos.monedas === 10 && r.yo.bonos.vida === 1, 'tienda: el conjunto completo da su poder propio');
   chequear(czPrecio('solar:skin') === 75000 && czPrecio('nada') === 0 && czBonos({ casco: 'solar' }).mareo === 40, 'tienda: precios y bonos por nivel');
+  // v496: héroes (solo skin, con corazones, daño y poder propios)
+  chequear(czPrecio('paladin:skin') === 75000 && czPrecio('paladin:arma') === 0 && czPrecio('hierro:skin') === 15000, 'héroes: se venden solo como skin');
+  r = await pedir('comprar', { item: 'paladin:skin' }, tg);
+  chequear(r.ok && r.yo.eq.skin === 'paladin' && r.yo.bonos.h && r.yo.bonos.h.cor === 5 && r.yo.bonos.h.dano === 2 && r.yo.bonos.lento === 0, 'héroes: comprar el Paladín lo pone con 5 corazones y golpe de 2 (y quita el poder del conjunto)');
+  r = await pedir('equipar', { hueco: 'arma', set: 'paladin' }, tg);
+  chequear(!r.ok, 'héroes: un héroe no se pone como pieza');
+  chequear(czBonos({ skin: 'hierro' }).bloqueo === 12 && czBonos({ skin: 'hierro' }).monedas === 10, 'héroes: el Caballero de Hierro bloquea y da monedas de su nivel');
+  r = await pedir('equipar', { hueco: 'skin', set: 'escarcha' }, tg);
+  {
+    const { czMonedas } = await import('../functions/mmo/cazador.js');
+    const run = { t0: 0, plan: new Array(120).fill(0), z0: 1 };
+    const v1 = mundo.czValidar(run, { ola: 3, puntos: 400, cap: { goblin: 2 }, mis: [], combo: 1, tre: 50 });
+    chequear(v1.ok && v1.tre === 2, 'trébol: las capturas con trébol no pasan de las capturas de la partida');
+    chequear(czMonedas({ ...v1, tre: 2 }, 0) - czMonedas({ ...v1, tre: 0 }, 0) === 4, 'trébol: cada captura con trébol paga el doble');
+    const tope = mundo.czValidar(run, { ola: 3, puntos: 2e6, cap: { goblin: 2 }, mis: [], combo: 1, tre: 2 });
+    chequear(!tope.ok && tope.motivo === 'puntos', 'trébol: el tope de puntos sigue mandando');
+  }
   // Tope diario de monedas
   const regT = almacen.get(claveTg); regT.mdia = { d: new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10), n: CZ_TIENDA.diaMax }; almacen.set(claveTg, regT);
   const e2 = await pedir('empezar', {}, tg); reloj += 10 * 60 * 1000;
@@ -6908,10 +6925,10 @@ async function pruebasCazador() {
     const t = CZ_ZONAS[0].t; for (const e of t.slice(0, -1)) reg.cap[e] = reg.cap[e] || 1; delete reg.cap[t[t.length - 1]]; almacen.set(k, reg);
     const mon0 = reg.mon || 0, ult = t[t.length - 1];
     r = await pedir('empezar', { z: 0 }, authZ); reloj += 10 * 60 * 1000;
-    r = await pedir('fin', { id: r.id, ola: 6, puntos: 3000, cap: { [ult]: 1 }, mis: [], combo: 1 }, authZ);
+    r = await pedir('fin', { id: r.id, ola: 10, puntos: 3000, cap: { [ult]: 1 }, mis: [], combo: 1 }, authZ);
     chequear(r.ok && r.nuevas.includes('best_selva') && r.bestMon === CZ_BESTIARIO_MON && r.yo.mon >= mon0 + CZ_BESTIARIO_MON, 'zonas: completar el bestiario de la Selva da su insignia y ' + CZ_BESTIARIO_MON + ' monedas');
     r = await pedir('empezar', { z: 0 }, authZ); reloj += 10 * 60 * 1000;
-    r = await pedir('fin', { id: r.id, ola: 6, puntos: 3000, cap: { [ult]: 1 }, mis: [], combo: 1 }, authZ);
+    r = await pedir('fin', { id: r.id, ola: 10, puntos: 3000, cap: { [ult]: 1 }, mis: [], combo: 1 }, authZ);
     chequear(r.ok && !r.bestMon && !r.nuevas.includes('best_selva'), 'zonas: el premio del bestiario no se repite'); }
   r = await pedir('empezar', {}, authZ); reloj += 10 * 60 * 1000;
   r = await pedir('fin', { id: r.id, ola: 6, puntos: 3000, cap: { lagarto: 1, goblin: 1 }, mis: [], combo: 1 }, authZ);
