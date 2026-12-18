@@ -590,6 +590,7 @@ export const Mundo3D = {
       const nG = gr ? Math.max(1, this.sesionesGrupo(gr).filter(x => x.m3 && !x.muerto && o.dano.has(x.id)).length) : 1;
       this.dar(s, xp, oro, o, nG, true);
       cobraron.add(sid);
+      if (o.jefe && parte >= 0.1 && this.darPlano) this.darPlano(s, o);   // v510: planos de los jefes
       if (puestos) this.enviar(s, { t: 'resJefe', k: o.k, n: (MONSTRUOS[o.k] || {}).nombre || '', parte: Math.round(parte * 100), puesto: puestos.get(sid) || 0, de: o.dano.size, ms: msJefe });
       // Las islas Nv 20-30 (Ghoul, Samurai) no dan PA a quien les saca mas de 10 niveles: no son granja de PA para los altos.
       const nvE = (MONSTRUOS[o.k] || {}).nivel || 0;

@@ -8,8 +8,8 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV, HERR, HERR_IDS, HERR_NV, PIEZAS, PIEZA_IDS, PIEZAS_MAX } from '/mmo/js/casa.js?v=509';
-import { MATERIALES } from '/mmo/js/data.js?v=509';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV, HERR, HERR_IDS, HERR_NV, PIEZAS, PIEZA_IDS, PIEZAS_MAX } from '/mmo/js/casa.js?v=510';
+import { MATERIALES } from '/mmo/js/data.js?v=510';
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -133,7 +133,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
   }
   // v503: retratos de los materiales de obra (assets/casa/obra/<id>.webp); si no cargan, se ocultan.
-  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=509" alt="" onerror="this.remove()">`;
+  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=510" alt="" onerror="this.remove()">`;
   // v500: defensa de la base (asaltos). El muro protege tu casa: mientras aguante, dentro estás a salvo.
   function pintarDefensa() {
     const Y = yo() || {}, mt = pat.mt || {}, pt = new Set(pat.pt || []);
@@ -171,8 +171,8 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
       const pz = pat.pz || [];
       h += `<h3>Construir pieza por pieza</h3><p class="dqk-sub" style="margin:0 0 6px">Ponlas donde quieras en tu terreno (${pz.length}/${PIEZAS_MAX}). Paran a los monstruos: los asaltantes tienen que tumbarlas para pasar. Junto a una dañada, pulsa E para repararla.</p>`;
       for (const id of PIEZA_IDS) {
-        const P = PIEZAS[id], n = pz.filter(p => p[0] === id).length;
-        h += `<div class="dqk-f"><div><b>${esc(P.nombre)}${n ? ' · tienes ' + n : ''}</b><small>${esc(P.desc)} Vida ${P.vida}.</small><small class="dqk-c">${lista(P.pide, mt, nomObra)}</small></div><button data-pzc="${id}" ${tiene(P.pide, mt) && pz.length < PIEZAS_MAX ? '' : 'disabled'}>Colocar</button></div>`;
+        const P = PIEZAS[id], n = pz.filter(p => p[0] === id).length, bloq = P.plano && !(pat.pl || []).includes(id);
+        h += `<div class="dqk-f"><div><b>${bloq ? '🔒 ' : P.plano ? '📜 ' : ''}${esc(P.nombre)}${n ? ' · tienes ' + n : ''}</b><small>${esc(P.desc)} Vida ${P.vida}.${bloq ? ' Necesitas su plano: lo sueltan los jefes del mundo (más los de la cueva y el jefe mundial).' : ''}</small><small class="dqk-c">${lista(P.pide, mt, nomObra)}</small></div><button data-pzc="${id}" ${!bloq && tiene(P.pide, mt) && pz.length < PIEZAS_MAX ? '' : 'disabled'}>${bloq ? 'Sin plano' : 'Colocar'}</button></div>`;
       }
       pz.forEach((p, i) => { const P = PIEZAS[p[0]]; if (!P || p[4] >= P.vida) return; h += `<div class="dqk-f"><div><b>${esc(P.nombre)} dañada</b><small>Vida ${p[4]}/${P.vida}</small></div><button data-pzb="reparar" data-i="${i}">Reparar</button><button class="sec" data-pzb="quitar" data-i="${i}">Quitar</button></div>`; });
       if (pz.length) h += `<details class="dqk-mas"><summary>Quitar piezas (te devuelve la mitad)</summary>${pz.map((p, i) => `<div class="dqk-f"><div><b>${esc(PIEZAS[p[0]].nombre)} ${i + 1}</b><small>Vida ${p[4]}/${PIEZAS[p[0]].vida}</small></div><button class="sec" data-pzb="quitar" data-i="${i}">Quitar</button></div>`).join('')}</details>`;

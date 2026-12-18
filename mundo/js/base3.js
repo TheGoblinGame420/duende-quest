@@ -11,8 +11,8 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=509';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=509';
+import { triangulos } from './kenney.js?v=510';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=510';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -663,6 +663,16 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
     } else if (tipo === 'piedra') {
       for (let f = 0; f < 4; f++) for (let i = 0; i < 4; i++) { const x = -1.12 + i * .75 + (f % 2 ? .37 : 0); if (x > 1.3) continue; L.caja(x, f * .5, 0, .72, .48, .85, oscuro(rnd(i, f) < .5 ? C.piedra : '#8a857a'), 3, 0, f === 3 ? C.musgo : null); }
       L.caja(0, 2, 0, 3.05, .14, .95, oscuro('#7d786d'), 3, 0);
+    } else if (tipo === 'hierro') {   // v510: placas de hierro remachadas sobre zócalo de piedra
+      L.caja(0, -.1, 0, 3.1, .5, .95, C.piedra, 3);
+      for (let i = 0; i < 3; i++) { L.caja(-1 + i, .4, 0, .96, 1.9, .55, oscuro(i % 2 ? '#5b6470' : '#4b5563'), 3); for (const y of [.6, 1.3, 2.0]) for (const sz of [-1, 1]) L.caja(-1 + i - .3, y, sz * .29, .1, .1, .04, '#cbd5e1', 3); }
+      for (let i = 0; i < 7; i++) L.cono(-1.35 + i * .45, 2.3, 0, .09, .4, 4, '#9ca3af', 3);
+    } else if (tipo === 'fuego') {   // v510: torre de piedra con brasero encendido arriba
+      for (let f = 0; f < 6; f++) L.prisma(0, f * .55, 0, .95 - f * .04, .55, 8, oscuro(f % 2 ? C.piedra : '#8a857a'), 3, 'y', C.musgo);
+      L.prisma(0, 3.3, 0, 1.15, .25, 8, C.hierro, 3);
+      L.prisma(0, 3.55, 0, .7, .35, 8, '#2a1208', 0);
+      if (!roto) { L.cono(0, 3.85, 0, .55, .9, 7, C.fuego, 7); L.cono(.1, 3.85, -.1, .32, .6, 6, '#ffd27a', 7); }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; L.caja(Math.cos(a) * 1.05, 3.55, Math.sin(a) * 1.05, .22, .4, .22, C.hierro, 3, a); }
     } else if (tipo === 'torre') {
       for (const [x, z] of [[-.8, -.8], [.8, -.8], [.8, .8], [-.8, .8]]) L.caja(x, -.2, z, .26, 3.6, .26, oscuro(C.maderaO));
       for (const y of [1.1, 2.3]) { L.caja(0, y, -.8, 1.8, .12, .12, C.madera); L.caja(0, y, .8, 1.8, .12, .12, C.madera); L.caja(-.8, y, 0, .12, .12, 1.8, C.madera); L.caja(.8, y, 0, .12, .12, 1.8, C.madera); }

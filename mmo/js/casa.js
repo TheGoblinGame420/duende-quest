@@ -208,6 +208,7 @@ export const OBRA_MAT = {
   teja:   { nombre: 'Tejas',   pide: { mineral: 3 },            desc: 'Arcilla cocida, roja como la de Chancay.' },
   vidrio: { nombre: 'Vidrio',  pide: { cristal: 1, mineral: 2 }, desc: 'Cristal fundido, claro como el agua.' },
   pua:    { nombre: 'Trampas de púas', pide: { madera: 4, mineral: 3 }, desc: 'Estacas afiladas con punta de hierro. Ponlas alrededor del muro de tu casa.' },   // v503
+  lingote: { nombre: 'Lingotes de hierro', pide: { mineral: 5, madera: 1 }, desc: 'Hierro fundido en barras, para las piezas de los planos.' },   // v510
 };
 export const OBRA_IDS = Object.keys(OBRA_MAT);
 export const TALLER_MAX = 10;   // de una vez
@@ -257,7 +258,14 @@ export const PIEZAS = {
   empalizada: { nombre: 'Empalizada',       pide: { tabla: 4 },            vida: 400, w: 3, d: .7, desc: 'Troncos afilados: frena a los monstruos y se hace rápido.' },
   piedra:     { nombre: 'Muro de piedra',   pide: { adobe: 6, teja: 1 },   vida: 1000, w: 3, d: .9, desc: 'Aguanta más del doble que la empalizada.' },
   torre:      { nombre: 'Torre de flechas', pide: { tabla: 10, adobe: 4 }, vida: 600, w: 2, d: 2, tiro: { r: 14, cadaMs: 1500, pct: .05, min: 16 }, desc: 'Dispara flechas a los asaltantes y a quien te persiga cerca de tu casa.' },
+  // v510: piezas de PLANO (las sueltan los jefes del 3D): hay que tener su plano para construirlas.
+  hierro:     { nombre: 'Muro de hierro',   pide: { lingote: 6, adobe: 2 }, vida: 2200, w: 3, d: .8, plano: 1, desc: 'Placas de hierro remachadas: el muro más duro.' },
+  fuego:      { nombre: 'Torre de fuego',   pide: { tabla: 12, lingote: 4, vidrio: 2 }, vida: 900, w: 2, d: 2, plano: 1, tiro: { r: 16, cadaMs: 1300, pct: .07, min: 22, area: 3.5 }, desc: 'Lanza bolas de fuego que queman a todos los de alrededor.' },
 };
+// v510: PLANOS (como en Rust). Al vencer a un jefe del 3D (con al menos el 10 % del daño) hay una probabilidad de llevarte un plano
+// que aún no tienes. Se guardan en c.planos. Nunca se compran.
+export const PLANOS = { hierro: 'Muro de hierro', fuego: 'Torre de fuego' };
+export const PLANO_PROB = { comun: .3, cueva: .5, mundial: 1 };
 export const PIEZA_IDS = Object.keys(PIEZAS);
 export const PIEZAS_MAX = 16, PIEZA_SEP = 1.4;
 export function piezasDe(k) { return Array.isArray(k && k.pz) ? k.pz.filter(p => Array.isArray(p) && PIEZAS[p[0]] && [p[1], p[2], p[3], p[4]].every(Number.isFinite)) : []; }

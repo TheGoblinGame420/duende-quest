@@ -3,7 +3,7 @@
 // Todo lo decide el servidor: cuándo llegan, dónde, la vida del muro (c.casa.mu), el premio y la reparación.
 // Premio: oro y materiales de obra. Nunca mTON ni nada de dinero.
 import { MAPAS, MONSTRUOS } from '../../mmo/js/data.js';
-import { ASALTO, BASE3D, baseCentro, casaGeo, muroMax, muroVida, asaltantesPorOla, PUAS, sitiosPuas, PIEZAS, PIEZAS_MAX, piezasDe, huecoPieza, dentroPieza, mundoABase, baseAMundo } from '../../mmo/js/casa.js';
+import { ASALTO, BASE3D, baseCentro, casaGeo, muroMax, muroVida, asaltantesPorOla, PUAS, sitiosPuas, PIEZAS, PIEZAS_MAX, piezasDe, huecoPieza, dentroPieza, mundoABase, baseAMundo, PLANOS, PLANO_PROB } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, zonaEn } from '../../mmo/js/mundo3d.js';
 
 const K3 = 'mundo3d';
@@ -187,6 +187,7 @@ export const Asaltos = {
     const k = this.casaDe(s.c), b = String(m.b || ''), pz = k.pz = piezasDe(k);
     if (b === 'poner') {
       const tipo = String(m.tipo || ''), P = PIEZAS[tipo]; if (!P) return;
+      if (P.plano && !(s.c.planos && s.c.planos[tipo])) return this.no(s, 'Necesitas el plano de ' + P.nombre.toLowerCase() + ': lo sueltan los jefes.');   // v510
       const dx = Math.round(+m.dx * 10) / 10, dz = Math.round(+m.dz * 10) / 10, ry = Math.round(+m.ry * 100) / 100;
       if (![dx, dz, ry].every(Number.isFinite)) return;
       if (pz.length >= PIEZAS_MAX) return this.no(s, 'Ya tienes ' + PIEZAS_MAX + ' piezas: quita alguna primero.');
@@ -228,23 +229,35 @@ export const Asaltos = {
   },
   // Torres de flechas: cada una dispara al enemigo más cercano a su alcance (asaltantes, o quien persiga al dueño).
   torresTick(s, ahora) {
-    const k = this.casaDe(s.c), pz = piezasDe(k), tor = pz.filter(p => p[0] === 'torre' && p[4] > 0);
+    const k = this.casaDe(s.c), pz = piezasDe(k), tor = pz.filter(p => PIEZAS[p[0]].tiro && p[4] > 0);
     if (!tor.length) return;
-    const W = this.iniciar3d(), b = baseCentro(k), A = s.asalto, T = PIEZAS.torre.tiro;
+    const W = this.iniciar3d(), b = baseCentro(k), A = s.asalto;
     const lista = (A ? A.ids.map(id => W.mons.get(id)) : [...W.mons.values()].filter(o => o.obj === s.id && Math.hypot(o.x - b.x, o.z - b.z) < BASE3D.r + 6)).filter(o => o && !o.muere);
     if (!lista.length) return;
     s.torT = s.torT || {};
     for (const p of tor) {
-      const i = k.pz.indexOf(p); if (ahora < (s.torT[i] || 0)) continue;
+      const i = k.pz.indexOf(p), T = PIEZAS[p[0]].tiro; if (ahora < (s.torT[i] || 0)) continue;
       const w = baseAMundo(b, p[1], p[2]);
       let mej = null, dm = T.r; for (const o of lista) { const d = Math.hypot(o.x - w.x, o.z - w.z); if (d < dm) { dm = d; mej = o; } }
       if (!mej) continue;
       s.torT[i] = ahora + T.cadaMs;
-      const d = this.danar3d(mej, Math.max(T.min, Math.round(mej.max * T.pct)), s);
-      this.aCerca3d(mej, { t: 'at3', p: s.id, tg: mej.id, d, c: 0, dot: 1 });
-      this.enviar(s, { t: 'asalto', a: 'flecha', i, id: mej.id, x: r1(w.x), z: r1(w.z) });
+      // v510: la torre de fuego quema a todos los que estén cerca del blanco (area).
+      const blancos = T.area ? lista.filter(o => !o.muere && Math.hypot(o.x - mej.x, o.z - mej.z) <= T.area) : [mej];
+      for (const o of blancos) { const d = this.danar3d(o, Math.max(T.min, Math.round(o.max * T.pct)), s); this.aCerca3d(o, { t: 'at3', p: s.id, tg: o.id, d, c: 0, dot: 1 }); }
+      this.enviar(s, { t: 'asalto', a: 'flecha', i, id: mej.id, x: r1(w.x), z: r1(w.z), f: T.area ? 1 : 0 });
       if (mej.muere) this.enviar(s, { t: 'toast', ok: true, m: '🏹 ¡Tu torre abatió a ' + ((MONSTRUOS[mej.k] || {}).nombre || 'un monstruo') + '!' });
     }
+  },
+  // v510: plano de un jefe. Al vencerlo (con el 10 % del daño o más) hay una probabilidad de llevarte uno que no tengas.
+  darPlano(s, o) {
+    const c = s.c, falta = Object.keys(PLANOS).filter(id => !(c.planos && c.planos[id]));
+    if (!falta.length) return;
+    const p = o.mundial3 || o.guardian ? PLANO_PROB.mundial : o.cueva ? PLANO_PROB.cueva : PLANO_PROB.comun;
+    if (Math.random() >= p) return;
+    const id = falta[Math.floor(Math.random() * falta.length)];
+    c.planos = { ...(c.planos || {}), [id]: 1 }; s.sucio = true;
+    this.enviar(s, { t: 'aviso', m: '📜 ¡Plano conseguido: ' + PLANOS[id] + '! Constrúyelo en tu base (Mi base → Construir pieza por pieza).' });
+    this.enviar(s, { t: 'plano', id, n: PLANOS[id] });
   },
   // Reparar el muro: adobe y tablas del taller (25 % de la vida por vez).
   repararMuro(s) {

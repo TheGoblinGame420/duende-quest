@@ -81,7 +81,7 @@ export const Casa = {
     return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0,
       b3: [b.x, b.z], pd, b3t: Math.max(0, (k.b3T || 0) + BASE_MOVER_MS - ahora),
       pt: Object.keys(k.pt), lk: k.lk | 0, pz: piezasDe(k).map(p => [p[0], p[1], p[2], p[3], Math.ceil(p[4])]), conf: confortBase(k) + confortCasa(k), mb: k.m.map(p => [p.i, p.id]),
-      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice(), cr: Math.max(0, (k.crT || 0) + CAMA_REV.ms - ahora), crNo: camaRevivir(k) } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k), hr: dueC.herr || {} } : {}) };
+      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice(), cr: Math.max(0, (k.crT || 0) + CAMA_REV.ms - ahora), crNo: camaRevivir(k) } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k), hr: dueC.herr || {}, pl: Object.keys(dueC.planos || {}) } : {}) };
   },
   // v497: lo que ya se usó hoy (Lima) de la cama, el altar y la cocina.
   bonosHoy(k) { const hoy = hoyLima(); if (!k.bd || k.bd.d !== hoy) k.bd = { d: hoy }; return k.bd; },

@@ -4104,7 +4104,25 @@ async function pruebasPatio() {
         mundo.torresTick(t, Date.now());
         chequear(mo.hp < mo.max && t.ultimos('asalto').some(m => m.a === 'flecha'), 'la torre dispara al monstruo que te persigue');
         mo.x = x0; mo.z = z0; mo.obj = ob; mo.hp = h0; }
-      kP.pz = []; t.p = { x: sx, z: sz };
+      // v510: planos de los jefes. Sin plano no hay muro de hierro; el jefe mundial siempre da uno que no tengas.
+      delete t.c.planos; kP.pz = []; kP.mt.lingote = 20; kP.mt.adobe = 30; kP.mt.vidrio = 5; kP.mt.tabla = 40; t.p = { x: cB.x, z: cB.z };
+      t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'pieza', b: 'poner', tipo: 'hierro', dx: sit[0], dz: sit[1], ry: 0 });
+      chequear(!kP.pz.length && t.ultimos('no').some(m => /plano/.test(m.m)), 'sin plano no se construye el muro de hierro');
+      t.limpiar(); mundo.darPlano(t, { mundial3: 1 });
+      const pl1 = Object.keys(t.c.planos || {});
+      chequear(pl1.length === 1 && t.ultimos('plano').length, 'el jefe mundial siempre da un plano');
+      mundo.darPlano(t, { mundial3: 1 }); mundo.darPlano(t, { mundial3: 1 });
+      chequear(Object.keys(t.c.planos).length === Object.keys(K.PLANOS).length, 'no repite planos y se consiguen todos');
+      t.casaT = 0; await t.mandar({ t: 'patio', a: 'pieza', b: 'poner', tipo: 'hierro', dx: sit[0], dz: sit[1], ry: 0 });
+      chequear(kP.pz.length === 1 && kP.pz[0][4] === K.PIEZAS.hierro.vida && kP.mt.lingote === 14, 'con el plano, el muro de hierro cuesta 6 lingotes');
+      chequear(t.ultimos('patio').some(m => (m.pl || []).includes('hierro')), 'la base sabe qué planos tienes');
+      kP.pz = [['fuego', sit[0], sit[1], 0, K.PIEZAS.fuego.vida]];
+      const ms = [...W3.mons.values()].filter(o => !o.muere).slice(0, 2);
+      if (ms.length === 2) { const sv = ms.map(o => [o.x, o.z, o.obj, o.hp]); ms.forEach((o, j) => { o.x = w.x + 4 + j; o.z = w.z; o.obj = t.id; o.hp = o.max; }); t.torT = {};
+        mundo.torresTick(t, Date.now());
+        chequear(ms.every(o => o.hp < o.max), 'la torre de fuego quema a todos los de alrededor');
+        ms.forEach((o, j) => { [o.x, o.z, o.obj, o.hp] = sv[j]; }); }
+      kP.pz = []; delete t.c.planos; t.p = { x: sx, z: sz };
     }
     // Visitas y corazones.
     const v = await entrar3d('Visitante', 'granja3');
