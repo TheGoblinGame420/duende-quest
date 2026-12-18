@@ -694,6 +694,9 @@ export const Mundo3D = {
   },
   revivir3d(s, m) {
     if (!s.muerto) return;
+    // v506: revivir en tu casa (cama de descanso, muro en pie, espera de CAMA_REV entre usos). Si no se puede, avisa y sigue muerto.
+    const enCama = !!(m && m.cama);
+    if (enCama) { const no = this.camaRev3d ? this.camaRev3d(s) : 'No tienes casa.'; if (no) return this.no(s, no); }
     const estabaCueva = !!s.i3;
     if (s.i3) { const inst = this.cuevas3().get(s.i3); if (inst) inst.dentro.delete(s.id); s.i3 = 0; }
     s.a = 0; s.h = 0; s.vueloS = 0; s.alasAvisadas = false; s.cast = null;
@@ -712,13 +715,14 @@ export const Mundo3D = {
     this.recursoInicial(s);
     s.inv = Date.now() + 2000;
     s.pvpProt = Date.now() + PVP_PROTEGE_MS;
-    const enAb = enAbismo(s.p.x) && c.faccion;
-    s.p = enAb ? baseDe(c.faccion) : estabaCueva || enAbismo(s.p.x) || (m && m.pueblo) ? spawnPueblo() : this.puntoRevivir3d(s);   // pueblo: "revivir y comprar pociones"
+    const enAb = !enCama && enAbismo(s.p.x) && c.faccion;
+    s.p = enCama ? this.puntoCama3d(s) : enAb ? baseDe(c.faccion) : estabaCueva || enAbismo(s.p.x) || (m && m.pueblo) ? spawnPueblo() : this.puntoRevivir3d(s);   // pueblo: "revivir y comprar pociones"
     if (!enAb) c.p3 = { ...s.p };
     s.movBud = undefined;
     this.enviar(s, { t: 'tp3', x: s.p.x, z: s.p.z, ...(estabaCueva ? { cueva: null } : {}) });
     this.aClave(K3, { t: 'pj3', p: this.info3d(s) }, s);
     if (this.reponerElixires) this.reponerElixires(s);
+    if (enCama) { this.enviar(s, this.infoPatio(c, s)); this.enviar(s, { t: 'toast', m: '🛏 Despiertas en tu casa. A salvo tras tu muro.' }); }
     if (espiral) { this.ponerAura(s, 'bendicion', BENDICION_MS); this.enviar(s, { t: 'toast', m: '✨ Bendición del Duende: 3 min recibiendo un 25% menos de daño.' + ((c.nivel || 1) >= 10 ? ' Esta vez no perdiste XP.' : '') }); }
     this.actualizarYo(s);
     this.guardar(s);

@@ -125,6 +125,10 @@ export function sitiosPuas(W, D) {
   const a = W / 2 - .9, b = D / 4;   // v505: 2 delante (a los lados de la puerta), 2 detrás y 2 por lado; todas dentro del muro de adobe redondo
   return [[-a, z], [a, z], [a, -z], [-a, -z], [x, b], [x, -b], [-x, -b], [-x, b]];
 }
+// v506: REVIVIR EN CASA (como la cama de los juegos de supervivencia): si tu casa tiene la cama de descanso (PARTES.cama)
+// y el muro sigue en pie, al caer puedes elegir revivir dentro de tu casa. La cama tarda en volver a estar lista.
+export const CAMA_REV = { ms: 120e3 };
+export function camaRevivir(k) { if (!k || !k.pt || !k.pt.cama) return 'Construye la cama de descanso en tu casa (Mi base → Taller) para revivir allí.'; if (muroVida(k) <= 0) return 'Tu casa está destrozada: repara el muro para volver a revivir en ella.'; return ''; }
 export const asaltantesPorOla = nv => Math.min(5, 2 + Math.floor((nv | 0) / 12));
 export function muroMax(k) { const nv = Math.max(1, Math.min(3, (k && k.nv) | 0 || 1)); return Math.round(ASALTO.muro[nv] * (k && k.pt && k.pt.muro ? ASALTO.muroParte : 1)); }
 export function muroVida(k) { const mx = muroMax(k); return k && Number.isFinite(k.mu) ? Math.max(0, Math.min(mx, k.mu)) : mx; }

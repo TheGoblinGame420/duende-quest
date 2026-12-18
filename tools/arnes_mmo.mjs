@@ -4013,6 +4013,21 @@ async function pruebasPatio() {
       chequear(!t.asalto, 'antes del Nv ' + K.ASALTO.nv + ' no hay asaltos');
       t.c.nivel = nv0; kA.mu = K.muroMax(kA); t.p = { x: sx, z: sz };
     }
+    // v506: revivir en casa (cama de descanso y muro en pie, con espera entre usos).
+    {
+      const kC = mundo.casaDe(t.c), cama0 = kC.pt.cama; delete kC.pt.cama; kC.crT = 0; kC.mu = K.muroMax(kC);
+      t.p = { x: sx + 150, z: sz }; t.muerto = true; t.limpiar(); mundo.revivir3d(t, { cama: 1 });
+      chequear(t.muerto && t.ultimos('no').some(m => /cama/.test(m.m)), 'sin cama no se revive en casa (y sigues muerto)');
+      kC.pt.cama = 1; kC.mu = 0; t.limpiar(); mundo.revivir3d(t, { cama: 1 });
+      chequear(t.muerto && t.ultimos('no').some(m => /muro/.test(m.m)), 'con el muro roto tampoco');
+      kC.mu = K.muroMax(kC); t.limpiar(); mundo.revivir3d(t, { cama: 1 });
+      chequear(!t.muerto && K.dentroCasa(kC, t.p.x, t.p.z) && mundo.refugio3(t) && t.ultimos('patio').some(m => m.cr > 0), 'con cama y muro revives dentro de tu casa, a salvo');
+      t.muerto = true; t.limpiar(); mundo.revivir3d(t, { cama: 1 });
+      chequear(t.muerto && t.ultimos('no').some(m => /lista/.test(m.m)), 'la cama tarda en volver a estar lista');
+      reloj += K.CAMA_REV.ms + 10; t.p = { x: sx + 150, z: sz }; mundo.revivir3d(t, { cama: 1 });
+      chequear(!t.muerto && K.dentroCasa(kC, t.p.x, t.p.z), 'pasada la espera vuelve a servir');
+      if (!cama0) delete kC.pt.cama; t.p = { x: sx, z: sz }; t.hp = t.st.maxHp;
+    }
     // Visitas y corazones.
     const v = await entrar3d('Visitante', 'granja3');
     v.p = { x: 0, z: 0 }; v.limpiar(); v.casaT = 0; await v.mandar({ t: 'patio', a: 'visitas' });

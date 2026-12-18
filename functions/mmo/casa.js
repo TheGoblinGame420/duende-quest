@@ -13,7 +13,7 @@
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { dentroCasa, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA } from '../../mmo/js/casa.js';
+import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, pendienteEn, zonaEn } from '../../mmo/js/mundo3d.js';
 import { NIVEL_MAX, nombreCriatura, xpParaSubir, DESCANSO_MAX } from '../../mmo/js/data.js';
 
@@ -81,7 +81,7 @@ export const Casa = {
     return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0,
       b3: [b.x, b.z], pd, b3t: Math.max(0, (k.b3T || 0) + BASE_MOVER_MS - ahora),
       pt: Object.keys(k.pt), lk: k.lk | 0, conf: confortBase(k) + confortCasa(k), mb: k.m.map(p => [p.i, p.id]),
-      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice() } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k) } : {}) };
+      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice(), cr: Math.max(0, (k.crT || 0) + CAMA_REV.ms - ahora), crNo: camaRevivir(k) } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k) } : {}) };
   },
   // v497: lo que ya se usó hoy (Lima) de la cama, el altar y la cocina.
   bonosHoy(k) { const hoy = hoyLima(); if (!k.bd || k.bd.d !== hoy) k.bd = { d: hoy }; return k.bd; },
@@ -109,6 +109,13 @@ export const Casa = {
     this.enviar(s, this.infoPatio(s.c, s));
     if (this.aClave && this.info3d) this.aClave('~3d', { t: 'pj3', p: this.info3d(s) }, s);
   },
+  // v506: ¿puede revivir en su casa? ('' = sí, si no el motivo) y dónde (dentro, junto a la cama).
+  camaRev3d(s) {
+    const k = this.casaDe(s.c), no = camaRevivir(k); if (no) return no;
+    const falta = (k.crT || 0) + CAMA_REV.ms - Date.now();
+    return falta > 0 ? 'Tu cama aún no está lista: faltan ' + Math.ceil(falta / 1000) + ' s.' : '';
+  },
+  puntoCama3d(s) { const k = this.casaDe(s.c), g = casaGeo(k), p = g.mundo(0, -g.D / 4 + .3); k.crT = Date.now(); return { x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 }; },
   // v499: ¿está dentro de SU casa de la base 3D? (refugio: los monstruos no lo atacan ni le hacen daño). Fuera de la cueva y del Abismo.
   // v500: solo mientras el muro aguante (los asaltos lo pueden romper: asaltos.js).
   refugio3(s) { if (!(s && s.m3 && s.p && s.c && s.c.casa && !s.i3)) return false; const k = this.casaDe(s.c); return muroVida(k) > 0 && !(s.asalto && s.asalto.pAb) && dentroCasa(k, s.p.x, s.p.z, -.15); },   // v502: puerta abierta en un asalto = no es refugio
