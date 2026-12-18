@@ -24,10 +24,10 @@ import {
   ORO_POR_USD, STAR_TIENDA_USD, PEN_POR_USD,
   temporadaDe, TEMPORADAS, TEMP_DIAS, premioDiaFiesta, esNochebuena, diaFiesta, diasFiesta,
   ESPECIES, MAPAS, MONSTRUOS, BESTIARIO_HITOS, premioBestiario, DEBIL_EMO,
-  skinVisible,
-} from '/mmo/js/data.js?v=512';
-import { LORE_MONSTRUOS } from './lore.js?v=512';
-import * as vivo from '/js/vivo.js?v=512';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+  skinVisible, DUR, durMax, durDe, rotoItem, durArma, durMaxArma, oroRepItem, oroRepArma,
+} from '/mmo/js/data.js?v=513';
+import { LORE_MONSTRUOS } from './lore.js?v=513';
+import * as vivo from '/js/vivo.js?v=513';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
 
 const A = '/assets/';
 const TACTIL = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -430,14 +430,31 @@ function htmlFilaMejor(y) {
   if (comunes.length) h += btn(pidiendo('comunes') ? '¿Seguro? Toca otra vez' : `Vender ${comunes.length} comunes (+${fmt(comunes.reduce((a, x) => a + precioVenta(x), 0))})`, 'comunes', {}, pidiendo('comunes') ? 'ojo' : 'sec');
   return h + '</div>';
 }
+// v513: DURABILIDAD. Barra de cada pieza y fila «Reparar» (en tu base: oro + mineral; en el pueblo: el doble de oro).
+function barraDur(d, m) {
+  const p = m ? Math.max(0, Math.min(1, d / m)) : 0, col = d <= 0 ? '#ef4444' : p <= DUR.aviso ? '#f97316' : p <= .5 ? '#facc15' : '#4ade80';
+  return `<span style="display:block;margin-top:3px"><span style="display:inline-block;vertical-align:middle;width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden"><i style="display:block;height:100%;width:${(p * 100).toFixed(0)}%;background:${col}"></i></span> <span style="color:${col};font-size:11px">${d <= 0 ? 'ROTA · ' : ''}Durabilidad ${d}/${m}</span></span>`;
+}
+function htmlReparar(y) {
+  const eq = y.eq || {}, ad = y.ad || [0, 0];
+  let oro = 0, pts = 0, rotas = 0;
+  for (const k in eq) { const it = eq[k]; if (!it) continue; const p = durMax(it) - durDe(it); if (p > 0) { pts += p; oro += oroRepItem(it, p); } if (rotoItem(it)) rotas++; }
+  const pa = Math.max(0, (ad[1] | 0) - (ad[0] | 0)); if (pa > 0) { pts += pa; oro += oroRepArma(y.arma || 'katana', pa); } if (ad[1] && ad[0] <= 0) rotas++;
+  const arma = ARMAS[y.arma || 'katana'] || ARMAS.katana;
+  let h = `<div class="vv-nota" style="margin:6px 0;padding:8px 10px;border:1px solid ${rotas ? 'rgba(239,68,68,.55)' : 'rgba(255,255,255,.12)'};border-radius:8px;background:${rotas ? 'rgba(239,68,68,.08)' : 'rgba(255,255,255,.03)'}">`
+    + `<b>🔨 Durabilidad</b> · ${esc(arma.nombre)}${barraDur(ad[0] | 0, ad[1] | 0)}`;
+  if (pts > 0) h += `<div style="margin-top:6px">${rotas ? `<b style="color:#fca5a5">${rotas} rota${rotas > 1 ? 's' : ''}: no rinde${rotas > 1 ? 'n' : ''} hasta repararla${rotas > 1 ? 's' : ''}.</b><br>` : ''}En tu base: ${MON}${fmt(oro)} + ${Math.max(1, Math.ceil(pts / DUR.matPt))} mineral · en el pueblo: ${MON}${fmt(oro * DUR.puebloX)}</div><div class="vv-fila2" style="margin-top:6px">${btn('🔨 Reparar todo', 'durRep', { a: 'todo' }, rotas ? '' : 'sec', (y.oro || 0) < oro)}</div>`;
+  else h += '<div style="margin-top:4px;opacity:.8">Todo está entero. Se gasta al pelear en ORIGINS: mejor calidad y rareza = dura más.</div>';
+  return h + '</div>';
+}
 function htmlEquipo(y) {
   const eq = y.eq || {}, bolsa = y.bolsa || [];
   const pz = piezasConjunto(eq);
-  let h = '<div class="vv-ranuras">';
+  let h = htmlReparar(y) + '<div class="vv-ranuras">';
   for (const k in RANURAS) {
     const it = eq[k];
     h += it
-      ? `<button class="vv-ranura${est.ranura === k ? ' sel' : ''}" style="--rz:${RAREZAS[it.r].color}" data-act="ranura" data-id="${k}" data-ran="${k}" title="${esc(nombreItem(it))}"><span class="nv">${it.nv}</span><img src="${A}items/equipo/${iconoItem(it)}.png" alt="">${'<small>' + RANURAS[k].nombre + '</small>'}</button>`
+      ? `<button class="vv-ranura${est.ranura === k ? ' sel' : ''}" style="--rz:${RAREZAS[it.r].color}" data-act="ranura" data-id="${k}" data-ran="${k}" title="${esc(nombreItem(it))}"><span class="nv">${it.nv}</span><img src="${A}items/equipo/${iconoItem(it)}.png" alt=""${rotoItem(it) ? ' style="filter:grayscale(1) brightness(.6)"' : ''}>${rotoItem(it) ? '<small style="color:#ef4444;font-weight:800">ROTA</small>' : '<small>' + RANURAS[k].nombre + '</small>'}</button>`
       : `<div class="vv-ranura vacia" data-ran="${k}"><span>—</span><small>${RANURAS[k].nombre}</small></div>`;
   }
   h += '</div>';
@@ -445,7 +462,7 @@ function htmlEquipo(y) {
   const sel = est.ranura && eq[est.ranura];
   if (sel) {
     const rz = RAREZAS[sel.r];
-    h += `<div class="vv-det" style="--rz:${rz.color}"><div class="vv-ico">${icoItem(sel)}</div><div class="vv-txt"><b style="color:${rz.color}">${esc(nombreItem(sel))} <span class="vv-dim">Nv${sel.nv}</span></b><small>${esc(rz.nombre)} · ${esc(RANURAS[sel.s].nombre)} · ${esc(textoBonos(sel.b || {}))}${sel.cj && CONJUNTOS[sel.cj] ? `<br><span style="color:${CONJUNTOS[sel.cj].color}">Conjunto ${esc(CONJUNTOS[sel.cj].nombre)}</span>` : ''}</small></div><div class="vv-acc">${btn('Quitar', 'quitar', { id: est.ranura }, 'sec', bolsa.length >= BOLSA_MAX)}${sel.r >= 1 && y.nivel >= NIVEL_MAX ? btn(pidiendo('reforjar:' + sel.id) ? '¿Seguro? Toca otra vez' : `Reforjar ${MON}${fmt(costoReforja(sel))}`, 'reforjar', { id: sel.id }, pidiendo('reforjar:' + sel.id) ? 'ojo' : 'sec') : ''}</div></div>`;
+    h += `<div class="vv-det" style="--rz:${rz.color}"><div class="vv-ico">${icoItem(sel)}</div><div class="vv-txt"><b style="color:${rz.color}">${esc(nombreItem(sel))} <span class="vv-dim">Nv${sel.nv}</span></b><small>${esc(rz.nombre)} · ${esc(RANURAS[sel.s].nombre)} · ${esc(textoBonos(sel.b || {}))}${sel.cj && CONJUNTOS[sel.cj] ? `<br><span style="color:${CONJUNTOS[sel.cj].color}">Conjunto ${esc(CONJUNTOS[sel.cj].nombre)}</span>` : ''}${barraDur(durDe(sel), durMax(sel))}</small></div><div class="vv-acc">${durDe(sel) < durMax(sel) ? btn('🔨 Reparar', 'durRep', { a: 'uno', s: est.ranura }, '') : ''}${btn('Quitar', 'quitar', { id: est.ranura }, 'sec', bolsa.length >= BOLSA_MAX)}${sel.r >= 1 && y.nivel >= NIVEL_MAX ? btn(pidiendo('reforjar:' + sel.id) ? '¿Seguro? Toca otra vez' : `Reforjar ${MON}${fmt(costoReforja(sel))}`, 'reforjar', { id: sel.id }, pidiendo('reforjar:' + sel.id) ? 'ojo' : 'sec') : ''}</div></div>`;
   } else if (!bolsa.length) h += '<p class="vv-nota" style="text-align:center;margin:0 0 6px">Toca una pieza puesta para verla o quitarla.</p>';
   // Conjuntos que llevas puestos.
   for (const cid in pz) {
@@ -1350,6 +1367,7 @@ const ACC = {
   // Inventario
   itab: b => { const k = b.dataset.id, nuevo = cambiaTab(IDS.inv, k, est.inv); est.inv = k; H.sfx('boton', 0.2); pintarInventario(); if (nuevo) { trasTab(IDS.inv, k); vivo.abrir($v(IDS.inv)); } },
   ranura: b => { est.ranura = est.ranura === b.dataset.id ? '' : b.dataset.id; H.sfx('boton', 0.2); pintarInventario(); },
+  durRep: b => { H.sfx('boton', 0.3); vivo.vibrar('toque'); H.mandar({ t: 'durRep', a: b.dataset.a, s: b.dataset.s }); },   // v513
   quitar: b => { H.sfx('boton', 0.3); vivo.vibrar('toque'); H.mandar({ t: 'item', a: 'quitar', ranura: b.dataset.id }); est.ranura = ''; },
   filtro: b => { est.filtro = b.dataset.id; pintarInventario(); },
   'equipar-item': b => { H.sfx('boton', 0.3); vivo.alEquipar(b); H.mandar({ t: 'item', a: 'equipar', id: b.dataset.id }); },

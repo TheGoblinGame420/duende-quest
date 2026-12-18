@@ -48,7 +48,8 @@ import { Armas } from './armas.js';
 import { Secretos } from './secretos.js';
 import { Leyendas } from './leyendas.js';
 import { Casa } from './casa.js';
-import { Asaltos } from './asaltos.js';   // v500: asaltos a la base 3D   // v485: la casa del duende   // v484: leyendas del Perú, diario, capítulos y meta
+import { Asaltos } from './asaltos.js';
+import { Durabilidad } from './durabilidad.js';   // v513   // v500: asaltos a la base 3D   // v485: la casa del duende   // v484: leyendas del Perú, diario, capítulos y meta
 import { ArmaPropia } from './armapropia.js';   // v486: el arma propia (Taller del Herrero)
 import { Mecanicas } from './mecanicas.js';
 import { Especiales2D } from './especiales2d.js';
@@ -567,6 +568,7 @@ export class MmoWorld {
       case 'herm': return this.verHerm(s);
       case 'hermAbierta': return this.hermAbierta(s, m);
       case 'hermSede': return this.sedeHerm(s, m);   // v512
+      case 'durRep': return this.durRep(s, m);   // v513
       case 'hermUnirse': return this.hermUnirse(s, m);
       case 'hermAbiertas': return this.hermAbiertas(s);
       case 'cofre': return this.abrirCofre(s, m);
@@ -2285,7 +2287,7 @@ export class MmoWorld {
     // solo para su dueño. El pid no sirve: cambia en cada despliegue. Con 'k' delante, para no confundirla con un pid viejo.
     if (!c.ck) { c.ck = 'k' + crypto.randomUUID().replace(/-/g, '').slice(0, 15); s.sucio = true; }
     return {
-      ck: c.ck, diaria: c.diaria, fiestaDias: c.fiestaDias || null, bo: c.bolsaM && Date.now() < c.bolsaM.h ? { x: c.bolsaM.x, z: c.bolsaM.z, ms: c.bolsaM.h - Date.now(), n: Object.values(c.bolsaM.mat || {}).reduce((a, b) => a + b, 0) } : null,   /* v511: bolsa */ cm: c.comida && Date.now() < c.comida.h ? c.comida.h - Date.now() : 0,   // v507: asado (ms que le quedan)
+      ck: c.ck, diaria: c.diaria, fiestaDias: c.fiestaDias || null, bo: c.bolsaM && Date.now() < c.bolsaM.h ? { x: c.bolsaM.x, z: c.bolsaM.z, ms: c.bolsaM.h - Date.now(), n: Object.values(c.bolsaM.mat || {}).reduce((a, b) => a + b, 0) } : null,   /* v511: bolsa */ ad: this.infoDurArma(c), /* v513 */ cm: c.comida && Date.now() < c.comida.h ? c.comida.h - Date.now() : 0,   // v507: asado (ms que le quedan)
       nombre: c.nombre, nivel: c.nivel, xp: c.nivel >= NIVEL_MAX ? (c.mae || {}).p || 0 : c.xp, xpSig: c.nivel >= NIVEL_MAX ? MAESTRIA_XP : xpParaSubir(c.nivel), mae: (c.mae || {}).n || 0, oro: c.oro,
       hp: Math.ceil(s.hp), maxHp: s.st.maxHp, atk: s.st.atk, def: s.st.def,
       arma: c.arma, armas: c.armas, skin: c.skin, skins: c.skins, pw: c.pw,
@@ -2920,6 +2922,7 @@ export class MmoWorld {
   // n = miembros del grupo que cobran esta presa (reparte el botin).
   dar(s, xp, oro, o, n, participo) {
     const c = s.c;
+    if (o && participo !== false) this.gastarArma(s);   // v513: el arma se gasta 1 punto por presa (solo 3D)
     // Mascota mística (pets-config.js): oro de caza, +jefes y, a veces, oro doble. Solo se calcula aquí.
     let petDoble = 0;
     if (o && participo !== false) {
@@ -3225,6 +3228,7 @@ export class MmoWorld {
     // En un duelo nadie muere: se queda a 1 y el duelo termina.
     if (duelo) real = Math.min(real, Math.max(0, Math.ceil(s.hp) - 1));
     s.hp -= real;
+    if (!duelo && !pvp && real > 0) this.gastarPieza(s);   // v513: el equipo se gasta (solo 3D)
     // Los ultimos golpes, para explicar la muerte ("te mató...").
     s.golpes = (s.golpes || []).filter(x => ahora - x.t < 12000).slice(-4);
     const atacante = pvp ? this.sesiones.get(pvp) : null;
@@ -3268,7 +3272,8 @@ export class MmoWorld {
       if (!c.caida1 && c.nivel < 10) { s.espiral = true; c.caida1 = 1; s.sucio = true; primera = true; }
       if (s.espiral) c.espiralP = 1;   // se guarda: si cierra muerto, al volver igual revive sin perder XP y bendecido
     }
-    if (!pvp && s.m3 && this.soltarBolsa) this.soltarBolsa(s);   // v511: bolsa al morir (casa.js)
+    if (!pvp && s.m3 && this.soltarBolsa) this.soltarBolsa(s);
+    if (!pvp) this.gastarMuerte(s);   // v513: al caer, todo pierde un 8 %   // v511: bolsa al morir (casa.js)
     // Lo que costara revivir (lo mismo que descuentan revivir y revivir3d).
     const xpPerdida = c.nivel < 10 || s.espiral || pvp ? 0 : Math.min(c.xp || 0, Math.round(xpParaSubir(c.nivel) * 0.05));
     const gs = s.golpes || [], ult = gs[gs.length - 1];   // el ultimo golpe: a quien le quedaba vida
@@ -4327,7 +4332,8 @@ Object.assign(MmoWorld.prototype, Eventos3D);
 // Secretos, runas y el Cuy Dorado (v412): functions/mmo/secretos.js
 Object.assign(MmoWorld.prototype, Secretos);
 Object.assign(MmoWorld.prototype, Leyendas);
-Object.assign(MmoWorld.prototype, Casa, Asaltos);   // v485: functions/mmo/casa.js   // v484: functions/mmo/leyendas.js
+Object.assign(MmoWorld.prototype, Casa, Asaltos, Durabilidad);   // v513: durabilidad.js
+   // v485: functions/mmo/casa.js   // v484: functions/mmo/leyendas.js
 Object.assign(MmoWorld.prototype, ArmaPropia);
 // Equilibrio de facciones y Temporada del Abismo: functions/mmo/temporada.js
 Object.assign(MmoWorld.prototype, Temporada);

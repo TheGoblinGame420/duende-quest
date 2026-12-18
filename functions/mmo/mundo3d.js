@@ -19,7 +19,7 @@
 // ═══════════════════════════════════════════════════════
 import { PUAS, SUPERV, HERR_NV, herrNv, herrPara } from '../../mmo/js/casa.js';
 import {
-  armaDe, PASIVAS, FACCION_NV, VIGIA, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, talento, velMontura, xpParaSubir, costoReparacion,
+  armaDe, PASIVAS, FACCION_NV, VIGIA, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, multArma, talento, velMontura, xpParaSubir, costoReparacion,
   MATERIALES, NODO_CADA_MS, RECOLECTAR_MS, TALA, RARO_ZONA, raroDe, PESCA, hoyUTC, alaDe, MISIONES,
   habPorId, costoHab, GCD_MS, RECURSOS, MELEE, limpiarLook, MUNDIAL_CADA_MS, MUNDIAL_DURA_MS, proximoMundial, mundialDe, TIPO_HAB, DEBIL_EMO, premioBestiario,
 } from '../../mmo/js/data.js';
@@ -199,6 +199,7 @@ export const Mundo3D = {
       case 'herm': return this.verHerm(s);
       case 'hermCrear': return this.crearHermandad(s, m);
       case 'hermSede': return this.sedeHerm(s, m);   // v512: base de la hermandad
+      case 'durRep': return this.durRep(s, m);   // v513: reparar
       case 'hermInvitar': return this.invitarHerm(s, m);
       case 'hermResp': return this.respuestaHerm(s, m);
       case 'hermSalir': return this.salirHerm(s);
@@ -1992,7 +1993,7 @@ export const Mundo3D = {
     const critEsq = ahora < (s.esqCrit || 0);   // esquiva perfecta: el siguiente golpe es critico seguro
     if (critEsq) s.esqCrit = 0;
     const crit = critEsq || Math.random() < s.st.crit;
-    const forja = multForja((s.c.forja || {})[s.c.arma]);
+    const forja = multArma(s.c);
     const dmg = Math.max(1, Math.round(s.st.atk * mult * forja * rnd(0.9, 1.1) * (crit ? 1.8 : 1)
       * (ahora < s.fuego ? 1.5 : 1) * (this.aura(s, 'grito') ? 1.1 : 1) * (this.elixir(s, 'elixirF') ? 1.1 : 1) * (this.elixir(s, 'sudado') ? 1.05 : 1) * k));
     const real = this.danar3d(o, this.mitigar(s, o, dmg), s);
@@ -2088,7 +2089,7 @@ export const Mundo3D = {
       }
       case 'dolor': {
         const wD = this.debil3d(s, obj, TIPO_HAB.dolor);   // sombra: ×1,3 a quien le teme
-        const tick = Math.max(1, Math.round(s.st.atk * h.mult * mh / 5 * multForja((c.forja || {})[c.arma]) * (wD ? 1.3 : 1)));
+        const tick = Math.max(1, Math.round(s.st.atk * h.mult * mh / 5 * multArma(c) * (wD ? 1.3 : 1)));
         // Relanzarlo renueva la duracion pero no atrasa el siguiente tick (antes, repetido, nunca hacia daño).
         const prevD = obj.au && obj.au.dolor && obj.au.dolor.hasta > ahora ? obj.au.dolor.prox : 0;
         this.ponerAuraMon(obj, 'dolor', h.dura, { de: s.id, tick, prox: prevD || ahora + 3000, w: wD ? 1 : 0 });

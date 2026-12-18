@@ -87,7 +87,8 @@ export function limpiarMapa(s) { mundo.mundoDe(s).mons.clear(); mundo.mundoDe(s)
 // ── PRUEBAS ──
 async function pruebas() {
   if (process.env.DQ_SOLO === 'dif3d') { await pruebasDificultad3d(); return; }
-  if (process.env.DQ_SOLO === 'patio') { await pruebasPatio(); await pruebasSedeHerm(); return; }
+  if (process.env.DQ_SOLO === 'patio') { await pruebasPatio(); await pruebasSedeHerm(); await pruebasDurabilidad(); return; }
+  if (process.env.DQ_SOLO === 'dur') { await pruebasDurabilidad(); return; }
   if (process.env.DQ_SOLO === 'fiesta') { await pruebasTiendaFiesta(); return; }
   console.log('Clases');
   const g = await entrar('Tanque', 1);
@@ -606,6 +607,7 @@ async function pruebas() {
   await pruebasArmaPropia();
   await pruebasPatio();
   await pruebasSedeHerm();
+  await pruebasDurabilidad();
   await pruebasGesta();
   await pruebasTiendaFiesta();
   await pruebasMascotas();
@@ -4205,6 +4207,48 @@ async function pruebasSedeHerm() {
   mundo.finAsalto(a, true);
   chequear(b.c.oro > oroB && mundo.gestaDe(h).p >= G0 + 30, 'quien ayuda cobra su parte y la gesta suma por los dos');
   await dejar(b); await dejar(a);
+}
+
+// v513: durabilidad del equipo y las armas.
+async function pruebasDurabilidad() {
+  console.log('v513: durabilidad');
+  const D = await import('../mmo/js/data.js'), K = await import('../mmo/js/casa.js');
+  const comun = { id: 'dc1', s: 'armadura', nv: 10, r: 0, b: { def: 6, hp: 30 } }, leg = { id: 'dl1', s: 'armadura', nv: 40, r: 3, b: { def: 40 }, cj: 'templo' };
+  chequear(D.durMax(leg) > D.durMax(comun) * 3, 'una legendaria de nivel alto dura mucho más que una común');
+  chequear(D.durMaxArma('katana', 10) > D.durMaxArma('katana', 0), 'el arma forjada dura más');
+  const a = await entrar3d('Gastador', '6du'); ponerNivel(a, 20, 'guerrero');
+  a.c.eq = { armadura: { ...comun } }; mundo.recalcular(a);
+  const def0 = a.st.def, max = D.durMax(comun);
+  const rnd0 = Math.random; Math.random = () => 0;
+  mundo.gastarPieza(a);
+  chequear(a.c.eq.armadura.d === max - 1, 'un golpe recibido gasta 1 punto de una pieza');
+  a.c.eq.armadura.d = 1; a.limpiar(); mundo.gastarPieza(a); Math.random = rnd0;
+  chequear(D.rotoItem(a.c.eq.armadura) && a.st.def < def0 && a.ultimos('aviso').some(m => /rompió/.test(m.m)), 'rota, la pieza deja de dar sus estadísticas y avisa');
+  const am = D.durMaxArma('katana', 0); a.c.arma = 'katana'; a.c.forja = {}; a.c.armaD = {};
+  mundo.gastarArma(a);
+  chequear(D.durArma(a.c) === am - 1, 'cada presa gasta 1 punto del arma');
+  a.c.armaD.katana = 0;
+  chequear(Math.abs(D.multArma(a.c) - D.DUR.rotoArma) < 1e-9, 'el arma rota pega un 40 % menos');
+  // reparar: lejos no; en el pueblo el doble de oro; en la base, oro + mineral
+  a.p = { x: 3000, z: 3000 }; a.c.oro = 1e6; a.c.mat = { mineral: 100 }; a.limpiar();
+  await a.mandar({ t: 'durRep', a: 'todo' });
+  chequear(D.rotoItem(a.c.eq.armadura) && a.ultimos('no').length, 'fuera de tu base o del pueblo no se repara');
+  const falta = mundo.faltaReparar(a.c), oroB = falta.reduce((x, y) => x + y.oro, 0);
+  a.c.casa = { nv: 1 }; mundo.casaDe(a.c); const b = K.baseCentro(mundo.casaDe(a.c)); a.p = { x: b.x, z: b.z };
+  await a.mandar({ t: 'durRep', a: 'uno', s: 'arma' });
+  chequear(D.durArma(a.c) === am && D.rotoItem(a.c.eq.armadura), 'reparar solo el arma');
+  const oro1 = a.c.oro, min1 = a.c.mat.mineral;
+  await a.mandar({ t: 'durRep', a: 'todo' });
+  chequear(!D.rotoItem(a.c.eq.armadura) && a.st.def === def0 && a.c.oro < oro1 && a.c.mat.mineral < min1, 'en tu base se repara con oro y mineral y vuelven las estadísticas');
+  a.c.eq.armadura.d = 0; mundo.recalcular(a); a.p = { x: 0, z: 0 };
+  const zp = (await import('../mmo/js/mundo3d.js')).zonaEn(0, 0); const oro2 = a.c.oro;
+  await a.mandar({ t: 'durRep', a: 'todo' });
+  if (zp === 'pueblo') chequear(!D.rotoItem(a.c.eq.armadura) && oro2 - a.c.oro === D.oroRepItem(a.c.eq.armadura, max) * D.DUR.puebloX, 'en el pueblo cuesta el doble de oro');
+  // caer gasta un 8 %
+  delete a.c.eq.armadura.d; mundo.gastarMuerte(a);
+  chequear(D.durDe(a.c.eq.armadura) === max - Math.ceil(max * D.DUR.muerte), 'al caer todo pierde un 8 %');
+  chequear(mundo.datosPropios(a).ad[1] === am, 'el cliente sabe la durabilidad del arma');
+  await dejar(a);
 }
 
 // v498: tienda de la fiesta con farol, pergamino, cofre y topes por día.

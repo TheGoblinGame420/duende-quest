@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=512';
+import { FIESTAS } from './calendario.js?v=513';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 512;
+export const VERSION = 513;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 257, fecha: '18 dic 2026', items: [
+    '🔨 Durabilidad en ORIGINS: tu arma se gasta al vencer monstruos y tu equipo al recibir golpes (al caer, todo pierde un 8 %). Cuanto mejor es la pieza (nivel, rareza, conjunto, forja), más aguanta.',
+    '🛠 A 0 no pierdes nada: la pieza queda ROTA (no da sus estadísticas; el arma pega un 40 % menos) hasta que la repares en Inventario → Equipo.',
+    '🏡 Repara en tu base con oro y mineral, o en el pueblo por el doble de oro.',
+  ] },
   { n: 256, fecha: '18 dic 2026', items: [
     '🏰 Base de la hermandad: la base del líder es la sede. Desde la ventana de la hermandad viajas a ella cuando el líder está en línea.',
     '📦 Cofre común de la hermandad: todos pueden dar materiales desde su base o la sede. Los miembros sacan hasta 40 al día; el líder y los oficiales, sin tope. Se ve quién dio y quién sacó.',
@@ -2200,7 +2205,7 @@ export const CONJUNTOS = {
 export const CONJUNTO_PROB = 0.25;
 export function piezasConjunto(eq) {
   const n = {};
-  for (const k in eq || {}) { const it = eq[k]; if (it && it.cj && CONJUNTOS[it.cj]) n[it.cj] = (n[it.cj] || 0) + 1; }
+  for (const k in eq || {}) { const it = eq[k]; if (it && it.cj && CONJUNTOS[it.cj] && !rotoItem(it)) n[it.cj] = (n[it.cj] || 0) + 1; }
   return n;
 }
 export function bonoConjuntos(eq) {
@@ -2226,7 +2231,7 @@ export function bonoEquipo(eq) {
   if (!eq) return t;
   for (const k in eq) {
     const it = eq[k];
-    if (!it || !it.b) continue;
+    if (!it || !it.b || rotoItem(it)) continue;   // v513: la pieza rota no da estadísticas
     t.hp += it.b.hp || 0; t.atk += it.b.atk || 0; t.def += it.b.def || 0; t.crit += it.b.crit || 0;
   }
   t.crit = Math.min(0.35, t.crit);
@@ -2533,8 +2538,22 @@ export const armaDe = c => { const id = (c && c.arma) || 'katana'; return armaPa
 // Siempre sale bien (nada de azar ni de perder el arma): es una meta de oro
 // a largo plazo, no una apuesta.
 export const FORJA_MAX = 10;
+// v513: DURABILIDAD. Cada pieza de equipo y cada arma se gasta al pelear en ORIGINS (3D): el arma, 1 punto por
+// monstruo vencido; las piezas, a veces al recibir un golpe; al caer, todo pierde un 8 %. Cuanto mejor es la pieza
+// (nivel, rareza, conjunto) o el arma (rareza y forja), más aguanta. A 0 NO se pierde: queda «rota» (la pieza no da
+// sus estadísticas; el arma pega un 40 % menos) hasta repararla. it.d = durabilidad actual (sin it.d = entera).
+export const DUR = { base: 150, tier: .3, rar: [1, 1.5, 2.2, 3.2], cj: 1.25, arma: 250, armaRz: .5, forja: .12, rotoArma: .6, golpeProb: .3, muerte: .08, aviso: .2, oroPt: .4, matPt: 25, puebloX: 2 };
+export function durMax(it) { return it ? Math.round(DUR.base * (1 + tierItem(it.nv) * DUR.tier) * (DUR.rar[it.r | 0] || 1) * (it.cj ? DUR.cj : 1)) : 0; }
+export const durDe = it => !it ? 0 : it.d == null ? durMax(it) : Math.max(0, Math.min(durMax(it), it.d));
+export const rotoItem = it => !!it && it.d != null && it.d <= 0;
+export function durMaxArma(id, f) { const a = ARMAS[id]; return a ? Math.round(DUR.arma * (1 + (a.rz | 0) * DUR.armaRz) * (1 + (f | 0) * DUR.forja)) : 0; }
+export function durArma(c) { const id = (c && c.arma) || 'katana', m = durMaxArma(id, ((c && c.forja) || {})[id]), v = ((c && c.armaD) || {})[id]; return v == null ? m : Math.max(0, Math.min(m, v)); }
+// Oro por punto a reparar: sube con el nivel de la pieza y su rareza (una legendaria cuesta más).
+export const oroRepItem = (it, pts) => Math.ceil(pts * DUR.oroPt * (1 + tierItem(it.nv)) * (1 + (it.r | 0) * .5));
+export const oroRepArma = (id, pts) => Math.ceil(pts * DUR.oroPt * (1 + ((ARMAS[id] || {}).rz | 0)) * 1.5);
 export const costoForja = n => Math.round(150 * Math.pow(1.7, n));   // de +n a +n+1
 export const multForja = n => 1 + 0.07 * (n || 0);
+export const multArma = c => multForja(((c && c.forja) || {})[c && c.arma]) * (durArma(c) <= 0 ? DUR.rotoArma : 1);   // v513: el arma rota pega menos
 export const ATAQUE_CD_MS = 330;          // x arma.cd
 export const ALCANCE_BASE = [55, 65, 85]; // por paso de combo, x arma.alcance
 export const COMBO_MULT = [1, 1.15, 1.45];

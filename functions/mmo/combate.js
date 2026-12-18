@@ -12,7 +12,7 @@
 // ═══════════════════════════════════════════════════════
 import {
   MAPAS, CLASES, RECURSOS, habPorId, costoHab, CLASE_FIJA_NV, claseElegida, GCD_MS, VARA, HOGAR_MS, HOGAR_CD_MS,
-  ARMAS, SKINS, ATAQUE_CD_MS, ALCANCE_BASE, COMBO_MULT, multForja, FIS, FJ, FM,
+  ARMAS, SKINS, ATAQUE_CD_MS, ALCANCE_BASE, COMBO_MULT, multForja, multArma, FIS, FJ, FM,
   armaDe, armaPara, PASIVAS, ESPECS, ESPEC_NIVEL, especDe, MONTURAS, MONTAR_MS, talento, hoyUTC,
 } from '../../mmo/js/data.js';
 
@@ -225,7 +225,7 @@ export const Combate = {
       if (s.c.clase === 'picaro') this.sumarCombo(s, 2);
     }
     const crit = Math.random() < s.st.crit;
-    const forja = multForja((s.c.forja || {})[s.c.arma]);
+    const forja = multArma(s.c);
     const dmg = Math.max(1, Math.round(s.st.atk * mult * forja * rnd(0.9, 1.1) * (crit ? 1.8 : 1)
       * (ahora < s.fuego ? 1.5 : 1) * (this.aura(s, 'grito') ? 1.1 : 1) * (this.elixir(s, 'elixirF') ? 1.1 : 1) * (this.elixir(s, 'sudado') ? 1.05 : 1) * k));
     const hpAntes = Math.max(0, o.hp);
@@ -592,7 +592,7 @@ export const Combate = {
         break;
       }
       case 'dolor': {
-        const tick = Math.max(1, Math.round(s.st.atk * h.mult * mh / 5 * multForja((c.forja || {})[c.arma])));
+        const tick = Math.max(1, Math.round(s.st.atk * h.mult * mh / 5 * multArma(c)));
         // Relanzarlo no atrasa el siguiente tick (como en el 3D).
         const prevD = obj.au.dolor && obj.au.dolor.hasta > ahora ? obj.au.dolor.prox : 0;
         this.ponerAuraMon(obj, 'dolor', h.dura, { de: s.id, tick, prox: prevD || ahora + 3000 });
