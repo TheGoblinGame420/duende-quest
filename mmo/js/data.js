@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=514';
+import { FIESTAS } from './calendario.js?v=515';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 514;
+export const VERSION = 515;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,12 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 259, fecha: '18 dic 2026', items: [
+    '🏡 Parcelas: cada base es una parcela propia fuera de la aldea. Nadie puede construir encima de la tuya (hay que alejarse unos 54 m de otra base).',
+    '🗺️ En el mapa grande ves las parcelas de todos con el nombre de su dueño; la tuya, en dorado.',
+    '🚩 En el mundo, las parcelas de los demás tienen estacas con banderín y un cartel «Parcela de …».',
+    '📍 Si ya tenías base y nunca elegiste sitio, se te dio una parcela libre cerca de la aldea. Puedes mudarla cuando quieras.',
+  ] },
   { n: 258, fecha: '18 dic 2026', items: [
     '⬆ ¡Nivel máximo 100! Los Desafíos, la banda y reforjar siguen abriendo a nivel 60. El premio de chicha sigue siendo para quien llega a nivel 60.',
     '⏳ Subir de nivel ahora es más largo, y del 60 al 100 todavía más: cada nivel se gana de verdad.',

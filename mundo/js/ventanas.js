@@ -25,9 +25,9 @@ import {
   temporadaDe, TEMPORADAS, TEMP_DIAS, premioDiaFiesta, esNochebuena, diaFiesta, diasFiesta,
   ESPECIES, MAPAS, MONSTRUOS, BESTIARIO_HITOS, premioBestiario, DEBIL_EMO,
   skinVisible, DUR, durMax, durDe, rotoItem, durArma, durMaxArma, oroRepItem, oroRepArma,
-} from '/mmo/js/data.js?v=514';
-import { LORE_MONSTRUOS } from './lore.js?v=514';
-import * as vivo from '/js/vivo.js?v=514';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+} from '/mmo/js/data.js?v=515';
+import { LORE_MONSTRUOS } from './lore.js?v=515';
+import * as vivo from '/js/vivo.js?v=515';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
 
 const A = '/assets/';
 const TACTIL = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);

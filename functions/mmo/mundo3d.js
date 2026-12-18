@@ -155,6 +155,7 @@ export const Mundo3D = {
     this.enviar(s, { t: 'm3', id: s.id, x: r1(s.p.x), z: r1(s.p.z), jugadores });
     this.enviar(s, this.estadoMundial3());
     this.enviar(s, { t: 'cofres3', l: this.infoCofres3d(c) });
+    if (this.parcelaPropia) this.cargarParcelas().then(() => { if (s.cerrado) return; if (this.conBase(c)) this.parcelaPropia(s); s.parcT = 0; this.enviarParcelas(s); });   // v515: parcelas en el mapa
     this.enviar(s, this.estadoInvasion3d());
     if (c.faccion || c.nivel >= ABISMO.nvMin) this.enviar(s, this.infoTemp(c));
     this.enviar(s, this.estadoAsedio());

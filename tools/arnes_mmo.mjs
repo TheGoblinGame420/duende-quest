@@ -90,6 +90,7 @@ async function pruebas() {
   if (process.env.DQ_SOLO === 'patio') { await pruebasPatio(); await pruebasSedeHerm(); await pruebasDurabilidad(); return; }
   if (process.env.DQ_SOLO === 'dur') { await pruebasDurabilidad(); return; }
   if (process.env.DQ_SOLO === 'nv') { await pruebasNivel100(); return; }
+  if (process.env.DQ_SOLO === 'parc') { await pruebasParcelas(); return; }
   if (process.env.DQ_SOLO === 'fiesta') { await pruebasTiendaFiesta(); return; }
   console.log('Clases');
   const g = await entrar('Tanque', 1);
@@ -610,6 +611,7 @@ async function pruebas() {
   await pruebasSedeHerm();
   await pruebasDurabilidad();
   await pruebasNivel100();
+  await pruebasParcelas();
   await pruebasGesta();
   await pruebasTiendaFiesta();
   await pruebasMascotas();
@@ -3865,6 +3867,7 @@ async function pruebasPatio() {
   chequear(a2.c.mapa === 'pueblo' && a2.c.casa.p.corral, 'al volver aparece en el pueblo y la base sigue ahí');
   await dejar(a2);
   // v488: la misma base en ORIGINS (terreno a las afueras del pueblo).
+  await mundo.cargarParcelas(); mundo._parc.clear();   // v515: sin parcelas de otras pruebas, su base cae en la de fábrica
   const t = await entrar3d('Granjera', 'granja1'); t.limpiar(); t.casaT = 0;
   await t.mandar({ t: 'patio', a: 'ver' });
   chequear(t.ultimos('patio').some(m => m.mia && m.e.corral && m.e.huerto.nv === 2), 'en el 3D llega tu base para dibujarla');
@@ -3880,7 +3883,7 @@ async function pruebasPatio() {
     chequear(!mundo.sitioBase3d(K.BASE_DEF.x, K.BASE_DEF.z) && Math.hypot(K.BASE_DEF.x, K.BASE_DEF.z) >= K.BASE_LEJOS, 'la base de fábrica es válida y queda fuera de la aldea');
     const b0 = { ...K.baseCentro(t.c.casa) };
     t.p = { x: 30, z: 30 }; t.casaT = 0; t.combateT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'sitio' });
-    chequear(!t.c.casa.b3 && t.ultimos('no').some(m => /fuera de la aldea/.test(m.m)), 'dentro de la aldea no se puede fundar la base');
+    chequear((!t.c.casa.b3 || (t.c.casa.b3.x === b0.x && t.c.casa.b3.z === b0.z)) && t.ultimos('no').some(m => /fuera de la aldea/.test(m.m)), 'dentro de la aldea no se puede fundar la base');
     let sx = 0, sz = 0;
     for (let a = 0; a < 64 && !sx; a++) { const x = Math.round(Math.sin(a / 10) * 160), z = Math.round(Math.cos(a / 10) * 160); if (!mundo.sitioBase3d(x, z)) { sx = x; sz = z; } }
     t.p = { x: sx, z: sz }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'sitio' });
@@ -4209,6 +4212,38 @@ async function pruebasSedeHerm() {
   mundo.finAsalto(a, true);
   chequear(b.c.oro > oroB && mundo.gestaDe(h).p >= G0 + 30, 'quien ayuda cobra su parte y la gesta suma por los dos');
   await dejar(b); await dejar(a);
+}
+
+// v515: parcelas (una base por sitio, fuera de la aldea, en el mapa).
+async function pruebasParcelas() {
+  console.log('v515: parcelas');
+  const K = await import('../mmo/js/casa.js');
+  const a = await entrar3d('Parcelero', '7c1'), b = await entrar3d('Vecino', '7c2');
+  await mundo.cargarParcelas(); mundo._parc.clear(); await espera(30);
+  const t0 = a.asTir; a.asTir = Date.now() + 1e9; b.asTir = Date.now() + 1e9;
+  // A funda su base en un sitio libre
+  const libre = mundo.parcelaLibre(a.c.uid);
+  chequear(libre && !mundo.sitioBase3d(libre.x, libre.z), 'hay un sitio libre válido fuera de la aldea');
+  a.p = { x: libre.x, z: libre.z }; a.casaT = 0; a.combateT = 0; a.c.casa = a.c.casa || {}; a.c.casa.b3T = 0; a.limpiar(); await a.mandar({ t: 'patio', a: 'sitio' });
+  chequear(a.c.casa.b3 && a.c.casa.b3.x === libre.x && mundo._parc.get(a.c.uid), 'A funda su base y queda en el registro de parcelas');
+  chequear(Array.isArray(await mundo.state.storage.get('pc:' + a.c.uid)), 'la parcela se guarda (pc:uid)');
+  // B no puede fundar encima de A
+  b.p = { x: libre.x + 10, z: libre.z + 6 }; b.casaT = 0; b.combateT = 0; b.c.casa = b.c.casa || {}; b.c.casa.b3T = 0; b.limpiar(); await b.mandar({ t: 'patio', a: 'sitio' });
+  chequear(!(b.c.casa.b3 && Math.hypot(b.c.casa.b3.x - libre.x, b.c.casa.b3.z - libre.z) < K.PARCELA.sep) && b.ultimos('no').some(m => m.m.includes('parcela de ' + a.c.nombre)), 'B no puede fundar encima de la parcela de A');
+  // B, con algo construido y sin sitio, recibe una parcela libre que no choca con la de A
+  b.c.casa = { nv: 2 }; mundo.parcelaPropia(b);
+  const pb = b.c.casa.b3;
+  chequear(pb && Math.hypot(pb.x - libre.x, pb.z - libre.z) >= K.PARCELA.sep && !mundo.sitioBase3d(pb.x, pb.z), 'a quien ya tenía base se le asigna una parcela libre');
+  chequear(Math.hypot(pb.x, pb.z) >= K.BASE_LEJOS, 'la parcela asignada queda fuera de la aldea');
+  // La lista del mapa
+  b.parcT = 0; b.limpiar(); mundo.enviarParcelas(b);
+  const L = (b.ultimos('parcelas')[0] || {}).l || [];
+  chequear(L.some(p => p[2] === a.c.nombre && !p[3]) && L.some(p => p[2] === b.c.nombre && p[3] === 1), 'el mapa recibe las parcelas (la tuya marcada)');
+  // Un duende nuevo, sin nada construido, no ocupa parcela
+  const n = await entrar3d('Novato', '7c3'); await espera(30);
+  chequear(!mundo._parc.has(n.c.uid), 'un duende sin base no ocupa parcela');
+  a.asTir = t0; b.asTir = 0;
+  await dejar(a); await dejar(b); await dejar(n);
 }
 
 // v514: nivel máximo 100, curva más lenta, fin de juego a 60 y monstruos ancestrales.

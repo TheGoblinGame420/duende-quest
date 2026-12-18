@@ -77,6 +77,15 @@ export const BASE3D = { x: -20, z: 62, r: 24, ry: 2.83,
 export const ALDEA_RADIO = 70;
 export const BASE_LEJOS = ALDEA_RADIO + BASE3D.r + 4;        // centro de la base a ≥ 98 m del centro de la aldea
 export const BASE_DEF = { x: -48, z: 90 };   // llano, a 102 m de la aldea y a 85 m del campamento más cercano
+// v515: PARCELAS. Cada base es una parcela propia del mapa (fuera de la aldea): nadie funda la suya a menos de
+// PARCELA.sep metros del centro de otra. Las parcelas se ven en el mapa grande y, de cerca, con estacas y cartel.
+export const PARCELA = { sep: 2 * 24 + 6, lado: 2 * 24, lista: 400, cerca: 110, buscaMax: 260 };
+// ¿Choca (x, z) con la parcela de otro? Devuelve el nombre del dueño o ''. l: Map uid → [x, z, nombre].
+export function parcelaChoca(x, z, l, uid) {
+  if (!l) return '';
+  for (const [u, p] of l) if (u !== uid && Math.hypot(p[0] - x, p[1] - z) < PARCELA.sep) return p[2] || 'otro duende';
+  return '';
+}
 export const BASE_MOVER_MS = 10 * 60000;                     // cambiar de sitio la base: cada 10 min
 export const ESTR_RMAX = BASE3D.r - 4, ESTR_SEP = 5, ESTR_SEP_CASA = 9.5;   // v498: la casa ya se puede recorrer por dentro (hasta 11 x 8 m)         // estructuras: dentro del terreno y sin pisarse
 export const BASE_IDS = ['casa', 'huerto', 'lenera', 'herreria', 'estanque', 'corral'];

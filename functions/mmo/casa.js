@@ -13,7 +13,7 @@
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV, HERR, HERR_NV, herrNv, piezasDe, BOLSA, COFRE_MATS } from '../../mmo/js/casa.js';
+import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, BASE_DEF, PARCELA, parcelaChoca, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV, HERR, HERR_NV, herrNv, piezasDe, BOLSA, COFRE_MATS } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, pendienteEn, zonaEn, esNoche } from '../../mmo/js/mundo3d.js';
 import { NIVEL_MAX, nombreCriatura, xpParaSubir, DESCANSO_MAX, MATERIALES } from '../../mmo/js/data.js';
 
@@ -101,6 +101,7 @@ export const Casa = {
   irBase3d(s) {
     if (s.muerto || s.i3 || s.p.x > 2000) return this.no(s, 'Desde aquí no puedes ir a tu base: vuelve al mundo abierto.');
     if (Date.now() - (s.combateT || 0) < 5000) return this.no(s, 'No puedes ir a tu base en pleno combate.');
+    this.parcelaPropia(s);   // v515: si aún no tiene parcela, se le asigna una libre
     if (this.enBase3d(s)) return this.enviar(s, this.infoPatio(s.c, s));
     if (this.desmontar) this.desmontar(s);
     const e = baseAMundo(baseCentro(this.casaDe(s.c)), BASE3D.cartel[0], BASE3D.cartel[1] + 2.5);
@@ -108,6 +109,63 @@ export const Casa = {
     this.enviar(s, { t: 'tp3', x: s.p.x, z: s.p.z });
     this.enviar(s, this.infoPatio(s.c, s));
     if (this.aClave && this.info3d) this.aClave('~3d', { t: 'pj3', p: this.info3d(s) }, s);
+  },
+  // v515: PARCELAS. En memoria: this._parc = Map uid → [x, z, nombre]; en el storage, una clave 'pc:<uid>' por dueño.
+  cargarParcelas() {
+    if (this._parc) return Promise.resolve(this._parc);
+    if (!this._parcP) this._parcP = this.state.storage.list({ prefix: 'pc:' }).then(r => {
+      const l = new Map();
+      for (const [kk, v] of r) if (Array.isArray(v) && Number.isFinite(v[0]) && Number.isFinite(v[1])) l.set(kk.slice(3), v);
+      return (this._parc = l);
+    }).catch(() => { this._parcP = null; return null; });
+    return this._parcP;
+  },
+  ponerParcela(c, x, z) {
+    if (!this._parc) return;
+    const v = [Math.round(x * 10) / 10, Math.round(z * 10) / 10, String(c.nombre || '').slice(0, 24)], ant = this._parc.get(c.uid);
+    if (ant && ant[0] === v[0] && ant[1] === v[1] && ant[2] === v[2]) return;
+    this._parc.set(c.uid, v);
+    this.state.storage.put('pc:' + c.uid, v).catch(() => {});
+  },
+  // Sitio libre más cerca de BASE_DEF: anillos alrededor de la aldea que cumplen sitioBase y no chocan con nadie.
+  parcelaLibre(uid) {
+    const l = this._parc, a0 = Math.atan2(BASE_DEF.z, BASE_DEF.x), r0 = Math.hypot(BASE_DEF.x, BASE_DEF.z);
+    if (!parcelaChoca(BASE_DEF.x, BASE_DEF.z, l, uid) && !this.sitioBase3d(BASE_DEF.x, BASE_DEF.z)) return { x: BASE_DEF.x, z: BASE_DEF.z };
+    for (let r = r0; r <= r0 + PARCELA.buscaMax; r += 14) {
+      const n = Math.max(12, Math.round(2 * Math.PI * r / 16));
+      for (let i = 0; i <= n; i++) {
+        for (const sg of i ? [1, -1] : [1]) {
+          const a = a0 + sg * i * 2 * Math.PI / n, x = Math.round(Math.cos(a) * r * 10) / 10, z = Math.round(Math.sin(a) * r * 10) / 10;
+          if (!this.sitioBase3d(x, z) && !parcelaChoca(x, z, l, uid)) return { x, z };
+        }
+      }
+    }
+    return null;
+  },
+  // ¿Ya tiene base de verdad? (eligió sitio o construyó algo)
+  conBase(c) { const k = c && c.casa; return !!k && ((k.b3 && Number.isFinite(k.b3.x)) || (k.nv | 0) > 1 || Object.keys(k.p || {}).length > 0 || (k.pz || []).length > 0 || Object.keys(k.pt || {}).length > 0 || (k.m || []).length > 0); },
+  // Al entrar al 3D o al ir a la base: registra la parcela de quien ya eligió sitio y da una libre a quien no tiene.
+  parcelaPropia(s) {
+    const c = s && s.c;
+    if (!c || !this._parc) { if (c) this.cargarParcelas().then(() => s.cerrado || this.parcelaPropia(s)); return; }
+    const k = c.casa;
+    if (k && k.b3 && Number.isFinite(k.b3.x)) return this.ponerParcela(c, k.b3.x, k.b3.z);
+    const p = this.parcelaLibre(c.uid);
+    if (!p) return;
+    const kk = this.casaDe(c);
+    kk.b3 = p; s.sucio = true;
+    this.ponerParcela(c, p.x, p.z);
+    if (s.m3) { this.enviar(s, this.infoPatio(c, s)); this.enviar(s, { t: 'toast', m: '🏡 Tu base ya tiene su parcela propia fuera de la aldea (sale en el mapa). Puedes mudarla cuando quieras.' }); this.enviarParcelas(s); }
+  },
+  // Lista para el mapa: las más cercanas a ti (como mucho PARCELA.lista). [x, z, nombre, 1 si es tuya].
+  enviarParcelas(s) {
+    if (!this._parc) return this.cargarParcelas().then(() => s.cerrado || !this._parc || this.enviarParcelas(s));
+    const ahora = Date.now();
+    if (ahora - (s.parcT || 0) < 3000) return;
+    s.parcT = ahora;
+    const px = s.p ? s.p.x : 0, pz = s.p ? s.p.z : 0;
+    const l = [...this._parc].map(([u, p]) => [p[0], p[1], p[2], u === s.c.uid ? 1 : 0, Math.hypot(p[0] - px, p[1] - pz)]).sort((a, b) => a[4] - b[4]).slice(0, PARCELA.lista).map(p => p.slice(0, 4));
+    this.enviar(s, { t: 'parcelas', l });
   },
   // v511: BOLSA al morir (mundo abierto del 3D). Devuelve lo soltado o null.
   soltarBolsa(s) {
@@ -179,6 +237,7 @@ export const Casa = {
     if (s.m3) {
       if (m.a === 'ver') return this.enviar(s, this.infoPatio(c, s));
       if (m.a === 'ir') return this.irBase3d(s);
+      if (m.a === 'parcelas') return this.enviarParcelas(s);   // v515
       if (m.a === 'sitio') {   // v495: fundar (o mudar) la base donde estás
         const k = this.casaDe(c), ahora = Date.now();
         if (s.muerto || s.i3) return;
@@ -187,9 +246,14 @@ export const Casa = {
         if (falta > 0) return this.no(s, 'Acabas de mudar tu base: espera ' + Math.ceil(falta / 60000) + ' min.');
         const x = Math.round(s.p.x * 10) / 10, z = Math.round(s.p.z * 10) / 10, mal = this.sitioBase3d(x, z);
         if (mal) return this.no(s, mal);
+        if (!this._parc) return this.cargarParcelas().then(l => l ? (s.casaT = 0, this.patio(s, m)) : this.no(s, 'No se pudo revisar el mapa: inténtalo otra vez.'));   // v515
+        const otro = parcelaChoca(x, z, this._parc, c.uid);   // v515: cada parcela es de un solo dueño
+        if (otro) return this.no(s, 'Aquí está la parcela de ' + otro + ': aléjate unos ' + PARCELA.sep + ' m de su base.');
         k.b3 = { x, z }; k.b3T = ahora;
+        this.ponerParcela(c, x, z);
         s.sucio = true;
         this.enviar(s, this.infoPatio(c, s));
+        this.enviarParcelas(s);
         return this.enviar(s, { t: 'toast', m: '🏡 Tu base ahora está aquí. Todo lo que construiste se vino contigo.' });
       }
       if (m.a === 'visitas' || m.a === 'visitar' || m.a === 'like') return this.visita3d(s, m);
