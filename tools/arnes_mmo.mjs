@@ -87,7 +87,7 @@ export function limpiarMapa(s) { mundo.mundoDe(s).mons.clear(); mundo.mundoDe(s)
 // ── PRUEBAS ──
 async function pruebas() {
   if (process.env.DQ_SOLO === 'dif3d') { await pruebasDificultad3d(); return; }
-  if (process.env.DQ_SOLO === 'patio') { await pruebasPatio(); return; }
+  if (process.env.DQ_SOLO === 'patio') { await pruebasPatio(); await pruebasSedeHerm(); return; }
   if (process.env.DQ_SOLO === 'fiesta') { await pruebasTiendaFiesta(); return; }
   console.log('Clases');
   const g = await entrar('Tanque', 1);
@@ -605,6 +605,7 @@ async function pruebas() {
   await pruebasCasa();
   await pruebasArmaPropia();
   await pruebasPatio();
+  await pruebasSedeHerm();
   await pruebasGesta();
   await pruebasTiendaFiesta();
   await pruebasMascotas();
@@ -4162,6 +4163,48 @@ async function pruebasPatio() {
     await dejar(v);
   }
   await dejar(t);
+}
+
+// v512: base de la hermandad (sede = base del líder, cofre común con tope diario, aviso y premio de asaltos).
+async function pruebasSedeHerm() {
+  console.log('v512: base de la hermandad');
+  const K = await import('../mmo/js/casa.js');
+  const a = await entrar3d('LiderSede', '5sa'); ponerNivel(a, 20, 'guerrero');
+  const b = await entrar3d('MiembroSede', '5sb'); ponerNivel(b, 15, 'mago');
+  a.c.oro = 50000; a.c.casa = { nv: 1 }; b.c.casa = { nv: 1 }; mundo.casaDe(a.c); mundo.casaDe(b.c);
+  await a.mandar({ t: 'hermCrear', nombre: 'Los de la Sede' }); for (let i = 0; i < 20 && !a.c.herm; i++) await espera();
+  await a.mandar({ t: 'hermInvitar', p: b.id }); for (let i = 0; i < 10 && !b.ultimos('hermInv').length; i++) await espera();
+  await b.mandar({ t: 'hermResp', si: true }); for (let i = 0; i < 20 && b.c.herm !== a.c.herm; i++) await espera();
+  chequear(a.c.herm && b.c.herm === a.c.herm, 'hermandad lista para la sede');
+  const h = await mundo.hermandad(a.c.herm);
+  // Cofre: fuera de una base no se usa.
+  b.p = { x: 3000, z: 3000 }; b.c.mat = { madera: 100, mineral: 5 }; b.limpiar();
+  await mundo.sedeHerm(b, { a: 'dar', id: 'madera', n: 10 });
+  chequear(!(h.cf && h.cf.madera) && b.ultimos('no').length, 'el cofre común se usa desde tu base o la sede');
+  const bb = K.baseCentro(mundo.casaDe(b.c)); b.p = { x: bb.x, z: bb.z };
+  await mundo.sedeHerm(b, { a: 'dar', id: 'madera', n: 90 }); await mundo.sedeHerm(b, { a: 'dar', id: 'mineral', n: 50 });
+  chequear(h.cf.madera === 90 && b.c.mat.madera === 10 && h.cf.mineral === 5 && !b.c.mat.mineral, 'dar al cofre (nunca más de lo que llevas)');
+  chequear(h.cfLog.length === 2 && h.cfLog[0][0] === 'MiembroSede', 'el cofre lleva la cuenta de quién dio qué');
+  b.limpiar(); await mundo.sedeHerm(b, { a: 'sacar', id: 'madera', n: 30 }); await mundo.sedeHerm(b, { a: 'sacar', id: 'madera', n: 30 }); await mundo.sedeHerm(b, { a: 'sacar', id: 'madera', n: 5 });
+  chequear(b.c.mat.madera === 10 + K.SEDE.sacarDia && h.cf.madera === 90 - K.SEDE.sacarDia && b.ultimos('no').some(m => /al día/.test(m.m)), 'un miembro saca hasta ' + K.SEDE.sacarDia + ' al día');
+  const ba = K.baseCentro(mundo.casaDe(a.c)); a.p = { x: ba.x, z: ba.z };
+  await mundo.sedeHerm(a, { a: 'sacar', id: 'madera', n: 50 });
+  chequear(h.cf.madera === 0 && a.c.mat.madera === 50, 'el líder saca sin tope');
+  chequear(mundo.infoHerm(h).cf && mundo.infoHerm(h).cfl.length === 5, 'la ventana recibe el cofre y sus movimientos');
+  // Sede: ir a la base del líder.
+  b.p = { x: 0, z: 0 }; b.combateT = 0; b.casaT = 0; b.limpiar();
+  await mundo.sedeHerm(b, { a: 'ir' });
+  chequear(Math.hypot(b.p.x - ba.x, b.p.z - ba.z) < K.BASE3D.r && b.ultimos('patio').some(m => m.n === 'LiderSede'), 'ir a la sede te lleva a la base del líder');
+  chequear(mundo.enSede3d(b, h), 'en la sede también se usa el cofre');
+  // Asalto a la base del líder: aviso al miembro y premio si ayuda cerca.
+  a.asalto = null; b.limpiar(); mundo.iniciarAsalto(a, Date.now());
+  chequear(b.ultimos('hermAsalto').some(m => m.n === 'LiderSede'), 'si asaltan una base, la hermandad recibe aviso');
+  b.combateT = 0; b.limpiar(); await mundo.sedeHerm(b, { a: 'ayudar', p: b.ultimos('hermAsalto')[0]?.p || mundo.infoHerm(h).m.find(x => x.n === 'LiderSede').uid });
+  chequear(Math.hypot(b.p.x - ba.x, b.p.z - ba.z) < K.BASE3D.r, 'el botón «Ayudar» te lleva a esa base');
+  const oroB = b.c.oro || 0, G0 = mundo.gestaDe(h).p; b.muerto = false;
+  mundo.finAsalto(a, true);
+  chequear(b.c.oro > oroB && mundo.gestaDe(h).p >= G0 + 30, 'quien ayuda cobra su parte y la gesta suma por los dos');
+  await dejar(b); await dejar(a);
 }
 
 // v498: tienda de la fiesta con farol, pergamino, cofre y topes por día.

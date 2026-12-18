@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=511';
+import { FIESTAS } from './calendario.js?v=512';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 511;
+export const VERSION = 512;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 256, fecha: '18 dic 2026', items: [
+    '🏰 Base de la hermandad: la base del líder es la sede. Desde la ventana de la hermandad viajas a ella cuando el líder está en línea.',
+    '📦 Cofre común de la hermandad: todos pueden dar materiales desde su base o la sede. Los miembros sacan hasta 40 al día; el líder y los oficiales, sin tope. Se ve quién dio y quién sacó.',
+    '🚨 Si asaltan la base de un compañero, te sale un aviso para ir a ayudar. Si la base resiste, quien defendía cerca cobra la mitad del oro del dueño y la gesta de la hermandad suma puntos.',
+  ] },
   { n: 255, fecha: '18 dic 2026', items: [
     '💼 Bolsa al morir (Nv 5+): si caes fuera del pueblo y de tu base, sueltas el 20 % de la madera, el mineral, las hierbas y el pescado que llevas. Solo tú puedes recogerla (tecla E) durante 15 minutos; sale en el mapa con una luz blanca.',
     '📦 Cofre de tu casa: guarda tus materiales en Mi base y no los perderás nunca. El equipo, el oro y lo comprado no se sueltan jamás.',
@@ -2959,7 +2964,7 @@ export const HERM_MAX = 50;
 // reinicia el lunes (UTC). Solo oro y un logro.
 export const GESTA_UMBRALES = [500, 1500, 4000];
 export const GESTA_NOMBRES = ['Bronce', 'Plata', 'Oro'];
-export const GESTA_PUNTOS = { caza: 1, jefe: 10, mazmorra: 25, pesca: 1 };
+export const GESTA_PUNTOS = { caza: 1, jefe: 10, mazmorra: 25, pesca: 1, asalto: 15 };   // v512: defender una base (la tuya o la de un compañero)
 export const GESTA_MIN = 20;
 export const GESTA_ANTIG_MS = 24 * 3600000;   // un dia en la hermandad para cobrar
 export const premioGesta = (i, nivel) => ({ oro: [100, 250, 500][i] * Math.max(1, nivel) });

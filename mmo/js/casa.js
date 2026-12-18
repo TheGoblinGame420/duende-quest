@@ -290,5 +290,9 @@ export function dentroPieza(p, bx, bz, m) { const P = PIEZAS[p[0]], X = bx - p[1
 // durante 15 min (si vuelves a caer antes, la bolsa vieja se suma a la nueva). Lo guardado en el cofre de tu casa nunca se pierde.
 export const BOLSA = { pct: .2, mats: ['madera', 'mineral', 'hierba', 'pescado'], ms: 15 * 60e3, dist: 3, nvMin: 5 };
 export const COFRE_MATS = ['madera', 'mineral', 'hierba', 'pescado', 'cristal', 'flor', 'mithril'];
+// v512: BASE DE LA HERMANDAD. La sede es la base del líder (se visita cuando está en línea); el cofre común lo llena
+// cualquiera y los miembros sacan hasta sacarDia materiales al día (líder y oficiales, sin tope). Si asaltan la base de
+// un compañero, los demás reciben aviso; quien defiende cerca cobra ayuda × el oro del dueño.
+export const SEDE = { sacarDia: 40, ayuda: .5, log: 15, paso: 10 };
 export const confortBase = k => PARTE_IDS.reduce((s, id) => s + (k && k.pt && k.pt[id] ? PARTES[id].conf : 0), 0);
 export const VISITA_LISTA = 12;   // bases que se ven en «Visitar»

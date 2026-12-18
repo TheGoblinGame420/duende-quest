@@ -32,6 +32,7 @@ export const Asaltos = {
     k.asT = ahora; s.sucio = true;
     s.asalto = { pAb: false, ola: 0, ids: [], prox: ahora + ASALTO.avisoMs, fin: ahora + ASALTO.avisoMs + ASALTO.duraMs, roto: muroVida(k) <= 0 };
     this.enviar(s, { t: 'asalto', a: 'aviso', ms: ASALTO.avisoMs, ...this.infoMuro(k) });
+    if (this.avisoAsaltoHerm) this.avisoAsaltoHerm(s);   // v512: la hermandad se entera
     this.enviar(s, { t: 'aviso', m: `⚠️ ¡Se acerca un asalto a tu base! ${ASALTO.oleadas} oleadas de monstruos van a golpear tu casa. Entra: las paredes los paran y desde dentro les pegas a través del muro. Si lo rompen, entran.` });
   },
   // Dónde aparecen: a 26-34 m del centro de la base, en tierra firme y fuera del pueblo.
@@ -78,6 +79,7 @@ export const Asaltos = {
       s.c.oro = (s.c.oro || 0) + oro;
       for (const [id, n] of Object.entries(ASALTO.premio.mt)) k.mt[id] = Math.min(99999, (k.mt[id] || 0) + n);
       s.c.asaltosOk = (s.c.asaltosOk | 0) + 1;
+      if (this.premioAyudaHerm) this.premioAyudaHerm(s, oro, baseCentro(k), ASALTO.lejos);   // v512
     }
     s.sucio = true;
     const pm = Object.entries(ASALTO.premio.mt).map(([id, n]) => n + ' ' + id + (n > 1 ? 's' : '')).join(', ');

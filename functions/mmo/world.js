@@ -566,6 +566,7 @@ export class MmoWorld {
       case 'hermColor': return this.colorHerm(s, m);
       case 'herm': return this.verHerm(s);
       case 'hermAbierta': return this.hermAbierta(s, m);
+      case 'hermSede': return this.sedeHerm(s, m);   // v512
       case 'hermUnirse': return this.hermUnirse(s, m);
       case 'hermAbiertas': return this.hermAbiertas(s);
       case 'cofre': return this.abrirCofre(s, m);

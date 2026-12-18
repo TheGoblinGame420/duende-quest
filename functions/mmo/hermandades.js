@@ -12,6 +12,9 @@
 import { HERM_COSTO, HERM_NIVEL, HERM_MAX, HERM_COLORES, GESTA_UMBRALES, GESTA_NOMBRES, GESTA_PUNTOS, GESTA_MIN, GESTA_ANTIG_MS, premioGesta, semanaUTC } from '../../mmo/js/data.js';
 import { pub, riesgoEstafa, riesgoContacto, meIgnora } from './social.js';
 import { esqueleto } from './dios.js';
+import { SEDE, COFRE_MATS, BASE3D, baseCentro } from '../../mmo/js/casa.js';
+import { MATERIALES } from '../../mmo/js/data.js';
+const hoyLimaH = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
 
 const INV_MS = 60000;
 // Letras latinas (con tildes y ñ), cifras y espacios; 3-20 caracteres. Como
@@ -52,12 +55,88 @@ export const Hermandades = {
     this.cobrarGesta(s, h);
   },
 
+  // v512: BASE DE LA HERMANDAD. m.a = 'ir' (sede = base del líder) | 'ayudar' (base de un compañero en asalto, m.p = id público)
+  // | 'dar' | 'sacar' (cofre común: m.id material, m.n cantidad).
+  liderHerm(h) { return Object.keys(h.miembros).find(u => h.miembros[u].r === 'lider'); },
+  enSede3d(s, h) {
+    const o = this.porUid.get(this.liderHerm(h));
+    if (!o || !o.c || !o.c.casa) return false;
+    const b = baseCentro(this.casaDe(o.c));
+    return Math.hypot(s.p.x - b.x, s.p.z - b.z) <= BASE3D.r + 6;
+  },
+  async sedeHerm(s, m) {
+    const c = s.c;
+    if (!c.herm) return this.no(s, 'No estás en una hermandad.');
+    const h = await this.hermandad(c.herm);
+    if (!h || !h.miembros[c.uid]) return;
+    const a = String(m.a || ''), r = this.rangoEn(h, c.uid);
+    if (a === 'ir' || a === 'ayudar') {
+      if (!s.m3) return this.no(s, 'La sede está en el mundo 3D (ORIGINS).');
+      const uid = a === 'ir' ? this.liderHerm(h) : this.uidDePub(h, String(m.p || ''));
+      if (uid === c.uid) return this.irBase3d(s);
+      const o = uid && this.porUid.get(uid);
+      if (!o || !o.c || o.cerrado) return this.no(s, a === 'ir' ? 'La sede abre cuando el líder está en línea.' : 'Ese compañero ya no está en línea.');
+      return this.visita3d(s, { a: 'visitar', n: o.c.nombre });
+    }
+    if (a !== 'dar' && a !== 'sacar') return;
+    if (!s.m3 || s.muerto || !(this.enBase3d(s) || this.enSede3d(s, h))) return this.no(s, 'El cofre de la hermandad se usa desde tu base o desde la sede.');
+    const id = String(m.id || '');
+    if (!COFRE_MATS.includes(id)) return;
+    let q = Math.floor(+m.n || 0);
+    if (!(q > 0)) return;
+    h.cf = h.cf || {}; c.mat = c.mat || {};
+    const nom = ((MATERIALES[id] || {}).nombre || id).toLowerCase();
+    if (a === 'dar') {
+      q = Math.min(q, c.mat[id] | 0);
+      if (!q) return this.no(s, 'No llevas ' + nom + '.');
+      c.mat[id] -= q; h.cf[id] = Math.min(99999, (h.cf[id] | 0) + q);
+    } else {
+      const hoy = hoyLimaH();
+      if (!h.cfDia || h.cfDia.d !== hoy) h.cfDia = { d: hoy, u: {} };
+      const lim = r === 'miembro' ? SEDE.sacarDia - (h.cfDia.u[c.uid] | 0) : 1e9;
+      q = Math.min(q, h.cf[id] | 0, lim, 999 - (c.mat[id] | 0));
+      if (q <= 0) return this.no(s, lim <= 0 ? `Hoy ya sacaste ${SEDE.sacarDia}: los miembros sacan hasta ${SEDE.sacarDia} al día (el líder y los oficiales, sin tope).` : 'No queda ' + nom + ' en el cofre.');
+      h.cf[id] -= q; c.mat[id] = (c.mat[id] | 0) + q;
+      if (r === 'miembro') h.cfDia.u[c.uid] = (h.cfDia.u[c.uid] | 0) + q;
+    }
+    h.cfLog = [[c.nombre, a === 'dar' ? 1 : -1, id, q, Date.now()], ...(h.cfLog || [])].slice(0, SEDE.log);
+    s.sucio = true;
+    (this.hermSucias = this.hermSucias || new Set()).add(h);
+    this.actualizarYo(s);
+    this.enviarHerm(h);
+    this.enviar(s, { t: 'toast', ok: true, m: a === 'dar' ? `📦 Diste ${q} ${nom} al cofre de la hermandad.` : `📦 Sacaste ${q} ${nom} del cofre de la hermandad.` });
+  },
+  // v512: asaltan la base de s → avisa a la hermandad en el 3D.
+  avisoAsaltoHerm(s) {
+    const h = s.c.herm && this.herms && this.herms.get(s.c.herm);
+    if (!h) return;
+    for (const x of this.conectadosHerm(h)) if (x !== s && x.m3) this.enviar(x, { t: 'hermAsalto', p: pub(s.c.uid), n: s.c.nombre });
+    this.avisarHerm(h, `🚨 ¡Asaltan la base de ${s.c.nombre}! Ve a ayudar desde la ventana de la hermandad.`, s);
+  },
+  // v512: el asalto terminó bien: los compañeros que defendían cerca cobran su parte.
+  premioAyudaHerm(s, oro, b, lejos) {
+    const h = s.c.herm && this.herms && this.herms.get(s.c.herm);
+    if (!h) return 0;
+    let n = 0;
+    for (const x of this.conectadosHerm(h)) {
+      if (x === s || !x.m3 || x.muerto || x.i3 || Math.hypot(x.p.x - b.x, x.p.z - b.z) > lejos) continue;
+      const o = Math.max(1, Math.round(oro * SEDE.ayuda));
+      x.c.oro = (x.c.oro || 0) + o; x.sucio = true; n++;
+      this.puntoGesta(x, 'asalto');
+      this.enviar(x, { t: 'toast', ok: true, m: `🛡 ¡Defendiste la base de ${s.c.nombre}! +${o} oro.` });
+      this.actualizarYo(x);
+    }
+    this.puntoGesta(s, 'asalto');
+    if (n) this.avisarHerm(h, `🏆 La base de ${s.c.nombre} resistió con la ayuda de ${n} compañero${n > 1 ? 's' : ''}.`);
+    return n;
+  },
   infoHerm(h) {
     const G = this.gestaDe(h);
     const gc = {};
     for (const u in G.c) if (h.miembros[u]) gc[pub(u)] = G.c[u];
     return {
       id: h.id, nombre: h.nombre, motd: h.motd || '', color: h.color | 0, creada: h.creada, abierta: h.abierta ? 1 : 0, gesta: { sem: G.sem, p: G.p, c: gc },
+      cf: h.cf || {}, cfl: (h.cfLog || []).map(x => [x[0], x[1], x[2], x[3]]),   // v512: cofre común y sus últimos movimientos
       m: Object.entries(h.miembros).map(([uid, m]) => ({ uid: pub(uid), n: m.n, lv: m.lv, cl: m.cl, r: m.r, on: this.porUid.has(uid) ? 1 : 0 }))
         .sort((a, b) => b.on - a.on || ({ lider: 0, oficial: 1, miembro: 2 }[a.r] - { lider: 0, oficial: 1, miembro: 2 }[b.r]) || b.lv - a.lv),
     };

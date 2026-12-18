@@ -198,6 +198,7 @@ export const Mundo3D = {
       case 'amigos': return this.infoAmigos(s);
       case 'herm': return this.verHerm(s);
       case 'hermCrear': return this.crearHermandad(s, m);
+      case 'hermSede': return this.sedeHerm(s, m);   // v512: base de la hermandad
       case 'hermInvitar': return this.invitarHerm(s, m);
       case 'hermResp': return this.respuestaHerm(s, m);
       case 'hermSalir': return this.salirHerm(s);
