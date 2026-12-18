@@ -11,8 +11,8 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=508';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas } from '/mmo/js/casa.js?v=508';
+import { triangulos } from './kenney.js?v=509';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=509';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -652,6 +652,78 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
   }
   function puasLatir(t) { anilloMat.opacity = .35 + .3 * (.5 + .5 * Math.sin(t / 260)); }
 
+  // v509: PIEZAS sueltas (empalizada, muro de piedra, torre de flechas). Origen: centro del suelo; a lo largo de x.
+  // Dañadas (bajo la mitad) se ven quemadas y torcidas. Cada una es su grupo (para el temblor del golpe) y tiene choques.
+  function lienzoPieza(tipo, roto) {
+    const L = Lienzo(), oscuro = c => roto ? '#4a3a2c' : c;
+    if (tipo === 'empalizada') {
+      for (let i = 0; i < 7; i++) { const x = -1.35 + i * .45, h = 2 + rnd(i, 3) * .35 - (roto && i % 3 === 1 ? .9 : 0); L.prisma(x, -.2, (rnd(i, 9) - .5) * .08, .2, h, 6, oscuro(i % 2 ? C.madera : C.maderaO), 0, 'y', C.tierraC); L.cono(x, h - .2, 0, .2, .45, 6, oscuro(C.madera), 0); }
+      for (const y of [.55, 1.35]) L.caja(0, y, -.24, 3.1, .16, .1, C.maderaO, 0, 0);
+      L.caja(0, 1.0, -.25, .2, .14, .12, '#c8a46a', 0, .8);
+    } else if (tipo === 'piedra') {
+      for (let f = 0; f < 4; f++) for (let i = 0; i < 4; i++) { const x = -1.12 + i * .75 + (f % 2 ? .37 : 0); if (x > 1.3) continue; L.caja(x, f * .5, 0, .72, .48, .85, oscuro(rnd(i, f) < .5 ? C.piedra : '#8a857a'), 3, 0, f === 3 ? C.musgo : null); }
+      L.caja(0, 2, 0, 3.05, .14, .95, oscuro('#7d786d'), 3, 0);
+    } else if (tipo === 'torre') {
+      for (const [x, z] of [[-.8, -.8], [.8, -.8], [.8, .8], [-.8, .8]]) L.caja(x, -.2, z, .26, 3.6, .26, oscuro(C.maderaO));
+      for (const y of [1.1, 2.3]) { L.caja(0, y, -.8, 1.8, .12, .12, C.madera); L.caja(0, y, .8, 1.8, .12, .12, C.madera); L.caja(-.8, y, 0, .12, .12, 1.8, C.madera); L.caja(.8, y, 0, .12, .12, 1.8, C.madera); }
+      L.caja(0, 3.3, 0, 2.3, .16, 2.3, oscuro(C.madera), 0, 0, C.tierraC);              // plataforma
+      for (const [x, z, w, d] of [[0, -1.1, 2.3, .1], [0, 1.1, 2.3, .1], [-1.1, 0, .1, 2.3], [1.1, 0, .1, 2.3]]) L.caja(x, 3.45, z, w, .5, d, C.maderaO);
+      if (!roto) L.cono(0, 4.3, 0, 1.6, 1.1, 4, C.rojo, 0, Math.PI / 4);                  // techito
+      for (const [x, z] of [[-.9, -.9], [.9, -.9], [.9, .9], [-.9, .9]]) L.caja(x, 3.45, z, .14, .9, .14, C.maderaO);
+      for (let i = 0; i < 6; i++) L.caja(0, .2 + i * .5, 1.0, .6, .06, .08, C.madera);    // escalera
+      L.caja(.5, 3.5, .5, .12, .5, .12, C.oro);                                            // carcaj
+    }
+    return L;
+  }
+  let ultPz = [], pzClave = '';
+  const pzGr = [];
+  function piezas(pz, forzar) {
+    ultPz = Array.isArray(pz) ? pz : ultPz;
+    const clave = JSON.stringify(ultPz.map(p => [p[0], p[1], p[2], p[3], p[4] < PIEZAS[p[0]].vida / 2 ? 1 : 0]));
+    if (clave === pzClave && !forzar) return;
+    pzClave = clave;
+    let v = raiz.getObjectByName('piezas'); if (v) { raiz.remove(v); v.traverse(o => o.geometry && o.geometry.dispose()); }
+    for (let i = 0; i < 64; i++) if (quitarChoque) quitarChoque(pre + 'pz' + i);
+    v = new THREE.Group(); v.name = 'piezas'; pzGr.length = 0;
+    let nc = 0;
+    ultPz.forEach((p, i) => {
+      const P = PIEZAS[p[0]]; if (!P) return;
+      const roto = p[4] < P.vida / 2, L = lienzoPieza(p[0], roto), g = new THREE.Group();
+      const m = new THREE.Mesh(KIT.fundir(L.piezas()), KIT.material); if (sombras) m.castShadow = true; g.add(m);
+      const w = aMundo(p[1], p[2]);
+      g.position.set(p[1], alturaEn(w.x, w.z) - raiz.position.y, p[2]); g.rotation.y = p[3];
+      if (roto) g.rotation.z = .05;
+      v.add(g); pzGr[i] = g;
+      // Choques: círculos a lo largo de la pieza.
+      const n = Math.max(1, Math.round(P.w / .9)), c = Math.cos(p[3]), s = Math.sin(p[3]);
+      for (let j = 0; j < n; j++) { const lx = -P.w / 2 + P.w * (j + .5) / n, wx = aMundo(p[1] + lx * c, p[2] - lx * s); if (ponerChoque) ponerChoque(pre + 'pz' + (nc++), wx.x, wx.z, Math.max(.45, P.d / 2 + .1)); }
+    });
+    raiz.add(v);
+  }
+  function golpePieza(i) {
+    const g = pzGr[i]; if (!g) return;
+    const t0 = performance.now(), r0 = g.rotation.z, paso = () => { const k = Math.min(1, (performance.now() - t0) / 300); g.rotation.z = r0 + (1 - k) * .06 * Math.sin(k * 30); if (k < 1) requestAnimationFrame(paso); else g.rotation.z = r0; };
+    requestAnimationFrame(paso);
+  }
+  // Fantasma de una pieza para colocarla (verde cabe, roja no).
+  let fantPz = null;
+  function fantasmaPieza(tipo) {
+    if (fantPz) { raiz.remove(fantPz); fantPz.traverse(o => o.geometry && o.geometry.dispose()); fantPz = null; }
+    if (!tipo) return;
+    fantPz = new THREE.Mesh(KIT.fundir(lienzoPieza(tipo, false).piezas()), matF); fantPz.renderOrder = 5; raiz.add(fantPz);
+  }
+  function moverFantasmaPieza(dx, dz, ry, ok) {
+    if (!fantPz) return;
+    const w = aMundo(dx, dz); fantPz.position.set(dx, alturaEn(w.x, w.z) - raiz.position.y + .05, dz); fantPz.rotation.y = ry; matF.color.set(ok ? '#4ade80' : '#ef4444');
+  }
+  // Pieza más cercana a (x, z) del mundo, a menos de d m: { i, p }.
+  function piezaCerca(x, z, d) {
+    if (!raiz.visible) return null; let mej = null, dm = d || 2.6;
+    ultPz.forEach((p, i) => { const w = aMundo(p[1], p[2]), dd = Math.hypot(w.x - x, w.z - z); if (dd < dm) { dm = dd; mej = { i, p, x: w.x, z: w.z }; } });
+    return mej;
+  }
+  function flecha(i) { const g = pzGr[i]; if (!g) return null; g.updateMatrixWorld(true); const v = new THREE.Vector3(0, 3.9, 0); g.localToWorld(v); return v; }
+
   // v502: la puerta. Cerrada, tapa el hueco (choques) y se anima girando sobre su bisagra.
   let puertaCerrada = false, puertaAnim = 0;
   function choquesPuerta() {
@@ -716,9 +788,10 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
     }
     rotular(pat.n, pat.lk);
     puas(pat.pu || ultPu, pat.mt);
+    piezas(pat.pz || [], movida);   // v509
   }
   // La base visitada se esconde al irte (sus choques también).
-  function ocultar() { raiz.visible = false; for (const id of BASE_IDS) if (quitarChoque) quitarChoque(pre + id); for (let i = 0; i < nChoqCasa; i++) if (quitarChoque) quitarChoque(pre + 'casa' + i); for (let i = 0; i < 4; i++) if (quitarChoque) quitarChoque(pre + 'puerta' + i); nChoqCasa = 0; casaInfo = null; for (const k in hechos) delete hechos[k]; }
+  function ocultar() { raiz.visible = false; for (const id of BASE_IDS) if (quitarChoque) quitarChoque(pre + id); for (let i = 0; i < nChoqCasa; i++) if (quitarChoque) quitarChoque(pre + 'casa' + i); for (let i = 0; i < 4; i++) if (quitarChoque) quitarChoque(pre + 'puerta' + i); nChoqCasa = 0; casaInfo = null; for (const k in hechos) delete hechos[k]; for (let i = 0; i < 64; i++) if (quitarChoque) quitarChoque(pre + 'pz' + i); pzClave = ''; }
   // ¿Estás dentro de la casa? (con un margen para que el techo no parpadee en la puerta)
   function dentro(x, z, m) {
     if (!casaInfo || !raiz.visible) return false;
@@ -758,6 +831,7 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
   situar(); hechos._ok = 1;
   return {
     poner, fantasma, moverFantasma, quitarFantasma, ocultar, dentro, cortar, puerta, puas, golpePua, puaCerca, puasLatir, puertaCerrada: () => puertaCerrada,
+    piezas, golpePieza, fantasmaPieza, moverFantasmaPieza, piezaCerca, flecha,   // v509
     centro: () => B,
     cerca: (x, z, r) => Math.hypot(x - B.x, z - B.z) <= (r || BASE3D.r),
     raiz,

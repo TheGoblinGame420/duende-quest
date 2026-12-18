@@ -8,8 +8,8 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV, HERR, HERR_IDS, HERR_NV } from '/mmo/js/casa.js?v=508';
-import { MATERIALES } from '/mmo/js/data.js?v=508';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV, HERR, HERR_IDS, HERR_NV, PIEZAS, PIEZA_IDS, PIEZAS_MAX } from '/mmo/js/casa.js?v=509';
+import { MATERIALES } from '/mmo/js/data.js?v=509';
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -52,7 +52,7 @@ function retratoMueble(cv, id) {
   if (!im) { im = ARTE_M[id] = new Image(); im.src = '/assets/casa/m/' + id + '.webp'; }
   if (im.complete && im.naturalWidth) pintar(im); else im.addEventListener('load', () => pintar(im), { once: true });
 }
-export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMueble }) {   // dibujoMueble (v498): retrato del mueble en la ventana del 3D   // v495: mover(id) y mudar() solo en ORIGINS
+export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMueble, pieza }) {   // dibujoMueble (v498): retrato del mueble en la ventana del 3D   // v495: mover(id) y mudar() solo en ORIGINS
   if (!document.getElementById('dqk-css')) { const st = document.createElement('style'); st.id = 'dqk-css'; st.textContent = CSS; document.head.appendChild(st); }
   let info = null, barra = null, fondo = null, pat = null;   // pat: el patio (v487)
   const ruido = () => { try { sfx && sfx(); } catch (e) {} };
@@ -124,6 +124,8 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     }
     if (mover) c.insertAdjacentHTML('beforeend', pintarObra());
     c.querySelectorAll('button[data-mv]').forEach(b => b.onclick = () => { ruido(); cerrar(); mover(b.dataset.mv); });
+    c.querySelectorAll('button[data-pzc]').forEach(b => b.onclick = () => { ruido(); cerrar(); pieza && pieza(b.dataset.pzc); });   // v509
+    c.querySelectorAll('button[data-pzb]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: 'pieza', b: b.dataset.pzb, i: +b.dataset.i }); });
     c.querySelectorAll('button[data-mu]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: 'mueble', b: b.dataset.mu, id: b.dataset.id, i: b.dataset.i ? +b.dataset.i : undefined }); });
     c.querySelectorAll('canvas[data-dib]').forEach(cv => { try { (dibujoMueble || retratoMueble)(cv, cv.dataset.dib); } catch (e) {} });
     c.querySelectorAll('button[data-o]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; const o = b.dataset; if (o.o === 'visitas') return mandar({ t: 'patio', a: 'visitas' }); mandar({ t: 'patio', a: o.o, id: o.id, n: o.n ? +o.n : undefined }); });
@@ -131,7 +133,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
   }
   // v503: retratos de los materiales de obra (assets/casa/obra/<id>.webp); si no cargan, se ocultan.
-  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=508" alt="" onerror="this.remove()">`;
+  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=509" alt="" onerror="this.remove()">`;
   // v500: defensa de la base (asaltos). El muro protege tu casa: mientras aguante, dentro estás a salvo.
   function pintarDefensa() {
     const Y = yo() || {}, mt = pat.mt || {}, pt = new Set(pat.pt || []);
@@ -164,6 +166,17 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
         + `<button data-o="taller" data-id="${id}" data-n="1" ${tiene(R.pide, mat) ? '' : 'disabled'}>Hacer 1</button><button class="sec" data-o="taller" data-id="${id}" data-n="5" ${tiene(x5, mat) ? '' : 'disabled'}>×5</button></div>`;
     }
     // v508: herramientas (hacha, pico y hoz) por niveles.
+    // v509: construir pieza por pieza (empalizadas, muros de piedra y torres de flechas).
+    if (pieza) {
+      const pz = pat.pz || [];
+      h += `<h3>Construir pieza por pieza</h3><p class="dqk-sub" style="margin:0 0 6px">Ponlas donde quieras en tu terreno (${pz.length}/${PIEZAS_MAX}). Paran a los monstruos: los asaltantes tienen que tumbarlas para pasar. Junto a una dañada, pulsa E para repararla.</p>`;
+      for (const id of PIEZA_IDS) {
+        const P = PIEZAS[id], n = pz.filter(p => p[0] === id).length;
+        h += `<div class="dqk-f"><div><b>${esc(P.nombre)}${n ? ' · tienes ' + n : ''}</b><small>${esc(P.desc)} Vida ${P.vida}.</small><small class="dqk-c">${lista(P.pide, mt, nomObra)}</small></div><button data-pzc="${id}" ${tiene(P.pide, mt) && pz.length < PIEZAS_MAX ? '' : 'disabled'}>Colocar</button></div>`;
+      }
+      pz.forEach((p, i) => { const P = PIEZAS[p[0]]; if (!P || p[4] >= P.vida) return; h += `<div class="dqk-f"><div><b>${esc(P.nombre)} dañada</b><small>Vida ${p[4]}/${P.vida}</small></div><button data-pzb="reparar" data-i="${i}">Reparar</button><button class="sec" data-pzb="quitar" data-i="${i}">Quitar</button></div>`; });
+      if (pz.length) h += `<details class="dqk-mas"><summary>Quitar piezas (te devuelve la mitad)</summary>${pz.map((p, i) => `<div class="dqk-f"><div><b>${esc(PIEZAS[p[0]].nombre)} ${i + 1}</b><small>Vida ${p[4]}/${PIEZAS[p[0]].vida}</small></div><button class="sec" data-pzb="quitar" data-i="${i}">Quitar</button></div>`).join('')}</details>`;
+    }
     h += `<h3>Herramientas</h3><p class="dqk-sub" style="margin:0 0 6px">Mejor herramienta = más material por golpe, recoges más rápido y encuentras más raros.</p>`;
     for (const id of HERR_IDS) {
       const H = HERR[id], nv = ((pat.hr || {})[id] | 0), act = HERR_NV[nv], sig = HERR_NV[nv + 1];

@@ -13,7 +13,7 @@
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV, HERR, HERR_NV, herrNv } from '../../mmo/js/casa.js';
+import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV, HERR, HERR_NV, herrNv, piezasDe } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, pendienteEn, zonaEn, esNoche } from '../../mmo/js/mundo3d.js';
 import { NIVEL_MAX, nombreCriatura, xpParaSubir, DESCANSO_MAX } from '../../mmo/js/data.js';
 
@@ -80,7 +80,7 @@ export const Casa = {
     for (const id of BASE_IDS) pd[id] = posEstr(k, id);
     return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0,
       b3: [b.x, b.z], pd, b3t: Math.max(0, (k.b3T || 0) + BASE_MOVER_MS - ahora),
-      pt: Object.keys(k.pt), lk: k.lk | 0, conf: confortBase(k) + confortCasa(k), mb: k.m.map(p => [p.i, p.id]),
+      pt: Object.keys(k.pt), lk: k.lk | 0, pz: piezasDe(k).map(p => [p[0], p[1], p[2], p[3], Math.ceil(p[4])]), conf: confortBase(k) + confortCasa(k), mb: k.m.map(p => [p.i, p.id]),
       ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice(), cr: Math.max(0, (k.crT || 0) + CAMA_REV.ms - ahora), crNo: camaRevivir(k) } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k), hr: dueC.herr || {} } : {}) };
   },
   // v497: lo que ya se usó hoy (Lima) de la cama, el altar y la cocina.
@@ -160,6 +160,7 @@ export const Casa = {
       if (m.a === 'asalto') return this.pedirAsalto(s);
       if (m.a === 'puerta') return this.puertaCasa(s, m);
       if (m.a === 'pua') return this.ponerPua(s, m);   // v503 (v505: m.i = sitio)
+      if (m.a === 'pieza') return this.pieza(s, m);   // v509: construir pieza por pieza
       if (m.a === 'mueble') { s.casaT = 0; return this.casa(s, { a: String(m.b || ''), id: m.id, i: m.i }, true); }   // v498: muebles desde la casa 3D
     } else {
       if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }

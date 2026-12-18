@@ -4067,6 +4067,45 @@ async function pruebasPatio() {
       chequear(t.c.mat.madera - m0 >= 2, 'y da más madera por golpe');
       t.p = { x: sx, z: sz };
     }
+    // v509: construir pieza por pieza. Empalizadas, muros y torres: cuestan, paran, se golpean y disparan.
+    {
+      const kP = mundo.casaDe(t.c); kP.pz = []; kP.mt = Object.assign(kP.mt || {}, { tabla: 40, adobe: 30, teja: 5 });
+      const cB = K.baseCentro(kP); t.p = { x: cB.x, z: cB.z }; t.casaT = 0; t.limpiar();
+      const [cx, cz] = K.posEstr(kP, 'casa');
+      await t.mandar({ t: 'patio', a: 'pieza', b: 'poner', tipo: 'empalizada', dx: cx, dz: cz, ry: 0 });
+      chequear(!kP.pz.length && t.ultimos('no').length, 'no se pone una pieza encima de la casa');
+      // un sitio libre: buscar uno que valga
+      let sit = null; for (let a = 0; a < 6.3 && !sit; a += .3) for (const r of [12, 15, 18]) { const dx = Math.round(Math.cos(a) * r * 10) / 10, dz = Math.round(Math.sin(a) * r * 10) / 10; if (!K.huecoPieza('empalizada', dx, dz, kP)) { sit = [dx, dz]; break; } }
+      t.casaT = 0; await t.mandar({ t: 'patio', a: 'pieza', b: 'poner', tipo: 'empalizada', dx: sit[0], dz: sit[1], ry: 0 });
+      chequear(kP.pz.length === 1 && kP.mt.tabla === 36 && kP.pz[0][4] === K.PIEZAS.empalizada.vida, 'una empalizada cuesta 4 tablas y queda con su vida entera');
+      chequear(t.ultimos('patio').some(m => m.pz && m.pz.length === 1), 'la base manda las piezas al cliente');
+      t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'pieza', b: 'poner', tipo: 'empalizada', dx: sit[0] + .3, dz: sit[1], ry: 0 });
+      chequear(kP.pz.length === 1, 'no se pisan dos piezas');
+      // bloquea: un monstruo que persigue al dueño no atraviesa la empalizada
+      const W3 = mundo.iniciar3d(), w = K.baseAMundo(cB, sit[0], sit[1]);
+      const f = mundo.muroBloqueo({ x: w.x, z: w.z, ex3: null }, t);
+      chequear(f && f(w.x, w.z) && f.pz === 0, 'la empalizada para a los monstruos');
+      // un asaltante atascado la golpea
+      const o = { id: 999001, x: w.x, z: w.z, ex3: { asalto: t.c.uid }, max: 500, hp: 500 };
+      const v0 = kP.pz[0][4]; mundo.golpePieza(o, 0, Date.now());
+      chequear(kP.pz[0][4] === v0 - K.ASALTO.golpe, 'el asaltante golpea la pieza');
+      kP.pz[0][4] = 5; mundo.golpePieza(o, 0, Date.now());
+      chequear(!kP.pz.length, 'a 0 de vida la pieza cae');
+      // reparar y quitar
+      t.casaT = 0; await t.mandar({ t: 'patio', a: 'pieza', b: 'poner', tipo: 'empalizada', dx: sit[0], dz: sit[1], ry: 0 }); kP.pz[0][4] = 100; const tb = kP.mt.tabla;
+      t.casaT = 0; await t.mandar({ t: 'patio', a: 'pieza', b: 'reparar', i: 0 });
+      chequear(kP.pz[0][4] === K.PIEZAS.empalizada.vida && kP.mt.tabla === tb - 2, 'reparar cuesta la mitad y la deja entera');
+      t.casaT = 0; await t.mandar({ t: 'patio', a: 'pieza', b: 'quitar', i: 0 });
+      chequear(!kP.pz.length && kP.mt.tabla === tb, 'quitar devuelve la mitad del material');
+      // torre: dispara a quien te persigue
+      kP.pz = [['torre', sit[0], sit[1], 0, K.PIEZAS.torre.vida]];
+      const mo = [...W3.mons.values()][0] || null;
+      if (mo) { const x0 = mo.x, z0 = mo.z, ob = mo.obj, h0 = mo.hp; mo.x = w.x + 3; mo.z = w.z; mo.obj = t.id; mo.muere = false; mo.hp = mo.max; t.torT = {}; t.limpiar();
+        mundo.torresTick(t, Date.now());
+        chequear(mo.hp < mo.max && t.ultimos('asalto').some(m => m.a === 'flecha'), 'la torre dispara al monstruo que te persigue');
+        mo.x = x0; mo.z = z0; mo.obj = ob; mo.hp = h0; }
+      kP.pz = []; t.p = { x: sx, z: sz };
+    }
     // Visitas y corazones.
     const v = await entrar3d('Visitante', 'granja3');
     v.p = { x: 0, z: 0 }; v.limpiar(); v.casaT = 0; await v.mandar({ t: 'patio', a: 'visitas' });

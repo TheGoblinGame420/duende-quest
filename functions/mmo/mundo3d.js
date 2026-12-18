@@ -1759,7 +1759,16 @@ export const Mundo3D = {
       o.vuelve = false;
       const m = this.metaAsalto(o);
       if (!m) { o.st = 0; return; }
-      if (mover(m.x, m.z, velC) > 0.6) { o.st = 1; return; }
+      const x0 = o.x, z0 = o.z;
+      if (mover(m.x, m.z, velC) > 0.6) {
+        // v509: atascado contra una pieza (empalizada, muro o torre): la golpea hasta tirarla.
+        if (muroG && muroG.pz >= 0 && Math.hypot(o.x - x0, o.z - z0) < 0.05) {
+          if (o.st !== 2) o.atkEn = Math.max(o.atkEn || 0, ahora + AVISO_MON_MS);
+          o.st = 2; if (ahora >= o.atkEn) { o.atkEn = ahora + 2000; this.golpePieza(o, muroG.pz, ahora); }
+          return;
+        }
+        o.st = 1; return;
+      }
       const g = this.metaAsaltoCentro(o); if (g) o.ry = Math.atan2(g.x - o.x, g.z - o.z);
       if (o.st !== 2) o.atkEn = Math.max(o.atkEn || 0, ahora + AVISO_MON_MS);
       o.st = 2;

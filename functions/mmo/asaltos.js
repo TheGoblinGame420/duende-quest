@@ -3,20 +3,20 @@
 // Todo lo decide el servidor: cuándo llegan, dónde, la vida del muro (c.casa.mu), el premio y la reparación.
 // Premio: oro y materiales de obra. Nunca mTON ni nada de dinero.
 import { MAPAS, MONSTRUOS } from '../../mmo/js/data.js';
-import { ASALTO, BASE3D, baseCentro, casaGeo, muroMax, muroVida, asaltantesPorOla, PUAS, sitiosPuas } from '../../mmo/js/casa.js';
+import { ASALTO, BASE3D, baseCentro, casaGeo, muroMax, muroVida, asaltantesPorOla, PUAS, sitiosPuas, PIEZAS, PIEZAS_MAX, piezasDe, huecoPieza, dentroPieza, mundoABase, baseAMundo } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, zonaEn } from '../../mmo/js/mundo3d.js';
 
 const K3 = 'mundo3d';
 const r1 = v => Math.round(v * 10) / 10;
 
 export const Asaltos = {
-  infoMuro(k) { return { mu: Math.ceil(muroVida(k)), mx: muroMax(k), pu: this.puasDe(k).slice() }; },
+  infoMuro(k) { return { mu: Math.ceil(muroVida(k)), mx: muroMax(k), pu: this.puasDe(k).slice(), pz: piezasDe(k).map(p => [p[0], p[1], p[2], p[3], Math.ceil(p[4])]) }; },
   // Cada tick del 3D: tiradas para que empiece uno y avance de los que están en curso.
   tickAsaltos3d(ahora, jugadores) {
     for (const s of jugadores) {
       if (!s.c) continue;
-      if (s.asalto) { this.pasoAsalto(s, ahora); if (s.asalto) this.puasTick(s, ahora); continue; }
-      if (s.c.casa && s.c.casa.pu && s.m3 && !s.i3 && ahora >= (s.puaT || 0)) { s.puaT = ahora + 250; if (this.enBase3d(s)) this.puasTick(s, ahora); }   // v505: también fuera de los asaltos
+      if (s.asalto) { this.pasoAsalto(s, ahora); if (s.asalto) { this.puasTick(s, ahora); this.torresTick(s, ahora); } continue; }
+      if (s.c.casa && (s.c.casa.pu || s.c.casa.pz) && s.m3 && !s.i3 && ahora >= (s.puaT || 0)) { s.puaT = ahora + 250; if (this.enBase3d(s)) { this.puasTick(s, ahora); this.torresTick(s, ahora); } }   // v505: también fuera de los asaltos (v509: y las torres)
       if (s.muerto || s.i3 || (s.c.nivel | 0) < ASALTO.nv || ahora < (s.asTir || 0)) continue;
       s.asTir = ahora + ASALTO.tiradaMs;
       if (!s.c.casa || !this.enBase3d(s)) continue;
@@ -113,12 +113,19 @@ export const Asaltos = {
     if (!uid) return null;
     const s = (presa && presa.c && presa.c.uid === uid) ? presa : this.porUid.get(uid);
     if (!s || !s.c || !s.c.casa) return null;
-    const k = this.casaDe(s.c);
-    if (muroVida(k) <= 0) return null;   // muro roto: se entra
-    const g = casaGeo(k), w = g.W / 2 + 0.35, d = g.D / 2 + 0.35, b = baseCentro(k), abierta = !!(s.asalto && s.asalto.pAb);
+    const k = this.casaDe(s.c), b = baseCentro(k);
     if (Math.hypot(o.x - b.x, o.z - b.z) > 40) return null;
+    const pz = piezasDe(k).filter(p => p[4] > 0), muro = muroVida(k) > 0;   // v509: las piezas paran aunque el muro esté roto
+    if (!muro && !pz.length) return null;   // muro roto y sin piezas: se entra
+    const g = casaGeo(k), w = g.W / 2 + 0.35, d = g.D / 2 + 0.35, abierta = !!(s.asalto && s.asalto.pAb);
     // v502: con la puerta abierta en un asalto, por el hueco de la puerta (al frente, +z) se pasa.
-    return (x, z) => { const l = g.local(x, z); return Math.abs(l.lx) < w && Math.abs(l.lz) < d && !(abierta && Math.abs(l.lx) < ASALTO.puertaAncho / 2 && l.lz > 0); };
+    const f = (x, z) => {
+      if (muro) { const l = g.local(x, z); if (Math.abs(l.lx) < w && Math.abs(l.lz) < d && !(abierta && Math.abs(l.lx) < ASALTO.puertaAncho / 2 && l.lz > 0)) return true; }
+      if (pz.length) { const l = mundoABase(b, x, z); for (const p of pz) if (dentroPieza(p, l.dx, l.dz, .35)) { f.pz = k.pz.indexOf(p); return true; } }
+      return false;
+    };
+    f.pz = -1;
+    return f;
   },
   // v502: la puerta de la casa. Se cierra sola al empezar el asalto; abierta, deja pasar a los monstruos y ya no estás a salvo dentro.
   puertaCasa(s, m) {
@@ -174,6 +181,70 @@ export const Asaltos = {
       this.enviar(s, { t: 'asalto', a: 'pua', i, u: pu[i], id: o.id, ...this.infoMuro(k) });
     }
     if (cambio) s.sucio = true;
+  },
+  // v509: PIEZAS. { t: 'patio', a: 'pieza', b: 'poner' | 'quitar' | 'reparar', tipo, dx, dz, ry, i }
+  pieza(s, m) {
+    const k = this.casaDe(s.c), b = String(m.b || ''), pz = k.pz = piezasDe(k);
+    if (b === 'poner') {
+      const tipo = String(m.tipo || ''), P = PIEZAS[tipo]; if (!P) return;
+      const dx = Math.round(+m.dx * 10) / 10, dz = Math.round(+m.dz * 10) / 10, ry = Math.round(+m.ry * 100) / 100;
+      if (![dx, dz, ry].every(Number.isFinite)) return;
+      if (pz.length >= PIEZAS_MAX) return this.no(s, 'Ya tienes ' + PIEZAS_MAX + ' piezas: quita alguna primero.');
+      const mal = huecoPieza(tipo, dx, dz, k); if (mal) return this.no(s, mal);
+      const f = Object.keys(P.pide).filter(x => (k.mt[x] || 0) < P.pide[x]);
+      if (f.length) return this.no(s, 'Para ' + P.nombre.toLowerCase() + ' te falta material de obra (hazlo en el Taller).');
+      for (const x in P.pide) k.mt[x] -= P.pide[x];
+      pz.push([tipo, dx, dz, ry, P.vida]);
+      return this.patioCambio(s, '🧱 ' + P.nombre + ' colocada (' + pz.length + '/' + PIEZAS_MAX + ').');
+    }
+    const i = m.i | 0, p = pz[i]; if (!p) return;
+    const P = PIEZAS[p[0]];
+    if (b === 'quitar') {
+      if (s.asalto) return this.no(s, 'No en pleno asalto.');
+      pz.splice(i, 1);
+      for (const x in P.pide) k.mt[x] = (k.mt[x] || 0) + Math.floor(P.pide[x] / 2);
+      return this.patioCambio(s, '↩ Quitaste ' + P.nombre.toLowerCase() + ' (te devuelve la mitad del material).');
+    }
+    if (b === 'reparar') {
+      if (p[4] >= P.vida) return this.no(s, 'Esa pieza está entera.');
+      const cuesta = {}; for (const x in P.pide) cuesta[x] = Math.ceil(P.pide[x] / 2);
+      if (Object.keys(cuesta).some(x => (k.mt[x] || 0) < cuesta[x])) return this.no(s, 'Para reparar ' + P.nombre.toLowerCase() + ' necesitas ' + Object.entries(cuesta).map(([x, n]) => n + ' ' + x).join(' y ') + '.');
+      for (const x in cuesta) k.mt[x] -= cuesta[x];
+      p[4] = P.vida;
+      return this.patioCambio(s, '🔨 ' + P.nombre + ' reparada.');
+    }
+  },
+  // Un asaltante bloqueado por una pieza la golpea (mismo golpe que al muro). A 0 de vida cae.
+  golpePieza(o, i, ahora) {
+    const s = this.porUid.get(o.ex3 && o.ex3.asalto); if (!s || !s.c) return;
+    const k = this.casaDe(s.c), p = k.pz && k.pz[i]; if (!p || p[4] <= 0) return;
+    p[4] = Math.max(0, p[4] - ASALTO.golpe); s.sucio = true;
+    if (p[4] <= 0) {
+      k.pz.splice(i, 1);
+      this.enviar(s, { t: 'aviso', m: '💥 ¡Derribaron tu ' + PIEZAS[p[0]].nombre.toLowerCase() + '!' });
+      return this.enviar(s, this.infoPatio(s.c, s));
+    }
+    this.enviar(s, { t: 'asalto', a: 'pzGolpe', i, v: Math.ceil(p[4]), id: o.id, ...this.infoMuro(k) });
+  },
+  // Torres de flechas: cada una dispara al enemigo más cercano a su alcance (asaltantes, o quien persiga al dueño).
+  torresTick(s, ahora) {
+    const k = this.casaDe(s.c), pz = piezasDe(k), tor = pz.filter(p => p[0] === 'torre' && p[4] > 0);
+    if (!tor.length) return;
+    const W = this.iniciar3d(), b = baseCentro(k), A = s.asalto, T = PIEZAS.torre.tiro;
+    const lista = (A ? A.ids.map(id => W.mons.get(id)) : [...W.mons.values()].filter(o => o.obj === s.id && Math.hypot(o.x - b.x, o.z - b.z) < BASE3D.r + 6)).filter(o => o && !o.muere);
+    if (!lista.length) return;
+    s.torT = s.torT || {};
+    for (const p of tor) {
+      const i = k.pz.indexOf(p); if (ahora < (s.torT[i] || 0)) continue;
+      const w = baseAMundo(b, p[1], p[2]);
+      let mej = null, dm = T.r; for (const o of lista) { const d = Math.hypot(o.x - w.x, o.z - w.z); if (d < dm) { dm = d; mej = o; } }
+      if (!mej) continue;
+      s.torT[i] = ahora + T.cadaMs;
+      const d = this.danar3d(mej, Math.max(T.min, Math.round(mej.max * T.pct)), s);
+      this.aCerca3d(mej, { t: 'at3', p: s.id, tg: mej.id, d, c: 0, dot: 1 });
+      this.enviar(s, { t: 'asalto', a: 'flecha', i, id: mej.id, x: r1(w.x), z: r1(w.z) });
+      if (mej.muere) this.enviar(s, { t: 'toast', ok: true, m: '🏹 ¡Tu torre abatió a ' + ((MONSTRUOS[mej.k] || {}).nombre || 'un monstruo') + '!' });
+    }
   },
   // Reparar el muro: adobe y tablas del taller (25 % de la vida por vez).
   repararMuro(s) {

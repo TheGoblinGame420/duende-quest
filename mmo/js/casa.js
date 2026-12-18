@@ -250,5 +250,32 @@ export const HERR_NV = [
 ];
 export const herrNv = (c, id) => Math.max(0, Math.min(HERR_NV.length - 1, ((c && c.herr) || {})[id] | 0));
 export const herrPara = mat => mat === 'cristal' ? 'pico' : HERR_IDS.find(id => HERR[id].mat === mat) || null;
+// v509: CONSTRUIR PIEZA POR PIEZA (Minecraft + Rust). Empalizadas, muros de piedra y torres de flechas que pones donde
+// quieras dentro de tu terreno (k.pz = [[tipo, dx, dz, ry, vida], ...] en coordenadas de la base). Paran a los monstruos:
+// los asaltantes las golpean para pasar y, a 0 de vida, caen. La torre dispara a los asaltantes y a quien te persiga.
+export const PIEZAS = {
+  empalizada: { nombre: 'Empalizada',       pide: { tabla: 4 },            vida: 400, w: 3, d: .7, desc: 'Troncos afilados: frena a los monstruos y se hace rápido.' },
+  piedra:     { nombre: 'Muro de piedra',   pide: { adobe: 6, teja: 1 },   vida: 1000, w: 3, d: .9, desc: 'Aguanta más del doble que la empalizada.' },
+  torre:      { nombre: 'Torre de flechas', pide: { tabla: 10, adobe: 4 }, vida: 600, w: 2, d: 2, tiro: { r: 14, cadaMs: 1500, pct: .05, min: 16 }, desc: 'Dispara flechas a los asaltantes y a quien te persiga cerca de tu casa.' },
+};
+export const PIEZA_IDS = Object.keys(PIEZAS);
+export const PIEZAS_MAX = 16, PIEZA_SEP = 1.4;
+export function piezasDe(k) { return Array.isArray(k && k.pz) ? k.pz.filter(p => Array.isArray(p) && PIEZAS[p[0]] && [p[1], p[2], p[3], p[4]].every(Number.isFinite)) : []; }
+// ¿Cabe la pieza aquí? ('' = sí). Dentro del terreno, fuera de la casa y su entrada, sin pisar otra pieza ni una estructura.
+export function huecoPieza(tipo, dx, dz, k, salvo) {
+  if (!PIEZAS[tipo]) return 'Eso no se construye.';
+  if (!(Math.hypot(dx, dz) <= BASE3D.r - 2)) return 'Tiene que quedar dentro de tu terreno.';
+  const [cx, cz, cry] = posEstr(k, 'casa'), nv = Math.max(1, Math.min(3, (k && k.nv) | 0 || 1)), [W, D] = CASA_TAM[nv];
+  const X = dx - cx, Z = dz - cz, c = Math.cos(cry), s = Math.sin(cry), lx = X * c - Z * s, lz = X * s + Z * c;
+  if (Math.abs(lx) < W / 2 + 2.2 && Math.abs(lz) < D / 2 + 2.2) return 'Muy pegado a tu casa (deja sitio a las trampas).';
+  if (Math.abs(lx) < 2 && lz > 0 && lz < D / 2 + 7) return 'Ahí tapa la puerta de tu casa.';
+  if (Math.hypot(dx - BASE3D.cartel[0], dz - BASE3D.cartel[1]) < 3) return 'Ahí está la entrada.';
+  for (const o of BASE_IDS) { if (o === 'casa' || !(k && k.p && k.p[o])) continue; const [ox, oz] = posEstr(k, o); if (Math.hypot(dx - ox, dz - oz) < 3.2) return 'Ahí choca con otra construcción.'; }
+  const pz = piezasDe(k);
+  for (let i = 0; i < pz.length; i++) if (i !== salvo && Math.hypot(dx - pz[i][1], dz - pz[i][2]) < PIEZA_SEP) return 'Ahí ya hay otra pieza.';
+  return '';
+}
+// ¿El punto (bx, bz) de la base choca con la pieza p? (caja girada, con margen m)
+export function dentroPieza(p, bx, bz, m) { const P = PIEZAS[p[0]], X = bx - p[1], Z = bz - p[2], c = Math.cos(p[3]), s = Math.sin(p[3]), lx = X * c - Z * s, lz = X * s + Z * c; return Math.abs(lx) < P.w / 2 + (m || 0) && Math.abs(lz) < P.d / 2 + (m || 0); }
 export const confortBase = k => PARTE_IDS.reduce((s, id) => s + (k && k.pt && k.pt[id] ? PARTES[id].conf : 0), 0);
 export const VISITA_LISTA = 12;   // bases que se ven en «Visitar»
