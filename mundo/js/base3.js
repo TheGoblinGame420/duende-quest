@@ -11,9 +11,9 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=523';
-import { OBRA_FX } from './arquitectura.js?v=523';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=523';
+import { triangulos } from './kenney.js?v=524';
+import { OBRA_FX } from './arquitectura.js?v=524';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=524';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -411,6 +411,7 @@ const MUEBLE3D = {
     const SIL = n > 2 ? [[-.42, .95, 0], [.42, -.95, Math.PI], [.42, .95, 0], [-.42, -.95, Math.PI]] : [[0, .95, 0], [0, -.95, Math.PI]];
     for (let i = 0; i < n; i++) {   // sillas con respaldo, mirando a la mesa
       const [lx, lz, r] = SIL[i], s = Mx(L, x + lx, z + lz, r);
+      if (s.mod('m_silla', 0, .1, 0, 1)) continue;   // v524: silla modelada (familia muebles)
       if (s.mod('taburete', 0, .1, 0, .95)) { s.b(0, .82, 0, .34, .03, .34, '#b83228'); continue; }
       for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.b(a * .17, .1, b * .15, .06, .38, .06, MADO);
       s.b(0, .48, 0, .44, .06, .4, MADC); s.b(0, .54, 0, .34, .02, .3, '#b83228');
@@ -419,6 +420,7 @@ const MUEBLE3D = {
   },
   cama(L, x, z, ry, W, D, rica) {   // cama con patas, cabecera tallada, colchón, almohada y frazada andina
     const m = Mx(L, x, z, ry), mad = rica ? '#7a3e1c' : MAD;
+    if (m.mod(rica ? 'm_cama_rica' : 'm_cama', 0, .1, 0, 1)) return;   // v524: cama modelada (familia muebles)
     for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m.b(a * .55, .1, b * .95, .12, .38, .12, MADO);
     m.b(0, .3, 0, 1.2, .16, 2.05, mad); m.b(0, .46, 0, 1.1, .16, 1.95, '#f1e3c4');
     m.b(0, .62, .25, 1.14, .08, 1.4, rica ? '#7c3aed' : '#b83228'); for (let i = 0; i < 4; i++) m.b(0, .66, -.3 + i * .32 + .25, 1.16, .03, .07, TELA[i + 1]);
@@ -427,7 +429,7 @@ const MUEBLE3D = {
     m.b(0, .7, -1.13, .5, .3, .04, rica ? C.oro : MADC, rica ? 7 : 0);
     m.b(0, .1, 1.02, 1.26, .62, .12, MADO); m.b(0, .72, 1.02, 1.3, .08, .16, mad);
   },
-  cama3(L, x, z, ry, W, D) { MUEBLE3D.cama(L, x, z, ry, W, D, true); const m = Mx(L, x, z, ry); for (const a of [-1, 1]) m.b(a * .63, .82, 1.02, .1, .1, .1, C.oro, 7); },
+  cama3(L, x, z, ry, W, D) { MUEBLE3D.cama(L, x, z, ry, W, D, true); if (modOk('m_cama_rica')) return; const m = Mx(L, x, z, ry); for (const a of [-1, 1]) m.b(a * .63, .82, 1.02, .1, .1, .1, C.oro, 7); },
   baul(L, x, z, ry) {   // cofre con tapa curva, flejes, esquinas y candado que brilla
     const m = Mx(L, x, z, ry);
     if (m.mod('cofre_madera_base', 0, .1, 0, .85)) { m.mod('cofre_madera_tapa', 0, .1, 0, .85); return; }
@@ -452,6 +454,7 @@ const MUEBLE3D = {
   },
   estante(L, x, z, ry) {   // librero con costados, cornisa, libros, jarrón y vela
     const m = Mx(L, x, z, ry);
+    if (m.mod('m_estante', 0, .1, -.02, 1)) return;   // v524: librero modelado
     m.b(0, .1, -.16, 1.5, 2, .06, MADO); for (const a of [-1, 1]) m.b(a * .72, .1, 0, .08, 2.05, .4, MAD); m.b(0, 2.1, 0, 1.62, .1, .46, MADC); m.b(0, .1, .02, 1.4, .12, .38, MAD);
     for (let k = 0; k < 4; k++) {
       const y = .22 + k * .47; m.b(0, y, 0, 1.38, .05, .38, MADC);
