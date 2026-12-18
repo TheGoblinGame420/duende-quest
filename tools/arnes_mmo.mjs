@@ -3960,6 +3960,16 @@ async function pruebasPatio() {
       chequear(!entro && t.hp === t.st.maxHp, 'con el muro en pie el asaltante no entra a la casa ni por la puerta');
       { const l = gA.local(o1.x, o1.z), cx = Math.max(-gA.W / 2 + .5, Math.min(gA.W / 2 - .5, l.lx)), cz = Math.max(-gA.D / 2 + .5, Math.min(gA.D / 2 - .5, l.lz));
         chequear(Math.hypot(l.lx - cx, l.lz - cz) < 3.2, 'y queda al alcance de tu golpe desde dentro, pegado a la pared'); }
+      // v502: la puerta. Abierta en un asalto: no es refugio y por el hueco entran; cerrada, vuelve a proteger.
+      const ce = gA.mundo(0, 0); t.p = { x: ce.x, z: ce.z };
+      mundo.puertaCasa(t, { c: 0 });
+      chequear(t.asalto.pAb && !mundo.refugio3(t), 'con la puerta abierta en un asalto ya no estás a salvo dentro');
+      const pf = gA.mundo(0, gA.D / 2 + 2.5); o1.x = o1.hx = pf.x; o1.z = o1.hz = pf.z; o1.atkEn = Date.now() + 1e9; o1.obj = t.id; o1.amen.set(t.id, 100);
+      for (let i = 0; i < 80 && !dentroG(o1); i++) { reloj += 100; mundo.ia3d(o1, [t], Date.now()); }
+      chequear(dentroG(o1), 'y el asaltante entra por la puerta');
+      mundo.puertaCasa(t, { c: 1 });
+      chequear(!t.asalto.pAb && mundo.refugio3(t), 'al cerrarla vuelves a estar a salvo');
+      o1.x = o1.hx = pf.x; o1.z = o1.hz = pf.z; o1.obj = 0; o1.amen.clear(); o1.atkEn = 0;
       kA.mu = 1; mundo.golpeMuro(o1, Date.now());
       chequear(kA.mu === 0 && !mundo.refugio3(t), 'si rompen el muro, dentro ya no estás a salvo');
       o1.atkEn = Date.now() + 1e9; o1.obj = t.id; o1.amen.set(t.id, 100);

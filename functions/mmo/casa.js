@@ -111,7 +111,7 @@ export const Casa = {
   },
   // v499: ¿está dentro de SU casa de la base 3D? (refugio: los monstruos no lo atacan ni le hacen daño). Fuera de la cueva y del Abismo.
   // v500: solo mientras el muro aguante (los asaltos lo pueden romper: asaltos.js).
-  refugio3(s) { if (!(s && s.m3 && s.p && s.c && s.c.casa && !s.i3)) return false; const k = this.casaDe(s.c); return muroVida(k) > 0 && dentroCasa(k, s.p.x, s.p.z, -.15); },
+  refugio3(s) { if (!(s && s.m3 && s.p && s.c && s.c.casa && !s.i3)) return false; const k = this.casaDe(s.c); return muroVida(k) > 0 && !(s.asalto && s.asalto.pAb) && dentroCasa(k, s.p.x, s.p.z, -.15); },   // v502: puerta abierta en un asalto = no es refugio
   enBase3d(s) { if (!s.m3 || !s.p || !s.c) return false; const b = baseCentro(this.casaDe(s.c)); return Math.hypot(s.p.x - b.x, s.p.z - b.z) <= BASE3D.r; },
   // v495: ¿se puede fundar aquí la base? ('' = sí). Siempre fuera de la aldea, en tierra firme y dentro del mundo.
   sitioBase3d(x, z) { return sitioBase(x, z, { MUNDO, alturaEn, pendienteEn, zonaEn }); },
@@ -142,6 +142,7 @@ export const Casa = {
       if (['taller', 'parte', 'dormir', 'orar', 'cocinar'].includes(m.a)) return this.obra3d(s, m);
       if (m.a === 'reparar') return this.repararMuro(s);   // v500: asaltos.js
       if (m.a === 'asalto') return this.pedirAsalto(s);
+      if (m.a === 'puerta') return this.puertaCasa(s, m);
       if (m.a === 'mueble') { s.casaT = 0; return this.casa(s, { a: String(m.b || ''), id: m.id, i: m.i }, true); }   // v498: muebles desde la casa 3D
     } else {
       if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }

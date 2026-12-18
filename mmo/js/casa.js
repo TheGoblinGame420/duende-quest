@@ -111,6 +111,7 @@ export const ASALTO = {
   duraMs: 4 * 60e3,            // si no los vences en ese tiempo, se retiran (sin premio)
   lejos: 45,                   // si te alejas más de esto del centro de la base, el asalto se suspende
   muro: { 1: 600, 2: 1000, 3: 1500 }, muroParte: 1.5,   // vida del muro por nivel de casa (x1,5 con la parte «muro»)
+  puertaAncho: 2.1,            // hueco de la puerta (PUERTA en base3.js)
   golpe: 12, golpeMs: 2000,    // cada asaltante quita 12 de muro cada 2 s, sea del nivel que sea (3 asaltantes tumban la casa chica en ~35 s)
   reparar: { adobe: 2, tabla: 1, pct: 0.25 },
   premio: { oroNv: 25, mt: { adobe: 3, tabla: 3, teja: 2 } },

@@ -11,8 +11,8 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=501';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM } from '/mmo/js/casa.js?v=501';
+import { triangulos } from './kenney.js?v=502';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM } from '/mmo/js/casa.js?v=502';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -241,7 +241,7 @@ const ESTR = {
 // muebles de la casa (c.casa.m, los mismos de CLASSIC) repartidos dentro. Dos mallas: «bajo» (piso, zócalo,
 // paredes hasta CORTE y muebles) y «alto» (paredes de arriba, vigas y techo), que se esconde cuando entras para
 // ver dentro (como una maqueta). Choques: una cadena de círculos por las paredes, con el hueco de la puerta.
-const ALTO = 2.7, CORTE = 1.15, GRUESO = .32, PUERTA = 2.1;
+const ALTO = 2.7, CORTE = 1.15, GRUESO = .32, PUERTA = 2.1, PUERTA_ABIERTA = 1.75;   // abierta: hacia dentro, contra la pared
 function casaDentro(nv, pt, mb) {
   pt = pt || {}; mb = mb || [];
   const [W, D] = CASA_TAM[Math.min(3, Math.max(1, nv || 1))], w = W / 2, d = D / 2;
@@ -575,12 +575,39 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
       casaFuera(K.B, cnv, pt);
       extra = new THREE.Group();
       if (!K.A.vacio()) { const m = new THREE.Mesh(KIT.fundir(K.A.piezas()), KIT.material); if (sombras) m.castShadow = true; m.name = 'alto'; extra.add(m); }
+      // v502: puerta de verdad (hoja de tablas con bandas de hierro), con bisagra a la izquierda: se cierra en los asaltos.
+      const P = Lienzo(), w = PUERTA - .1;
+      for (let i = 0; i < 4; i++) P.caja(.05 + w / 8 + i * w / 4, 0, 0, w / 4 - .03, 2.0, .09, i % 2 ? '#7a4f27' : '#8a5a2e');
+      for (const y of [.35, 1.0, 1.65]) P.caja(.05 + w / 2, y, .055, w, .1, .03, '#3b3b42', 3);
+      P.caja(.05 + w / 2, .2, -.055, w * .9, .12, .03, '#6b4526'); P.caja(.05 + w / 2, 1.75, -.055, w * .9, .12, .03, '#6b4526');
+      for (const zz of [.07, -.07]) P.caja(w - .14, .9, zz, .09, .12, .06, '#e3b25b', 7);   // tiradores
+      for (const y of [.35, 1.65]) P.caja(.12, y, .06, .26, .12, .04, '#22222a', 3);   // bisagras
+      const hoja = new THREE.Mesh(KIT.fundir(P.piezas()), KIT.material); if (sombras) hoja.castShadow = true;
+      const pv = new THREE.Group(); pv.name = 'puerta'; pv.position.set(-PUERTA / 2 + .03, .12, K.D / 2); pv.add(hoja);
+      pv.rotation.y = puertaCerrada ? 0 : PUERTA_ABIERTA; extra.add(pv);
       return { L: K.B, extra, K };
     }
     (nv ? ESTR[id] : ESTR.vacio)(L, nv);
     return { L, extra };
   }
   let nChoqCasa = 0;
+  // v502: la puerta. Cerrada, tapa el hueco (choques) y se anima girando sobre su bisagra.
+  let puertaCerrada = false, puertaAnim = 0;
+  function choquesPuerta() {
+    for (let i = 0; i < 4; i++) if (quitarChoque) quitarChoque(pre + 'puerta' + i);
+    if (!puertaCerrada || !casaInfo || !raiz.visible) return;
+    const { dx, dz, ry, D } = casaInfo, c = Math.cos(ry || 0), s = Math.sin(ry || 0);
+    for (let i = 0; i < 4; i++) { const x = -PUERTA / 2 + .3 + i * (PUERTA - .6) / 3, z = D / 2; const w = aMundo(dx + x * c + z * s, dz - x * s + z * c); if (ponerChoque) ponerChoque(pre + 'puerta' + i, w.x, w.z, .3); }
+  }
+  function puerta(cerrar) {
+    cerrar = !!cerrar; if (cerrar === puertaCerrada) return false;
+    puertaCerrada = cerrar; choquesPuerta();
+    const pv = partes.casa && partes.casa.getObjectByName('puerta'); if (!pv) return true;
+    const de = pv.rotation.y, a = cerrar ? 0 : PUERTA_ABIERTA, t0 = performance.now(), n = ++puertaAnim;
+    const paso = () => { if (n !== puertaAnim) return; const k = Math.min(1, (performance.now() - t0) / 450), e = 1 - Math.pow(1 - k, 3); pv.rotation.y = de + (a - de) * e; if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+    return true;
+  }
   function choquesCasa(K, dx, dz, ry) {
     for (let i = 0; i < nChoqCasa; i++) if (quitarChoque) quitarChoque(pre + 'casa' + i);
     nChoqCasa = 0;
@@ -623,13 +650,13 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
       if (hechos[id] === clave) continue;
       const { L, extra, K } = lienzoDe(id, nv, cnv, pt, pat.mb);
       malla(id, L, extra, dx, dz, ry); hechos[id] = clave;
-      if (id === 'casa') { choquesCasa(K, dx, dz, ry); casaInfo = { dx, dz, ry, W: K.W, D: K.D }; cortar(cortado, true); }
+      if (id === 'casa') { choquesCasa(K, dx, dz, ry); casaInfo = { dx, dz, ry, W: K.W, D: K.D }; cortar(cortado, true); choquesPuerta(); }
       else if (nv) choque(id, dx, dz, 1.6);
     }
     rotular(pat.n, pat.lk);
   }
   // La base visitada se esconde al irte (sus choques también).
-  function ocultar() { raiz.visible = false; for (const id of BASE_IDS) if (quitarChoque) quitarChoque(pre + id); for (let i = 0; i < nChoqCasa; i++) if (quitarChoque) quitarChoque(pre + 'casa' + i); nChoqCasa = 0; casaInfo = null; for (const k in hechos) delete hechos[k]; }
+  function ocultar() { raiz.visible = false; for (const id of BASE_IDS) if (quitarChoque) quitarChoque(pre + id); for (let i = 0; i < nChoqCasa; i++) if (quitarChoque) quitarChoque(pre + 'casa' + i); for (let i = 0; i < 4; i++) if (quitarChoque) quitarChoque(pre + 'puerta' + i); nChoqCasa = 0; casaInfo = null; for (const k in hechos) delete hechos[k]; }
   // ¿Estás dentro de la casa? (con un margen para que el techo no parpadee en la puerta)
   function dentro(x, z, m) {
     if (!casaInfo || !raiz.visible) return false;
@@ -668,7 +695,7 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
   const baseLocal = (x, z) => mundoABase(B, x, z);
   situar(); hechos._ok = 1;
   return {
-    poner, fantasma, moverFantasma, quitarFantasma, ocultar, dentro, cortar,
+    poner, fantasma, moverFantasma, quitarFantasma, ocultar, dentro, cortar, puerta, puertaCerrada: () => puertaCerrada,
     centro: () => B,
     cerca: (x, z, r) => Math.hypot(x - B.x, z - B.z) <= (r || BASE3D.r),
     raiz,

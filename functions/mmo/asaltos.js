@@ -29,7 +29,7 @@ export const Asaltos = {
     const k = this.casaDe(s.c);
     if (!Number.isFinite(k.mu)) k.mu = muroMax(k);
     k.asT = ahora; s.sucio = true;
-    s.asalto = { ola: 0, ids: [], prox: ahora + ASALTO.avisoMs, fin: ahora + ASALTO.avisoMs + ASALTO.duraMs, roto: muroVida(k) <= 0 };
+    s.asalto = { pAb: false, ola: 0, ids: [], prox: ahora + ASALTO.avisoMs, fin: ahora + ASALTO.avisoMs + ASALTO.duraMs, roto: muroVida(k) <= 0 };
     this.enviar(s, { t: 'asalto', a: 'aviso', ms: ASALTO.avisoMs, ...this.infoMuro(k) });
     this.enviar(s, { t: 'aviso', m: `⚠️ ¡Se acerca un asalto a tu base! ${ASALTO.oleadas} oleadas de monstruos van a golpear tu casa. Entra: las paredes los paran y desde dentro les pegas a través del muro. Si lo rompen, entran.` });
   },
@@ -114,9 +114,16 @@ export const Asaltos = {
     if (!s || !s.c || !s.c.casa) return null;
     const k = this.casaDe(s.c);
     if (muroVida(k) <= 0) return null;   // muro roto: se entra
-    const g = casaGeo(k), w = g.W / 2 + 0.35, d = g.D / 2 + 0.35, b = baseCentro(k);
+    const g = casaGeo(k), w = g.W / 2 + 0.35, d = g.D / 2 + 0.35, b = baseCentro(k), abierta = !!(s.asalto && s.asalto.pAb);
     if (Math.hypot(o.x - b.x, o.z - b.z) > 40) return null;
-    return (x, z) => { const l = g.local(x, z); return Math.abs(l.lx) < w && Math.abs(l.lz) < d; };
+    // v502: con la puerta abierta en un asalto, por el hueco de la puerta (al frente, +z) se pasa.
+    return (x, z) => { const l = g.local(x, z); return Math.abs(l.lx) < w && Math.abs(l.lz) < d && !(abierta && Math.abs(l.lx) < ASALTO.puertaAncho / 2 && l.lz > 0); };
+  },
+  // v502: la puerta de la casa. Se cierra sola al empezar el asalto; abierta, deja pasar a los monstruos y ya no estás a salvo dentro.
+  puertaCasa(s, m) {
+    if (!s.asalto) return;
+    s.asalto.pAb = !m.c;
+    this.enviar(s, { t: 'asalto', a: 'puerta', ab: s.asalto.pAb ? 1 : 0, ...this.infoMuro(this.casaDe(s.c)) });
   },
   metaAsaltoCentro(o) { const s = this.porUid.get(o.ex3.asalto); return s && s.c ? casaGeo(this.casaDe(s.c)).centro : null; },
   // «¡Que vengan!»: pedir el asalto tú mismo (en tu base, Nv 5+, 5 min después del último).
