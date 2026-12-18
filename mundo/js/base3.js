@@ -11,8 +11,9 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=522';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=522';
+import { triangulos } from './kenney.js?v=523';
+import { OBRA_FX } from './arquitectura.js?v=523';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=523';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -369,6 +370,22 @@ const Mx = (L, x, z, ry) => {
 };
 // v519: los modelos propios (modelado.js) que mundo.js pasa a crearBase3({ paq }). Sin ellos, todo sale de primitivas.
 let PAQ3 = null;
+// v523: material de los muebles modelados dentro de la casa. El de los paquetes no recibe la luz de noche del kit
+// (de noche barriles y cajones quedaban negros): este es un Lambert con su color por vértice y, de noche, un brillo
+// cálido de hogar (uObraNoche) más el emisivo de la marca 7 (velas, brasas).
+let MAT_MUEBLE = null;
+function matMueble() {
+  if (MAT_MUEBLE) return MAT_MUEBLE;
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uNoche = OBRA_FX.uObraNoche;
+    sh.vertexShader = 'attribute float tinte;\nvarying float vTin;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTin = tinte;');
+    sh.fragmentShader = 'uniform float uNoche;\nvarying float vTin;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.78, 0.52) * 0.32 * uNoche + diffuseColor.rgb * step(6.5, vTin) * (0.9 + 1.4 * uNoche);');
+  };
+  m.customProgramCacheKey = () => 'dq-mueble';
+  return (MAT_MUEBLE = m);
+}
 const modOk = n => !!(PAQ3 && PAQ3.modelos && PAQ3.modelos[n]);
 const MAD = '#9a6634', MADC = '#b98149', MADO = '#5e3b1c', TELA = ['#c0392b', '#f2c14e', '#1f8a5b', '#2563eb', '#f2c14e', '#c0392b'];
 const MUEBLE3D = {
@@ -639,7 +656,7 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
       // v519: los muebles modelados (una malla por pieza con la geometría compartida del paquete).
       for (const [n, x, y, z, r, sc] of K.B.mods) {
         try {
-          const cj = PAQ3.caja(n), me = new THREE.Mesh(PAQ3.geo(n, 0), PAQ3.material);
+          const cj = PAQ3.caja(n), me = new THREE.Mesh(PAQ3.geo(n, 0), matMueble());
           me.position.set(x, y - cj.min[1] * sc, z); me.rotation.y = r; me.scale.setScalar(sc);
           if (sombras) me.castShadow = true; me.receiveShadow = true; me.name = 'mueble'; extra.add(me);
         } catch (e) { /* esa pieza no está: se queda sin dibujar */ }
