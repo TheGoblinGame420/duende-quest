@@ -3939,6 +3939,40 @@ async function pruebasPatio() {
     mundo.herir(t, 50, { id: 999 });
     chequear(!mundo.refugio3(t) && t.hp < hpR, 'fuera de la casa sí te hieren');
     t.hp = t.st.maxHp; t.p = { x: sx, z: sz };
+    // v500: asaltos a la base. Oleadas que golpean el muro; roto, la casa deja de ser refugio; se repara con adobe y tablas.
+    {
+      const kA = mundo.casaDe(t.c), W3 = mundo.iniciar3d(), nv0 = t.c.nivel; t.c.nivel = 12; kA.asT = 0; delete kA.mu; t.asalto = null;
+      const cen = K.casaGeo(kA).centro; t.p = { x: cen.x, z: cen.z };
+      mundo.pedirAsalto(t);
+      chequear(t.asalto && t.asalto.ola === 0 && kA.mu === K.muroMax(kA), 'pedir un asalto lo pone en marcha con el muro entero');
+      let ah = Date.now() + K.ASALTO.avisoMs + 10; mundo.pasoAsalto(t, ah);
+      const ola1 = t.asalto.ids.map(id => W3.mons.get(id));
+      chequear(t.asalto.ola === 1 && ola1.length >= 2 && ola1.every(o => o && o.ex3 && o.ex3.asalto === t.c.uid), 'llega la oleada 1 con sus asaltantes');
+      const o1 = ola1[0], mu0 = kA.mu;
+      for (let i = 0; i < 300 && kA.mu === mu0; i++) { reloj += 100; mundo.ia3d(o1, [], Date.now()); }
+      const gl = K.casaGeo(kA).local(o1.x, o1.z);
+      chequear(kA.mu < mu0 && Math.abs(gl.lx) < K.casaGeo(kA).W / 2 + 1.5 && Math.abs(gl.lz) < K.casaGeo(kA).D / 2 + 1.5, 'el asaltante camina hasta tu casa y golpea el muro');
+      chequear(mundo.refugio3(t), 'con el muro en pie sigues a salvo dentro');
+      kA.mu = 1; mundo.golpeMuro(o1, Date.now());
+      chequear(kA.mu === 0 && !mundo.refugio3(t), 'si rompen el muro, dentro ya no estás a salvo');
+      kA.mt.adobe = 0; kA.mt.tabla = 0; t.limpiar(); mundo.repararMuro(t);
+      chequear(kA.mu === 0 && t.ultimos('no').length, 'sin adobe ni tablas no se repara');
+      kA.mt.adobe = 5; kA.mt.tabla = 5; mundo.repararMuro(t);
+      chequear(kA.mu === Math.round(K.muroMax(kA) * K.ASALTO.reparar.pct) && kA.mt.adobe === 3 && kA.mt.tabla === 4 && mundo.refugio3(t), 'reparar devuelve vida al muro y gasta adobe y tabla');
+      for (const o of ola1) o.muere = true;
+      ah = Date.now(); mundo.pasoAsalto(t, ah); mundo.pasoAsalto(t, ah + K.ASALTO.entreMs + 10);
+      chequear(t.asalto.ola === 2 && t.asalto.ids.length >= 3, 'tras la pausa llega la oleada 2 (con uno más)');
+      for (const id of t.asalto.ids) W3.mons.get(id).muere = true;
+      const oro0 = t.c.oro, ad0 = kA.mt.adobe; mundo.pasoAsalto(t, ah + K.ASALTO.entreMs + 20);
+      chequear(!t.asalto && t.c.oro === oro0 + K.ASALTO.premio.oroNv * 12 && kA.mt.adobe === ad0 + K.ASALTO.premio.mt.adobe, 'vencer las oleadas da oro y materiales de obra (nunca mTON)');
+      t.limpiar(); mundo.pedirAsalto(t);
+      chequear(!t.asalto && t.ultimos('no').some(m => /espera/.test(m.m)), 'no se puede pedir otro enseguida');
+      kA.asT = 0; mundo.pedirAsalto(t); t.p = { x: cen.x + 200, z: cen.z }; mundo.pasoAsalto(t, Date.now());
+      chequear(!t.asalto, 'si te alejas de tu base el asalto se suspende');
+      t.c.nivel = 3; kA.asT = 0; t.limpiar(); mundo.pedirAsalto(t);
+      chequear(!t.asalto, 'antes del Nv ' + K.ASALTO.nv + ' no hay asaltos');
+      t.c.nivel = nv0; kA.mu = K.muroMax(kA); t.p = { x: sx, z: sz };
+    }
     // Visitas y corazones.
     const v = await entrar3d('Visitante', 'granja3');
     v.p = { x: 0, z: 0 }; v.limpiar(); v.casaT = 0; await v.mandar({ t: 'patio', a: 'visitas' });

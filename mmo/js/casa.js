@@ -89,6 +89,35 @@ export function baseAMundo(b, dx, dz) { const ry = baseRy(b), c = Math.cos(ry), 
 // v499: la casa de la base 3D se recorre por dentro y es un REFUGIO (como la base de los juegos de supervivencia):
 // dentro, los monstruos no te hacen daño ni te persiguen. Tamaño por nivel de la casa: ancho (x) y fondo (z), en metros.
 export const CASA_TAM = { 1: [7, 6], 2: [9, 7], 3: [11, 8] };
+// v500: geometría de la casa (centro y giro en el mundo) para los asaltos: el punto del muro más cercano a un monstruo.
+export function casaGeo(k) {
+  const b = baseCentro(k), nv = Math.max(1, Math.min(3, (k && k.nv) | 0 || 1)), [W, D] = CASA_TAM[nv];
+  const p = (k && k.pd && k.pd.casa) || [...BASE3D.pos.casa, 0], c = Math.cos(p[2]), s = Math.sin(p[2]);
+  const local = (x, z) => { const l = mundoABase(b, x, z), X = l.dx - p[0], Z = l.dz - p[1]; return { lx: X * c - Z * s, lz: X * s + Z * c }; };
+  const mundo = (lx, lz) => baseAMundo(b, p[0] + lx * c + lz * s, p[1] - lx * s + lz * c);
+  return { W, D, local, mundo, centro: mundo(0, 0) };
+}
+// v500: ASALTOS a la base (como en los juegos de supervivencia). Llegan oleadas de monstruos que golpean el muro de tu casa;
+// mientras el muro tenga vida, dentro estás a salvo. Si lo rompen, ya no: hay que repararlo con adobe y tablas del taller.
+// Nunca pagan mTON ni se compran con dinero: el premio es oro y materiales de obra.
+export const ASALTO = {
+  nv: 5,                       // nivel mínimo del jugador
+  cadaMs: 25 * 60e3,           // entre un asalto y el siguiente (por jugador)
+  pedirMs: 5 * 60e3,           // pedido a mano («¡Que vengan!»): 5 min después del último
+  tiradaMs: 60e3, prob: 0.3,   // estando en tu base, cada minuto hay un 30 % de que llegue uno (pasado el descanso)
+  avisoMs: 15e3,               // aviso antes de la primera oleada
+  entreMs: 10e3,               // pausa entre oleadas
+  oleadas: 2,
+  duraMs: 4 * 60e3,            // si no los vences en ese tiempo, se retiran (sin premio)
+  lejos: 45,                   // si te alejas más de esto del centro de la base, el asalto se suspende
+  muro: { 1: 600, 2: 1000, 3: 1500 }, muroParte: 1.5,   // vida del muro por nivel de casa (x1,5 con la parte «muro»)
+  golpe: 12, golpeMs: 2000,    // cada asaltante quita 12 de muro cada 2 s, sea del nivel que sea (3 asaltantes tumban la casa chica en ~35 s)
+  reparar: { adobe: 2, tabla: 1, pct: 0.25 },
+  premio: { oroNv: 25, mt: { adobe: 3, tabla: 3, teja: 2 } },
+};
+export const asaltantesPorOla = nv => Math.min(5, 2 + Math.floor((nv | 0) / 12));
+export function muroMax(k) { const nv = Math.max(1, Math.min(3, (k && k.nv) | 0 || 1)); return Math.round(ASALTO.muro[nv] * (k && k.pt && k.pt.muro ? ASALTO.muroParte : 1)); }
+export function muroVida(k) { const mx = muroMax(k); return k && Number.isFinite(k.mu) ? Math.max(0, Math.min(mx, k.mu)) : mx; }
 export function dentroCasa(k, x, z, margen) {
   const b = baseCentro(k), nv = Math.max(1, Math.min(3, (k && k.nv) | 0 || 1)), [W, D] = CASA_TAM[nv];
   const p = (k && k.pd && k.pd.casa) || [...BASE3D.pos.casa, 0], l = mundoABase(b, x, z), X = l.dx - p[0], Z = l.dz - p[1], c = Math.cos(p[2]), s = Math.sin(p[2]);

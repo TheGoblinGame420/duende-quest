@@ -1,0 +1,129 @@
+// v500: ASALTOS a la base 3D. Oleadas de monstruos que golpean el muro de tu casa (la casa es refugio
+// mientras el muro aguante: refugio3 en casa.js). Reglas y números en mmo/js/casa.js (ASALTO).
+// Todo lo decide el servidor: cuándo llegan, dónde, la vida del muro (c.casa.mu), el premio y la reparación.
+// Premio: oro y materiales de obra. Nunca mTON ni nada de dinero.
+import { MAPAS, MONSTRUOS } from '../../mmo/js/data.js';
+import { ASALTO, BASE3D, baseCentro, casaGeo, muroMax, muroVida, asaltantesPorOla } from '../../mmo/js/casa.js';
+import { MUNDO, alturaEn, zonaEn } from '../../mmo/js/mundo3d.js';
+
+const K3 = 'mundo3d';
+const r1 = v => Math.round(v * 10) / 10;
+
+export const Asaltos = {
+  infoMuro(k) { return { mu: Math.ceil(muroVida(k)), mx: muroMax(k) }; },
+  // Cada tick del 3D: tiradas para que empiece uno y avance de los que están en curso.
+  tickAsaltos3d(ahora, jugadores) {
+    for (const s of jugadores) {
+      if (!s.c) continue;
+      if (s.asalto) { this.pasoAsalto(s, ahora); continue; }
+      if (s.muerto || s.i3 || (s.c.nivel | 0) < ASALTO.nv || ahora < (s.asTir || 0)) continue;
+      s.asTir = ahora + ASALTO.tiradaMs;
+      if (!s.c.casa || !this.enBase3d(s)) continue;
+      const k = this.casaDe(s.c);
+      if (ahora < (k.asT || 0) + ASALTO.cadaMs) continue;
+      if (Math.random() < ASALTO.prob) this.iniciarAsalto(s, ahora);
+    }
+  },
+  // Empieza un asalto (solo, o pedido con el botón «¡Que vengan!»).
+  iniciarAsalto(s, ahora) {
+    const k = this.casaDe(s.c);
+    if (!Number.isFinite(k.mu)) k.mu = muroMax(k);
+    k.asT = ahora; s.sucio = true;
+    s.asalto = { ola: 0, ids: [], prox: ahora + ASALTO.avisoMs, fin: ahora + ASALTO.avisoMs + ASALTO.duraMs, roto: muroVida(k) <= 0 };
+    this.enviar(s, { t: 'asalto', a: 'aviso', ms: ASALTO.avisoMs, ...this.infoMuro(k) });
+    this.enviar(s, { t: 'aviso', m: `⚠️ ¡Se acerca un asalto a tu base! ${ASALTO.oleadas} oleadas de monstruos van a golpear tu casa. Defiéndela o refúgiate dentro mientras el muro aguante.` });
+  },
+  // Dónde aparecen: a 26-34 m del centro de la base, en tierra firme y fuera del pueblo.
+  puntoAsalto(k) {
+    const b = baseCentro(k);
+    for (let i = 0; i < 24; i++) {
+      const a = Math.random() * Math.PI * 2, d = 26 + Math.random() * 8, x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d;
+      if (Math.abs(x) > MUNDO.borde - 5 || Math.abs(z) > MUNDO.borde - 5) continue;
+      if (alturaEn(x, z) > MUNDO.agua + 0.5 && zonaEn(x, z) !== 'pueblo') return { x, z };
+    }
+    return { x: b.x + 28, z: b.z };
+  },
+  tiposAsalto(k) {
+    const b = baseCentro(k), z = zonaEn(b.x, b.z), M = MAPAS[z];
+    const l = (M && M.monstruos || []).filter(id => MONSTRUOS[id] && !MONSTRUOS[id].jefe);
+    return l.length ? l : ['goblin_normal'];
+  },
+  pasoAsalto(s, ahora) {
+    const A = s.asalto, k = this.casaDe(s.c), b = baseCentro(k), W = this.iniciar3d();
+    if (!s.m3 || s.i3 || Math.hypot(s.p.x - b.x, s.p.z - b.z) > ASALTO.lejos) return this.finAsalto(s, false, 'Te alejaste de tu base: los asaltantes se retiran.');
+    if (ahora > A.fin) return this.finAsalto(s, false, 'Los asaltantes se retiran con el día. ¡La próxima vez ve por ellos!');
+    A.ids = A.ids.filter(id => { const o = W.mons.get(id); return o && !o.muere; });
+    if (A.ids.length) return;
+    if (A.ola >= ASALTO.oleadas) return this.finAsalto(s, true);
+    if (!A.prox) { A.prox = ahora + ASALTO.entreMs; this.enviar(s, { t: 'asalto', a: 'pausa', ms: ASALTO.entreMs, ola: A.ola }); return; }
+    if (ahora < A.prox) return;
+    A.ola++; A.prox = 0;
+    const tipos = this.tiposAsalto(k), n = asaltantesPorOla(s.c.nivel) + (A.ola === ASALTO.oleadas ? 1 : 0), nv = Math.max(1, s.c.nivel | 0);
+    for (let i = 0; i < n; i++) {
+      const p = this.puntoAsalto(k), tipo = tipos[(Math.random() * tipos.length) | 0];
+      const o = this.crearEspecial3d(tipo, r1(p.x), r1(p.z), { zona: zonaEn(p.x, p.z), nv, hpX: 0.9, agresivo: true, ex: { asalto: s.c.uid }, expira: A.fin + 30e3 });
+      A.ids.push(o.id);
+    }
+    this.enviar(s, { t: 'asalto', a: 'ola', ola: A.ola, de: ASALTO.oleadas, n, ...this.infoMuro(k) });
+    this.enviar(s, { t: 'aviso', m: `⚔️ Oleada ${A.ola} de ${ASALTO.oleadas}: ${n} monstruos van por tu casa.` });
+  },
+  finAsalto(s, ok, txt) {
+    const A = s.asalto; s.asalto = null;
+    const W = this.iniciar3d(), k = this.casaDe(s.c);
+    if (A) for (const id of A.ids) { const o = W.mons.get(id); if (o && !o.muere) { W.mons.delete(id); this.aClave(K3, { t: 'md3', id, huye: 1 }); } }
+    let oro = 0;
+    if (ok) {
+      oro = ASALTO.premio.oroNv * Math.max(1, s.c.nivel | 0);
+      s.c.oro = (s.c.oro || 0) + oro;
+      for (const [id, n] of Object.entries(ASALTO.premio.mt)) k.mt[id] = Math.min(99999, (k.mt[id] || 0) + n);
+      s.c.asaltosOk = (s.c.asaltosOk | 0) + 1;
+    }
+    s.sucio = true;
+    const pm = Object.entries(ASALTO.premio.mt).map(([id, n]) => n + ' ' + id + (n > 1 ? 's' : '')).join(', ');
+    this.enviar(s, { t: 'asalto', a: 'fin', ok: ok ? 1 : 0, oro, ...this.infoMuro(k) });
+    this.patioCambio(s, ok ? `🏆 ¡Defendiste tu base! +${oro} oro y ${pm} para el taller.` : (txt || 'El asalto terminó.'));
+  },
+  // Golpe de un asaltante al muro (lo llama ia3d cuando no tiene a quién morder fuera).
+  golpeMuro(o, ahora) {
+    const s = this.porUid.get(o.ex3.asalto);
+    if (!s || !s.c || !s.asalto) { o.expira = ahora; return; }
+    const k = this.casaDe(s.c);
+    const antes = muroVida(k);
+    if (antes <= 0) return;
+    k.mu = Math.max(0, antes - ASALTO.golpe); s.sucio = true;
+    this.enviar(s, { t: 'asalto', a: 'golpe', id: o.id, ...this.infoMuro(k) });
+    if (k.mu <= 0) {
+      this.enviar(s, { t: 'aviso', m: '💥 ¡Rompieron el muro de tu casa! Ya no estás a salvo dentro: sal a pelear o repáralo (adobe y tablas).' });
+      this.enviar(s, this.infoPatio(s.c, s));
+    }
+  },
+  // A dónde va un asaltante: al punto del muro de la casa más cercano (por fuera).
+  metaAsalto(o) {
+    const s = this.porUid.get(o.ex3.asalto);
+    if (!s || !s.c) return null;
+    const g = casaGeo(this.casaDe(s.c)), l = g.local(o.x, o.z), w = g.W / 2 + 0.7, d = g.D / 2 + 0.7;
+    let lx = Math.max(-w, Math.min(w, l.lx)), lz = Math.max(-d, Math.min(d, l.lz));
+    if (Math.abs(lx) < w && Math.abs(lz) < d) { if (w - Math.abs(lx) < d - Math.abs(lz)) lx = Math.sign(lx || 1) * w; else lz = Math.sign(lz || 1) * d; }
+    return g.mundo(lx, lz);
+  },
+  metaAsaltoCentro(o) { const s = this.porUid.get(o.ex3.asalto); return s && s.c ? casaGeo(this.casaDe(s.c)).centro : null; },
+  // «¡Que vengan!»: pedir el asalto tú mismo (en tu base, Nv 5+, 5 min después del último).
+  pedirAsalto(s) {
+    const k = this.casaDe(s.c), ahora = Date.now();
+    if ((s.c.nivel | 0) < ASALTO.nv) return this.no(s, `Los asaltos empiezan en el Nv ${ASALTO.nv}.`);
+    if (s.asalto) return this.no(s, 'Ya hay un asalto en marcha.');
+    const falta = (k.asT || 0) + ASALTO.pedirMs - ahora;
+    if (falta > 0) return this.no(s, `Tus defensas aún se recuperan: espera ${Math.ceil(falta / 60000)} min.`);
+    this.iniciarAsalto(s, ahora);
+  },
+  // Reparar el muro: adobe y tablas del taller (25 % de la vida por vez).
+  repararMuro(s) {
+    const k = this.casaDe(s.c), mx = muroMax(k), v = muroVida(k), R = ASALTO.reparar;
+    if (v >= mx) return this.no(s, 'Tu muro está entero.');
+    if ((k.mt.adobe || 0) < R.adobe || (k.mt.tabla || 0) < R.tabla) return this.no(s, `Para reparar necesitas ${R.adobe} adobe y ${R.tabla} tabla (hazlos en el Taller).`);
+    k.mt.adobe -= R.adobe; k.mt.tabla -= R.tabla;
+    k.mu = Math.min(mx, v + Math.round(mx * R.pct));
+    if (s.asalto) this.enviar(s, { t: 'asalto', a: 'golpe', ...this.infoMuro(k) });
+    this.patioCambio(s, `🧱 Muro reparado: ${Math.ceil(k.mu)}/${mx}.`);
+  },
+};

@@ -765,6 +765,7 @@ export const Mundo3D = {
     } catch (e) { fallo('3d-jug', e); }
     const vivos = jugadores.filter(s => !s.muerto);
     this.paso('3d-eventos', () => this.tickEventos3d(ahora, jugadores));
+    this.paso('3d-asaltos', () => this.tickAsaltos3d(ahora, jugadores));   // v500: asaltos a la base (asaltos.js)
     if (!this.tempT || ahora - this.tempT > 60000) { this.tempT = ahora; this.paso('3d-temporada', () => this.temporadaA()); }   // cierre del mes
     // Campamentos: se pueblan cerca de alguien.
     for (const c of W.campos) {
@@ -1740,6 +1741,18 @@ export const Mundo3D = {
         if (!o.persiste) { const mioR = o.revancha ? o.dano.get(o.revancha.pid) : 0; o.dano.clear(); if (mioR) o.dano.set(o.revancha.pid, mioR); o.iniCombate = 0; }
         delete o.au.dolor; delete o.au.provoca;
       }
+      return;
+    }
+    // v500: asaltante de una base (asaltos.js): sin nadie a quien morder fuera, va al muro de la casa y lo golpea.
+    if (o.ex3 && o.ex3.asalto) {
+      o.vuelve = false;
+      const m = this.metaAsalto(o);
+      if (!m) { o.st = 0; return; }
+      if (mover(m.x, m.z, velC) > 0.6) { o.st = 1; return; }
+      const g = this.metaAsaltoCentro(o); if (g) o.ry = Math.atan2(g.x - o.x, g.z - o.z);
+      if (o.st !== 2) o.atkEn = Math.max(o.atkEn || 0, ahora + AVISO_MON_MS);
+      o.st = 2;
+      if (ahora >= o.atkEn) { o.atkEn = ahora + 2000; this.golpeMuro(o, ahora); }   // ASALTO.golpeMs
       return;
     }
     // Acabo la revancha sin que nadie lo rematara: vuelve a casa y se cura como siempre.

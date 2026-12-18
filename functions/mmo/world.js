@@ -47,7 +47,8 @@ import { Combate } from './combate.js';
 import { Armas } from './armas.js';
 import { Secretos } from './secretos.js';
 import { Leyendas } from './leyendas.js';
-import { Casa } from './casa.js';   // v485: la casa del duende   // v484: leyendas del Perú, diario, capítulos y meta
+import { Casa } from './casa.js';
+import { Asaltos } from './asaltos.js';   // v500: asaltos a la base 3D   // v485: la casa del duende   // v484: leyendas del Perú, diario, capítulos y meta
 import { ArmaPropia } from './armapropia.js';   // v486: el arma propia (Taller del Herrero)
 import { Mecanicas } from './mecanicas.js';
 import { Especiales2D } from './especiales2d.js';
@@ -4324,7 +4325,7 @@ Object.assign(MmoWorld.prototype, Eventos3D);
 // Secretos, runas y el Cuy Dorado (v412): functions/mmo/secretos.js
 Object.assign(MmoWorld.prototype, Secretos);
 Object.assign(MmoWorld.prototype, Leyendas);
-Object.assign(MmoWorld.prototype, Casa);   // v485: functions/mmo/casa.js   // v484: functions/mmo/leyendas.js
+Object.assign(MmoWorld.prototype, Casa, Asaltos);   // v485: functions/mmo/casa.js   // v484: functions/mmo/leyendas.js
 Object.assign(MmoWorld.prototype, ArmaPropia);
 // Equilibrio de facciones y Temporada del Abismo: functions/mmo/temporada.js
 Object.assign(MmoWorld.prototype, Temporada);

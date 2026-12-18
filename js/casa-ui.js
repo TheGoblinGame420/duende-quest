@@ -8,8 +8,8 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA } from '/mmo/js/casa.js?v=499';
-import { MATERIALES } from '/mmo/js/data.js?v=499';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO } from '/mmo/js/casa.js?v=500';
+import { MATERIALES } from '/mmo/js/data.js?v=500';
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -101,6 +101,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     const Y = yo() || {}, mat = Y.mat || {};
     let h = `<h2>Tu base</h2><p class="dqk-sub">Construye y mejora tus estructuras (hasta el nivel de tu casa: ${esc(CASA_NIVELES[pat.cnv].nombre)}). Las de producción se llenan solas, hasta ${PATIO.horasTope} horas: vuelve a recoger.</p>`;
     if (mover) h += `<p class="dqk-sub" style="margin-top:-4px">Con <b>Colocar</b> pones cada construcción donde quieras dentro de tu terreno, y la giras.</p><div class="dqk-f"><div><b>Tu casa (por fuera)</b><small>Muévela y gírala a tu gusto. En el Taller haces tablas, adobes, tejas y vidrio para su puerta, techo, cama, altar y cocina.</small></div><button data-ir="1">Taller</button><button class="sec" data-mv="casa">Colocar</button></div>`;
+    if (mover) h += pintarDefensa();   // v500: arriba, que se vea
     h += '<div class="dqk-mat">' + ['madera', 'mineral', 'hierba', 'pescado', 'cristal'].map(k => `<span>${esc(nomMat(k))}: ${mat[k] || 0}</span>`).join('') + `<span>Oro: ${(Y.oro || 0).toLocaleString('es')}</span></div>`;
     for (const id of ESTRUCTURA_IDS) {
       const E = ESTRUCTURAS[id], e = pat.e[id], nv = e ? e.nv : 0, sig = nv + 1, K = sig <= 3 ? costoEstructura(id, sig) : null;
@@ -128,13 +129,27 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     c.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: b.dataset.p, id: b.dataset.id }); });
     c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
   }
+  // v500: defensa de la base (asaltos). El muro protege tu casa: mientras aguante, dentro estás a salvo.
+  function pintarDefensa() {
+    const Y = yo() || {}, mt = pat.mt || {}, pt = new Set(pat.pt || []);
+    let h = '';
+    if (pat.mx) {
+      const R = ASALTO.reparar, pc = Math.round(100 * (pat.mu || 0) / pat.mx), col = pc > 50 ? '#4ade80' : pc > 20 ? '#facc15' : '#ef4444';
+      h += `<h3 id="dqk-defensa">Defensa de tu base</h3><p class="dqk-sub" style="margin:0 0 6px">Desde el Nv ${ASALTO.nv} llegan asaltos de monstruos que golpean tu casa. Si rompen el muro, dentro ya no estás a salvo. Vencer las ${ASALTO.oleadas} oleadas da oro y materiales de obra.</p>`
+        + `<div class="dqk-f"><div><b>Muro de tu casa: ${pat.mu | 0}/${pat.mx}${pat.mu <= 0 ? ' · ¡ROTO!' : ''}</b><div style="height:8px;border-radius:4px;background:#0006;margin:4px 0;overflow:hidden"><div style="height:100%;width:${pc}%;background:${col}"></div></div><small class="dqk-c">Reparar (+${Math.round(R.pct * 100)} %): <span class="${(mt.adobe || 0) >= R.adobe ? '' : 'dqk-no'}">${R.adobe} adobe</span> · <span class="${(mt.tabla || 0) >= R.tabla ? '' : 'dqk-no'}">${R.tabla} tabla</span>${pt.has('muro') ? '' : ' · El «Muro de adobe» le da +50 % de vida.'}</small></div>`
+        + `<button data-o="reparar" ${pat.mu < pat.mx && (mt.adobe || 0) >= R.adobe && (mt.tabla || 0) >= R.tabla ? '' : 'disabled'}>Reparar</button>`
+        + `<button class="sec" data-o="asalto" ${pat.as || (Y.nivel | 0) < ASALTO.nv ? 'disabled' : ''}>${pat.as ? 'En curso' : '¡Que vengan!'}</button></div>`;
+    }
+    return h;
+  }
   // v497 (ORIGINS): taller, partes de la casa, bonos del día y visitas.
   function pintarObra() {
     const Y = yo() || {}, mat = Y.mat || {}, mt = pat.mt || {}, pt = new Set(pat.pt || []), bd = pat.bd || {};
     const tiene = (pide, bolsa) => Object.keys(pide).every(k => (bolsa[k] || 0) >= pide[k]);
     const lista = (pide, bolsa, nom) => Object.keys(pide).map(k => `<span class="${(bolsa[k] || 0) >= pide[k] ? '' : 'dqk-no'}">${pide[k]} ${esc(nom(k))}</span>`).join(' · ');
     const nomObra = k => OBRA_MAT[k].nombre.toLowerCase();
-    let h = `<h3 id="dqk-taller">Taller</h3><p class="dqk-sub" style="margin:0 0 6px">Convierte lo que recoges en materiales de obra para las partes de tu casa.</p>`;
+    let h = '';
+    h += `<h3 id="dqk-taller">Taller</h3><p class="dqk-sub" style="margin:0 0 6px">Convierte lo que recoges en materiales de obra para las partes de tu casa.</p>`;
     h += '<div class="dqk-mat">' + OBRA_IDS.map(k => `<span>${esc(OBRA_MAT[k].nombre)}: ${mt[k] || 0}</span>`).join('') + '</div>';
     for (const id of OBRA_IDS) {
       const R = OBRA_MAT[id], x5 = {}; for (const k in R.pide) x5[k] = R.pide[k] * 5;

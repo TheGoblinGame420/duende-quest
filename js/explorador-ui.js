@@ -9,8 +9,8 @@
 //   const EX = crearExplorador({ mandar, sfx });
 //   EX.abrir() · EX.alternar() · EX.recibir(m) · EX.leyenda(m) · EX.capitulo(m) · EX.baile(m)
 // ═══════════════════════════════════════════════════════
-import { SECRETOS, RUNA_ZONAS, MAPAS } from '/mmo/js/data.js?v=499';
-import { LEYENDAS, LEYENDA_IDS, CUANDO_TXT, CAPITULOS, META, CHARLAS_HUAYNO } from '/mmo/js/leyendas.js?v=499';
+import { SECRETOS, RUNA_ZONAS, MAPAS } from '/mmo/js/data.js?v=500';
+import { LEYENDAS, LEYENDA_IDS, CUANDO_TXT, CAPITULOS, META, CHARLAS_HUAYNO } from '/mmo/js/leyendas.js?v=500';
 
 const CSS = `
 .dqx-fondo{position:fixed;inset:0;z-index:9000;background:rgba(4,8,6,.62);display:flex;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(2px)}
