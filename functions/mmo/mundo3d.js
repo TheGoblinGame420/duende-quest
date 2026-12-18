@@ -17,7 +17,7 @@
 // (se crean al acercarse alguien y se retiran si nadie esta cerca), asi un
 // mundo grande no gasta CPU. Pasivos como en el 2D salvo los jefes.
 // ═══════════════════════════════════════════════════════
-import { PUAS, SUPERV } from '../../mmo/js/casa.js';
+import { PUAS, SUPERV, HERR_NV, herrNv, herrPara } from '../../mmo/js/casa.js';
 import {
   armaDe, PASIVAS, FACCION_NV, VIGIA, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, talento, velMontura, xpParaSubir, costoReparacion,
   MATERIALES, NODO_CADA_MS, RECOLECTAR_MS, TALA, RARO_ZONA, raroDe, PESCA, hoyUTC, alaDe, MISIONES,
@@ -1250,8 +1250,9 @@ export const Mundo3D = {
     if (dist(s.p, n) > RECOGER_DIST + 1) return this.no(s, 'Acércate más para recoger.');
     if (Date.now() < ((s.c.nodos || {})['3d:' + n.i] || 0)) return this.no(s, n.tipo === 'madera' ? 'Ya talaste ese árbol: vuelve a crecer en unos minutos.' : 'Ya lo recogiste: vuelve a crecer en unos minutos.');
     this.desmontar(s);
-    s.cast = { h: 'recolectar', fin: Date.now() + RECOLECTAR_MS, tg: 0, nodo: n.i };
-    this.aDe(s, { t: 'cast', p: s.id, id: 'recolectar', ms: RECOLECTAR_MS });   // solo a quien lo ve
+    const ms = Math.round(RECOLECTAR_MS * HERR_NV[herrNv(s.c, herrPara(n.tipo))].ritmo);   // v508: con mejor herramienta, más rápido
+    s.cast = { h: 'recolectar', fin: Date.now() + ms, tg: 0, nodo: n.i };
+    this.aDe(s, { t: 'cast', p: s.id, id: 'recolectar', ms });   // solo a quien lo ve
   },
   // v379: talar cualquier arbol del mundo abierto. Los arboles los pone el cliente (flora determinista), asi
   // que el servidor valida lo que puede: fuera del pueblo, la cueva y el Abismo, a TALA.dist m de donde
@@ -1270,8 +1271,9 @@ export const Mundo3D = {
     const clave = 't:' + Math.round(x / TALA.celda) + ',' + Math.round(z / TALA.celda);
     if (ahora < ((c.nodos || {})[clave] || 0)) return this.no(s, 'Ya talaste ese árbol: vuelve a dar madera en unos minutos.');
     this.desmontar(s);
-    s.cast = { h: 'recolectar', fin: ahora + RECOLECTAR_MS, tg: 0, tala: { x, z, clave } };
-    this.aDe(s, { t: 'cast', p: s.id, id: 'recolectar', ms: RECOLECTAR_MS });
+    const ms = Math.round(RECOLECTAR_MS * HERR_NV[herrNv(c, 'hacha')].ritmo);
+    s.cast = { h: 'recolectar', fin: ahora + ms, tg: 0, tala: { x, z, clave } };
+    this.aDe(s, { t: 'cast', p: s.id, id: 'recolectar', ms });
   },
   terminarTala3d(s, ca) {
     const c = s.c, tl = ca.tala, ahora = Date.now();
@@ -1283,7 +1285,7 @@ export const Mundo3D = {
     if (!c.tala || c.tala.d !== hoyUTC()) c.tala = { d: hoyUTC(), n: 0 };
     c.tala.n++;
     c.mat = c.mat || {};
-    const cant = 1 + (Math.random() < 0.5 ? 1 : 0);
+    const cant = 1 + (Math.random() < 0.5 ? 1 : 0) + HERR_NV[herrNv(c, 'hacha')].extra;   // v508: hacha
     c.mat.madera = Math.min(999, (c.mat.madera || 0) + cant);
     s.sucio = true;
     this.enviar(s, { t: 'talado3', x: tl.x, z: tl.z, en: NODO_CADA_MS, cant });
@@ -1303,7 +1305,7 @@ export const Mundo3D = {
     c.nodos[clave] = ahora + NODO_CADA_MS;
     c.mat = c.mat || {};
     const nv = ((MAPAS[n.zona] || {}).nv || [1])[0];
-    const cant = 1 + (Math.random() < 0.5 ? 1 : 0) + (nv >= 30 ? 1 : 0);
+    const HN = HERR_NV[herrNv(c, herrPara(n.tipo))], cant = 1 + (Math.random() < 0.5 ? 1 : 0) + (nv >= 30 ? 1 : 0) + HN.extra;   // v508: herramienta
     c.mat[n.tipo] = Math.min(999, (c.mat[n.tipo] || 0) + cant);
     let extra = '';
     if (n.tipo === 'madera') {   // v378: el arbol da solo madera (sin cristal ni raros de veta o planta)
@@ -1315,7 +1317,7 @@ export const Mundo3D = {
     }
     if (Math.random() < 0.06 + nv / 800) { c.mat.cristal = Math.min(999, (c.mat.cristal || 0) + 1); extra = ' y 1 Cristal Arcano'; }
     let raros = 0;
-    for (const [nvMin, p] of RARO_ZONA) if (nv >= nvMin && Math.random() < p) raros++;
+    for (const [nvMin, p] of RARO_ZONA) if (nv >= nvMin && Math.random() < p * HN.raro) raros++;
     if (raros) { const r = raroDe(n.tipo); c.mat[r] = Math.min(999, (c.mat[r] || 0) + raros); extra += ` y +${raros} ${MATERIALES[r].nombre}`; }
     s.sucio = true;
     this.enviar(s, { t: 'recogido3', i: n.i, en: NODO_CADA_MS, tipo: n.tipo, cant });

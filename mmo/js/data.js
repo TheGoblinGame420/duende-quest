@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=507';
+import { FIESTAS } from './calendario.js?v=508';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 507;
+export const VERSION = 508;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 252, fecha: '18 dic 2026', items: [
+    '🪓 Herramientas: hacha (madera), pico (mineral y cristal) y hoz (hierba). Fórjalas en el Taller de tu base: de piedra, de hierro y de mithril.',
+    '⛏ Cada nivel da más material por golpe, recoges más rápido y, con hierro y mithril, encuentras más materiales raros.',
+  ] },
   { n: 251, fecha: '18 dic 2026', items: [
     '🌙 Noche peligrosa: de noche los monstruos comunes del mundo abierto pegan un 15 % más (en el pueblo no). Un aviso arriba te lo recuerda.',
     '🔥 Fogata de piedra para tu base (Taller: 4 tablas + 3 adobes): de noche, en tu base, la noche no te alcanza y recuperas vida rápido.',

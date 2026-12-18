@@ -234,5 +234,21 @@ export const SUPERV = {
   fogataRegen: 0.03,                             // vida por segundo (fracción de la máxima) en tu base de noche con fogata
   asado: { pide: { pescado: 2, madera: 2 }, x: 0.10, ms: 30 * 60e3, dia: 3 },
 };
+// v508: HERRAMIENTAS (como en Minecraft). Hacha (madera), pico (mineral y cristal) y hoz (hierba). Se mejoran en el Taller
+// de tu base: piedra → hierro → mithril. Cada nivel da más material por golpe, recoge más rápido y (hierro y mithril) más raros.
+export const HERR = {
+  hacha: { nombre: 'Hacha', mat: 'madera', ico: '🪓' },
+  pico:  { nombre: 'Pico',  mat: 'mineral', ico: '⛏' },
+  hoz:   { nombre: 'Hoz',   mat: 'hierba', ico: '🌾' },
+};
+export const HERR_IDS = Object.keys(HERR);
+export const HERR_NV = [
+  { nombre: 'a mano',      extra: 0, ritmo: 1,    raro: 1 },
+  { nombre: 'de piedra',   extra: 1, ritmo: .85,  raro: 1,   pide: { madera: 8, mineral: 6 } },
+  { nombre: 'de hierro',   extra: 1, ritmo: .7,   raro: 1.5, pide: { madera: 12, mineral: 25, cristal: 2 } },
+  { nombre: 'de mithril',  extra: 2, ritmo: .55,  raro: 2,   pide: { madera: 15, mithril: 8, cristal: 6 } },
+];
+export const herrNv = (c, id) => Math.max(0, Math.min(HERR_NV.length - 1, ((c && c.herr) || {})[id] | 0));
+export const herrPara = mat => mat === 'cristal' ? 'pico' : HERR_IDS.find(id => HERR[id].mat === mat) || null;
 export const confortBase = k => PARTE_IDS.reduce((s, id) => s + (k && k.pt && k.pt[id] ? PARTES[id].conf : 0), 0);
 export const VISITA_LISTA = 12;   // bases que se ven en «Visitar»

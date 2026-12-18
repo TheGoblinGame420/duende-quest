@@ -8,8 +8,8 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV } from '/mmo/js/casa.js?v=507';
-import { MATERIALES } from '/mmo/js/data.js?v=507';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV, HERR, HERR_IDS, HERR_NV } from '/mmo/js/casa.js?v=508';
+import { MATERIALES } from '/mmo/js/data.js?v=508';
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -131,7 +131,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
   }
   // v503: retratos de los materiales de obra (assets/casa/obra/<id>.webp); si no cargan, se ocultan.
-  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=507" alt="" onerror="this.remove()">`;
+  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=508" alt="" onerror="this.remove()">`;
   // v500: defensa de la base (asaltos). El muro protege tu casa: mientras aguante, dentro estás a salvo.
   function pintarDefensa() {
     const Y = yo() || {}, mt = pat.mt || {}, pt = new Set(pat.pt || []);
@@ -162,6 +162,13 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
       const R = OBRA_MAT[id], x5 = {}; for (const k in R.pide) x5[k] = R.pide[k] * 5;
       h += `<div class="dqk-f">${iconoObra(id)}<div><b>${esc(R.nombre)}</b><small>${esc(R.desc)}</small><small class="dqk-c">1 = ${lista(R.pide, mat, nomMat)}</small></div>`
         + `<button data-o="taller" data-id="${id}" data-n="1" ${tiene(R.pide, mat) ? '' : 'disabled'}>Hacer 1</button><button class="sec" data-o="taller" data-id="${id}" data-n="5" ${tiene(x5, mat) ? '' : 'disabled'}>×5</button></div>`;
+    }
+    // v508: herramientas (hacha, pico y hoz) por niveles.
+    h += `<h3>Herramientas</h3><p class="dqk-sub" style="margin:0 0 6px">Mejor herramienta = más material por golpe, recoges más rápido y encuentras más raros.</p>`;
+    for (const id of HERR_IDS) {
+      const H = HERR[id], nv = ((pat.hr || {})[id] | 0), act = HERR_NV[nv], sig = HERR_NV[nv + 1];
+      h += `<div class="dqk-f"><div style="font-size:26px;width:40px;text-align:center">${H.ico}</div><div><b>${esc(H.nombre)} ${esc(act.nombre)}</b><small>${nv ? '+' + act.extra + ' por golpe · ' + Math.round((1 - act.ritmo) * 100) + ' % más rápido' : 'Sin herramienta: lo básico.'} (${esc(nomMat(H.mat))})</small>${sig ? `<small class="dqk-c">${esc(H.nombre)} ${esc(sig.nombre)}: ${lista(sig.pide, mat, nomMat)}</small>` : '<small class="dqk-c">La mejor que existe.</small>'}</div>`
+        + (sig ? `<button data-o="herr" data-id="${id}" ${tiene(sig.pide, mat) ? '' : 'disabled'}>Forjar</button>` : '') + '</div>';
     }
     h += `<h3>Partes de tu casa</h3><p class="dqk-sub" style="margin:0 0 6px">Se ven por fuera y suben el confort (${pat.conf || 0}).</p>`;
     for (const id of PARTE_IDS) {

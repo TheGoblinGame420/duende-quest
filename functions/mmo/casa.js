@@ -13,7 +13,7 @@
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV } from '../../mmo/js/casa.js';
+import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV, HERR, HERR_NV, herrNv } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, pendienteEn, zonaEn, esNoche } from '../../mmo/js/mundo3d.js';
 import { NIVEL_MAX, nombreCriatura, xpParaSubir, DESCANSO_MAX } from '../../mmo/js/data.js';
 
@@ -81,7 +81,7 @@ export const Casa = {
     return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0,
       b3: [b.x, b.z], pd, b3t: Math.max(0, (k.b3T || 0) + BASE_MOVER_MS - ahora),
       pt: Object.keys(k.pt), lk: k.lk | 0, conf: confortBase(k) + confortCasa(k), mb: k.m.map(p => [p.i, p.id]),
-      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice(), cr: Math.max(0, (k.crT || 0) + CAMA_REV.ms - ahora), crNo: camaRevivir(k) } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k) } : {}) };
+      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice(), cr: Math.max(0, (k.crT || 0) + CAMA_REV.ms - ahora), crNo: camaRevivir(k) } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k), hr: dueC.herr || {} } : {}) };
   },
   // v497: lo que ya se usó hoy (Lima) de la cama, el altar y la cocina.
   bonosHoy(k) { const hoy = hoyLima(); if (!k.bd || k.bd.d !== hoy) k.bd = { d: hoy }; return k.bd; },
@@ -155,7 +155,7 @@ export const Casa = {
       }
       if (m.a === 'visitas' || m.a === 'visitar' || m.a === 'like') return this.visita3d(s, m);
       if (!this.enBase3d(s)) return this.no(s, 'Eso se hace en tu base, a las afueras del pueblo.');
-      if (['taller', 'parte', 'dormir', 'orar', 'cocinar', 'asado'].includes(m.a)) return this.obra3d(s, m);
+      if (['taller', 'parte', 'dormir', 'orar', 'cocinar', 'asado', 'herr'].includes(m.a)) return this.obra3d(s, m);
       if (m.a === 'reparar') return this.repararMuro(s);   // v500: asaltos.js
       if (m.a === 'asalto') return this.pedirAsalto(s);
       if (m.a === 'puerta') return this.puertaCasa(s, m);
@@ -222,6 +222,16 @@ export const Casa = {
       this.cobrar(c, 0, pide);
       k.mt[id] = (k.mt[id] || 0) + n;
       return this.patioCambio(s, '🪚 Hiciste ' + n + ' ' + R.nombre.toLowerCase() + ' en tu taller.');
+    }
+    if (a === 'herr') {   // v508: mejorar una herramienta al siguiente nivel
+      const H = HERR[id]; if (!H) return;
+      const nv = herrNv(c, id) + 1, N = HERR_NV[nv];
+      if (!N) return this.no(s, 'Tu ' + H.nombre.toLowerCase() + ' ya es la mejor.');
+      const falta = this.faltaPagar(c, 0, N.pide);
+      if (falta) return this.no(s, 'Para ' + H.nombre.toLowerCase() + ' ' + N.nombre + ' te falta: ' + falta + '.');
+      this.cobrar(c, 0, N.pide);
+      c.herr = { ...(c.herr || {}), [id]: nv };
+      return this.patioCambio(s, H.ico + ' Forjaste ' + H.nombre.toLowerCase() + ' ' + N.nombre + ': +' + N.extra + ' por golpe y recoges más rápido.');
     }
     if (a === 'parte') {
       const P = PARTES[id]; if (!P) return;

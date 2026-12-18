@@ -4049,6 +4049,24 @@ async function pruebasPatio() {
       { const o = { hp: 1000, max: 1000, amen: new Map(), x: t.p.x, z: t.p.z }; const d1 = mundo.comidaX(t.c); chequear(d1 === K.SUPERV.asado.x, 'el bono de comida está activo'); }
       if (!fog0) delete kS.pt.fogata; if (!coc0) delete kS.pt.cocina; delete t.c.comida; t.hp = t.st.maxHp; t.p = { x: sx, z: sz };
     }
+    // v508: herramientas. Se forjan en el Taller por niveles y dan más material, más rápido.
+    {
+      t.p = { ...K.baseCentro(mundo.casaDe(t.c)) }; t.c.herr = {}; t.c.mat = Object.assign(t.c.mat || {}, { madera: 100, mineral: 100, cristal: 20, mithril: 0 }); t.casaT = 0; t.limpiar();
+      await t.mandar({ t: 'patio', a: 'herr', id: 'hacha' });
+      chequear(t.c.herr.hacha === 1 && t.c.mat.madera === 92 && t.c.mat.mineral === 94, 'el hacha de piedra cuesta 8 madera y 6 mineral');
+      t.casaT = 0; await t.mandar({ t: 'patio', a: 'herr', id: 'hacha' });
+      chequear(t.c.herr.hacha === 2, 'y se mejora a hierro');
+      chequear(t.ultimos('patio').some(m => m.hr && m.hr.hacha === 2), 'la base dice el nivel de tus herramientas');
+      t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'herr', id: 'hacha' });
+      chequear(t.c.herr.hacha === 2 && t.ultimos('no').some(m => /falta/.test(m.m)), 'sin mithril no hay hacha de mithril');
+      const W3 = mundo.iniciar3d(); t.p = { x: 60, z: 60 }; t.cast = null; t.muerto = false; t.h = 0; t.limpiar(); t.c.tala = null; t.c.nodos = {};
+      mundo.talar3d(t, { x: 61, z: 60 });
+      const cst = t.ultimos('cast')[0];
+      chequear(t.cast && cst && cst.ms < 1500 && cst.ms === Math.round(t.cast.fin - Date.now()), 'con mejor hacha se tala más rápido');
+      const m0 = t.c.mat.madera; reloj = t.cast.fin + 1; mundo.terminarRecoleccion3d(t, t.cast); t.cast = null;
+      chequear(t.c.mat.madera - m0 >= 2, 'y da más madera por golpe');
+      t.p = { x: sx, z: sz };
+    }
     // Visitas y corazones.
     const v = await entrar3d('Visitante', 'granja3');
     v.p = { x: 0, z: 0 }; v.limpiar(); v.casaT = 0; await v.mandar({ t: 'patio', a: 'visitas' });
