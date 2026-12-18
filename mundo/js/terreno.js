@@ -50,6 +50,40 @@ export function texturaSuelo(tam) {
   return t;
 }
 
+// v520: textura pintada (Gemini, tools/suelo_hd.py) que sustituye a la procedural cuando llega. Mismos canales
+// (R hierba y tierra, G roca, B empedrado). Se copia en la DataTexture (que pasa a N px) para no tocar el shader.
+// Si falla, queda la procedural. ?sinSueloHD la desactiva (pruebas y comparar).
+// Color de la hierba pintada (suelo_col.webp: tono relativo, 0,5 = neutro). Tiñe solo lo verde (ver vestirSuelo).
+const COL_TEX = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
+COL_TEX.wrapS = COL_TEX.wrapT = THREE.RepeatWrapping; COL_TEX.needsUpdate = true;
+const COL_ON = { value: 0 };
+export function cargarSueloHD(tex, N, v) {
+  if (typeof Image !== 'function' || typeof document === 'undefined' || /[?&]sinSueloHD(=|&|$)/.test(location.search)) return;
+  const ic = new Image();
+  ic.onload = () => {
+    try {
+      const n = Math.min(512, N), c = document.createElement('canvas'); c.width = c.height = n;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(ic, 0, 0, n, n);
+      const s = g.getImageData(0, 0, n, n).data, d = new Uint8Array(n * n * 4);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = (y * n + x) * 4, b = ((n - 1 - y) * n + x) * 4; d[b] = s[a]; d[b + 1] = s[a + 1]; d[b + 2] = s[a + 2]; d[b + 3] = 255; }
+      COL_TEX.image = { data: d, width: n, height: n }; COL_TEX.magFilter = THREE.LinearFilter; COL_TEX.minFilter = THREE.LinearMipmapLinearFilter; COL_TEX.generateMipmaps = true; COL_TEX.needsUpdate = true; COL_ON.value = 1;
+    } catch (e) { /* sin color: queda el gris */ }
+  };
+  ic.src = new URL('../../assets/3d/suelo_col.webp?v=' + (v || ''), import.meta.url).href;
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = N;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, N, N);
+      const s = g.getImageData(0, 0, N, N).data, d = new Uint8Array(N * N * 4);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = (y * N + x) * 4, b = ((N - 1 - y) * N + x) * 4; d[b] = s[a]; d[b + 1] = s[a + 1]; d[b + 2] = s[a + 2]; d[b + 3] = 255; }
+      tex.image = { data: d, width: N, height: N }; tex.needsUpdate = true;
+    } catch (e) { console.warn('[3D] suelo pintado no disponible:', e); }
+  };
+  img.onerror = () => console.warn('[3D] suelo pintado no disponible');
+  img.src = new URL('../../assets/3d/' + (N <= 512 ? 'suelo_hd_512' : 'suelo_hd') + '.webp?v=' + (v || ''), import.meta.url).href;
+}
+
 // ── Material del terreno: el Lambert de siempre (color por vertice) con el detalle encima ──
 // La geometria trae el atributo dqM = (roca 0..1, distancia al camino en metros con tope 12, orilla mojada 0..1).
 // caminos: [[ax, az, bx, bz]] que salen todos del origen (asi el shader solo guarda direccion y largo).
@@ -57,16 +91,22 @@ export function vestirSuelo(mat, tex, caminos, anis) {
   if (anis) tex.anisotropy = anis;
   const cam = caminos.map(([ax, az, bx, bz]) => { const l = Math.hypot(bx - ax, bz - az) || 1; return new THREE.Vector3((bx - ax) / l, (bz - az) / l, l); });
   mat.onBeforeCompile = sh => {
-    sh.uniforms.dqSuelo = { value: tex }; sh.uniforms.dqCam = { value: cam };
+    sh.uniforms.dqSuelo = { value: tex }; sh.uniforms.dqCam = { value: cam }; sh.uniforms.dqCol = { value: COL_TEX }; sh.uniforms.dqColOn = COL_ON;
     sh.vertexShader = '// dq:suelo\nattribute vec3 dqM;\nvarying vec3 vDqM;\nvarying vec2 vDqW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vDqM = dqM; vDqW = position.xz;');
     sh.fragmentShader = `// dq:suelo
-      uniform sampler2D dqSuelo; uniform vec3 dqCam[${cam.length}]; varying vec3 vDqM; varying vec2 vDqW;
+      uniform sampler2D dqSuelo; uniform sampler2D dqCol; uniform float dqColOn; uniform vec3 dqCam[${cam.length}]; varying vec3 vDqM; varying vec2 vDqW;
       ` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec3 fa = texture2D(dqSuelo, vDqW * 0.2).rgb;                 /* de cerca: 5 m por baldosa */
         vec3 fb = texture2D(dqSuelo, vDqW.yx * 0.037 + 0.31).rgb;     /* de lejos: rompe la repeticion */
         float det = mix(fa.r * 0.6 + fb.r * 0.4, fa.g * 0.62 + fb.g * 0.38, vDqM.x);
         diffuseColor.rgb *= (0.42 + 1.16 * det) * mix(1.0, 0.7, vDqM.z);
+        if (dqColOn > 0.5) {   /* v520: tono de la hierba pintada (tierra, trébol, hierba amarilla), solo donde el suelo es verde */
+          vec3 v0 = diffuseColor.rgb;
+          float verde = smoothstep(0.004, 0.05, v0.g - max(v0.r, v0.b)) * (1.0 - vDqM.x);
+          vec3 tc = texture2D(dqCol, vDqW * 0.2).rgb * 2.0, tl = texture2D(dqCol, vDqW.yx * 0.037 + 0.31).rgb * 2.0;
+          diffuseColor.rgb = mix(v0, v0 * mix(tc, tl, 0.35), verde * 0.85);
+        }
         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.8, 0.9, 0.72), smoothstep(0.5, 0.68, fb.r) * (1.0 - vDqM.x));   /* manchas de musgo y hierba vieja */
         if (vDqM.y < 9.0) {
           float dc = 1000.0;
