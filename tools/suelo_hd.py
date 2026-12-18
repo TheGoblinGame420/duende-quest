@@ -2,7 +2,8 @@
 #   R hierba y tierra · G roca (vetas y grietas) · B empedrado (juntas oscuras)
 # Cada imagen pasa a gris, se recorta cuadrada, se hace mosaico (sin costuras) y se lleva al rango del shader
 # (el suelo multiplica por 0,42 + 1,16 · detalle: 0,5 = neutro).
-# Uso: python tools/suelo_hd.py hierba.png roca.png empedrado.png
+# Uso: python tools/suelo_hd.py hierba.png roca.png empedrado.png [sendero.png]
+# (con sendero: assets/3d/camino_col.webp, color sRGB del sendero de tierra, v521)
 # Salida: assets/3d/suelo_hd.webp (1024) y assets/3d/suelo_hd_512.webp
 import sys, os
 import numpy as np
@@ -51,6 +52,15 @@ def main():
     rel = 1 + (rel - 1) * 2.2                          # más contraste de tono (de lejos se notaba poco)
     col = Image.fromarray((np.clip(rel * 0.5, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGB')
     col.resize((512, 512), Image.LANCZOS).save('assets/3d/suelo_col.webp', 'WEBP', quality=84, method=6)
+    if len(sys.argv) > 4:
+        im = Image.open(sys.argv[4]).convert('RGB').resize((N, N), Image.LANCZOS)
+        a = np.asarray(im).astype(np.float32) / 255.0
+        a = np.stack([mosaico(a[..., k]) for k in range(3)], -1)
+        Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGB').resize((512, 512), Image.LANCZOS).save('assets/3d/camino_col.webp', 'WEBP', quality=84, method=6)
+        im = Image.open(sys.argv[3]).convert('RGB').resize((N, N), Image.LANCZOS)   # color del empedrado
+        a = np.asarray(im).astype(np.float32) / 255.0
+        a = np.stack([mosaico(a[..., k]) for k in range(3)], -1)
+        Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGB').resize((512, 512), Image.LANCZOS).save('assets/3d/emp_col.webp', 'WEBP', quality=84, method=6)
     for k, c in zip('RGB', img.transpose(2, 0, 1)): print(k, 'media %.3f' % c.mean())
     print('listo: assets/3d/suelo_hd.webp y suelo_hd_512.webp')
 

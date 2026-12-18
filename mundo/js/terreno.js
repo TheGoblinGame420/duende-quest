@@ -57,6 +57,26 @@ export function texturaSuelo(tam) {
 const COL_TEX = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
 COL_TEX.wrapS = COL_TEX.wrapT = THREE.RepeatWrapping; COL_TEX.needsUpdate = true;
 const COL_ON = { value: 0 };
+// v521: sendero de tierra pintado (camino_col.webp, color sRGB) sobre los caminos fuera de la plaza.
+const CAM_TEX = new THREE.DataTexture(new Uint8Array([128, 96, 64, 255]), 1, 1);
+CAM_TEX.wrapS = CAM_TEX.wrapT = THREE.RepeatWrapping; CAM_TEX.needsUpdate = true;
+const CAM_ON = { value: 0 };
+const EMP_TEX = new THREE.DataTexture(new Uint8Array([110, 104, 96, 255]), 1, 1);
+EMP_TEX.wrapS = EMP_TEX.wrapT = THREE.RepeatWrapping; EMP_TEX.needsUpdate = true;
+function volcar(url, tex, n, listo) {
+  const im = new Image();
+  im.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = n;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, n, n);
+      const s = g.getImageData(0, 0, n, n).data, d = new Uint8Array(n * n * 4);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = (y * n + x) * 4, b = ((n - 1 - y) * n + x) * 4; d[b] = s[a]; d[b + 1] = s[a + 1]; d[b + 2] = s[a + 2]; d[b + 3] = 255; }
+      tex.image = { data: d, width: n, height: n }; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true;
+      if (listo) listo();
+    } catch (e) { /* queda lo de antes */ }
+  };
+  im.src = url;
+}
 export function cargarSueloHD(tex, N, v) {
   if (typeof Image !== 'function' || typeof document === 'undefined' || /[?&]sinSueloHD(=|&|$)/.test(location.search)) return;
   const ic = new Image();
@@ -70,6 +90,9 @@ export function cargarSueloHD(tex, N, v) {
     } catch (e) { /* sin color: queda el gris */ }
   };
   ic.src = new URL('../../assets/3d/suelo_col.webp?v=' + (v || ''), import.meta.url).href;
+  let nCam = 0; const ok2 = () => { if (++nCam === 2) CAM_ON.value = 1; };
+  volcar(new URL('../../assets/3d/camino_col.webp?v=' + (v || ''), import.meta.url).href, CAM_TEX, Math.min(512, N), ok2);
+  volcar(new URL('../../assets/3d/emp_col.webp?v=' + (v || ''), import.meta.url).href, EMP_TEX, Math.min(512, N), ok2);
   const img = new Image();
   img.onload = () => {
     try {
@@ -91,10 +114,10 @@ export function vestirSuelo(mat, tex, caminos, anis) {
   if (anis) tex.anisotropy = anis;
   const cam = caminos.map(([ax, az, bx, bz]) => { const l = Math.hypot(bx - ax, bz - az) || 1; return new THREE.Vector3((bx - ax) / l, (bz - az) / l, l); });
   mat.onBeforeCompile = sh => {
-    sh.uniforms.dqSuelo = { value: tex }; sh.uniforms.dqCam = { value: cam }; sh.uniforms.dqCol = { value: COL_TEX }; sh.uniforms.dqColOn = COL_ON;
+    sh.uniforms.dqSuelo = { value: tex }; sh.uniforms.dqCam = { value: cam }; sh.uniforms.dqCol = { value: COL_TEX }; sh.uniforms.dqColOn = COL_ON; sh.uniforms.dqCamT = { value: CAM_TEX }; sh.uniforms.dqEmpT = { value: EMP_TEX }; sh.uniforms.dqCamOn = CAM_ON;
     sh.vertexShader = '// dq:suelo\nattribute vec3 dqM;\nvarying vec3 vDqM;\nvarying vec2 vDqW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vDqM = dqM; vDqW = position.xz;');
     sh.fragmentShader = `// dq:suelo
-      uniform sampler2D dqSuelo; uniform sampler2D dqCol; uniform float dqColOn; uniform vec3 dqCam[${cam.length}]; varying vec3 vDqM; varying vec2 vDqW;
+      uniform sampler2D dqSuelo; uniform sampler2D dqCol; uniform float dqColOn; uniform sampler2D dqCamT; uniform sampler2D dqEmpT; uniform float dqCamOn; uniform vec3 dqCam[${cam.length}]; varying vec3 vDqM; varying vec2 vDqW;
       ` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec3 fa = texture2D(dqSuelo, vDqW * 0.2).rgb;                 /* de cerca: 5 m por baldosa */
@@ -107,6 +130,7 @@ export function vestirSuelo(mat, tex, caminos, anis) {
           vec3 tc = texture2D(dqCol, vDqW * 0.2).rgb * 2.0, tl = texture2D(dqCol, vDqW.yx * 0.037 + 0.31).rgb * 2.0;
           diffuseColor.rgb = mix(v0, v0 * mix(tc, tl, 0.35), verde * 0.85);
         }
+
         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.8, 0.9, 0.72), smoothstep(0.5, 0.68, fb.r) * (1.0 - vDqM.x));   /* manchas de musgo y hierba vieja */
         if (vDqM.y < 9.0) {
           float dc = 1000.0;
@@ -115,6 +139,15 @@ export function vestirSuelo(mat, tex, caminos, anis) {
           float k = (1.0 - smoothstep(2.0, 2.7, borde)) * smoothstep(22.0, 27.0, length(vDqW));
           float ad = texture2D(dqSuelo, vDqW * 0.34).b;   /* adoquines de un palmo y medio */
           vec3 piedra = mix(vec3(0.022, 0.03, 0.016), vec3(0.2, 0.19, 0.17) * (0.72 + 0.56 * fb.g), smoothstep(0.06, 0.34, ad)) * (0.55 + 0.6 * ad);
+          if (dqCamOn > 0.5) {
+            /* v521: empedrado y orilla de tierra pintados (Gemini): el color de las piedras sale de la textura; fuera de la
+               franja de piedra, una orilla de tierra apisonada que se come la hierba con borde irregular. */
+            vec3 ec = pow(texture2D(dqEmpT, vDqW * 0.17).rgb, vec3(2.2));
+            piedra = mix(piedra, ec * (0.62 + 0.7 * ad), 0.78);
+            vec3 tierra = pow(texture2D(dqCamT, vDqW * 0.3).rgb, vec3(2.2)) * 0.85;
+            float kt = (1.0 - smoothstep(2.9, 3.9, borde)) * smoothstep(22.0, 27.0, length(vDqW));
+            diffuseColor.rgb = mix(diffuseColor.rgb, tierra, kt * 0.88);
+          }
           diffuseColor.rgb = mix(diffuseColor.rgb, piedra, k * 0.94);
         }
       }`);
