@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=504';
+import { FIESTAS } from './calendario.js?v=505';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 504;
+export const VERSION = 505;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 249, fecha: '17 dic 2026', items: [
+    '🪤 Trampas de púas más bonitas en ORIGINS: troncos, tierra, cuerda y estacas con punta de hierro que saltan al herir. Las gastadas pierden estacas y oscurecen la punta.',
+    '⌨️ Ponlas o afílalas en el mundo: acércate al aro dorado (o a una gastada) junto a tu casa y pulsa E. Ya no tapan la puerta ni las macetas.',
+    '🐌 Las púas también frenan al monstruo que hieren, y te defienden de cualquiera que te persiga hasta tu casa, no solo en los asaltos.',
+  ] },
   { n: 248, fecha: '17 dic 2026', items: [
     '🎨 El Taller de tu base tiene arte nuevo: cada material (tablas, adobes, tejas, vidrio y trampas de púas) y cada parte de la casa (puerta, ventanas, techo, muro, cama, altar y cocina) tiene su retrato pintado.',
   ] },

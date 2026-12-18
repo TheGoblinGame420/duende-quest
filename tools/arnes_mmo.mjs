@@ -3983,6 +3983,13 @@ async function pruebasPatio() {
         chequear(o1.hp === h1, 'y no lo vuelve a herir hasta pasado un segundo'); o1.hp = o1.max; o1.puaT = 0; }
       kA.pu = [1, 0, 0, 0, 0, 0, 0, 0]; { const w0 = gA.mundo(...K.sitiosPuas(gA.W, gA.D)[0]); o1.x = w0.x; o1.z = w0.z; mundo.puasTick(t, Date.now()); }
       chequear(kA.pu[0] === 0, 'con el último uso la trampa se rompe'); o1.hp = o1.max;
+      // v505: E junto a un sitio (m.i): poner ahí, afilar la gastada, y las púas frenan.
+      kA.mt.pua = 3; kA.pu = [0, 0, 0, 0, 0, 5, 0, 0];
+      mundo.ponerPua(t, { i: 3 }); chequear(kA.pu[3] === K.PUAS.usos && kA.pu[0] === 0 && kA.mt.pua === 2, 'con E se pone en el sitio elegido');
+      mundo.ponerPua(t, { i: 5 }); chequear(kA.pu[5] === K.PUAS.usos && kA.mt.pua === 1, 'una trampa gastada se afila (vuelve a estar entera)');
+      mundo.ponerPua(t, { i: 5 }); chequear(kA.mt.pua === 1, 'una trampa entera no se afila (no gasta)');
+      { const w3 = gA.mundo(...K.sitiosPuas(gA.W, gA.D)[3]); o1.x = w3.x; o1.z = w3.z; o1.puaT = 0; const ah = Date.now(); mundo.puasTick(t, ah);
+        chequear(o1.puaLento > ah, 'la trampa frena al monstruo que hiere'); o1.hp = o1.max; o1.puaT = 0; o1.puaLento = 0; }
       kA.mu = 1; mundo.golpeMuro(o1, Date.now());
       chequear(kA.mu === 0 && !mundo.refugio3(t), 'si rompen el muro, dentro ya no estás a salvo');
       o1.atkEn = Date.now() + 1e9; o1.obj = t.id; o1.amen.set(t.id, 100);

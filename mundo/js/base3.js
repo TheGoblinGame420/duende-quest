@@ -11,8 +11,8 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=504';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas } from '/mmo/js/casa.js?v=504';
+import { triangulos } from './kenney.js?v=505';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas } from '/mmo/js/casa.js?v=505';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -591,29 +591,60 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
     return { L, extra };
   }
   let nChoqCasa = 0;
-  // v503: trampas de púas por fuera del muro (pu[i] = usos que le quedan a cada sitio). Con menos usos, menos estacas.
-  let ultPu = [], puClave = '';
-  function puas(pu, forzar) {
-    ultPu = Array.isArray(pu) ? pu.slice() : ultPu;
+  // v503/v505: trampas de púas por fuera del muro (pu[i] = usos que le quedan). Cada sitio es su propio grupo: base (troncos,
+  // tierra y cuerda) + estacas aparte, que «saltan» al herir (golpePua). Las gastadas pierden estacas (quedan muñones) y
+  // sus puntas se oscurecen. Los sitios vacíos muestran un aro dorado si tienes trampas para poner (pulsa E junto a él).
+  let ultPu = [], ultMtPua = 0, puClave = '';
+  const puaGr = [], anilloMat = new THREE.MeshBasicMaterial({ color: 0xf5c451, transparent: true, opacity: .55, depthWrite: false });
+  function mallaPua(u) {
+    const B = Lienzo(), E = Lienzo(), n = Math.max(1, Math.ceil(6 * u / PUAS.usos)), viejo = u <= PUAS.usos / 2;
+    B.caja(0, 0, 0, 1.9, .06, 1.25, '#4a3524', 0);                                   // tierra removida
+    B.caja(0, .04, -.42, 1.8, .2, .24, '#6b4526', 0); B.caja(0, .04, .42, 1.8, .2, .24, '#5e3b1c', 0);   // dos troncos a lo largo
+    B.caja(-.78, .04, 0, .22, .18, 1.1, '#6b4526', 0); B.caja(.78, .04, 0, .22, .18, 1.1, '#5e3b1c', 0); // y dos de lado
+    const est = [[-.5, -.2, .95], [-.18, .22, .8], [.14, -.18, 1], [.46, .2, .85], [-.5, .24, .7], [.5, -.22, .75]];
+    est.forEach(([x, z, h], j) => {
+      if (j < n) {
+        E.cono(x, .1, z, .11, h * .78, 6, '#8a5a2e', 0); E.cono(x, .1 + h * .72, z, .065, h * .32, 6, viejo ? '#7a4b3a' : '#c3ccd5', 3);
+        E.caja(x, .2, z, .26, .07, .26, '#c8a46a', 0, .7);                             // atadura de cuerda
+      } else B.cono(x, .1, z, .1, .18, 5, '#4b3220', 0);                               // muñón roto
+    });
+    const g = new THREE.Group(), mb = new THREE.Mesh(KIT.fundir(B.piezas()), KIT.material), me = new THREE.Mesh(KIT.fundir(E.piezas()), KIT.material);
+    me.name = 'estacas'; g.add(mb, me); if (sombras) me.castShadow = true;
+    return g;
+  }
+  function puas(pu, mt, forzar) {
+    ultPu = Array.isArray(pu) ? pu.slice() : ultPu; if (mt) ultMtPua = mt.pua | 0;
     const g = partes.casa; if (!g || !casaInfo) return;
-    const clave = ultPu.map(u => Math.ceil(6 * u / PUAS.usos)).join(',') + ':' + casaInfo.W;
+    const clave = ultPu.map(u => Math.ceil(6 * u / PUAS.usos)).join(',') + ':' + casaInfo.W + ':' + (ultMtPua > 0);
     let v = g.getObjectByName('puas'); if (v && clave === puClave && !forzar) return;
     puClave = clave;
     if (v) { g.remove(v); v.traverse(o => o.geometry && o.geometry.dispose()); }
-    const L = Lienzo(), sit = sitiosPuas(casaInfo.W, casaInfo.D);
-    sit.forEach(([x, z], i) => {
-      const u = ultPu[i] | 0; if (u <= 0) return;
-      const n = Math.max(1, Math.ceil(6 * u / PUAS.usos)), ry = Math.atan2(x, z);
-      const c = Math.cos(ry), s = Math.sin(ry), P = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
-      // Dos troncos cruzados de base y estacas con punta de hierro (las gastadas se van cayendo).
-      L.caja(x, .02, z, 1.7, .16, .22, '#5e3b1c', 0, ry); L.caja(x, .02, z, .22, .16, 1.0, '#6b4526', 0, ry);
-      const est = [[-.6, -.2], [-.3, .25], [0, -.2], [.3, .25], [.6, -.2], [0, .3]];
-      for (let j = 0; j < n; j++) { const [ex, ez] = est[j], [wx, wz] = P(ex, ez); L.cono(wx, .1, wz, .12, .75, 6, '#8a5a2e', 0); L.cono(wx, .72, wz, .065, .3, 6, '#b8c0c8', 3); }
+    v = new THREE.Group(); v.name = 'puas'; puaGr.length = 0;
+    sitiosPuas(casaInfo.W, casaInfo.D).forEach(([x, z], i) => {
+      const u = ultPu[i] | 0; let t;
+      if (u > 0) t = mallaPua(u);
+      else if (ultMtPua > 0) { t = new THREE.Mesh(new THREE.RingGeometry(.55, .75, 24), anilloMat); t.rotation.x = -Math.PI / 2; t.position.y = .06; const q = new THREE.Group(); q.add(t); q.userData.aro = t; t = q; }
+      else return;
+      t.position.set(x, 0, z); t.rotation.y = Math.atan2(x, z); v.add(t); puaGr[i] = t;
     });
-    if (L.vacio()) return;
-    const m = new THREE.Mesh(KIT.fundir(L.piezas()), KIT.material); m.name = 'puas'; if (sombras) m.castShadow = true;
-    g.add(m);
+    g.add(v);
   }
+  // Las estacas salen disparadas hacia arriba y tiemblan (350 ms).
+  function golpePua(i) {
+    const t = puaGr[i], e = t && t.getObjectByName('estacas'); if (!e) return;
+    const t0 = performance.now(), paso = () => { const k = Math.min(1, (performance.now() - t0) / 350); e.scale.y = k < .3 ? .35 + k / .3 * .95 : 1.3 - (k - .3) / .7 * .3; e.position.x = (1 - k) * .05 * Math.sin(k * 40); if (k < 1) requestAnimationFrame(paso); else { e.scale.y = 1; e.position.x = 0; } };
+    requestAnimationFrame(paso);
+  }
+  // Sitio de trampa más cercano a (x, z) del mundo, a menos de PUAS.dist: { i, u, x, z } (para la tecla E).
+  const _v3 = new THREE.Vector3();
+  function puaCerca(x, z) {
+    const g = partes.casa; if (!g || !casaInfo || !raiz.visible) return null;
+    g.updateMatrixWorld(true); let mej = null, dm = PUAS.dist;
+    sitiosPuas(casaInfo.W, casaInfo.D).forEach(([lx, lz], i) => { _v3.set(lx, 0, lz); g.localToWorld(_v3); const d = Math.hypot(_v3.x - x, _v3.z - z); if (d < dm) { dm = d; mej = { i, u: ultPu[i] | 0, x: _v3.x, z: _v3.z }; } });
+    return mej;
+  }
+  function puasLatir(t) { anilloMat.opacity = .35 + .3 * (.5 + .5 * Math.sin(t / 260)); }
+
   // v502: la puerta. Cerrada, tapa el hueco (choques) y se anima girando sobre su bisagra.
   let puertaCerrada = false, puertaAnim = 0;
   function choquesPuerta() {
@@ -677,7 +708,7 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
       else if (nv) choque(id, dx, dz, 1.6);
     }
     rotular(pat.n, pat.lk);
-    puas(pat.pu || ultPu);
+    puas(pat.pu || ultPu, pat.mt);
   }
   // La base visitada se esconde al irte (sus choques también).
   function ocultar() { raiz.visible = false; for (const id of BASE_IDS) if (quitarChoque) quitarChoque(pre + id); for (let i = 0; i < nChoqCasa; i++) if (quitarChoque) quitarChoque(pre + 'casa' + i); for (let i = 0; i < 4; i++) if (quitarChoque) quitarChoque(pre + 'puerta' + i); nChoqCasa = 0; casaInfo = null; for (const k in hechos) delete hechos[k]; }
@@ -719,7 +750,7 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
   const baseLocal = (x, z) => mundoABase(B, x, z);
   situar(); hechos._ok = 1;
   return {
-    poner, fantasma, moverFantasma, quitarFantasma, ocultar, dentro, cortar, puerta, puas, puertaCerrada: () => puertaCerrada,
+    poner, fantasma, moverFantasma, quitarFantasma, ocultar, dentro, cortar, puerta, puas, golpePua, puaCerca, puasLatir, puertaCerrada: () => puertaCerrada,
     centro: () => B,
     cerca: (x, z, r) => Math.hypot(x - B.x, z - B.z) <= (r || BASE3D.r),
     raiz,

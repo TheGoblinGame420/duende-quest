@@ -143,7 +143,7 @@ export const Casa = {
       if (m.a === 'reparar') return this.repararMuro(s);   // v500: asaltos.js
       if (m.a === 'asalto') return this.pedirAsalto(s);
       if (m.a === 'puerta') return this.puertaCasa(s, m);
-      if (m.a === 'pua') return this.ponerPua(s);   // v503
+      if (m.a === 'pua') return this.ponerPua(s, m);   // v503 (v505: m.i = sitio)
       if (m.a === 'mueble') { s.casaT = 0; return this.casa(s, { a: String(m.b || ''), id: m.id, i: m.i }, true); }   // v498: muebles desde la casa 3D
     } else {
       if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }

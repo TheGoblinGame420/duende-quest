@@ -116,13 +116,14 @@ export const ASALTO = {
   reparar: { adobe: 2, tabla: 1, pct: 0.25 },
   premio: { oroNv: 25, mt: { adobe: 3, tabla: 3, teja: 2 } },
 };
-// v503: TRAMPAS DE PÚAS alrededor del muro (se hacen en el Taller: OBRA_MAT.pua). Hay 8 sitios: las 4 esquinas
+// v503: TRAMPAS DE PÚAS alrededor del muro (se hacen en el Taller: OBRA_MAT.pua). Hay 8 sitios (v505: 2 delante, 2 detrás, 2 por lado)
 // y el medio de cada pared, por fuera, donde los asaltantes se paran a golpear. Cada trampa hiere a los que tiene cerca
 // (un 8 % de su vida, mínimo 20, cada segundo) y se gasta con el uso. Se guardan en c.casa.pu (usos que le quedan a cada sitio).
-export const PUAS = { sitios: 8, usos: 12, pct: 0.08, min: 20, cadaMs: 1000, radio: 1.7, fuera: 0.8 };
+export const PUAS = { sitios: 8, usos: 12, pct: 0.08, min: 20, cadaMs: 1000, radio: 2.1, fuera: 1.4, lento: 0.45, lentoMs: 1400, dist: 2.6 };   // v505: frenan (lento × velocidad durante lentoMs); dist = cerca para poner con E
 export function sitiosPuas(W, D) {
   const x = W / 2 + PUAS.fuera, z = D / 2 + PUAS.fuera;
-  return [[-x, z], [x, z], [x, -z], [-x, -z], [-(W / 4 + .6), z], [x, 0], [0, -z], [-x, 0]];   // la de delante, a un lado: la puerta queda libre
+  const a = W / 2 - .9, b = D / 4;   // v505: 2 delante (a los lados de la puerta), 2 detrás y 2 por lado; todas dentro del muro de adobe redondo
+  return [[-a, z], [a, z], [a, -z], [-a, -z], [x, b], [x, -b], [-x, -b], [-x, b]];
 }
 export const asaltantesPorOla = nv => Math.min(5, 2 + Math.floor((nv | 0) / 12));
 export function muroMax(k) { const nv = Math.max(1, Math.min(3, (k && k.nv) | 0 || 1)); return Math.round(ASALTO.muro[nv] * (k && k.pt && k.pt.muro ? ASALTO.muroParte : 1)); }

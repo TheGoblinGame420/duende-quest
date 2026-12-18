@@ -16,6 +16,7 @@ export const Asaltos = {
     for (const s of jugadores) {
       if (!s.c) continue;
       if (s.asalto) { this.pasoAsalto(s, ahora); if (s.asalto) this.puasTick(s, ahora); continue; }
+      if (s.c.casa && s.c.casa.pu && s.m3 && !s.i3 && ahora >= (s.puaT || 0)) { s.puaT = ahora + 250; if (this.enBase3d(s)) this.puasTick(s, ahora); }   // v505: también fuera de los asaltos
       if (s.muerto || s.i3 || (s.c.nivel | 0) < ASALTO.nv || ahora < (s.asTir || 0)) continue;
       s.asTir = ahora + ASALTO.tiradaMs;
       if (!s.c.casa || !this.enBase3d(s)) continue;
@@ -137,29 +138,39 @@ export const Asaltos = {
   },
   // v503: trampas de púas. pu[i] = usos que le quedan al sitio i (0 = vacío).
   puasDe(k) { if (!Array.isArray(k.pu)) k.pu = []; k.pu = Array.from({ length: PUAS.sitios }, (_, i) => Math.max(0, Math.min(PUAS.usos, Math.floor(Number(k.pu[i])) || 0))); return k.pu; },
-  ponerPua(s) {
+  // m.i (opcional, v505): el sitio exacto (lo manda el 3D al pulsar E junto a él). Una gastada se «afila»: vuelve a 12 usos.
+  ponerPua(s, m) {
     const k = this.casaDe(s.c), pu = this.puasDe(k);
     if ((k.mt.pua || 0) < 1) return this.no(s, 'No tienes trampas de púas: hazlas en el Taller (4 madera y 3 mineral cada una).');
-    let i = pu.findIndex(u => u <= 0);
-    if (i < 0) { const m = Math.min(...pu); if (m >= PUAS.usos) return this.no(s, 'Ya tienes las ' + PUAS.sitios + ' trampas puestas y enteras.'); i = pu.indexOf(m); }
+    let i = m && Number.isInteger(m.i) && m.i >= 0 && m.i < PUAS.sitios ? m.i : -1;
+    if (i >= 0) { if (pu[i] >= PUAS.usos) return this.no(s, 'Esa trampa está entera.'); }
+    else {
+      i = pu.findIndex(u => u <= 0);
+      if (i < 0) { const mn = Math.min(...pu); if (mn >= PUAS.usos) return this.no(s, 'Ya tienes las ' + PUAS.sitios + ' trampas puestas y enteras.'); i = pu.indexOf(mn); }
+    }
+    const afilar = pu[i] > 0;
     k.mt.pua -= 1; pu[i] = PUAS.usos;
-    this.patioCambio(s, '🪤 Pusiste una trampa de púas junto al muro (' + pu.filter(u => u > 0).length + '/' + PUAS.sitios + ').');
+    this.enviar(s, { t: 'asalto', a: 'puaPuesta', i, ...this.infoMuro(k) });
+    this.patioCambio(s, afilar ? '🪤 Afilaste la trampa de púas: vuelve a estar entera.' : '🪤 Pusiste una trampa de púas junto al muro (' + pu.filter(u => u > 0).length + '/' + PUAS.sitios + ').');
   },
   puasTick(s, ahora) {
     const k = this.casaDe(s.c), pu = this.puasDe(k);
     if (!pu.some(u => u > 0)) return;
-    const W = this.iniciar3d(), g = casaGeo(k), sit = sitiosPuas(g.W, g.D), A = s.asalto;
+    const W = this.iniciar3d(), g = casaGeo(k), sit = sitiosPuas(g.W, g.D), A = s.asalto, c0 = g.centro;
+    // En un asalto, sus asaltantes; fuera de él, los monstruos que persiguen al dueño cerca de su casa.
+    const lista = A ? A.ids.map(id => W.mons.get(id)) : [...W.mons.values()].filter(o => o.obj === s.id && Math.abs(o.x - c0.x) < 12 && Math.abs(o.z - c0.z) < 12);
     let cambio = false;
-    for (const id of A.ids) {
-      const o = W.mons.get(id); if (!o || o.muere) continue;
+    for (const o of lista) {
+      if (!o || o.muere) continue;
       if (ahora < (o.puaT || 0)) continue;
       const l = g.local(o.x, o.z);
       const i = sit.findIndex(([x, z], j) => pu[j] > 0 && Math.hypot(l.lx - x, l.lz - z) < PUAS.radio);
       if (i < 0) continue;
-      o.puaT = ahora + PUAS.cadaMs;
+      o.puaT = ahora + PUAS.cadaMs; o.puaLento = ahora + PUAS.lentoMs;
       const d = this.danar3d(o, Math.max(PUAS.min, Math.round(o.max * PUAS.pct)), s);
       pu[i]--; cambio = true;
       this.aCerca3d(o, { t: 'at3', p: s.id, tg: o.id, d, c: 0, dot: 1 });
+      if (o.muere) this.enviar(s, { t: 'toast', ok: true, m: '🪤 ¡Tu trampa acabó con ' + ((MONSTRUOS[o.k] || {}).nombre || 'un monstruo') + '!' });
       this.enviar(s, { t: 'asalto', a: 'pua', i, u: pu[i], id: o.id, ...this.infoMuro(k) });
     }
     if (cambio) s.sucio = true;

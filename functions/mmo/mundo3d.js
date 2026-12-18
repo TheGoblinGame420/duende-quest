@@ -17,6 +17,7 @@
 // (se crean al acercarse alguien y se retiran si nadie esta cerca), asi un
 // mundo grande no gasta CPU. Pasivos como en el 2D salvo los jefes.
 // ═══════════════════════════════════════════════════════
+import { PUAS } from '../../mmo/js/casa.js';
 import {
   armaDe, PASIVAS, FACCION_NV, VIGIA, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, talento, velMontura, xpParaSubir, costoReparacion,
   MATERIALES, NODO_CADA_MS, RECOLECTAR_MS, TALA, RARO_ZONA, raroDe, PESCA, hoyUTC, alaDe, MISIONES,
@@ -1557,7 +1558,7 @@ export const Mundo3D = {
       if (enC) [tx, tz] = pasoCueva(o.x, o.z, tx, tz);
       const dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz);
       if (d < 0.05) return 0;
-      const paso = Math.min(d, v * dt);
+      const paso = Math.min(d, v * dt * (o.puaLento > ahora ? PUAS.lento : 1));   // v505: las púas frenan
       let nx = o.x + dx / d * paso, nz = o.z + dz / d * paso;
       const bloquea = (x, z) => enC ? !caminable(x, z, 0.5) : enA ? fueraDeIsla(x, z) : (muroG && muroG(x, z)) || CASAS.some(c => { const ddx = x - c.x, ddz = z - c.z; if (Math.abs(ddx) > 12 || Math.abs(ddz) > 12) return false;
         const co = Math.cos(c.r), si = Math.sin(c.r); return Math.abs(ddx * co - ddz * si) < c.w / 2 + 0.3 && Math.abs(ddx * si + ddz * co) < c.d / 2 + 0.3; });
