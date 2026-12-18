@@ -195,3 +195,133 @@ def m_armario():
         for z in (0.45, 1.75):
             for sx in (-1, 1): p.append(caja(0.12, 0.012, 0.05, (sx * (W / 2 - 0.08), -D / 2 - 0.03, z), marca='liso', color=HIERRO))   # bisagras
     return _acabar(p, 'm_armario')
+
+
+# ═══════════════ v525: chimenea, maceta, farol de pie, muñeco de práctica y vitrina de trofeos ═══════════════
+PIEDRA = '#8a857a'; PIEDRA_OSC = '#5e5a52'; BARRO = '#9a5a32'; PAJA = '#c9a24a'; PAJA_OSC = '#8a6a2a'
+
+
+def _piedra_bloque(dx, dy, dz, loc, semilla, color=PIEDRA):
+    o = caja(dx, dy, dz, loc, marca='piedra', color=hexlin(color) * azar(semilla).uniform(0.82, 1.12), bisel=0.03)
+    if _L[0] == 0: subdividir(o, 1, simple=True); desplazar(o, 0.012, 6.0, semilla)
+    variar(o, 0.18, 2.5, semilla)
+    return o
+
+
+def torno(perfil, lados=12, marca='liso', color='#888888', loc=(0, 0, 0)):
+    verts = []; caras = []; anillos = []
+    for r, z in perfil:
+        if r <= 1e-6: anillos.append([len(verts)]); verts.append((0, 0, z))
+        else:
+            anillos.append(list(range(len(verts), len(verts) + lados)))
+            for k in range(lados):
+                a = 2 * math.pi * k / lados
+                verts.append((math.cos(a) * r, math.sin(a) * r, z))
+    for i in range(len(anillos) - 1):
+        A, B = anillos[i], anillos[i + 1]
+        for k in range(lados):
+            k2 = (k + 1) % lados
+            if len(A) == 1: caras.append((A[0], B[k2], B[k]))
+            elif len(B) == 1: caras.append((A[k], A[k2], B[0]))
+            else: caras.append((A[k], A[k2], B[k2], B[k]))
+    return mover(malla('torno', verts, caras, marca, color), loc)
+
+
+@objeto('m_chimenea', (3500, 1200, 500), ao_dist=1.0)
+def m_chimenea():
+    W, D = 1.7, 0.7
+    p = []
+    # jambas de piedra en hiladas
+    hil = N(6, 3, 1)
+    for sx in (-1, 1):
+        for i in range(hil):
+            h = 1.15 / hil
+            p.append(_piedra_bloque(0.42, D, h - 0.02, (sx * (W / 2 - 0.21), 0, i * h + h / 2), 10 + i * 2 + (sx > 0)))
+    # dintel en arco rebajado y campana
+    p.append(_piedra_bloque(W, D + 0.04, 0.28, (0, 0, 1.29), 31, PIEDRA_OSC))
+    p.append(caja(W + 0.2, D + 0.16, 0.1, (0, -0.04, 1.47), color=MADERA, bisel=0.02, tono=0.12))   # repisa de madera
+    p.append(_piedra_bloque(W * 0.5, D * 0.5, 0.9, (0, 0.18, 1.97), 33))                          # campana hacia el techo
+    # hogar: fondo tiznado, suelo de lajas y leños con brasa
+    p.append(caja(W - 0.84, 0.06, 1.1, (0, D / 2 - 0.05, 0.57), marca='liso', color='#1c140e'))
+    p.append(caja(W + 0.3, D + 0.4, 0.06, (0, -0.15, 0.03), marca='piedra', color=PIEDRA_OSC, bisel=0.02))
+    for k, (a, z) in enumerate([(0.35, 0.12), (-0.35, 0.12), (0.0, 0.22)]):
+        p.append(tubo([(-0.32, 0.05, z), (0.32, 0.05 + a * 0.2, z + 0.02)], 0.065, N(6, 5, 4), 'leno', 'madera', MADERA_OSC))
+    p.append(esfera((0, 0.02, 0.14), 0.24, N(2, 1, 1), (1.3, 0.7, 0.35), marca='emisivo', color='#ff7a2a'))
+    if _L[0] < 2:
+        for k, (x, h) in enumerate([(-0.12, 0.42), (0.1, 0.36), (0.0, 0.55)]):
+            p.append(primitiva('cono', marca='emisivo', color='#ffb45a' if k < 2 else '#ffe08a', radio=0.11 - k * 0.015, alto=h))
+            mover(p[-1], (x, 0.02, 0.2 + h / 2))
+    # sobre la repisa: velas y dos cántaros
+    if _L[0] < 2:
+        for x in (-0.65, -0.5, 0.62):
+            p.append(tubo([(x, -0.2, 1.52), (x, -0.2, 1.66)], 0.03, 6, 'vela', 'liso', '#efe6cc'))
+            p.append(esfera((x, -0.2, 1.7), 0.026, 1, (1, 1, 1.6), marca='emisivo', color='#ffb45a'))
+        p.append(torno([(0, 1.52), (0.07, 1.52), (0.1, 1.62), (0.06, 1.72), (0.07, 1.76), (0, 1.75)], N(8, 6, 4), 'liso', BARRO, loc=(0.42, -0.2, 0)))
+        p.append(torno([(0, 1.52), (0.06, 1.52), (0.08, 1.6), (0.05, 1.68), (0, 1.67)], N(8, 6, 4), 'liso', '#5a3a7a', loc=(-0.3, -0.2, 0)))
+    return _acabar(p, 'm_chimenea', guardar=('liso', 'emisivo'))
+
+
+@objeto('m_planta', (1000, 450, 240), ao_dist=0.5)
+def m_planta():
+    p = [torno([(0, 0), (0.17, 0), (0.24, 0.36), (0.28, 0.4), (0.27, 0.45), (0.22, 0.44), (0, 0.4)], N(12, 8, 6), 'liso', BARRO)]
+    if _L[0] < 2: p.append(torno([(0.245, 0.18), (0.255, 0.18), (0.26, 0.24), (0.25, 0.24)], N(12, 8, 6), 'liso', '#e3b25b'))   # franja pintada
+    rng = azar(5)
+    for i in range(N(9, 6, 3)):
+        a = i * 2.4; r = 0.06 + rng.uniform(0, 0.1); h = 0.45 + rng.uniform(0.25, 0.55)
+        tip = (math.cos(a) * (r + 0.16), math.sin(a) * (r + 0.16), h)
+        p.append(tubo([(math.cos(a) * r * 0.4, math.sin(a) * r * 0.4, 0.4), (math.cos(a) * r, math.sin(a) * r, h * 0.7), tip], [0.045, 0.035, 0.008], N(4, 3, 3), 'hoja', 'liso', '#3f8a3a' if i % 2 else '#5cae4a'))
+        if _L[0] < 2 and i % 2 == 0:
+            p.append(esfera(tip, 0.055, 1, (1, 1, 0.6), marca='liso', color=['#f472b6', '#fde047', '#f87171', '#c084fc'][i % 4]))
+    return _acabar(p, 'm_planta', base=0.1)
+
+
+@objeto('m_farol', (700, 340, 200), ao_dist=0.5)
+def m_farol():
+    p = [torno([(0, 0), (0.22, 0), (0.2, 0.1), (0.08, 0.14), (0, 0.14)], N(8, 6, 4), 'piedra', PIEDRA)]
+    p.append(tubo([(0, 0, 0.12), (0, 0, 1.45)], 0.04, N(6, 5, 4), 'poste', 'liso', HIERRO))
+    p.append(caja(0.36, 0.36, 0.04, (0, 0, 1.45), marca='liso', color=HIERRO))
+    for sx in (-1, 1):
+        for sy in (-1, 1): p.append(caja(0.03, 0.03, 0.42, (sx * 0.15, sy * 0.15, 1.68), marca='liso', color=HIERRO))
+    p.append(caja(0.25, 0.25, 0.34, (0, 0, 1.66), marca='emisivo', color='#ffc86a'))
+    p.append(caja(0.1, 0.1, 0.16, (0, 0, 1.66), marca='emisivo', color='#fff3c4'))
+    c = primitiva('cono', marca='liso', color=HIERRO, radio=0.28, alto=0.22); mover(c, (0, 0, 2.0)); p.append(c)
+    p.append(tubo([(0, 0, 2.1), (0, 0, 2.2)], 0.03, 5, 'asa', 'liso', HIERRO))
+    return _acabar(p, 'm_farol', base=0.1)
+
+
+@objeto('m_muneco', (1000, 450, 240), ao_dist=0.6)
+def m_muneco():
+    p = [tubo([(0, 0, 0), (0, 0, 1.4)], 0.06, N(6, 5, 4), 'poste', 'madera', MADERA_OSC)]
+    p.append(caja(0.5, 0.5, 0.06, (0, 0, 0.03), color=MADERA, bisel=0.015))
+    cu = torno([(0, 0.6), (0.2, 0.62), (0.26, 0.85), (0.24, 1.15), (0.2, 1.3), (0, 1.32)], N(10, 7, 5), 'liso', PAJA)
+    if _L[0] == 0: desplazar(cu, 0.02, 9.0, 4)
+    variar(cu, 0.2, 6.0, 7); p.append(cu)
+    for z in (0.75, 1.05, 1.22): p.append(torno([(0.245, z), (0.26, z), (0.26, z + 0.04), (0.245, z + 0.04)], N(10, 7, 5), 'liso', '#7a3a22'))   # cuerdas
+    p.append(esfera((0, 0, 1.47), 0.17, N(2, 1, 1), (1, 1, 1.05), marca='liso', color='#d8c08a'))   # cabeza de saco
+    if _L[0] < 2:
+        for sx in (-1, 1): p.append(esfera((sx * 0.06, -0.15, 1.5), 0.025, 1, (1, 1, 1), marca='liso', color='#1c140e'))
+        p.append(caja(0.1, 0.01, 0.015, (0, -0.165, 1.41), marca='liso', color='#1c140e'))
+        p.append(esfera((0, -0.24, 0.98), 0.11, 1, (1, 0.25, 1), marca='liso', color='#b83228'))   # diana en el pecho
+        p.append(esfera((0, -0.262, 0.98), 0.05, 1, (1, 0.25, 1), marca='liso', color='#f3e6c0'))
+    p.append(tubo([(-0.55, 0, 1.12), (0.55, 0, 1.12)], 0.045, N(6, 5, 4), 'brazo', 'madera', MADERA))   # brazos
+    return _acabar(p, 'm_muneco', base=0.15)
+
+
+@objeto('m_trofeos', (1600, 700, 320), ao_dist=0.8)
+def m_trofeos():
+    W, D, H = 1.3, 0.45, 1.75
+    p = [caja(W, D, 0.5, (0, 0, 0.25), color=MADERA_OSC, bisel=0.02, tono=0.12)]
+    p.append(caja(W, 0.04, H - 0.5, (0, D / 2 - 0.02, 0.5 + (H - 0.5) / 2), color=MADERA_OSC))
+    for sx in (-1, 1): p.append(caja(0.06, D, H - 0.5, (sx * (W / 2 - 0.03), 0, 0.5 + (H - 0.5) / 2), color=MADERA))
+    p.append(caja(W + 0.1, D + 0.06, 0.08, (0, 0, H + 0.04), color=MADERA_CLARA, bisel=0.02))
+    p.append(caja(W - 0.1, D - 0.06, 0.03, (0, 0, 1.12), color=MADERA_CLARA))
+    p.append(caja(W - 0.1, 0.05, 0.35, (0, D / 2 - 0.06, 1.0), marca='liso', color='#3a1a3a'))   # terciopelo
+    # copa dorada, gema, escudo y medalla
+    p.append(torno([(0, 0.5), (0.09, 0.5), (0.03, 0.56), (0.03, 0.66), (0.12, 0.72), (0.13, 0.86), (0.11, 0.86), (0.0, 0.76)], N(10, 7, 5), 'liso', '#e3b25b', loc=(-0.38, 0, 0.0)))
+    p.append(esfera((0.0, 0, 0.62), 0.09, 1, (1, 1, 1.3), marca='emisivo', color='#3fd6b4'))
+    p.append(caja(0.08, 0.08, 0.1, (0, 0, 0.53), marca='liso', color='#e3b25b'))
+    esc = esfera((0.38, 0.12, 0.75), 0.2, N(2, 1, 1), (1, 0.25, 1.15), marca='liso', color='#2d4a8a'); p.append(esc)
+    p.append(caja(0.05, 0.02, 0.3, (0.38, 0.06, 0.75), marca='liso', color='#e3b25b'))
+    p.append(esfera((-0.3, 0.12, 1.32), 0.08, 1, (1, 0.25, 1), marca='emisivo', color='#ffd27a'))
+    p.append(esfera((0.25, 0.12, 1.32), 0.08, 1, (1, 0.25, 1), marca='liso', color='#c0c0c8'))
+    return _acabar(p, 'm_trofeos')

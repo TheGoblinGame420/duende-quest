@@ -257,6 +257,7 @@ Un mismo personaje, oro y skins valen en los dos juegos. Es una beta privada con
 | v522 Roca pintada (19-dic-2026) | `suelo_hd.py` genera también `roca_col.webp` (tono relativo de la roca de Gemini, contraste ×1,8). `vestirSuelo` multiplica el color de las laderas (`vDqM.x`, roca por pendiente) por ese tono (`ROC_TEX`, neutro hasta que carga). |
 | v523 Muebles de noche (19-dic-2026) | De noche los modelos de Blender de la casa quedaban negros (su material no tiene la luz nocturna del kit). `matMueble()` en `base3.js`: Lambert con color por vértice + emisivo cálido según `OBRA_FX.uObraNoche` y la marca 7 (velas) siempre encendida. Sin luces dinámicas (como pide `cueva.js`). |
 | v524 Familia muebles en Blender (19-dic-2026) | `tools/blender/modelos/muebles.py` (paquete `dq_muebles`, 46 KB gz): `m_cama`, `m_cama_rica`, `m_silla`, `m_estante`, `m_armario` (este aún sin usar). `MUEBLE3D.cama/cama3/estante` y las sillas de la mesa usan `m.mod(...)`; sin paquete, primitivas. Foto: `node tools/blender/construir.mjs --foto muebles todos salida.png --rapido`. |
+| v525 Más muebles en Blender (19-dic-2026) | `m_chimenea`, `m_planta`, `m_farol`, `m_muneco`, `m_trofeos` en `tools/blender/modelos/muebles.py` (paquete 103 KB gz, 10 modelos) y `m.mod(...)` en sus `MUEBLE3D`. Probado de noche en local, sin errores de consola. |
 ## Reglas del dueño (siguen vigentes)
 
 - Trabajo autónomo: mejorar, probar y publicar sin preguntar.

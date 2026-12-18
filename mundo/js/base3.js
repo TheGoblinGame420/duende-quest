@@ -11,9 +11,9 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=524';
-import { OBRA_FX } from './arquitectura.js?v=524';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=524';
+import { triangulos } from './kenney.js?v=525';
+import { OBRA_FX } from './arquitectura.js?v=525';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=525';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -441,12 +441,14 @@ const MUEBLE3D = {
   },
   planta(L, x, z) {   // maceta de barro con borde y una mata con flores
     const m = Mx(L, x, z, 0);
+    if (m.mod('m_planta', 0, .1, 0, 1)) return;   // v525: modelo de Blender (familia muebles)
     m.p(0, .1, 0, .24, .42, 10, '#b45309'); m.p(0, .46, 0, .29, .09, 10, '#c2620f', 0, '#4a2c12'); m.b(0, .2, 0, .5, .05, .5, '#e3b25b');
     for (let i = 0; i < 7; i++) { const a = i * .9; m.k(Math.cos(a) * .14, .52, Math.sin(a) * .14, .13, .5 + (i % 3) * .14, 5, i % 2 ? '#3f9a3a' : '#5cb84a'); }
     for (const [fx, fy, fz, fc] of [[.12, 1.0, 0, '#f472b6'], [-.14, 1.08, .05, '#fde047'], [0, 1.14, -.12, '#f87171'], [-.05, .92, .16, '#c084fc']]) { m.b(fx, fy, fz, .13, .05, .13, fc); m.b(fx, fy + .03, fz, .05, .05, .05, '#fde68a'); }
   },
   farol(L, x, z) {   // farol de pie con base de piedra
     const m = Mx(L, x, z, 0);
+    if (m.mod('m_farol', 0, .1, 0, 1)) return;   // v525: modelo de Blender (familia muebles)
     m.p(0, .1, 0, .22, .1, 8, C.piedra, 3); m.p(0, .2, 0, .05, 1.3, 6, '#3f3f46');
     m.b(0, 1.45, 0, .36, .05, .36, '#27272a'); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m.b(a * .15, 1.5, b * .15, .04, .42, .04, '#27272a');
     m.b(0, 1.52, 0, .26, .36, .26, '#ffd27a', 7); m.b(0, 1.6, 0, .1, .16, .1, '#fff3c4', 7);
@@ -483,6 +485,7 @@ const MUEBLE3D = {
   },
   muneco(L, x, z) {   // muñeco de práctica: poste, cuerpo de paja atado, cabeza con cara, diana y brazos
     const m = Mx(L, x, z, 0);
+    if (m.mod('m_muneco', 0, .1, 0, 1)) return;   // v525: modelo de Blender (familia muebles)
     m.b(0, .1, 0, .5, .1, .5, MADO); m.b(0, .2, 0, .14, 1.55, .14, MAD);
     m.p(0, .75, 0, .28, .7, 8, C.paja, 0, '#c9a24a'); for (const y of [.85, 1.25]) m.p(0, y, 0, .29, .05, 8, '#8a5a2e');
     m.b(0, 1.15, 0, 1, .1, .1, MAD); for (const a of [-1, 1]) m.p(a * .52, 1.05, 0, .1, .25, 6, C.paja);
@@ -500,6 +503,7 @@ const MUEBLE3D = {
   },
   trofeos(L, x, z, ry) {   // vitrina de trofeos: copa, gema, escudo y medalla
     const m = Mx(L, x, z, ry);
+    if (m.mod('m_trofeos', 0, .1, -.02, .95)) return;   // v525: modelo de Blender (familia muebles)
     m.b(0, .1, 0, 1.45, .85, .48, MADO); m.b(0, .95, 0, 1.55, .07, .54, MADC); for (const a of [-.36, .36]) m.b(a, .3, .245, .66, .5, .02, MAD); for (const a of [-.06, .06]) m.b(a, .5, .26, .04, .08, .02, C.oro);
     m.p(-.5, 1.02, 0, .12, .06, 8, C.oro); m.p(-.5, 1.08, 0, .04, .12, 6, C.oro); m.p(-.5, 1.2, 0, .14, .16, 8, '#f6c453', 7); for (const a of [-1, 1]) m.b(-.5 + a * .17, 1.24, 0, .05, .1, .03, C.oro);
     m.b(-.12, 1.02, 0, .2, .08, .2, '#3f3f46'); m.k(-.12, 1.1, 0, .13, .2, 6, C.esmeralda, 7); m.b(-.12, 1.06, 0, .2, .04, .2, '#34d399', 7);
@@ -528,6 +532,7 @@ const MUEBLE3D = {
   },
   chimenea(L, x, z, ry) {   // chimenea de piedra con arco, leños ardiendo, repisa con velas y cántaros
     const m = Mx(L, x, z, ry);
+    if (m.mod('m_chimenea', 0, .1, -.02, 1)) return;   // v525: modelo de Blender (familia muebles)
     m.b(0, .1, -.27, 1.6, 1.2, .18, C.piedra, 3, C.musgo); for (const a of [-1, 1]) m.b(a * .62, .1, .04, .36, 1.2, .5, C.piedra, 3, C.musgo);
     m.b(0, .8, .04, .9, .4, .5, C.piedra, 3, C.musgo); m.b(0, .78, .3, 1, .1, .06, '#7c7468'); m.b(0, .1, .38, 1.8, .08, .3, '#7c7468');
     m.b(0, .1, -.15, .88, .7, .06, '#1c1007'); m.b(0, .1, .02, .88, .03, .4, '#2a1a0c');
