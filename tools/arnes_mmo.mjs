@@ -3906,10 +3906,10 @@ async function pruebasPatio() {
     chequear(!t.c.casa.pt.muro && t.ultimos('no').some(m => /falta/.test(m.m)), 'una parte no se construye sin sus materiales de obra');
     t.c.casa.mt = { tabla: 99, adobe: 99, teja: 99, vidrio: 99 };
     for (const id of K.PARTE_IDS) await ok({ a: 'parte', id });
-    chequear(K.PARTE_IDS.every(id => t.c.casa.pt[id]) && t.c.casa.mt.adobe === 99 - 30 - 2 - 10 - 8, 'se levantan las partes y se gastan sus materiales');
+    chequear(K.PARTE_IDS.every(id => t.c.casa.pt[id]) && t.c.casa.mt.adobe === 99 - 30 - 2 - 10 - 8 - 3, 'se levantan las partes y se gastan sus materiales');
     chequear(t.ultimos('patio').some(m => m.pt.length === K.PARTE_IDS.length && m.conf === K.confortBase(t.c.casa) + K.confortCasa(t.c.casa)), 'la base dice qué partes tiene y su confort');
     await ok({ a: 'parte', id: 'muro' });
-    chequear(t.c.casa.mt.adobe === 49 && t.ultimos('no').some(m => /ya tiene/.test(m.m)), 'una parte no se paga dos veces');
+    chequear(t.c.casa.mt.adobe === 46 && t.ultimos('no').some(m => /ya tiene/.test(m.m)), 'una parte no se paga dos veces');
     t.c.descanso = 0; await ok({ a: 'dormir' });
     const d1 = t.c.descanso; await ok({ a: 'dormir' });
     chequear(d1 > 0 && t.c.descanso === d1 && t.ultimos('no').some(m => /mañana/.test(m.m)), 'la cama da descanso una vez al día');
@@ -4027,6 +4027,27 @@ async function pruebasPatio() {
       reloj += K.CAMA_REV.ms + 10; t.p = { x: sx + 150, z: sz }; mundo.revivir3d(t, { cama: 1 });
       chequear(!t.muerto && K.dentroCasa(kC, t.p.x, t.p.z), 'pasada la espera vuelve a servir');
       if (!cama0) delete kC.pt.cama; t.p = { x: sx, z: sz }; t.hp = t.st.maxHp;
+    }
+    // v507: supervivencia. De noche pegan más (no junto a tu fogata), la fogata cura y el asado da daño.
+    {
+      const W3d = await import('../mmo/js/mundo3d.js'), kS = mundo.casaDe(t.c), fog0 = kS.pt.fogata, coc0 = kS.pt.cocina;
+      reloj = Math.ceil(reloj / W3d.DIA_MS + 1) * W3d.DIA_MS;   // medianoche
+      chequear(W3d.esNoche(Date.now()), 'el reloj del arnés está de noche');
+      const oN = { nv: 5, atk: 10 }; t.p = { x: sx + 150, z: sz + 150 }; delete kS.pt.fogata;
+      chequear(mundo.nocheMon3(oN, t) === K.SUPERV.noche, 'de noche, a campo abierto, los monstruos pegan más');
+      chequear(mundo.nocheMon3({ ...oN, jefe: 1 }, t) === 1, 'los jefes no cambian de noche');
+      const cB = K.baseCentro(kS); t.p = { x: cB.x + 3, z: cB.z + 3 };
+      chequear(mundo.nocheMon3(oN, t) === K.SUPERV.noche, 'en tu base sin fogata la noche también pesa');
+      kS.pt.fogata = 1;
+      chequear(mundo.nocheMon3(oN, t) === 1 && mundo.fogata3(t), 'con la fogata, en tu base la noche no te alcanza');
+      t.muerto = false; t.hp = Math.round(t.st.maxHp / 2); t.golpeT = Date.now(); const h0 = t.hp; mundo.tick3d(Date.now(), [t]);
+      chequear(t.hp > h0, 'de noche la fogata te cura aunque acabes de pelear');
+      kS.pt.cocina = 1; t.c.mat = Object.assign(t.c.mat || {}, { pescado: 5, madera: 5 }); kS.bd = null; t.casaT = 0; t.limpiar();
+      await t.mandar({ t: 'patio', a: 'asado' });
+      chequear(t.c.comida && t.c.comida.x === K.SUPERV.asado.x && t.c.mat.pescado === 3 && t.c.mat.madera === 3 && t.ultimos('comida').length, 'el asado cuesta 2 pescado y 2 madera y da +10 % de daño');
+      chequear(mundo.datosPropios(t).cm > 0, 'el cliente sabe cuánto le queda');
+      { const o = { hp: 1000, max: 1000, amen: new Map(), x: t.p.x, z: t.p.z }; const d1 = mundo.comidaX(t.c); chequear(d1 === K.SUPERV.asado.x, 'el bono de comida está activo'); }
+      if (!fog0) delete kS.pt.fogata; if (!coc0) delete kS.pt.cocina; delete t.c.comida; t.hp = t.st.maxHp; t.p = { x: sx, z: sz };
     }
     // Visitas y corazones.
     const v = await entrar3d('Visitante', 'granja3');

@@ -8,8 +8,8 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS } from '/mmo/js/casa.js?v=506';
-import { MATERIALES } from '/mmo/js/data.js?v=506';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV } from '/mmo/js/casa.js?v=507';
+import { MATERIALES } from '/mmo/js/data.js?v=507';
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -131,7 +131,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
   }
   // v503: retratos de los materiales de obra (assets/casa/obra/<id>.webp); si no cargan, se ocultan.
-  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=506" alt="" onerror="this.remove()">`;
+  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=507" alt="" onerror="this.remove()">`;
   // v500: defensa de la base (asaltos). El muro protege tu casa: mientras aguante, dentro estás a salvo.
   function pintarDefensa() {
     const Y = yo() || {}, mt = pat.mt || {}, pt = new Set(pat.pt || []);
@@ -183,12 +183,14 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
       ['cama', 'dormir', 'Dormir', bd.dormir ? 'Mañana' : ''],
       ['altar', 'orar', 'Orar', bd.orar ? 'Mañana' : ''],
       ['cocina', 'cocinar', 'Cocinar sopa', (bd.sopa | 0) >= S.dia ? 'Mañana' : !tiene(S.pide, mat) ? '' : ''],
+      ['cocina', 'asado', 'Asar', (bd.asado | 0) >= SUPERV.asado.dia ? 'Mañana' : ''],
     ].filter(([p]) => pt.has(p));
     if (bonos.length) {
       h += '<h3>Hoy en tu casa</h3>';
       for (const [p, a, txt, hecho] of bonos) {
-        const sopa = a === 'cocinar', falta = sopa && !tiene(S.pide, mat);
-        h += `<div class="dqk-f"><div><b>${esc(PARTES[p].nombre)}</b><small>${esc(PARTES[p].desc)}${sopa ? ' Hoy: ' + (bd.sopa | 0) + '/' + S.dia + '.' : ''}</small>${sopa ? `<small class="dqk-c">${lista(S.pide, mat, nomMat)}</small>` : ''}</div><button data-o="${a}" ${hecho || falta ? 'disabled' : ''}>${hecho || esc(txt)}</button></div>`;
+        const asa = a === 'asado', sopa = a === 'cocinar' || asa, R = asa ? SUPERV.asado : S, falta = sopa && !tiene(R.pide, mat);
+        const desc = asa ? 'Asado del duende (2 pescado + 2 madera): +' + Math.round(SUPERV.asado.x * 100) + ' % de daño durante 30 min.' : a === 'cocinar' ? 'Sopa del duende (2 pescado + 2 hierba): 2 pociones.' : PARTES[p].desc;
+        h += `<div class="dqk-f"><div><b>${asa ? 'Asado del duende' : esc(PARTES[p].nombre)}</b><small>${esc(desc)}${sopa ? ' Hoy: ' + (bd[asa ? 'asado' : 'sopa'] | 0) + '/' + R.dia + '.' : ''}</small>${sopa ? `<small class="dqk-c">${lista(R.pide, mat, nomMat)}</small>` : ''}</div><button data-o="${a}" ${hecho || falta ? 'disabled' : ''}>${hecho || esc(txt)}</button></div>`;
       }
     }
     h += `<h3>Visitas</h3><div class="dqk-f"><div><b>Bases de otros duendes</b><small>Visita las bases de quienes están jugando y dales un corazón (uno por base al día). Las tuyas: ❤ ${pat.lk | 0}.</small></div><button class="sec" data-o="visitas">Ver bases</button></div>`;

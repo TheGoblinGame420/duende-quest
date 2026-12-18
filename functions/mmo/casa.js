@@ -13,8 +13,8 @@
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir } from '../../mmo/js/casa.js';
-import { MUNDO, alturaEn, pendienteEn, zonaEn } from '../../mmo/js/mundo3d.js';
+import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV } from '../../mmo/js/casa.js';
+import { MUNDO, alturaEn, pendienteEn, zonaEn, esNoche } from '../../mmo/js/mundo3d.js';
 import { NIVEL_MAX, nombreCriatura, xpParaSubir, DESCANSO_MAX } from '../../mmo/js/data.js';
 
 const hoyLima = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
@@ -109,6 +109,15 @@ export const Casa = {
     this.enviar(s, this.infoPatio(s.c, s));
     if (this.aClave && this.info3d) this.aClave('~3d', { t: 'pj3', p: this.info3d(s) }, s);
   },
+  // v507: ¿está en su base con la fogata? (de noche ahí los monstruos no se crecen y se cura más rápido)
+  fogata3(s) { return !!(s && s.c && s.c.casa && s.c.casa.pt && s.c.casa.pt.fogata && !s.i3 && this.enBase3d(s)); },
+  // Multiplicador del golpe de un monstruo de noche (1 si no toca).
+  nocheMon3(o, s) {
+    if (!esNoche(Date.now()) || !o || o.jefe || o.mundial3 || o.guardian || o.i3 || !s || s.i3 || s.p.x > 2000) return 1;
+    if (zonaEn(s.p.x, s.p.z) === 'pueblo' || this.fogata3(s)) return 1;
+    return SUPERV.noche;
+  },
+  comidaX(c) { return c && c.comida && Date.now() < c.comida.h ? c.comida.x || 0 : 0; },
   // v506: ¿puede revivir en su casa? ('' = sí, si no el motivo) y dónde (dentro, junto a la cama).
   camaRev3d(s) {
     const k = this.casaDe(s.c), no = camaRevivir(k); if (no) return no;
@@ -146,7 +155,7 @@ export const Casa = {
       }
       if (m.a === 'visitas' || m.a === 'visitar' || m.a === 'like') return this.visita3d(s, m);
       if (!this.enBase3d(s)) return this.no(s, 'Eso se hace en tu base, a las afueras del pueblo.');
-      if (['taller', 'parte', 'dormir', 'orar', 'cocinar'].includes(m.a)) return this.obra3d(s, m);
+      if (['taller', 'parte', 'dormir', 'orar', 'cocinar', 'asado'].includes(m.a)) return this.obra3d(s, m);
       if (m.a === 'reparar') return this.repararMuro(s);   // v500: asaltos.js
       if (m.a === 'asalto') return this.pedirAsalto(s);
       if (m.a === 'puerta') return this.puertaCasa(s, m);
@@ -241,6 +250,18 @@ export const Casa = {
       hoy.orar = 1;
       this.enviar(s, { t: 'hogar', h: O.ms, x: c.hogar.x });
       return this.patioCambio(s, '🏺 El Cántaro te bendice: +' + Math.round(c.hogar.x * 100) + '% de experiencia durante 60 min.');
+    }
+    if (a === 'asado') {   // v507: comida que da fuerza (como en los juegos de supervivencia)
+      const A = SUPERV.asado;
+      if (!k.pt.cocina) return this.no(s, 'Primero construye la cocina de barro.');
+      if ((hoy.asado | 0) >= A.dia) return this.no(s, 'Ya asaste ' + A.dia + ' veces hoy. Vuelve mañana.');
+      const falta = this.faltaPagar(c, 0, A.pide);
+      if (falta) return this.no(s, 'Para el asado te falta: ' + falta + '.');
+      this.cobrar(c, 0, A.pide);
+      c.comida = { h: Date.now() + A.ms, x: A.x };
+      hoy.asado = (hoy.asado | 0) + 1;
+      this.enviar(s, { t: 'comida', ms: A.ms, x: A.x });
+      return this.patioCambio(s, '🍖 Asado del duende: +' + Math.round(A.x * 100) + ' % de daño durante 30 min.');
     }
     if (a === 'cocinar') {
       const S = BONO_CASA.sopa;

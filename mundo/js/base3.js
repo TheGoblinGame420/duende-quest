@@ -11,8 +11,8 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=506';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas } from '/mmo/js/casa.js?v=506';
+import { triangulos } from './kenney.js?v=507';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas } from '/mmo/js/casa.js?v=507';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -495,6 +495,13 @@ function casaFuera(L, nv, pt) {
       L.caja(Math.sin(a) * RM, -.1, Math.cos(a) * RM, RM * 2 * Math.PI / n + .05, .95, .4, C.adobe, 0, a, C.adobeO);
     }
     for (const sg of [-1, 1]) { const a = sg * .36; L.caja(Math.sin(a) * RM, -.1, Math.cos(a) * RM, .6, 1.4, .6, C.adobeO, 3, a, C.piedra); farol(L, Math.sin(a) * RM, Math.cos(a) * RM, 1.9); }
+  }
+  if (pt.fogata) {   // v507: fogata de piedra junto al camino, fuera del muro (de noche cura y frena la noche)
+    const fx = 3.2, fz = d + 6;
+    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; L.caja(fx + Math.cos(a) * .85, -.05, fz + Math.sin(a) * .85, .42, .32, .36, C.piedra, 3, a); }
+    for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI + .4; L.caja(fx, .12, fz, 1.2, .16, .16, C.maderaO, 0, a); }
+    L.cono(fx, .2, fz, .42, .85, 7, C.fuego, 7); L.cono(fx + .12, .2, fz - .1, .26, .6, 6, '#ffd27a', 7);
+    for (const [bx, bz, ry] of [[-1.6, 0, Math.PI / 2], [1.6, 0, Math.PI / 2], [0, 1.6, 0]]) L.caja(fx + bx, .05, fz + bz, 1.3, .32, .34, C.madera, 0, ry);   // troncos para sentarse
   }
   if (pt.cocina) {   // horno de barro detrás, con su fuego y la leña
     const z = -(d + 1.6);

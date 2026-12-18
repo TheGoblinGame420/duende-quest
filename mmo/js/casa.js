@@ -218,13 +218,21 @@ export const PARTES = {
   muro:     { nombre: 'Muro de adobe',      pide: { adobe: 30 },           conf: 4, desc: 'Un muro bajo alrededor de tu casa, con entrada al frente.' },
   cama:     { nombre: 'Cama de descanso',   pide: { tabla: 8, adobe: 2 },  conf: 3, bono: 'dormir', desc: 'Dormir una vez al día: experiencia de descanso para tus próximas cazas.' },
   altar:    { nombre: 'Altar del Cántaro',  pide: { adobe: 10, vidrio: 4 }, conf: 4, bono: 'orar', desc: 'Orar una vez al día: +8 % de experiencia durante 60 min.' },
-  cocina:   { nombre: 'Cocina de barro',    pide: { adobe: 8, tabla: 6 },  conf: 3, bono: 'cocinar', desc: 'Sopa del duende (2 pescado + 2 hierba): 2 pociones. Hasta 3 veces al día.' },
+  cocina:   { nombre: 'Cocina de barro',    pide: { adobe: 8, tabla: 6 },  conf: 3, bono: 'cocinar', desc: 'Sopa del duende (2 pescado + 2 hierba): 2 pociones. Asado del duende: +10 % de daño 30 min. Cada uno hasta 3 veces al día.' },
+  fogata:   { nombre: 'Fogata de piedra',   pide: { tabla: 4, adobe: 3 },  conf: 2, desc: 'De noche, dentro de tu base, los monstruos no se crecen y recuperas vida más rápido.' },   // v507
 };
 export const PARTE_IDS = Object.keys(PARTES);
 export const BONO_CASA = {
   dormir: 0.25,                                  // de la XP para subir de nivel, a tu descanso (con su tope)
   orar: { x: 0.08, ms: 60 * 60000 },
   sopa: { pide: { pescado: 2, hierba: 2 }, pociones: 2, dia: 3 },
+};
+// v507: SUPERVIVENCIA. De noche los monstruos comunes del mundo abierto pegan más (menos en el pueblo y junto a tu fogata);
+// la fogata de tu base cura de noche, y el asado de la cocina da daño extra un rato. Nada se compra con dinero.
+export const SUPERV = {
+  noche: 1.15,                                   // daño de los monstruos comunes de noche, a campo abierto
+  fogataRegen: 0.03,                             // vida por segundo (fracción de la máxima) en tu base de noche con fogata
+  asado: { pide: { pescado: 2, madera: 2 }, x: 0.10, ms: 30 * 60e3, dia: 3 },
 };
 export const confortBase = k => PARTE_IDS.reduce((s, id) => s + (k && k.pt && k.pt[id] ? PARTES[id].conf : 0), 0);
 export const VISITA_LISTA = 12;   // bases que se ven en «Visitar»

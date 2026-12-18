@@ -17,7 +17,7 @@
 // (se crean al acercarse alguien y se retiran si nadie esta cerca), asi un
 // mundo grande no gasta CPU. Pasivos como en el 2D salvo los jefes.
 // ═══════════════════════════════════════════════════════
-import { PUAS } from '../../mmo/js/casa.js';
+import { PUAS, SUPERV } from '../../mmo/js/casa.js';
 import {
   armaDe, PASIVAS, FACCION_NV, VIGIA, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, talento, velMontura, xpParaSubir, costoReparacion,
   MATERIALES, NODO_CADA_MS, RECOLECTAR_MS, TALA, RARO_ZONA, raroDe, PESCA, hoyUTC, alaDe, MISIONES,
@@ -520,6 +520,7 @@ export const Mundo3D = {
       if (o.furia > 0) o.furia--;
     }
     if (o.ex3 && o.ex3.ladron) dmg = Math.min(dmg, Math.ceil(o.max / 12));   // el Duende Ladron aguanta 12+ golpes: un veterano no lo borra de uno
+    if (s && s.c && this.comidaX) { const cx = this.comidaX(s.c); if (cx) dmg = Math.round(dmg * (1 + cx)); }   // v507: asado del duende
     if (s && s.dios && s.diosModo && s.diosModo.golpe) dmg = Math.ceil(o.hp);
     dmg = Math.min(dmg, Math.ceil(o.hp));
     o.hp -= dmg;
@@ -766,7 +767,8 @@ export const Mundo3D = {
       this.tickJugador(s, ahora, dt, seguro);
       if (s.muerto || s.hp >= s.st.maxHp) continue;
       const k = (seguro ? 0.12 : (ahora - (s.golpeT || 0) > 4000 ? 0.04 : 0)) * (1 + this.bonoMascota(s.c, 'regen')) + this.regenVaso(s, ahora);   // Hongo Brillante
-      if (k) s.hp = Math.min(s.st.maxHp, s.hp + s.st.maxHp * k * dt);
+      const kf = !s.muerto && this.fogata3 && esNoche(ahora) && this.fogata3(s) ? SUPERV.fogataRegen : 0;   // v507: el calor de tu fogata
+      if (k || kf) s.hp = Math.min(s.st.maxHp, s.hp + s.st.maxHp * (k + kf) * dt);
     } catch (e) { fallo('3d-jug', e); }
     const vivos = jugadores.filter(s => !s.muerto);
     this.paso('3d-eventos', () => this.tickEventos3d(ahora, jugadores));
@@ -1733,7 +1735,7 @@ export const Mundo3D = {
           if (o.jefe && o.campo >= 0 && !o.cueva && o.expuesto > ahora) o.atkEn = Math.max(o.atkEn, o.expuesto + 300);   // la apertura ¡AHORA! empieza tras la mordida avisada
           const golpe = o.atk * (o.jefe ? 0.7 : 1) * (o.dispara ? 0.9 : 1) * (1 + 0.06 * (o.furia || 0)) * (o.ex3 && o.ex3.af === 'furioso' && o.hp < o.max * 0.3 ? 1.5 : 1);   // élite Furioso: +50 % bajo el 30 % de vida
           if (o.dispara) this.aCerca3d(o, { t: 'b3', de: o.id, a: s.id });
-          this.herir(s, golpe, { jefe: o.jefe, bala: o.dispara, mundial: o.mundial3 || o.guardian, id: o.id, suelo: o.suelo });
+          this.herir(s, golpe * (this.nocheMon3 ? this.nocheMon3(o, s) : 1), { jefe: o.jefe, bala: o.dispara, mundial: o.mundial3 || o.guardian, id: o.id, suelo: o.suelo });   // v507: de noche pegan más
           // Revancha (Nv < 10): si te derriba casi muerto, queda herido 90 s y no se cura al volver.
           if (s.muerto && !s.muertoPvP && puedeRevancha(o, s)) {
             // Una sola revancha por monstruo (no se renueva con cada muerte), nunca en la Cueva ni contra uno muy superior.

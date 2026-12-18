@@ -2284,7 +2284,7 @@ export class MmoWorld {
     // solo para su dueño. El pid no sirve: cambia en cada despliegue. Con 'k' delante, para no confundirla con un pid viejo.
     if (!c.ck) { c.ck = 'k' + crypto.randomUUID().replace(/-/g, '').slice(0, 15); s.sucio = true; }
     return {
-      ck: c.ck, diaria: c.diaria, fiestaDias: c.fiestaDias || null,
+      ck: c.ck, diaria: c.diaria, fiestaDias: c.fiestaDias || null, cm: c.comida && Date.now() < c.comida.h ? c.comida.h - Date.now() : 0,   // v507: asado (ms que le quedan)
       nombre: c.nombre, nivel: c.nivel, xp: c.nivel >= NIVEL_MAX ? (c.mae || {}).p || 0 : c.xp, xpSig: c.nivel >= NIVEL_MAX ? MAESTRIA_XP : xpParaSubir(c.nivel), mae: (c.mae || {}).n || 0, oro: c.oro,
       hp: Math.ceil(s.hp), maxHp: s.st.maxHp, atk: s.st.atk, def: s.st.def,
       arma: c.arma, armas: c.armas, skin: c.skin, skins: c.skins, pw: c.pw,
