@@ -8,8 +8,11 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV, HERR, HERR_IDS, HERR_NV, PIEZAS, PIEZA_IDS, PIEZAS_MAX, BOLSA, COFRE_MATS } from '/mmo/js/casa.js?v=515';
-import { MATERIALES } from '/mmo/js/data.js?v=515';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV, HERR, HERR_IDS, HERR_NV, PIEZAS, PIEZA_IDS, PIEZAS_MAX, BOLSA, COFRE_MATS, BANCO } from '/mmo/js/casa.js?v=516';
+import { MATERIALES, RANURAS, RAREZAS, nombreItem, iconoItem, textoBonos, DUR, durMax, durDe } from '/mmo/js/data.js?v=516';
+// v516: ficha corta de una pieza de equipo (icono con el brillo de su rareza, nombre, nivel, bonos y durabilidad).
+const fichaItem = it => { const rz = RAREZAS[it.r] || RAREZAS[0], m = durMax(it), d = durDe(it);
+  return `<img src="/assets/items/equipo/${iconoItem(it)}.png" alt="" style="flex:none;width:40px;height:40px;image-rendering:pixelated;filter:drop-shadow(0 0 4px ${rz.color})"><div style="min-width:0;flex:1"><b style="color:${rz.color}">${esc(nombreItem(it))}</b><small>Nv ${it.nv} · ${esc(rz.nombre)} · ${esc(textoBonos(it.b || {}))}${m ? ' · ' + (d <= 0 ? '<span style="color:#f87171">ROTA</span>' : Math.round(d / m * 100) + ' %') : ''}</small></div>`; };
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -125,6 +128,8 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     if (mover) c.insertAdjacentHTML('beforeend', pintarObra());
     c.querySelectorAll('button[data-mv]').forEach(b => b.onclick = () => { ruido(); cerrar(); mover(b.dataset.mv); });
     c.querySelectorAll('button[data-pzc]').forEach(b => b.onclick = () => { ruido(); cerrar(); pieza && pieza(b.dataset.pzc); });   // v509
+    c.querySelectorAll('button[data-ar]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: 'armero', b: b.dataset.ar, id: b.dataset.id }); });   // v516
+    c.querySelectorAll('button[data-bf]').forEach(b => b.onclick = () => { ruido(); c.querySelectorAll('button[data-bf]').forEach(x => x.disabled = true); mandar({ t: 'patio', a: 'banco', s: b.dataset.bf }); });
     c.querySelectorAll('button[data-cf]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: 'cofre', b: b.dataset.cf }); });   // v511
     c.querySelectorAll('button[data-pzb]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: 'pieza', b: b.dataset.pzb, i: +b.dataset.i }); });
     c.querySelectorAll('button[data-mu]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: 'mueble', b: b.dataset.mu, id: b.dataset.id, i: b.dataset.i ? +b.dataset.i : undefined }); });
@@ -134,7 +139,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
   }
   // v503: retratos de los materiales de obra (assets/casa/obra/<id>.webp); si no cargan, se ocultan.
-  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=515" alt="" onerror="this.remove()">`;
+  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=516" alt="" onerror="this.remove()">`;
   // v500: defensa de la base (asaltos). El muro protege tu casa: mientras aguante, dentro estás a salvo.
   function pintarDefensa() {
     const Y = yo() || {}, mt = pat.mt || {}, pt = new Set(pat.pt || []);
@@ -182,6 +187,26 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     { const cf = pat.cf || {}, ids = COFRE_MATS.filter(id => (mat[id] || 0) > 0 || (cf[id] || 0) > 0), lleva = COFRE_MATS.reduce((a, id) => a + (mat[id] || 0), 0), dentro = COFRE_MATS.reduce((a, id) => a + (cf[id] || 0), 0);
       h += `<h3>Cofre de tu casa</h3><p class="dqk-sub" style="margin:0 0 6px">Al caer fuera de tu base sueltas el ${Math.round(BOLSA.pct * 100)} % de la madera, el mineral, las hierbas y el pescado que llevas en una bolsa (solo tú la recoges, en 15 min). Lo del cofre nunca se pierde.</p>`;
       h += `<div class="dqk-f"><div><b>Llevas ${lleva} · en el cofre ${dentro}</b><small>${ids.map(id => `${esc(nomMat(id))}: ${mat[id] || 0} / ${cf[id] || 0}`).join(' · ') || 'Nada todavía.'}</small></div><button data-cf="guardar" ${lleva ? '' : 'disabled'}>Guardar todo</button><button class="sec" data-cf="sacar" ${dentro ? '' : 'disabled'}>Sacar todo</button></div>`; }
+    // v516: ARMERO y BANCO DE FORJA.
+    { const ar = pat.ar || [], bolsa = (Y.bolsa || []).filter(it => it && RANURAS[it.s]);
+      h += `<h3>Armero</h3><p class="dqk-sub" style="margin:0 0 6px">Guarda aquí las armaduras, cascos, botas y joyas que no usas: en el armero no se gastan ni se pierden. ${ar.length}/${pat.arM || 0}</p>`;
+      for (const it of ar) h += `<div class="dqk-f">${fichaItem(it)}<button class="sec" data-ar="sacar" data-id="${esc(String(it.id))}">Sacar</button></div>`;
+      if (bolsa.length) {
+        h += `<details class="dqk-mas"${ar.length ? '' : ' open'}><summary>Guardar de tu bolsa (${bolsa.length})</summary>`;
+        for (const it of bolsa) h += `<div class="dqk-f">${fichaItem(it)}<button data-ar="guardar" data-id="${esc(String(it.id))}" ${ar.length >= (pat.arM || 0) ? 'disabled' : ''}>Guardar</button></div>`;
+        h += '</details>';
+      } else if (!ar.length) h += '<p class="dqk-sub">Tu bolsa no tiene equipo para guardar.</p>';
+      const nvH = (pat.e && pat.e.herreria && pat.e.herreria.nv) | 0, q = BANCO.costo(Y.nivel || 1), mtl = (pat.mt || {}).lingote | 0, cri = mat.cristal | 0;
+      h += `<h3>Banco de forja</h3>`;
+      if (!nvH) h += '<p class="dqk-sub">Construye la Herrería en tu base: dentro va el banco para forjar tu propio equipo.</p>';
+      else {
+        const P = BANCO.pesos[nvH], tot = P.reduce((a, x) => a + x, 0), max = BANCO.dia[nvH], hechas = pat.bf || 0;
+        h += `<p class="dqk-sub" style="margin:0 0 6px">Elige qué pieza forjar: sale a tu nivel (${Y.nivel || 1}) y con más suerte que el botín. Herrería nivel ${nvH}: ${RAREZAS.map((r, i) => `<b style="color:${r.color}">${Math.round(P[i] / tot * 100)} % ${esc(r.nombre)}</b>`).join(' · ')}. Hoy: ${hechas}/${max}.</p>`;
+        h += `<div class="dqk-f"><div><b>Cada pieza cuesta</b><small class="dqk-c">${q.lingote} lingotes (tienes ${mtl}) · ${q.cristal ? q.cristal + ' cristal (tienes ' + cri + ') · ' : ''}${q.oro.toLocaleString('es')} oro</small></div></div>`;
+        const puede = hechas < max && mtl >= q.lingote && cri >= q.cristal && (Y.oro || 0) >= q.oro;
+        h += `<div class="dqk-f" style="flex-wrap:wrap;gap:6px">${Object.keys(RANURAS).map(sl => `<button data-bf="${sl}" ${puede ? '' : 'disabled'}>Forjar ${esc(RANURAS[sl].nombre.toLowerCase())}</button>`).join('')}</div>`;
+      }
+    }
     h += `<h3>Herramientas</h3><p class="dqk-sub" style="margin:0 0 6px">Mejor herramienta = más material por golpe, recoges más rápido y encuentras más raros.</p>`;
     for (const id of HERR_IDS) {
       const H = HERR[id], nv = ((pat.hr || {})[id] | 0), act = HERR_NV[nv], sig = HERR_NV[nv + 1];

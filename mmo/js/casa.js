@@ -86,6 +86,17 @@ export function parcelaChoca(x, z, l, uid) {
   for (const [u, p] of l) if (u !== uid && Math.hypot(p[0] - x, p[1] - z) < PARCELA.sep) return p[2] || 'otro duende';
   return '';
 }
+// v516: ARMERO (estante de tu casa) — guarda armaduras y armas de la bolsa; ahí no se gastan ni se pierden.
+// Caben más con una casa más grande (índice = nivel de la casa).
+export const ARMERO = { max: [0, 12, 24, 40] };
+// v516: BANCO DE FORJA (en tu herrería de la base). Eliges qué pieza forjar; sale a tu nivel con mejor suerte que el botín
+// y mejora con el nivel de la herrería. Cuesta lingotes del taller, cristal y oro; tiene un tope por día.
+export const BANCO = {
+  pesos: [null, [52, 34, 12, 2], [40, 40, 16, 4], [30, 42, 22, 6]],   // Común, Raro, Épico, Legendario por nivel de herrería
+  dia: [0, 3, 4, 5],
+  costo(nv) { const t = Math.max(0, Math.min(4, Math.floor((nv - 1) / 12))); return { lingote: 2 + t, cristal: t, oro: 120 * Math.max(1, nv) }; },
+};
+export const armeroMax = k => ARMERO.max[Math.max(1, Math.min(3, (k && k.nv) | 0 || 1))];
 export const BASE_MOVER_MS = 10 * 60000;                     // cambiar de sitio la base: cada 10 min
 export const ESTR_RMAX = BASE3D.r - 4, ESTR_SEP = 5, ESTR_SEP_CASA = 9.5;   // v498: la casa ya se puede recorrer por dentro (hasta 11 x 8 m)         // estructuras: dentro del terreno y sin pisarse
 export const BASE_IDS = ['casa', 'huerto', 'lenera', 'herreria', 'estanque', 'corral'];

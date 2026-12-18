@@ -91,6 +91,7 @@ async function pruebas() {
   if (process.env.DQ_SOLO === 'dur') { await pruebasDurabilidad(); return; }
   if (process.env.DQ_SOLO === 'nv') { await pruebasNivel100(); return; }
   if (process.env.DQ_SOLO === 'parc') { await pruebasParcelas(); return; }
+  if (process.env.DQ_SOLO === 'armero') { await pruebasArmero(); return; }
   if (process.env.DQ_SOLO === 'fiesta') { await pruebasTiendaFiesta(); return; }
   console.log('Clases');
   const g = await entrar('Tanque', 1);
@@ -612,6 +613,7 @@ async function pruebas() {
   await pruebasDurabilidad();
   await pruebasNivel100();
   await pruebasParcelas();
+  await pruebasArmero();
   await pruebasGesta();
   await pruebasTiendaFiesta();
   await pruebasMascotas();
@@ -4212,6 +4214,50 @@ async function pruebasSedeHerm() {
   mundo.finAsalto(a, true);
   chequear(b.c.oro > oroB && mundo.gestaDe(h).p >= G0 + 30, 'quien ayuda cobra su parte y la gesta suma por los dos');
   await dejar(b); await dejar(a);
+}
+
+// v516: armero y banco de forja.
+async function pruebasArmero() {
+  console.log('v516: armero y banco de forja');
+  const K = await import('../mmo/js/casa.js'), D = await import('../mmo/js/data.js');
+  const a = await entrar3d('Armera', '7d1'); ponerNivel(a, 30, 'guerrero');
+  a.asTir = Date.now() + 1e9;
+  const k = mundo.casaDe(a.c), b = K.baseCentro(k);
+  a.p = { x: b.x, z: b.z }; a.combateT = 0;
+  const pide = async m => { a.casaT = 0; a.noT = 0; a.limpiar(); await a.mandar({ t: 'patio', ...m }); };
+  // Armero
+  const it = mundo.nuevoItem(30, 2); a.c.bolsa.push(it); const n0 = a.c.bolsa.length;
+  await pide({ a: 'armero', b: 'guardar', id: it.id });
+  chequear(a.c.bolsa.length === n0 - 1 && k.ar.some(x => x.id === it.id), 'una pieza de la bolsa se guarda en el armero');
+  chequear(a.ultimos('patio').some(m => m.ar && m.ar.some(x => x.id === it.id) && m.arM === K.armeroMax(k)), 'la ventana recibe el armero');
+  await pide({ a: 'armero', b: 'sacar', id: it.id });
+  chequear(a.c.bolsa.some(x => x.id === it.id) && !k.ar.length, 'se saca del armero a la bolsa');
+  k.ar = Array.from({ length: K.armeroMax(k) }, () => mundo.nuevoItem(5, 0));
+  await pide({ a: 'armero', b: 'guardar', id: it.id });
+  chequear(a.c.bolsa.some(x => x.id === it.id) && a.ultimos('no').some(m => /lleno/.test(m.m)), 'el armero tiene tope');
+  k.ar = [];
+  a.p = { x: b.x + 200, z: b.z }; await pide({ a: 'armero', b: 'guardar', id: it.id });
+  chequear(a.c.bolsa.some(x => x.id === it.id) && a.ultimos('no').length, 'lejos de la base no se usa el armero');
+  a.p = { x: b.x, z: b.z };
+  // Banco de forja
+  k.p = k.p || {}; delete k.p.herreria;
+  await pide({ a: 'banco', s: 'casco' });
+  chequear(a.ultimos('no').some(m => /herrería/.test(m.m)), 'sin herrería no hay banco de forja');
+  k.p.herreria = { nv: 3, t: Date.now() }; k.mt = { lingote: 0 }; a.c.mat = a.c.mat || {}; a.c.mat.cristal = 50; a.c.oro = 1e6;
+  await pide({ a: 'banco', s: 'casco' });
+  chequear(a.ultimos('no').some(m => /lingotes/.test(m.m)), 'sin lingotes no se forja');
+  k.mt.lingote = 100; const q = K.BANCO.costo(30), oro0 = a.c.oro, nb = a.c.bolsa.length;
+  await pide({ a: 'banco', s: 'botas' });
+  const nuevo = a.c.bolsa[a.c.bolsa.length - 1];
+  chequear(a.c.bolsa.length === nb + 1 && nuevo.s === 'botas' && nuevo.nv === 30, 'el banco forja la pieza elegida a tu nivel');
+  chequear(k.mt.lingote === 100 - q.lingote && a.c.mat.cristal === 50 - q.cristal && a.c.oro === oro0 - q.oro, 'cobra lingotes, cristal y oro');
+  const r0 = Math.random; Math.random = () => 0.999;
+  await pide({ a: 'banco', s: 'anillo' }); Math.random = r0;
+  chequear(a.c.bolsa[a.c.bolsa.length - 1].r === 3, 'con buena suerte sale legendario');
+  a.c.bolsa = []; for (let i = 0; i < 5; i++) await pide({ a: 'banco', s: 'amuleto' });
+  chequear(k.bf.n === K.BANCO.dia[3] && a.ultimos('no').some(m => /descansa/.test(m.m)), 'el banco tiene tope por día');
+  a.asTir = 0;
+  await dejar(a);
 }
 
 // v515: parcelas (una base por sitio, fuera de la aldea, en el mapa).

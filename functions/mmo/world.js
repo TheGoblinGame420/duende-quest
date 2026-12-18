@@ -178,12 +178,13 @@ const idItem = () => Math.random().toString(16).slice(2, 10) + Date.now().toStri
 
 // Objeto de equipo al azar de nivel nv. rMin = rareza minima (los jefes y la
 // racha diaria la garantizan). Lo genera SIEMPRE el servidor.
-function generarItem(nv, rMin) {
+function generarItem(nv, rMin, s0, pesos) {   // v516: s0 = ranura elegida y pesos = probabilidades propias (banco de forja)
   const ranuras = Object.keys(RANURAS);
-  const s = ranuras[Math.floor(Math.random() * ranuras.length)];
-  const total = RAREZAS.reduce((a, x) => a + x.peso, 0);
+  const s = RANURAS[s0] ? s0 : ranuras[Math.floor(Math.random() * ranuras.length)];
+  const P = Array.isArray(pesos) && pesos.length === RAREZAS.length ? pesos : RAREZAS.map(x => x.peso);
+  const total = P.reduce((a, x) => a + x, 0);
   let tiro = Math.random() * total, r = 0;
-  for (let i = 0; i < RAREZAS.length; i++) { tiro -= RAREZAS[i].peso; if (tiro <= 0) { r = i; break; } }
+  for (let i = 0; i < RAREZAS.length; i++) { tiro -= P[i]; if (tiro <= 0) { r = i; break; } }
   r = Math.max(r, rMin || 0);
   return { id: idItem(), s, nv: Math.max(1, Math.round(nv)), r, b: statsItem(s, nv, r) };
 }

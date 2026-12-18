@@ -12,8 +12,8 @@
 //   'ampliar'            → sube la casa de nivel · 'like' → ❤ a la casa que visitas (1 por casa y día)
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
-import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, BASE_DEF, PARCELA, parcelaChoca, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV, HERR, HERR_NV, herrNv, piezasDe, BOLSA, COFRE_MATS } from '../../mmo/js/casa.js';
+import { MAPAS, limpiarNombre, RANURAS, nombreItem } from '../../mmo/js/data.js';
+import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, BASE_DEF, PARCELA, ARMERO, armeroMax, BANCO, parcelaChoca, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV, HERR, HERR_NV, herrNv, piezasDe, BOLSA, COFRE_MATS } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, pendienteEn, zonaEn, esNoche } from '../../mmo/js/mundo3d.js';
 import { NIVEL_MAX, nombreCriatura, xpParaSubir, DESCANSO_MAX, MATERIALES } from '../../mmo/js/data.js';
 
@@ -81,7 +81,7 @@ export const Casa = {
     return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0,
       b3: [b.x, b.z], pd, b3t: Math.max(0, (k.b3T || 0) + BASE_MOVER_MS - ahora),
       pt: Object.keys(k.pt), lk: k.lk | 0, pz: piezasDe(k).map(p => [p[0], p[1], p[2], p[3], Math.ceil(p[4])]), conf: confortBase(k) + confortCasa(k), mb: k.m.map(p => [p.i, p.id]),
-      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice(), cr: Math.max(0, (k.crT || 0) + CAMA_REV.ms - ahora), crNo: camaRevivir(k) } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k), hr: dueC.herr || {}, pl: Object.keys(dueC.planos || {}), cf: k.cf || {} } : {}) };
+      ...(paraS && paraS.c === dueC ? { ar: Array.isArray(k.ar) ? k.ar : [], arM: armeroMax(k), bf: k.bf && k.bf.d === hoyLima() ? k.bf.n : 0, g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice(), cr: Math.max(0, (k.crT || 0) + CAMA_REV.ms - ahora), crNo: camaRevivir(k) } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k), hr: dueC.herr || {}, pl: Object.keys(dueC.planos || {}), cf: k.cf || {} } : {}) };
   },
   // v497: lo que ya se usó hoy (Lima) de la cama, el altar y la cocina.
   bonosHoy(k) { const hoy = hoyLima(); if (!k.bd || k.bd.d !== hoy) k.bd = { d: hoy }; return k.bd; },
@@ -206,6 +206,46 @@ export const Casa = {
     this.actualizarYo(s);
     return this.patioCambio(s, b === 'guardar' ? '📦 Guardaste ' + n + ' materiales en el cofre: aquí no se pierden.' : '📦 Sacaste ' + n + ' materiales del cofre.');
   },
+  // v516: ARMERO. b: 'guardar' (id de la bolsa) | 'sacar' (id del armero). k.ar = [items].
+  armero(s, m) {
+    const c = s.c, k = this.casaDe(c), b = String(m.b || ''), id = String(m.id || '');
+    if (!Array.isArray(k.ar)) k.ar = [];
+    if (b === 'guardar') {
+      const i = (c.bolsa || []).findIndex(x => x && String(x.id) === id);
+      if (i < 0) return this.no(s, 'Esa pieza ya no está en tu bolsa.');
+      if (k.ar.length >= armeroMax(k)) return this.no(s, 'Tu armero está lleno (' + armeroMax(k) + '). Amplía la casa para que quepan más.');
+      const [it] = c.bolsa.splice(i, 1); k.ar.push(it);
+      this.actualizarYo(s);
+      return this.patioCambio(s, '🛡 Guardaste ' + nombreItem(it) + ' en el armero.');
+    }
+    if (b === 'sacar') {
+      const i = k.ar.findIndex(x => x && String(x.id) === id);
+      if (i < 0) return this.no(s, 'Esa pieza no está en el armero.');
+      if ((c.bolsa || []).length >= this.bolsaMax(c)) return this.no(s, 'Tu bolsa está llena.');
+      const [it] = k.ar.splice(i, 1); c.bolsa.push(it);
+      this.actualizarYo(s);
+      return this.patioCambio(s, '🎒 Sacaste ' + nombreItem(it) + ' del armero.');
+    }
+  },
+  // v516: BANCO DE FORJA. m.s = ranura. Pide la herrería construida; cobra antes de tirar el dado (el dado lo tira el servidor).
+  bancoForja(s, m) {
+    const c = s.c, k = this.casaDe(c), sl = String(m.s || ''), nvH = ((k.p || {}).herreria || {}).nv | 0;
+    if (!RANURAS[sl]) return;
+    if (!nvH) return this.no(s, 'El banco de forja va en tu herrería: constrúyela primero.');
+    const hoy = hoyLima(); if (!k.bf || k.bf.d !== hoy) k.bf = { d: hoy, n: 0 };
+    if (k.bf.n >= BANCO.dia[nvH]) return this.no(s, 'Hoy ya forjaste ' + k.bf.n + ' piezas: el fuego descansa hasta mañana.');
+    if ((c.bolsa || []).length >= this.bolsaMax(c)) return this.no(s, 'Tu bolsa está llena: haz sitio para la pieza nueva.');
+    const q = BANCO.costo(c.nivel), mt = k.mt || (k.mt = {}); c.mat = c.mat || {};
+    if ((mt.lingote | 0) < q.lingote) return this.no(s, 'Te faltan lingotes (' + (mt.lingote | 0) + '/' + q.lingote + '): fúndelos en el taller.');
+    if ((c.mat.cristal | 0) < q.cristal) return this.no(s, 'Te falta cristal (' + (c.mat.cristal | 0) + '/' + q.cristal + ').');
+    if ((c.oro | 0) < q.oro) return this.no(s, 'Te falta oro (' + q.oro + ').');
+    mt.lingote -= q.lingote; c.mat.cristal = (c.mat.cristal | 0) - q.cristal; c.oro -= q.oro; k.bf.n++;
+    const it = this.generarItem(c.nivel, 0, sl, BANCO.pesos[nvH]);
+    this.darItem(s, it);
+    this.actualizarYo(s);
+    this.enviar(s, { t: 'banco', it });
+    return this.patioCambio(s, '🔨 Forjaste ' + nombreItem(it) + '.');
+  },
   // v507: ¿está en su base con la fogata? (de noche ahí los monstruos no se crecen y se cura más rápido)
   fogata3(s) { return !!(s && s.c && s.c.casa && s.c.casa.pt && s.c.casa.pt.fogata && !s.i3 && this.enBase3d(s)); },
   // Multiplicador del golpe de un monstruo de noche (1 si no toca).
@@ -265,6 +305,8 @@ export const Casa = {
       if (m.a === 'pua') return this.ponerPua(s, m);   // v503 (v505: m.i = sitio)
       if (m.a === 'pieza') return this.pieza(s, m);   // v509: construir pieza por pieza
       if (m.a === 'cofre') return this.cofre(s, m);   // v511: cofre de tu casa
+      if (m.a === 'armero') return this.armero(s, m);   // v516
+      if (m.a === 'banco') return this.bancoForja(s, m);   // v516
       if (m.a === 'mueble') { s.casaT = 0; return this.casa(s, { a: String(m.b || ''), id: m.id, i: m.i }, true); }   // v498: muebles desde la casa 3D
     } else {
       if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }
