@@ -22,7 +22,7 @@ import {
   armaDe, PASIVAS, FACCION_NV, VIGIA, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, multArma, talento, velMontura, xpParaSubir, costoReparacion,
   MATERIALES, NODO_CADA_MS, RECOLECTAR_MS, TALA, RARO_ZONA, raroDe, PESCA, hoyUTC, alaDe, MISIONES,
   habPorId, costoHab, GCD_MS, RECURSOS, MELEE, limpiarLook, MUNDIAL_CADA_MS, MUNDIAL_DURA_MS, proximoMundial, mundialDe, TIPO_HAB, DEBIL_EMO, premioBestiario,
-} from '../../mmo/js/data.js';
+  NIVEL_MAX, NIVEL_FIN, ANCESTRAL } from '../../mmo/js/data.js';
 import { MUNDO, NPCS3D, NPC_DIST, SPAWN3D, ARENA3D, CASAS, campamentos, revivirEn3d, zonaEn, esNoche, nodos3d, RECOGER_DIST, alturaEn, corrienteEnMundo } from '../../mmo/js/mundo3d.js';
 import { CUEVA, CUEVA_X0, caminable, enCueva, vistaCueva, pasoCueva, PORTAL_PUEBLO } from '../../mmo/js/cueva3d.js';
 import { ARQUETIPOS, ARQ_NIVEL_MIN, ESPECIAL, TIRADOR, CURANDERO, JEFE_FORMAS, JEFE_CONO, JEFE_LINEA, dentroForma, FURIA_MON, REMATES, ESTADOS_REMATE, REMATE_X, SINERGIA_X } from '../../mmo/js/combate3d.js';
@@ -864,8 +864,17 @@ export const Mundo3D = {
       const dz = durezaPresa3d(def.nivel);
       o.hp = o.max = Math.round(st.hp * dz.vida); o.atk = Math.round(st.atk * dz.dano); o.suelo = dz.suelo; o.premioX = dz.premio;
     }
+    // v514: ANCESTRAL. En las zonas altas, con un duende de más de NIVEL_FIN cerca, nace a su nivel (hasta NIVEL_MAX).
+    if (!o.jefe && ANCESTRAL.zonas.includes(c.zona) && Math.random() < ANCESTRAL.prob) {
+      let alto = 0;
+      for (const s of this.sesiones3d()) if (!s.muerto && !s.i3 && (s.c.nivel | 0) > alto && Math.hypot(s.p.x - cx, s.p.z - cz) < ANCESTRAL.radio) alto = s.c.nivel | 0;
+      if (alto > NIVEL_FIN) {
+        const nv = Math.max(NIVEL_FIN + 1, Math.min(NIVEL_MAX, alto + Math.round(rnd(-2, 2)))), s2 = statsMonstruo(tipo, nv), d2 = durezaPresa3d(nv);
+        o.nv = nv; o.hp = o.max = Math.round(s2.hp * d2.vida * ANCESTRAL.vida); o.atk = Math.round(s2.atk * d2.dano); o.suelo = d2.suelo; o.premioX = d2.premio * ANCESTRAL.premio; o.anc = 1;
+      }
+    }
     // Monstruo nocturno: de noche, 1 de cada 10 comunes del mundo abierto sale morado (+25 % de oro).
-    o.noct = !o.jefe && !o.i3 && !o.ex3 && !enCueva(o.x) && !enAbismo(o.x) && esNoche(Date.now()) && Math.random() < 0.1 ? 1 : 0;
+    o.noct = !o.anc && !o.jefe && !o.i3 && !o.ex3 && !enCueva(o.x) && !enAbismo(o.x) && esNoche(Date.now()) && Math.random() < 0.1 ? 1 : 0;
     const fi = !o.noct && !o.jefe && !o.i3 && !enCueva(o.x) && !enAbismo(o.x) && this.fiestaEnemigo();   // enemigo de fiesta (calendario.js)
     if (fi) { o.fi = fi.id; o.hp = o.max = Math.round(o.max * 1.4); }
     W.mons.set(o.id, o);
@@ -2197,7 +2206,7 @@ export const Mundo3D = {
           const dm = dist(o, s.p);
           if (dm > VISTA_MON) continue;
           ve.add(o.id);
-          if (!s.vistos.has(o.id)) n.push({ id: o.id, k: o.k, nv: o.nv, x: r1(o.x), z: r1(o.z), hp: Math.ceil(o.hp), mx: o.max, j: o.jefe ? 1 : 0, mu: o.mundial3 || o.guardian ? 1 : undefined, ra: o.ex3 && o.ex3.nom ? o.ex3.nom : undefined, ti: o.ex3 && o.ex3.ti ? o.ex3.ti : undefined, af: o.ex3 && o.ex3.af ? o.ex3.af : undefined, fi: o.fi || (o.ex3 && o.ex3.fi) || undefined, iv: o.ex3 && o.ex3.ev ? 1 : undefined, la: o.ex3 && o.ex3.ladron ? 1 : undefined, aq: this.arq3d(o) || undefined, noct: o.noct && esNoche(ahora) ? 1 : undefined });
+          if (!s.vistos.has(o.id)) n.push({ id: o.id, k: o.k, nv: o.nv, x: r1(o.x), z: r1(o.z), hp: Math.ceil(o.hp), mx: o.max, j: o.jefe ? 1 : 0, mu: o.mundial3 || o.guardian ? 1 : undefined, ra: o.ex3 && o.ex3.nom ? o.ex3.nom : undefined, ti: o.ex3 && o.ex3.ti ? o.ex3.ti : undefined, af: o.ex3 && o.ex3.af ? o.ex3.af : undefined, fi: o.fi || (o.ex3 && o.ex3.fi) || undefined, iv: o.ex3 && o.ex3.ev ? 1 : undefined, la: o.ex3 && o.ex3.ladron ? 1 : undefined, aq: this.arq3d(o) || undefined, noct: o.noct && esNoche(ahora) ? 1 : undefined, an: o.anc ? 1 : undefined });
           else {
             // Lejanos tranquilos ya presentados: una foto si y otra no (repartidos por id).
             if (dm > 50 && o.obj !== s.id && !o.jefe && !o.muere && o.st !== 3 && ((o.id + par) & 1)) continue;

@@ -12,7 +12,7 @@
 //   en cada 'yo' del servidor: V.actualizar();
 //   en 'pedidoSol' y 'factura': V.alPedido(m)  (o alPedido(m) importado)
 import {
-  RANURAS, RAREZAS, BOLSA_MAX, mascotaViaja, NIVEL_MAX, nombreItem, iconoItem, precioVenta, costoReforja, textoBonos,
+  RANURAS, RAREZAS, BOLSA_MAX, mascotaViaja, NIVEL_MAX, NIVEL_FIN, nombreItem, iconoItem, precioVenta, costoReforja, textoBonos,
   CONJUNTOS, piezasConjunto, textoConjunto,
   TALENTOS, TALENTO_MAX, TALENTO_NIVEL, puntosTalento, costoReinicioTalentos, talentosSugeridos,
   HABS, habsDe, costoHab, CLASES, RECURSOS, ESPECS, ESPEC_NIVEL, costoCambioClase, CLASE_FIJA_NV, claseFija,
@@ -25,9 +25,9 @@ import {
   temporadaDe, TEMPORADAS, TEMP_DIAS, premioDiaFiesta, esNochebuena, diaFiesta, diasFiesta,
   ESPECIES, MAPAS, MONSTRUOS, BESTIARIO_HITOS, premioBestiario, DEBIL_EMO,
   skinVisible, DUR, durMax, durDe, rotoItem, durArma, durMaxArma, oroRepItem, oroRepArma,
-} from '/mmo/js/data.js?v=513';
-import { LORE_MONSTRUOS } from './lore.js?v=513';
-import * as vivo from '/js/vivo.js?v=513';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+} from '/mmo/js/data.js?v=514';
+import { LORE_MONSTRUOS } from './lore.js?v=514';
+import * as vivo from '/js/vivo.js?v=514';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
 
 const A = '/assets/';
 const TACTIL = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -327,7 +327,7 @@ function trasTab(id, k) {
 
 // ═══════════════════ INVENTARIO ═══════════════════
 const puntaje = b => ((b && b.atk) || 0) * 3 + ((b && b.def) || 0) * 2 + ((b && b.hp) || 0) * 0.3 + ((b && b.crit) || 0) * 300;
-const puedeUsar = (it, y) => it.nv <= y.nivel || (!!it.des && y.nivel >= NIVEL_MAX);
+const puedeUsar = (it, y) => it.nv <= y.nivel || (!!it.des && y.nivel >= NIVEL_FIN);
 // Si una pieza recien ganada mejora la puesta (para la tarjeta «▲ Mejor · Equipar» del botin 3D).
 // No cuenta como mejora si rompe un conjunto de 2 o mas piezas.
 function compararConPuesta(it, y) {
@@ -462,7 +462,7 @@ function htmlEquipo(y) {
   const sel = est.ranura && eq[est.ranura];
   if (sel) {
     const rz = RAREZAS[sel.r];
-    h += `<div class="vv-det" style="--rz:${rz.color}"><div class="vv-ico">${icoItem(sel)}</div><div class="vv-txt"><b style="color:${rz.color}">${esc(nombreItem(sel))} <span class="vv-dim">Nv${sel.nv}</span></b><small>${esc(rz.nombre)} · ${esc(RANURAS[sel.s].nombre)} · ${esc(textoBonos(sel.b || {}))}${sel.cj && CONJUNTOS[sel.cj] ? `<br><span style="color:${CONJUNTOS[sel.cj].color}">Conjunto ${esc(CONJUNTOS[sel.cj].nombre)}</span>` : ''}${barraDur(durDe(sel), durMax(sel))}</small></div><div class="vv-acc">${durDe(sel) < durMax(sel) ? btn('🔨 Reparar', 'durRep', { a: 'uno', s: est.ranura }, '') : ''}${btn('Quitar', 'quitar', { id: est.ranura }, 'sec', bolsa.length >= BOLSA_MAX)}${sel.r >= 1 && y.nivel >= NIVEL_MAX ? btn(pidiendo('reforjar:' + sel.id) ? '¿Seguro? Toca otra vez' : `Reforjar ${MON}${fmt(costoReforja(sel))}`, 'reforjar', { id: sel.id }, pidiendo('reforjar:' + sel.id) ? 'ojo' : 'sec') : ''}</div></div>`;
+    h += `<div class="vv-det" style="--rz:${rz.color}"><div class="vv-ico">${icoItem(sel)}</div><div class="vv-txt"><b style="color:${rz.color}">${esc(nombreItem(sel))} <span class="vv-dim">Nv${sel.nv}</span></b><small>${esc(rz.nombre)} · ${esc(RANURAS[sel.s].nombre)} · ${esc(textoBonos(sel.b || {}))}${sel.cj && CONJUNTOS[sel.cj] ? `<br><span style="color:${CONJUNTOS[sel.cj].color}">Conjunto ${esc(CONJUNTOS[sel.cj].nombre)}</span>` : ''}${barraDur(durDe(sel), durMax(sel))}</small></div><div class="vv-acc">${durDe(sel) < durMax(sel) ? btn('🔨 Reparar', 'durRep', { a: 'uno', s: est.ranura }, '') : ''}${btn('Quitar', 'quitar', { id: est.ranura }, 'sec', bolsa.length >= BOLSA_MAX)}${sel.r >= 1 && y.nivel >= NIVEL_FIN ? btn(pidiendo('reforjar:' + sel.id) ? '¿Seguro? Toca otra vez' : `Reforjar ${MON}${fmt(costoReforja(sel))}`, 'reforjar', { id: sel.id }, pidiendo('reforjar:' + sel.id) ? 'ojo' : 'sec') : ''}</div></div>`;
   } else if (!bolsa.length) h += '<p class="vv-nota" style="text-align:center;margin:0 0 6px">Toca una pieza puesta para verla o quitarla.</p>';
   // Conjuntos que llevas puestos.
   for (const cid in pz) {
@@ -488,7 +488,7 @@ function htmlEquipo(y) {
     const k = 'vender:' + it.id;
     const acc = (puedeUsar(it, y) ? btn('Equipar', 'equipar-item', { id: it.id }) : etq('Nv ' + it.nv, 'vv-warn'))
       + btn(pidiendo(k) ? '¿Seguro? Toca otra vez' : `Vender ${MON}${fmt(precioVenta(it))}`, 'vender', { id: it.id }, pidiendo(k) ? 'ojo' : 'sec')
-      + (it.r >= 1 && y.nivel >= NIVEL_MAX ? btn(pidiendo('reforjar:' + it.id) ? '¿Seguro? Toca otra vez' : `Reforjar ${MON}${fmt(costoReforja(it))}`, 'reforjar', { id: it.id }, pidiendo('reforjar:' + it.id) ? 'ojo' : 'sec') : '');
+      + (it.r >= 1 && y.nivel >= NIVEL_FIN ? btn(pidiendo('reforjar:' + it.id) ? '¿Seguro? Toca otra vez' : `Reforjar ${MON}${fmt(costoReforja(it))}`, 'reforjar', { id: it.id }, pidiendo('reforjar:' + it.id) ? 'ojo' : 'sec') : '');
     h += tarjeta(icoItem(it), `<span style="color:${rz.color}">${esc(nombreItem(it))}</span> <span class="vv-dim">Nv${it.nv}</span>${flecha}`,
       `${esc(rz.nombre)} · ${esc(RANURAS[it.s] ? RANURAS[it.s].nombre : '')} · ${esc(textoBonos(it.b || {}))}${comp}${it.cj && CONJUNTOS[it.cj] ? `<br><span style="color:${CONJUNTOS[it.cj].color}">Conjunto: ${esc(textoConjunto(CONJUNTOS[it.cj]))}</span>` : ''}`,
       acc, ` style="--rz:${rz.color}" data-rz="${it.r | 0}" data-s="${esc(it.s)}"`);   // data-rz / data-s: brillo por rareza y vuelo a la ranura (js/vivo.js)

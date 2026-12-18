@@ -285,7 +285,7 @@ export function textoCanal(tema, d = {}, t = Date.now()) {
       l.push(`Los monstruos sueltan ${esc(tp.cosas)} y hay títulos de recuerdo de la fiesta${tp.titulos && tp.titulos.length ? ` (${tp.titulos.map(esc).join(', ')})` : ''}. ${n === 1 ? 'Queda 1 día.' : `Quedan ${n} días.`}`);
     } else return textoCanal('jefe', d, t);
   } else if (tema === 'rey') {
-    l.push('<b>👑 ¿Aguantas al Rey Goblin?</b>', 'Jefes con mecánicas, mazmorras en grupo y 10 zonas hasta el nivel 60.');
+    l.push('<b>👑 ¿Aguantas al Rey Goblin?</b>', 'Jefes con mecánicas, mazmorras en grupo, 10 zonas y monstruos ancestrales hasta el nivel 100.');
     if (d.top && d.top.n) l.push(`El duende más fuerte: <b>${esc(d.top.n)}</b>, Nv ${d.top.lv | 0}. ¿Lo alcanzas?`);
   } else if (tema === 'vuela') {
     l.push('<b>🦇 Un mundo abierto en 3D que recorres volando.</b>', 'Bosques, montañas, ruinas y una cueva de goblins. Tu mismo personaje juega en 2D y en 3D, sin descargar nada.');
@@ -439,7 +439,7 @@ export const Grupo = {
       g.dia = hoy; g.hitosHoy = 0; g.spamHoy = 0; g.cola = []; g.res = resVacio(); g.bienv = null; g.ent = {}; g.spam = {}; g.borrar = [];
       // Si se vincula pasada la hora, el saludo de hoy ya no sale (empieza mañana).
       g.man = horaLima() >= HORA_MANANA ? hoy : ''; g.noc = horaLima() >= HORA_NOCHE ? hoy : '';
-      try { const rk = (await this.state.storage.get('ranking')) || []; g.p60 = Array.isArray(rk) && rk.some(x => x && (x.lv || x.nivel || 0) >= NIVEL_MAX); } catch (e) {}
+      try { const rk = (await this.state.storage.get('ranking')) || []; g.p100 = Array.isArray(rk) && rk.some(x => x && (x.lv || x.nivel || 0) >= NIVEL_MAX); } catch (e) {}
       this._grupoAdm = null;
       await this.grupoGuardar();
       const permisos = await this.grupoPermisos(g);
@@ -683,8 +683,8 @@ export const Grupo = {
       const m = hitoNivel(nivel0, c.nivel);
       if (!m) return;
       if (m >= NIVEL_MAX) {
-        const primero = !g.p60;
-        g.p60 = true; this._grupoSucio = true;
+        const primero = !g.p100;
+        g.p100 = true; this._grupoSucio = true;
         this.grupoHito(g, { tipo: 'nv', k: 'nv:' + c.uid, pri: primero ? 10 : 8, txt: primero ? `👑 <b>¡Primer nivel ${NIVEL_MAX} del servidor!</b> ${esc(n)} llegó al máximo.` : `👑 <b>${esc(n)}</b> llegó al nivel ${NIVEL_MAX}, el máximo.` });
       } else this.grupoHito(g, { tipo: 'nv', k: 'nv:' + c.uid, pri: 2 + m / 10, txt: `⭐ <b>${esc(n)}</b> llegó al nivel ${m}.` });
     });

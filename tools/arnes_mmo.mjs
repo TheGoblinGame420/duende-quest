@@ -89,6 +89,7 @@ async function pruebas() {
   if (process.env.DQ_SOLO === 'dif3d') { await pruebasDificultad3d(); return; }
   if (process.env.DQ_SOLO === 'patio') { await pruebasPatio(); await pruebasSedeHerm(); await pruebasDurabilidad(); return; }
   if (process.env.DQ_SOLO === 'dur') { await pruebasDurabilidad(); return; }
+  if (process.env.DQ_SOLO === 'nv') { await pruebasNivel100(); return; }
   if (process.env.DQ_SOLO === 'fiesta') { await pruebasTiendaFiesta(); return; }
   console.log('Clases');
   const g = await entrar('Tanque', 1);
@@ -608,6 +609,7 @@ async function pruebas() {
   await pruebasPatio();
   await pruebasSedeHerm();
   await pruebasDurabilidad();
+  await pruebasNivel100();
   await pruebasGesta();
   await pruebasTiendaFiesta();
   await pruebasMascotas();
@@ -2972,9 +2974,9 @@ async function pruebasPase() {
   j.limpiar(); await j.mandar({ t: 'pase', n: 1 });
   chequear(j.ultimos('no').some(x => /Ya cobraste/.test(x.m)), 'no se cobra dos veces');
   // Maestria despues del nivel 60: la XP ya no se tira
-  { const nv0 = j.c.nivel; ponerNivel(j, 60, 'guerrero'); j.c.mae = null; const oroM = j.c.oro; j.limpiar();
+  { const nv0 = j.c.nivel; ponerNivel(j, D.NIVEL_MAX, 'guerrero'); j.c.mae = null; const oroM = j.c.oro; j.limpiar();
     mundo.sumarXp(j, D.MAESTRIA_XP * 2 + 5);
-    chequear(j.c.mae && j.c.mae.n === 2 && j.c.mae.p === 5 && j.c.oro > oroM && j.ultimos('mae').length === 1, 'en el nivel 60 la XP sube la maestría y da oro');
+    chequear(j.c.mae && j.c.mae.n === 2 && j.c.mae.p === 5 && j.c.oro > oroM && j.ultimos('mae').length === 1, 'en el nivel máximo la XP sube la maestría y da oro');
     const yoD = mundo.datosCaza(j);
     chequear(yoD.xp === 5 && yoD.xpSig === D.MAESTRIA_XP && yoD.mae === 2, 'la barra de XP muestra la maestría');
     ponerNivel(j, nv0, 'guerrero'); }
@@ -4207,6 +4209,30 @@ async function pruebasSedeHerm() {
   mundo.finAsalto(a, true);
   chequear(b.c.oro > oroB && mundo.gestaDe(h).p >= G0 + 30, 'quien ayuda cobra su parte y la gesta suma por los dos');
   await dejar(b); await dejar(a);
+}
+
+// v514: nivel máximo 100, curva más lenta, fin de juego a 60 y monstruos ancestrales.
+async function pruebasNivel100() {
+  console.log('v514: nivel 100 y ancestrales');
+  const D = await import('../mmo/js/data.js');
+  chequear(D.NIVEL_MAX === 100 && D.NIVEL_FIN === 60, 'tope 100, fin de juego a 60');
+  chequear(D.xpParaSubir(12) > 3000 && D.xpParaSubir(99) > D.xpParaSubir(60) * 5, 'subir cuesta más y del 60 al 100 mucho más');
+  const a = await entrar3d('Centenario', '7nv'); ponerNivel(a, 60, 'guerrero'); a.c.mae = null;
+  mundo.sumarXp(a, D.xpParaSubir(60) + 10);
+  chequear(a.c.nivel === 61 && !(a.c.mae && a.c.mae.n), 'del 60 se sigue subiendo (no es maestría)');
+  // Ancestral: junto a un campamento de una zona alta nace a tu nivel
+  const W = mundo.iniciar3d(), camp = [...W.campos.values()].find(c => c.zona === 'acantilados' && !c.jefe);
+  if (camp) {
+    ponerNivel(a, 85, 'guerrero'); a.p = { x: camp.x, z: camp.z };
+    const r0 = Math.random; Math.random = () => 0.1;
+    const o = mundo.crear3d(camp); Math.random = r0;
+    chequear(o.anc && o.nv >= 83 && o.nv <= 87 && o.max > D.statsMonstruo(o.k, D.MONSTRUOS[o.k].nivel).hp, 'en una zona alta nace un ancestral a tu nivel');
+    W.mons.delete(o.id); camp.vivos.delete(o.id);
+    ponerNivel(a, 40, 'guerrero'); Math.random = () => 0.1; const o2 = mundo.crear3d(camp); Math.random = r0;
+    chequear(!o2.anc && o2.nv === D.MONSTRUOS[o2.k].nivel, 'sin nadie de más de 60 cerca, nace normal');
+    W.mons.delete(o2.id); camp.vivos.delete(o2.id);
+  } else chequear(false, 'hay campamentos en los Acantilados');
+  await dejar(a);
 }
 
 // v513: durabilidad del equipo y las armas.

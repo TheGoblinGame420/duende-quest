@@ -18,7 +18,7 @@
 // ultimo, epica). NUNCA mTON: ese dinero sale de un fondo limitado y sumar
 // fuentes nuevas se habla antes con el dueño.
 // ═══════════════════════════════════════════════════════
-import { MAPAS, MONSTRUOS, MAZMORRAS, MONTURAS, MATERIALES, esenciaJefe, ESENCIA_NV, escalaMazmorra, premioMazmorraDia, nivelMazmorra, statsMonstruo, SUELO, hoyUTC, NIVEL_MAX, DESAFIO_MAX, multDesafio, premioDesafio, AFIJOS, afijosDe, multAfijos, opcionesBoveda, semanaUTC, nombreItem, BANDA_MONTURA, botinBandaNv, CONJUNTO_PROB, BANDA_MAX, BOLSA_MAX , PASE } from '../../mmo/js/data.js';
+import { MAPAS, MONSTRUOS, MAZMORRAS, MONTURAS, MATERIALES, esenciaJefe, ESENCIA_NV, escalaMazmorra, premioMazmorraDia, nivelMazmorra, statsMonstruo, SUELO, hoyUTC, NIVEL_MAX, NIVEL_FIN, DESAFIO_MAX, multDesafio, premioDesafio, AFIJOS, afijosDe, multAfijos, opcionesBoveda, semanaUTC, nombreItem, BANDA_MONTURA, botinBandaNv, CONJUNTO_PROB, BANDA_MAX, BOLSA_MAX , PASE } from '../../mmo/js/data.js';
 import { GRUPO_MAX } from './social.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -44,13 +44,13 @@ export const Mazmorras = {
     if (gi && !mz.banda && gi.uids.length > GRUPO_MAX) return this.no(s, `Las mazmorras son para grupos de hasta ${GRUPO_MAX} (son ${gi.uids.length}). Para más, conviertan el grupo en banda (hasta ${BANDA_MAX}).`);
     const wg = gi && gi.inst && this.mundo[gi.inst];
     if (wg && wg.inst && !wg.inst.completada && wg.inst.id === id) {
-      if (wg.inst.k && s.c.nivel < NIVEL_MAX) return this.no(s, `Tu grupo está en un Desafío: hace falta nivel ${NIVEL_MAX}.`);
+      if (wg.inst.k && s.c.nivel < NIVEL_FIN) return this.no(s, `Tu grupo está en un Desafío: hace falta nivel ${NIVEL_FIN}.`);
       if (this.llenaInst(wg, s)) return this.no(s, `${mz.nombre} ya tiene ${this.capInst(wg)} jugadores dentro.`);
       return this.unirAInstancia(s, wg);
     }
     // Desafio +k: solo a Nv 60 y hasta uno mas que el mejor vencido.
     const k = mz.banda || mz.sinDesafio ? 0 : Math.max(0, Math.min(DESAFIO_MAX, m.k | 0));
-    if (k && s.c.nivel < NIVEL_MAX) return this.no(s, `Los Desafíos se abren a nivel ${NIVEL_MAX}.`);
+    if (k && s.c.nivel < NIVEL_FIN) return this.no(s, `Los Desafíos se abren a nivel ${NIVEL_FIN}.`);
     if (k > ((s.c.desafio || {})[id] || 0) + 1) return this.no(s, `Primero vence el Desafío +${k - 1} de ${mz.nombre}.`);
     const g = this.grupoDe(s);
     this.instDe = this.instDe || new Map();   // uid -> clave de su instancia (jugando solo)
@@ -76,10 +76,10 @@ export const Mazmorras = {
     hechas.push(ahora);
     this.creadas.set(s.c.uid, hechas);
     // Entran juntos los del grupo que estan junto al portal, vivos y con nivel.
-    const quienes = g ? this.sesionesGrupo(g).filter(x => x !== s && !x.muerto && this.cercaDelBuscador(x) && x.c.nivel >= (k ? NIVEL_MAX : mz.nv[0])) : [];
+    const quienes = g ? this.sesionesGrupo(g).filter(x => x !== s && !x.muerto && this.cercaDelBuscador(x) && x.c.nivel >= (k ? NIVEL_FIN : mz.nv[0])) : [];
     quienes.unshift(s);
     quienes.length = Math.min(quienes.length, mz.banda ? BANDA_MAX : GRUPO_MAX);
-    const nivel = k ? NIVEL_MAX : nivelMazmorra(mz, Math.max(...quienes.map(x => x.c.nivel)));
+    const nivel = k ? Math.max(NIVEL_FIN, Math.min(NIVEL_MAX, Math.max(...quienes.map(x => x.c.nivel), s.c.nivel))) : nivelMazmorra(mz, Math.max(...quienes.map(x => x.c.nivel)));
     const w = this.crearInstancia(id, nivel, quienes.length, k);
     if (g) g.inst = w.clave; else this.instDe.set(s.c.uid, w.clave);
     for (const x of quienes) this.unirAInstancia(x, w);
@@ -163,7 +163,7 @@ export const Mazmorras = {
     const w = s.c.inst && this.mundo[s.c.inst];
     if (w && w.torre) return this.volverATorre(s, w, mapa, x);
     if (!w || !w.inst || w.inst.completada || w.mapa !== mapa) return false;
-    if (s.c.nivel < (w.inst.k ? NIVEL_MAX : MAZMORRAS[w.inst.id].nv[0])) return false;
+    if (s.c.nivel < (w.inst.k ? NIVEL_FIN : MAZMORRAS[w.inst.id].nv[0])) return false;
     // Solo a la de tu grupo o a la tuya (no a la de un grupo que dejaste).
     const g = this.grupoDe(s);
     if (!((g && g.inst === w.clave) || (this.instDe && this.instDe.get(s.c.uid) === w.clave))) return false;
@@ -562,7 +562,7 @@ export const Mazmorras = {
     const b = c.boveda;
     if (b && b.sem === sem) return false;
     if (b && b.n > 0 && !(c.bovedaOpc && c.bovedaOpc.length)) {
-      const nv = b.k ? NIVEL_MAX + Math.min(b.k, DESAFIO_MAX) : Math.min(NIVEL_MAX, c.nivel);
+      const nv = b.k ? Math.max(NIVEL_FIN, Math.min(NIVEL_MAX, c.nivel)) + Math.min(b.k, DESAFIO_MAX) : Math.min(NIVEL_MAX, c.nivel);
       c.bovedaOpc = [];
       for (let i = 0; i < opcionesBoveda(b.n); i++) {
         const it = this.generarItem(nv, b.k >= 5 ? 2 : 1);

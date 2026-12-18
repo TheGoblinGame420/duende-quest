@@ -22,7 +22,7 @@ import {
   temporadaDe, TEMPORADAS, TEMP_PROB, TEMP_JEFE, TEMP_META,
   TINTES, PROTECTOR_COMPRA_MAX, MASCOTAS, mascotaViaja, enOfertaAmbulante, ambulanteActivo, mundialDe,
   CONJUNTOS, CONJUNTO_PROB,
-  semanaUTC, horaFelizActiva, HORA_FELIZ, PASE, MAESTRIA_XP, premioMaestria, afijosSemana, DES_SEM_MIN, premioDesSem, BESTIARIO_HITOS, premioBestiario, talento, TALENTOS, TALENTO_MAX, puntosTalento, costoReinicioTalentos, costoReparacion, SUELO, TICK_MS, NIVEL_MAX, FIS, limpiarNombre, CLASES, HABS, MONTURAS, velMontura, descansoGanado, DESCANSO_MAX, limpiarLook, ALAS,
+  semanaUTC, horaFelizActiva, HORA_FELIZ, PASE, MAESTRIA_XP, premioMaestria, afijosSemana, DES_SEM_MIN, premioDesSem, BESTIARIO_HITOS, premioBestiario, talento, TALENTOS, TALENTO_MAX, puntosTalento, costoReinicioTalentos, costoReparacion, SUELO, TICK_MS, NIVEL_MAX, NIVEL_FIN, FIS, limpiarNombre, CLASES, HABS, MONTURAS, velMontura, descansoGanado, DESCANSO_MAX, limpiarLook, ALAS,
 } from '../../mmo/js/data.js';
 import { getEnv, verifyInitData, internoAutorizado, verifySupabaseUser, supabaseQuery, tg, getSolPriceUsd, getDuendePriceSeguro, SOL_DEV_WALLET } from '../api/lib.js';
 import { MMO_URL } from '../api/telegram-bot.js';
@@ -2512,7 +2512,7 @@ export class MmoWorld {
       if (i < 0) return;
       const it = c.bolsa[i];
       if (m.a === 'equipar') {
-        if (it.nv > c.nivel && !(it.des && c.nivel >= NIVEL_MAX)) return this.enviar(s, { t: 'toast', m: `Necesitas nivel ${it.nv} para usar eso.` });
+        if (it.nv > c.nivel && !(it.des && c.nivel >= NIVEL_FIN)) return this.enviar(s, { t: 'toast', m: `Necesitas nivel ${it.nv} para usar eso.` });
         c.bolsa.splice(i, 1);
         if (c.eq[it.s]) c.bolsa.push(c.eq[it.s]);
         c.eq[it.s] = it;
@@ -2550,7 +2550,7 @@ export class MmoWorld {
   reforjar(s, id) {
     const c = s.c;
     if (s.muerto) return;
-    if (c.nivel < NIVEL_MAX) return this.no(s, `Reforjar se desbloquea a nivel ${NIVEL_MAX}.`);
+    if (c.nivel < NIVEL_FIN) return this.no(s, `Reforjar se desbloquea a nivel ${NIVEL_FIN}.`);
     if (!this.cercaDeArtesana(s)) return this.no(s, 'Habla con la Artesana Lila en el pueblo.');
     const it = c.bolsa.find(x => x.id === id) || Object.values(c.eq || {}).find(x => x && x.id === id);
     if (!it || !(it.r >= 1) || !RAREZAS[it.r]) return this.no(s, 'Solo se reforjan objetos raros o mejores.');

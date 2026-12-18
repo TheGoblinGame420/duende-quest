@@ -5,11 +5,17 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=513';
+import { FIESTAS } from './calendario.js?v=514';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
-export const NIVEL_MAX = 60;
+// v514 (dueño: «subo muy rápido… sube el nivel máximo a 100 y haz más largo el juego»): tope 100. Lo de fin de juego
+// (Desafíos, banda, reforjar) sigue abriendo a NIVEL_FIN = 60; el premio de chicha sigue en CHICHA.nv60.
+export const NIVEL_MAX = 100;
+export const NIVEL_FIN = 60;
+// v514: MONSTRUOS ANCESTRALES (contenido del 61 al 100 en ORIGINS). En las 4 zonas más altas, si hay un duende de nivel
+// > NIVEL_FIN cerca de un campamento, parte de sus monstruos nacen a su nivel (hasta 100), dorados, más duros y con más premio.
+export const ANCESTRAL = { zonas: ['cumbres', 'cavernas', 'abismo', 'acantilados'], prob: .55, radio: 140, vida: 1.25, premio: 1.6 };
 export const TICK_MS = 100;     // simulacion del servidor a 10 Hz
 
 // Fisica del jugador (por fotograma a 60 fps). El servidor solo la usa para
@@ -354,7 +360,9 @@ export function xpPorNivel(nvMon, nvJug) {
 // Hasta el 10 igual que siempre (aprender a jugar); desde ahi cada nivel pide
 // un 6 % mas por nivel pasado el 10: el 60 cuesta 4 veces lo de antes
 // (25-oct-2026: el dueño pidio un camino al 60 largo, con premio real).
-export function xpParaSubir(nivel) { return Math.round(40 * Math.pow(nivel, 1.5) * (nivel <= 10 ? 1 : 1 + (nivel - 10) * 0.06)); }
+// v514: XP_RITMO hace todo el camino 1,7× más largo y, pasado el 60, cada nivel pide un 2 % más por nivel.
+export const XP_RITMO = 1.7;
+export function xpParaSubir(nivel) { return Math.round(XP_RITMO * 40 * Math.pow(nivel, 1.5) * (nivel <= 10 ? 1 : 1 + (nivel - 10) * 0.06) * (nivel > 60 ? 1 + (nivel - 60) * 0.02 : 1)); }
 // MAESTRIA (despues del nivel 60): la XP ya no se tira. Cada nivel de
 // maestria pide la mitad de la XP de un nivel 60 y da oro; cada 5, un objeto
 // epico. No da estadisticas (nada de ventaja en PvP), es progreso y botin.
@@ -554,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 513;
+export const VERSION = 514;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +581,12 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 258, fecha: '18 dic 2026', items: [
+    '⬆ ¡Nivel máximo 100! Los Desafíos, la banda y reforjar siguen abriendo a nivel 60. El premio de chicha sigue siendo para quien llega a nivel 60.',
+    '⏳ Subir de nivel ahora es más largo, y del 60 al 100 todavía más: cada nivel se gana de verdad.',
+    '⚜ Monstruos ancestrales en ORIGINS: en Cumbres, Cavernas, Abismo y Acantilados, si pasas del nivel 60, muchos monstruos nacen a tu nivel (hasta 100), dorados, más duros y con más premio.',
+    '🏆 Logros nuevos: Duende Ancestral (nivel 80) y Leyenda Centenaria (nivel 100).',
+  ] },
   { n: 257, fecha: '18 dic 2026', items: [
     '🔨 Durabilidad en ORIGINS: tu arma se gasta al vencer monstruos y tu equipo al recibir golpes (al caer, todo pierde un 8 %). Cuanto mejor es la pieza (nivel, rareza, conjunto, forja), más aguanta.',
     '🛠 A 0 no pierdes nada: la pieza queda ROTA (no da sus estadísticas; el arma pega un 40 % menos) hasta que la repares en Inventario → Equipo.',
@@ -2285,7 +2299,9 @@ export const LOGROS = [
   { id: 'jefe25',    titulo: 'Azote de Jefes',     desc: 'Derrota 25 jefes',               oro: 6000,  cond: c => c.jefes >= 25 },
   { id: 'nv20',      titulo: 'Aventurero',         desc: 'Llega a nivel 20',               oro: 1500,  cond: c => c.nivel >= 20 },
   { id: 'nv40',      titulo: 'Héroe del Reino',    desc: 'Llega a nivel 40',               oro: 6000,  cond: c => c.nivel >= 40 },
-  { id: 'nv60',      titulo: 'Duende Supremo',     desc: 'Llega a nivel 60 (el máximo)',   oro: 25000, cond: c => c.nivel >= 60 },
+  { id: 'nv60',      titulo: 'Duende Supremo',     desc: 'Llega a nivel 60',   oro: 25000, cond: c => c.nivel >= 60 },
+  { id: 'nv80',      titulo: 'Duende Ancestral',   desc: 'Llega a nivel 80',   oro: 50000, cond: c => c.nivel >= 80 },   // v514
+  { id: 'nv100',     titulo: 'Leyenda Centenaria', desc: 'Llega a nivel 100 (el máximo)',   oro: 100000, cond: c => c.nivel >= 100 },
   { id: 'forja10',   titulo: 'Herrero Maestro',    desc: 'Forja un arma a +10',            oro: 5000,  cond: c => Object.values(c.forja || {}).some(n => n >= 10) },
   { id: 'skins',     titulo: 'Coleccionista',      desc: 'Consigue las 6 skins',           oro: 10000, cond: c => (c.skins || []).length >= 6 },
   { id: 'misiones',  titulo: 'Leyenda del Pueblo', desc: 'Completa todas las misiones',    oro: 20000, cond: c => ((c.mis || {}).i || 0) >= MISIONES.length },
@@ -3075,7 +3091,7 @@ export const MAZMORRAS = {
 };
 export const BANDA_MAX = 10;     // jugadores en una banda (un grupo normal: 5)
 export const BANDA_MONTURA = 3;  // semanas venciendo al Titan para su montura
-export const botinBandaNv = final => NIVEL_MAX + (final ? 6 : 4);
+export const botinBandaNv = final => NIVEL_FIN + (final ? 6 : 4);
 // Escala por jugadores dentro (n): la vida crece con cada uno, el daño poco.
 // Medido con tools/sim_mazmorra.mjs: solo, cada jefe dura ~30 s; en grupo
 // la vida crece mas que el daño del grupo (uno suele curar) y el combate
