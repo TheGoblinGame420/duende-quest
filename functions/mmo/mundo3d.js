@@ -1551,13 +1551,15 @@ export const Mundo3D = {
     const velC = 4.2 * (o.vel || 1);
     const enA = enAbismo(o.x);   // en el Abismo no se sale de su isla
     // Paso hacia (tx, tz): en la cueva por las puertas y resbalando por la roca.
+    // v501: las paredes de la casa de la base paran al monstruo (la del asaltado o la de su presa) mientras el muro aguante.
+    const muroG = this.muroBloqueo(o, s);
     const mover = (tx, tz, v) => {
       if (enC) [tx, tz] = pasoCueva(o.x, o.z, tx, tz);
       const dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz);
       if (d < 0.05) return 0;
       const paso = Math.min(d, v * dt);
       let nx = o.x + dx / d * paso, nz = o.z + dz / d * paso;
-      const bloquea = (x, z) => enC ? !caminable(x, z, 0.5) : enA ? fueraDeIsla(x, z) : CASAS.some(c => { const ddx = x - c.x, ddz = z - c.z; if (Math.abs(ddx) > 12 || Math.abs(ddz) > 12) return false;
+      const bloquea = (x, z) => enC ? !caminable(x, z, 0.5) : enA ? fueraDeIsla(x, z) : (muroG && muroG(x, z)) || CASAS.some(c => { const ddx = x - c.x, ddz = z - c.z; if (Math.abs(ddx) > 12 || Math.abs(ddz) > 12) return false;
         const co = Math.cos(c.r), si = Math.sin(c.r); return Math.abs(ddx * co - ddz * si) < c.w / 2 + 0.3 && Math.abs(ddx * si + ddz * co) < c.d / 2 + 0.3; });
       if (bloquea(nx, nz)) { if (!bloquea(nx, o.z)) nz = o.z; else if (!bloquea(o.x, nz)) nx = o.x; else return d; }
       o.ry = Math.atan2(nx - o.x, nz - o.z); o.x = nx; o.z = nz;

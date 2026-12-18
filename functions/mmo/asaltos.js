@@ -31,7 +31,7 @@ export const Asaltos = {
     k.asT = ahora; s.sucio = true;
     s.asalto = { ola: 0, ids: [], prox: ahora + ASALTO.avisoMs, fin: ahora + ASALTO.avisoMs + ASALTO.duraMs, roto: muroVida(k) <= 0 };
     this.enviar(s, { t: 'asalto', a: 'aviso', ms: ASALTO.avisoMs, ...this.infoMuro(k) });
-    this.enviar(s, { t: 'aviso', m: `⚠️ ¡Se acerca un asalto a tu base! ${ASALTO.oleadas} oleadas de monstruos van a golpear tu casa. Defiéndela o refúgiate dentro mientras el muro aguante.` });
+    this.enviar(s, { t: 'aviso', m: `⚠️ ¡Se acerca un asalto a tu base! ${ASALTO.oleadas} oleadas de monstruos van a golpear tu casa. Entra: las paredes los paran y desde dentro les pegas a través del muro. Si lo rompen, entran.` });
   },
   // Dónde aparecen: a 26-34 m del centro de la base, en tierra firme y fuera del pueblo.
   puntoAsalto(k) {
@@ -101,10 +101,22 @@ export const Asaltos = {
   metaAsalto(o) {
     const s = this.porUid.get(o.ex3.asalto);
     if (!s || !s.c) return null;
-    const g = casaGeo(this.casaDe(s.c)), l = g.local(o.x, o.z), w = g.W / 2 + 0.7, d = g.D / 2 + 0.7;
+    const g = casaGeo(this.casaDe(s.c)), l = g.local(o.x, o.z), w = g.W / 2 + 0.55, d = g.D / 2 + 0.55;
     let lx = Math.max(-w, Math.min(w, l.lx)), lz = Math.max(-d, Math.min(d, l.lz));
     if (Math.abs(lx) < w && Math.abs(lz) < d) { if (w - Math.abs(lx) < d - Math.abs(lz)) lx = Math.sign(lx || 1) * w; else lz = Math.sign(lz || 1) * d; }
     return g.mundo(lx, lz);
+  },
+  // v501: función (x, z) → ¿choca con la casa? para el monstruo o (asaltante, o el que persigue a su dueño). null si no hay casa que mirar.
+  muroBloqueo(o, presa) {
+    const uid = (o.ex3 && o.ex3.asalto) || (presa && presa.c && presa.c.casa && presa.c.uid);
+    if (!uid) return null;
+    const s = (presa && presa.c && presa.c.uid === uid) ? presa : this.porUid.get(uid);
+    if (!s || !s.c || !s.c.casa) return null;
+    const k = this.casaDe(s.c);
+    if (muroVida(k) <= 0) return null;   // muro roto: se entra
+    const g = casaGeo(k), w = g.W / 2 + 0.35, d = g.D / 2 + 0.35, b = baseCentro(k);
+    if (Math.hypot(o.x - b.x, o.z - b.z) > 40) return null;
+    return (x, z) => { const l = g.local(x, z); return Math.abs(l.lx) < w && Math.abs(l.lz) < d; };
   },
   metaAsaltoCentro(o) { const s = this.porUid.get(o.ex3.asalto); return s && s.c ? casaGeo(this.casaDe(s.c)).centro : null; },
   // «¡Que vengan!»: pedir el asalto tú mismo (en tu base, Nv 5+, 5 min después del último).

@@ -3953,8 +3953,18 @@ async function pruebasPatio() {
       const gl = K.casaGeo(kA).local(o1.x, o1.z);
       chequear(kA.mu < mu0 && Math.abs(gl.lx) < K.casaGeo(kA).W / 2 + 1.5 && Math.abs(gl.lz) < K.casaGeo(kA).D / 2 + 1.5, 'el asaltante camina hasta tu casa y golpea el muro');
       chequear(mundo.refugio3(t), 'con el muro en pie sigues a salvo dentro');
+      // v501: con el muro en pie las paredes lo paran (aunque vaya por la puerta); desde dentro se le pega.
+      const gA = K.casaGeo(kA), dentroG = o => { const l = gA.local(o.x, o.z); return Math.abs(l.lx) < gA.W / 2 && Math.abs(l.lz) < gA.D / 2; };
+      const pu = gA.mundo(0, gA.D / 2 + 2); o1.x = o1.hx = pu.x; o1.z = o1.hz = pu.z; t.muerto = false; t.hp = t.st.maxHp;
+      let entro = false; for (let i = 0; i < 80; i++) { reloj += 100; mundo.ia3d(o1, [t], Date.now()); if (dentroG(o1)) entro = true; }
+      chequear(!entro && t.hp === t.st.maxHp, 'con el muro en pie el asaltante no entra a la casa ni por la puerta');
+      { const l = gA.local(o1.x, o1.z), cx = Math.max(-gA.W / 2 + .5, Math.min(gA.W / 2 - .5, l.lx)), cz = Math.max(-gA.D / 2 + .5, Math.min(gA.D / 2 - .5, l.lz));
+        chequear(Math.hypot(l.lx - cx, l.lz - cz) < 3.2, 'y queda al alcance de tu golpe desde dentro, pegado a la pared'); }
       kA.mu = 1; mundo.golpeMuro(o1, Date.now());
       chequear(kA.mu === 0 && !mundo.refugio3(t), 'si rompen el muro, dentro ya no estás a salvo');
+      o1.atkEn = Date.now() + 1e9; o1.obj = t.id; o1.amen.set(t.id, 100);
+      for (let i = 0; i < 80 && !dentroG(o1); i++) { reloj += 100; mundo.ia3d(o1, [t], Date.now()); }
+      chequear(dentroG(o1), 'con el muro roto, entran a buscarte');
       kA.mt.adobe = 0; kA.mt.tabla = 0; t.limpiar(); mundo.repararMuro(t);
       chequear(kA.mu === 0 && t.ultimos('no').length, 'sin adobe ni tablas no se repara');
       kA.mt.adobe = 5; kA.mt.tabla = 5; mundo.repararMuro(t);
