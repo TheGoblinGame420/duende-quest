@@ -86,6 +86,15 @@ export function baseRy(b) { return Math.atan2(-b.x, -b.z); }   // mira hacia la 
 export function posEstr(k, id) { const p = k && k.pd && k.pd[id]; return Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) ? p : [...BASE3D.pos[id], 0]; }
 // Pasa de coordenadas de la base al mundo.
 export function baseAMundo(b, dx, dz) { const ry = baseRy(b), c = Math.cos(ry), s = Math.sin(ry); return { x: b.x + dx * c + dz * s, z: b.z - dx * s + dz * c }; }
+// v499: la casa de la base 3D se recorre por dentro y es un REFUGIO (como la base de los juegos de supervivencia):
+// dentro, los monstruos no te hacen daño ni te persiguen. Tamaño por nivel de la casa: ancho (x) y fondo (z), en metros.
+export const CASA_TAM = { 1: [7, 6], 2: [9, 7], 3: [11, 8] };
+export function dentroCasa(k, x, z, margen) {
+  const b = baseCentro(k), nv = Math.max(1, Math.min(3, (k && k.nv) | 0 || 1)), [W, D] = CASA_TAM[nv];
+  const p = (k && k.pd && k.pd.casa) || [...BASE3D.pos.casa, 0], l = mundoABase(b, x, z), X = l.dx - p[0], Z = l.dz - p[1], c = Math.cos(p[2]), s = Math.sin(p[2]);
+  const lx = X * c - Z * s, lz = X * s + Z * c, m = margen || 0;
+  return Math.abs(lx) < W / 2 + m && Math.abs(lz) < D / 2 + m;
+}
 export function mundoABase(b, x, z) { const ry = baseRy(b), c = Math.cos(ry), s = Math.sin(ry), X = x - b.x, Z = z - b.z; return { dx: X * c - Z * s, dz: X * s + Z * c }; }
 // ¿Se puede poner aquí la pieza id? ('' = sí; si no, el motivo). otros: [[id, dx, dz]].
 export function huecoEstr(id, dx, dz, k) {

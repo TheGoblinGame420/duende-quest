@@ -3160,6 +3160,7 @@ export class MmoWorld {
     // El Escudo (consumible que se puede comprar) protege de monstruos, no de jugadores.
     if ((ahora < s.inv && !pct && !duelo && !pvp) || (ahora < s.escudo && !duelo && !pvp) || this.aura(s, 'bloque')) return;
     if (s.dios && s.diosModo && s.diosModo.inv) return;   // Modo Dios: invencible
+    if (!duelo && !pvp && this.refugio3 && this.refugio3(s)) return;   // v499: dentro de tu casa (base 3D) los monstruos no te dañan
     if (this.orbitaBloquea(s, fuente)) return;   // Orbe Flotante (armas.js)
     // ESQUIVAR de ORIGINS (esquivar3d): golpes de monstruo y balas. Ni pisotones/zonas ni jugadores.
     if (ahora < (s.esqInv || 0) && fuente && fuente.id && !fuente.zona && !pct && !duelo && !pvp) { this.enviar(s, { t: 'mesq', id: fuente.id }); return; }

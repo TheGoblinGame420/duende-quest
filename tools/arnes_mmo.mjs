@@ -3929,6 +3929,16 @@ async function pruebasPatio() {
     reloj += 1100; t.p = { x: sx + 60, z: sz + 60 }; t.casaT = 0; t.limpiar(); await t.mandar({ t: 'patio', a: 'mueble', b: 'poner', id: 'mesa' });
     chequear(t.c.casa.m.length === m0 && t.ultimos('no').length, 'lejos de tu base no se ponen muebles');
     t.p = { x: sx, z: sz };
+    // v499: la casa es refugio. Dentro, los monstruos no te dañan ni te eligen; fuera sí.
+    const kR = mundo.casaDe(t.c), bR = K.baseCentro(kR), pR = (kR.pd && kR.pd.casa) || [...K.BASE3D.pos.casa, 0], wR = K.baseAMundo(bR, pR[0], pR[1]);
+    t.p = { x: wR.x, z: wR.z }; t.muerto = false; t.hp = t.st.maxHp; t.inv = 0; t.escudo = 0; t.esqInv = 0;
+    chequear(mundo.refugio3(t) && K.dentroCasa(kR, wR.x, wR.z), 'en medio de tu casa estás en el refugio');
+    const hpR = t.hp; mundo.herir(t, 50, { id: 999 });
+    chequear(t.hp === hpR, 'dentro de tu casa un monstruo no te hace daño');
+    const fR = K.baseAMundo(bR, pR[0], pR[1] + 12); t.p = { x: fR.x, z: fR.z };
+    mundo.herir(t, 50, { id: 999 });
+    chequear(!mundo.refugio3(t) && t.hp < hpR, 'fuera de la casa sí te hieren');
+    t.hp = t.st.maxHp; t.p = { x: sx, z: sz };
     // Visitas y corazones.
     const v = await entrar3d('Visitante', 'granja3');
     v.p = { x: 0, z: 0 }; v.limpiar(); v.casaT = 0; await v.mandar({ t: 'patio', a: 'visitas' });

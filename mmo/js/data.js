@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=498';
+import { FIESTAS } from './calendario.js?v=499';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -554,7 +554,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 498;
+export const VERSION = 499;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -573,6 +573,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 243, fecha: '17 dic 2026', items: [
+    '🛡️ ORIGINS: tu casa ahora es un REFUGIO. Si entras por la puerta, los monstruos dejan de perseguirte y no te pueden hacer daño. Sal cuando estés listo para pelear.',
+    '🪑 ORIGINS: muebles de la casa rehechos con mucho más detalle: cama con cabecera tallada y frazada andina, mesa con mantel, frutero, olla y sillas con respaldo, librero con libros, chimenea con leños ardiendo, cofre con candado que brilla, caballete con un paisaje de los Andes y más.'
+  ] },
   { n: 242, fecha: '17 dic 2026', items: [
     '🏠 ORIGINS: ya puedes ENTRAR a tu casa. Tiene puerta, piso de tablas, paredes de adobe y, al cruzar la puerta, el techo se esconde para que veas por dentro.',
     '🪑 Tus muebles aparecen dentro de la casa 3D y se acomodan solos. En «Mi base» → «Muebles de tu casa» los construyes, pones, guardas o amplías la casa (hasta 11 × 8 m).',

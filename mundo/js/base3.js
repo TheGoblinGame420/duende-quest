@@ -11,8 +11,8 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=498';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase } from '/mmo/js/casa.js?v=498';
+import { triangulos } from './kenney.js?v=499';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM } from '/mmo/js/casa.js?v=499';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -241,7 +241,6 @@ const ESTR = {
 // muebles de la casa (c.casa.m, los mismos de CLASSIC) repartidos dentro. Dos mallas: «bajo» (piso, zócalo,
 // paredes hasta CORTE y muebles) y «alto» (paredes de arriba, vigas y techo), que se esconde cuando entras para
 // ver dentro (como una maqueta). Choques: una cadena de círculos por las paredes, con el hueco de la puerta.
-export const CASA_TAM = { 1: [7, 6], 2: [9, 7], 3: [11, 8] };   // ancho (x) y fondo (z), en metros
 const ALTO = 2.7, CORTE = 1.15, GRUESO = .32, PUERTA = 2.1;
 function casaDentro(nv, pt, mb) {
   pt = pt || {}; mb = mb || [];
@@ -315,31 +314,171 @@ function casaDentro(nv, pt, mb) {
   return { B, A, choques, W, D };
 }
 // Muebles en 3D (ids de MUEBLES de mmo/js/casa.js + cama3/altar3 de las partes). f(L, x, z, ry) y f.pool = dónde va.
+// v499: muebles con más detalle. Todo se dibuja en coordenadas del mueble (+z = su frente) y se gira con él.
+const Mx = (L, x, z, ry) => {
+  const c = Math.cos(ry || 0), s = Math.sin(ry || 0), X = (lx, lz) => x + lx * c + lz * s, Z = (lx, lz) => z - lx * s + lz * c;
+  return {
+    b: (lx, y, lz, w, h, d, col, t, tapa) => L.caja(X(lx, lz), y, Z(lx, lz), w, h, d, col, t || 0, ry || 0, tapa),
+    p: (lx, y, lz, r, h, n, col, t, tapa) => L.prisma(X(lx, lz), y, Z(lx, lz), r, h, n, col, t || 0, 'y', tapa),
+    px: (lx, y, lz, r, h, n, col, t) => L.prisma(X(lx, lz), y, Z(lx, lz), r, h, n, col, t || 0, 'x', null, ry || 0),
+    k: (lx, y, lz, r, h, n, col, t) => L.cono(X(lx, lz), y, Z(lx, lz), r, h, n, col, t || 0),
+  };
+};
+const MAD = '#9a6634', MADC = '#b98149', MADO = '#5e3b1c', TELA = ['#c0392b', '#f2c14e', '#1f8a5b', '#2563eb', '#f2c14e', '#c0392b'];
 const MUEBLE3D = {
-  alfombra(L, x, z, ry, W, D) { const a = Math.min(3.2, W * .45), b = Math.min(2.2, D * .42); L.caja(x, .1, z, a, .03, b, C.rojo); for (let i = 0; i < 4; i++) L.caja(x, .11, z - b / 2 + .25 + i * (b - .5) / 3, a * .96, .03, .12, ['#f2c14e', '#2f855a', '#2563eb', '#f2c14e'][i]); },
-  mesa(L, x, z, ry, sillas) {
-    L.caja(x, .1, z, 1.5, .72, .9, C.madera, 0, 0, '#a87444'); L.caja(x, .82, z, 1.65, .07, 1.0, '#a87444');
-    L.prisma(x - .3, .89, z, .14, .12, 8, '#c2410c', 0, 'y'); L.caja(x + .35, .89, z + .1, .3, .04, .3, '#f1ece0'); L.prisma(x + .35, .93, z + .1, .08, .1, 6, C.fuego, 7);   // olla, plato y vela
-    const n = Math.max(2, Math.min(4, sillas || 0));
-    for (let i = 0; i < n; i++) { const sx = i < 2 ? (i ? .45 : -.45) : (i === 2 ? -.45 : .45), sz = i < 2 ? .85 : -.85; L.caja(x + sx, .1, z + sz, .45, .42, .42, C.maderaO); }
+  alfombra(L, x, z, ry, W, D) {   // manta andina con borde, rombos y flecos
+    const a = Math.min(3.4, W * .46), b = Math.min(2.3, D * .44), m = Mx(L, x, z, 0);
+    m.b(0, .1, 0, a + .14, .025, b + .14, '#7a1f1f'); m.b(0, .11, 0, a, .03, b, '#b83228');
+    for (let i = 0; i < 2; i++) { const e = (i ? 1 : -1) * (b / 2 - .16); m.b(0, .125, e, a * .94, .03, .1, '#f2c14e'); m.b(0, .125, e * .78, a * .94, .03, .05, '#1f8a5b'); }
+    for (let i = -2; i <= 2; i++) { m.b(i * a * .17, .13, 0, .26, .03, .26, '#f2c14e', 0); m.b(i * a * .17, .135, 0, .13, .03, .13, i % 2 ? '#2563eb' : '#1f8a5b'); }
+    for (let i = 0; i < 12; i++) for (const sx of [-1, 1]) m.b(sx * (a / 2 + .1), .105, -b / 2 + .1 + i * (b - .2) / 11, .1, .02, .035, '#f1ece0');
   },
-  cama(L, x, z, ry) { L.caja(x, .1, z, 1.2, .42, 2.1, C.madera, 0, ry); L.caja(x, .52, z, 1.1, .14, 1.9, C.paja, 0, ry); L.caja(x, .66, z + .2, 1.12, .07, 1.3, C.rojo, 0, ry); L.caja(x, .66, z - .7, .8, .14, .35, '#fff7e6', 0, ry); L.caja(x, .1, z - 1.05, 1.2, 1.05, .14, C.maderaO, 0, ry); },
-  cama3(L, x, z, ry) { MUEBLE3D.cama(L, x, z, ry); L.caja(x, .74, z + .2, 1.14, .04, .3, C.oro, 0, ry); },
-  baul(L, x, z, ry) { L.caja(x, .1, z, .95, .5, .6, '#7a4a20', 0, ry); L.prisma(x, .6, z, .3, .95, 8, '#7a4a20', 0, 'x', null, ry); L.caja(x, .2, z, 1, .08, .64, C.oro, 0, ry); L.caja(x, .5, z + .31, .16, .16, .04, C.oro, 7, ry); },
-  planta(L, x, z) { L.prisma(x, .1, z, .26, .45, 8, '#b45309', 0, 'y', '#5b3a1a'); for (let i = 0; i < 5; i++) L.cono(x + Math.cos(i * 1.3) * .12, .55, z + Math.sin(i * 1.3) * .12, .14, .55, 5, i % 2 ? C.hoja : C.hojaC); L.caja(x + .1, .95, z, .1, .1, .1, '#f472b6', 7); L.caja(x - .12, 1, z + .05, .1, .1, .1, '#fde047', 7); },
-  farol(L, x, z) { farol(L, x, z, 1.5); },
-  estante(L, x, z, ry) { L.caja(x, .1, z, 1.5, 2, .4, C.maderaO, 0, ry); for (let k = 0; k < 4; k++) { L.caja(x, .3 + k * .45, z + .05, 1.4, .05, .38, C.madera, 0, ry); for (let b = 0; b < 6; b++) L.caja(x - .55 + b * .22 + rnd(k, b) * .05, .35 + k * .45, z + .06, .14, .28 + rnd(b, k) * .1, .26, ['#b91c1c', '#1d4ed8', '#15803d', '#a16207', '#7c3aed'][(b + k) % 5], 0, ry); } },
-  fogon(L, x, z, ry) { L.caja(x, .1, z, 1.2, .7, .8, C.adobeO, 0, ry, C.adobe); L.caja(x, .3, z + .41, .5, .3, .04, C.fuego, 7, ry); L.prisma(x, .8, z, .28, .35, 8, '#334155', 0, 'y'); L.caja(x, 1.15, z, .3, .2, .3, '#e2e8f0', 7); },
-  cantaro(L, x, z) { L.caja(x, .1, z, .6, .6, .6, C.piedra, 3, 0, C.musgo); L.prisma(x, .7, z, .25, .45, 10, '#7c3aed', 0, 'y'); L.cono(x, 1.15, z, .16, .2, 10, '#a855f7', 7); },
-  muneco(L, x, z) { poste(L, x, z, 1.6); L.caja(x, .8, z, .6, .65, .35, C.paja); L.caja(x, 1.5, z, .36, .36, .32, C.paja); L.caja(x, 1.05, z, .9, .1, .1, C.maderaO); L.caja(x, .95, z + .18, .3, .3, .02, C.rojo); },
-  yunque(L, x, z) { L.prisma(x, .1, z, .32, .5, 8, C.madera, 0, 'y', C.tierraC); L.caja(x, .6, z, .55, .18, .28, C.hierro); L.caja(x, .78, z, .85, .14, .32, C.hierro); },
-  trofeos(L, x, z, ry) { L.caja(x, .1, z, 1.4, .9, .45, C.maderaO, 0, ry); L.caja(x, 1, z, 1.5, .06, .5, C.madera, 0, ry); L.prisma(x - .45, 1.06, z, .12, .3, 8, C.oro, 7, 'y'); L.cono(x, 1.06, z, .18, .45, 4, C.esmeralda, 7); L.caja(x + .45, 1.06, z, .26, .32, .08, '#cbd5e1', 0, ry); },
-  cuadro(L, x, z, ry) { L.caja(x, .3, z, 1.1, .8, .06, '#5e3b1c', 0, ry); L.caja(x, .36, z, .95, .66, .08, '#38bdf8', 0, ry); L.caja(x, .36, z, .95, .2, .09, '#1d7f9a', 0, ry); L.caja(x + .2, .55, z, .3, .2, .1, '#f1ece0', 0, ry); },
-  bandera(L, x, z, ry) { for (const [k, c] of [[-1, '#d91023'], [0, '#ffffff'], [1, '#d91023']]) L.caja(x + Math.cos(ry || 0) * k * .32, .38, z - Math.sin(ry || 0) * k * .32, .32, .7, .05, c, 0, ry); },
-  ventana(L, x, z, ry) { L.caja(x, .3, z, 1, .8, .06, C.madera, 0, ry); L.caja(x, .35, z, .85, .65, .08, '#7dd3fc', 7, ry); L.caja(x, .35, z, .05, .65, .1, C.madera, 0, ry); },
-  chimenea(L, x, z, ry) { L.caja(x, .1, z, 1.5, 1.2, .7, C.piedra, 3, ry, C.musgo); L.caja(x, .2, z, .8, .6, .74, '#1c1007', 0, ry); L.caja(x, .22, z, .6, .4, .76, C.fuego, 7, ry); L.caja(x, 1.3, z, 1.7, .12, .8, C.madera, 0, ry); L.caja(x, 1.42, z, .5, 1.3, .5, C.piedra, 3, ry); },
-  arbolito(L, x, z) { L.prisma(x, .1, z, .1, .3, 6, C.maderaO, 0, 'y'); for (let k = 0; k < 3; k++) L.cono(x, .35 + k * .4, z, .6 - k * .15, .7, 8, '#166534'); L.cono(x, 1.6, z, .12, .2, 5, '#fde047', 7); for (let i = 0; i < 7; i++) L.caja(x + Math.cos(i * 2.1) * (.4 - i * .04), .5 + i * .16, z + Math.sin(i * 2.1) * (.4 - i * .04), .08, .08, .08, ['#ef4444', '#fde047', '#38bdf8'][i % 3], 7); },
-  altar3(L, x, z, ry) { L.caja(x, .1, z, 1, .8, .8, C.adobe, 0, ry, C.adobeO); L.caja(x, .9, z, 1.15, .1, .9, C.piedra, 3, ry); L.prisma(x, 1, z, .26, .5, 8, '#5eead4', 7, 'y', '#99f6e4'); L.cono(x, 1.5, z, .16, .2, 8, '#5eead4', 7); L.caja(x - .4, 1, z + .2, .1, .2, .1, C.fuego, 7); L.caja(x + .4, 1, z + .2, .1, .2, .1, C.fuego, 7); },
+  mesa(L, x, z, ry, sillas) {   // mesa con patas, mantel, frutero, olla, tazas y vela
+    const m = Mx(L, x, z, 0);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m.b(sx * .68, .1, sz * .38, .1, .72, .1, MADO);
+    m.b(0, .64, 0, 1.4, .08, .8, MAD); m.b(0, .82, 0, 1.7, .08, 1.02, MADC); m.b(0, .9, 0, .5, .015, 1.04, '#b83228'); m.b(0, .905, 0, .5, .015, .1, '#f2c14e');
+    m.p(-.45, .9, .05, .2, .08, 10, '#d97706'); for (const [fx, fz, fc] of [[-.5, 0, '#ef4444'], [-.4, .1, '#fde047'], [-.42, -.04, '#84cc16']]) m.b(fx, .97, fz, .1, .1, .1, fc);
+    m.p(.42, .9, -.12, .17, .2, 10, '#7c2d12', 0, '#3f1d0b'); m.b(.42, 1.1, -.12, .3, .03, .03, '#3f1d0b');
+    m.p(.1, .9, .3, .06, .12, 8, '#f1ece0'); m.p(-.1, .9, -.3, .06, .12, 8, '#f1ece0');
+    m.p(.6, .9, .3, .05, .14, 6, '#fff7e6'); m.b(.6, 1.05, .3, .05, .08, .05, '#ffcf6b', 7);
+    const n = Math.max(2, Math.min(4, sillas || 0));
+    const SIL = n > 2 ? [[-.42, .95, 0], [.42, -.95, Math.PI], [.42, .95, 0], [-.42, -.95, Math.PI]] : [[0, .95, 0], [0, -.95, Math.PI]];
+    for (let i = 0; i < n; i++) {   // sillas con respaldo, mirando a la mesa
+      const [lx, lz, r] = SIL[i], s = Mx(L, x + lx, z + lz, r);
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.b(a * .17, .1, b * .15, .06, .38, .06, MADO);
+      s.b(0, .48, 0, .44, .06, .4, MADC); s.b(0, .54, 0, .34, .02, .3, '#b83228');
+      s.b(-.19, .54, .17, .05, .5, .05, MADO); s.b(.19, .54, .17, .05, .5, .05, MADO); s.b(0, .85, .17, .44, .14, .05, MAD); s.b(0, .68, .17, .38, .05, .04, MAD);
+    }
+  },
+  cama(L, x, z, ry, W, D, rica) {   // cama con patas, cabecera tallada, colchón, almohada y frazada andina
+    const m = Mx(L, x, z, ry), mad = rica ? '#7a3e1c' : MAD;
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m.b(a * .55, .1, b * .95, .12, .38, .12, MADO);
+    m.b(0, .3, 0, 1.2, .16, 2.05, mad); m.b(0, .46, 0, 1.1, .16, 1.95, '#f1e3c4');
+    m.b(0, .62, .25, 1.14, .08, 1.4, rica ? '#7c3aed' : '#b83228'); for (let i = 0; i < 4; i++) m.b(0, .66, -.3 + i * .32 + .25, 1.16, .03, .07, TELA[i + 1]);
+    m.b(0, .62, -.72, .82, .16, .38, '#fff7e6'); m.b(0, .7, -.72, .7, .06, .3, '#ffffff');
+    m.b(0, .1, -1.05, 1.26, 1.25, .14, MADO); m.b(0, 1.05, -1.05, 1.36, .14, .2, mad); for (const a of [-1, 1]) { m.b(a * .63, .1, -1.05, .14, 1.45, .2, mad); m.b(a * .63, 1.55, -1.05, .2, .1, .22, rica ? C.oro : MADC); }
+    m.b(0, .7, -1.13, .5, .3, .04, rica ? C.oro : MADC, rica ? 7 : 0);
+    m.b(0, .1, 1.02, 1.26, .62, .12, MADO); m.b(0, .72, 1.02, 1.3, .08, .16, mad);
+  },
+  cama3(L, x, z, ry, W, D) { MUEBLE3D.cama(L, x, z, ry, W, D, true); const m = Mx(L, x, z, ry); for (const a of [-1, 1]) m.b(a * .63, .82, 1.02, .1, .1, .1, C.oro, 7); },
+  baul(L, x, z, ry) {   // cofre con tapa curva, flejes, esquinas y candado que brilla
+    const m = Mx(L, x, z, ry);
+    for (const a of [-1, 1]) for (const b of [-1, 1]) m.b(a * .42, .1, b * .24, .1, .06, .1, MADO);
+    m.b(0, .16, 0, 1, .46, .62, '#7a4a20'); m.px(0, .62, 0, .31, 1, 10, '#8a5428');
+    for (const a of [-.33, 0, .33]) { m.b(a, .16, 0, .08, .48, .66, '#c9a24a'); m.px(a, .62, 0, .335, .08, 10, '#c9a24a'); }
+    m.b(0, .3, .325, .22, .26, .04, C.hierro); m.b(0, .36, .35, .1, .12, .03, C.oro, 7);
+    for (const a of [-1, 1]) m.b(a * .48, .16, .3, .06, .46, .06, C.hierro);
+  },
+  planta(L, x, z) {   // maceta de barro con borde y una mata con flores
+    const m = Mx(L, x, z, 0);
+    m.p(0, .1, 0, .24, .42, 10, '#b45309'); m.p(0, .46, 0, .29, .09, 10, '#c2620f', 0, '#4a2c12'); m.b(0, .2, 0, .5, .05, .5, '#e3b25b');
+    for (let i = 0; i < 7; i++) { const a = i * .9; m.k(Math.cos(a) * .14, .52, Math.sin(a) * .14, .13, .5 + (i % 3) * .14, 5, i % 2 ? '#3f9a3a' : '#5cb84a'); }
+    for (const [fx, fy, fz, fc] of [[.12, 1.0, 0, '#f472b6'], [-.14, 1.08, .05, '#fde047'], [0, 1.14, -.12, '#f87171'], [-.05, .92, .16, '#c084fc']]) { m.b(fx, fy, fz, .13, .05, .13, fc); m.b(fx, fy + .03, fz, .05, .05, .05, '#fde68a'); }
+  },
+  farol(L, x, z) {   // farol de pie con base de piedra
+    const m = Mx(L, x, z, 0);
+    m.p(0, .1, 0, .22, .1, 8, C.piedra, 3); m.p(0, .2, 0, .05, 1.3, 6, '#3f3f46');
+    m.b(0, 1.45, 0, .36, .05, .36, '#27272a'); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m.b(a * .15, 1.5, b * .15, .04, .42, .04, '#27272a');
+    m.b(0, 1.52, 0, .26, .36, .26, '#ffd27a', 7); m.b(0, 1.6, 0, .1, .16, .1, '#fff3c4', 7);
+    m.k(0, 1.92, 0, .27, .2, 4, '#27272a'); m.b(0, 2.1, 0, .06, .08, .06, '#27272a');
+  },
+  estante(L, x, z, ry) {   // librero con costados, cornisa, libros, jarrón y vela
+    const m = Mx(L, x, z, ry);
+    m.b(0, .1, -.16, 1.5, 2, .06, MADO); for (const a of [-1, 1]) m.b(a * .72, .1, 0, .08, 2.05, .4, MAD); m.b(0, 2.1, 0, 1.62, .1, .46, MADC); m.b(0, .1, .02, 1.4, .12, .38, MAD);
+    for (let k = 0; k < 4; k++) {
+      const y = .22 + k * .47; m.b(0, y, 0, 1.38, .05, .38, MADC);
+      let bx = -.6;
+      for (let b = 0; b < 7; b++) { const w = .1 + rnd(k, b) * .07, h = .26 + rnd(b, k) * .12; if (k === 2 && b === 4) { m.p(bx + .08, y + .05, 0, .09, .26, 8, '#0e7490'); bx += .2; continue; } m.b(bx + w / 2, y + .05, .02, w, h, .28, ['#9f1239', '#1d4ed8', '#15803d', '#a16207', '#7c3aed', '#c2410c'][(b + k * 2) % 6]); m.b(bx + w / 2, y + .05 + h * .7, .165, w * 1.02, .03, .01, '#f2c14e'); bx += w + .015; if (bx > .55) break; }
+    }
+    m.p(.5, 2.2, 0, .05, .12, 6, '#fff7e6'); m.b(.5, 2.34, 0, .05, .07, .05, '#ffcf6b', 7);
+  },
+  fogon(L, x, z, ry) {   // cocina de barro con boca de fuego, leña, olla y vapor
+    const m = Mx(L, x, z, ry);
+    m.b(0, .1, 0, 1.25, .72, .82, C.adobeO, 0, C.adobe); m.b(0, .8, 0, 1.3, .06, .86, '#a0703f');
+    m.b(0, .22, .42, .56, .34, .04, '#1c1007'); m.b(0, .24, .43, .44, .22, .04, C.fuego, 7); m.b(0, .32, .44, .24, .12, .04, '#ffe08a', 7);
+    for (const a of [-.12, .12]) m.b(a, .18, .55, .1, .1, .32, MADO);
+    m.p(-.22, .86, 0, .24, .3, 10, '#334155', 0, '#1e293b'); m.b(-.22, 1.18, 0, .34, .03, .03, '#1e293b');
+    for (let i = 0; i < 3; i++) m.b(-.22 + (i - 1) * .06, 1.25 + i * .16, (i % 2) * .05, .1 - i * .02, .1, .1 - i * .02, '#e2e8f0', 7);
+    m.p(.34, .86, .1, .12, .1, 8, '#b45309'); m.b(.4, .86, -.2, .3, .04, .18, MADC);
+  },
+  cantaro(L, x, z) {   // gran cántaro de chicha con dibujos sobre pedestal
+    const m = Mx(L, x, z, 0);
+    m.b(0, .1, 0, .7, .4, .7, C.piedra, 3, C.musgo); m.b(0, .5, 0, .78, .06, .78, '#8a8377');
+    m.p(0, .56, 0, .22, .12, 12, '#6d28d9'); m.p(0, .68, 0, .32, .34, 12, '#7c3aed'); m.p(0, .74, 0, .325, .06, 12, '#f2c14e'); m.p(0, .9, 0, .328, .04, 12, '#dc2626');
+    m.p(0, 1.02, 0, .2, .14, 12, '#7c3aed'); m.p(0, 1.16, 0, .14, .12, 12, '#6d28d9'); m.p(0, 1.28, 0, .17, .04, 12, '#5b21b6', 0, '#2e1065');
+    m.b(0, 1.32, 0, .16, .02, .16, '#c084fc', 7);
+    for (const a of [-1, 1]) m.b(a * .32, .95, 0, .06, .16, .06, '#6d28d9');
+  },
+  muneco(L, x, z) {   // muñeco de práctica: poste, cuerpo de paja atado, cabeza con cara, diana y brazos
+    const m = Mx(L, x, z, 0);
+    m.b(0, .1, 0, .5, .1, .5, MADO); m.b(0, .2, 0, .14, 1.55, .14, MAD);
+    m.p(0, .75, 0, .28, .7, 8, C.paja, 0, '#c9a24a'); for (const y of [.85, 1.25]) m.p(0, y, 0, .29, .05, 8, '#8a5a2e');
+    m.b(0, 1.15, 0, 1, .1, .1, MAD); for (const a of [-1, 1]) m.p(a * .52, 1.05, 0, .1, .25, 6, C.paja);
+    m.p(0, 1.48, 0, .2, .34, 8, '#e5c46a'); m.b(-.07, 1.64, .19, .05, .05, .02, '#1c1007'); m.b(.07, 1.64, .19, .05, .05, .02, '#1c1007'); m.b(0, 1.55, .19, .12, .03, .02, '#7f1d1d');
+    m.p(0, 1.8, 0, .22, .05, 8, '#7a1f1f'); m.k(0, 1.84, 0, .14, .14, 8, '#b83228');
+    m.b(0, .95, .29, .34, .34, .02, '#f1ece0'); m.b(0, .99, .3, .24, .24, .02, '#dc2626'); m.b(0, 1.05, .31, .1, .1, .02, '#f1ece0');
+  },
+  yunque(L, x, z, ry) {   // yunque sobre tocón, con martillo y tenazas
+    const m = Mx(L, x, z, ry);
+    m.p(0, .1, 0, .34, .5, 10, '#6b4526', 0, '#c79a5e'); for (let i = 0; i < 4; i++) m.b(Math.cos(i * 1.6) * .32, .1, Math.sin(i * 1.6) * .32, .12, .08, .12, '#4a2c12');
+    m.b(0, .6, 0, .5, .1, .34, '#3f3f46'); m.b(0, .7, 0, .26, .14, .22, '#52525b'); m.b(0, .84, 0, .66, .14, .3, '#71717a', 0, '#a1a1aa'); m.k(.33, .86, 0, .1, .3, 6, '#71717a'); 
+    m.b(-.14, .98, .04, .3, .05, .05, MAD); m.b(-.02, .96, .04, .08, .1, .14, '#3f3f46');
+    m.b(.1, .1, .4, .5, .04, .06, '#52525b');
+  },
+  trofeos(L, x, z, ry) {   // vitrina de trofeos: copa, gema, escudo y medalla
+    const m = Mx(L, x, z, ry);
+    m.b(0, .1, 0, 1.45, .85, .48, MADO); m.b(0, .95, 0, 1.55, .07, .54, MADC); for (const a of [-.36, .36]) m.b(a, .3, .245, .66, .5, .02, MAD); for (const a of [-.06, .06]) m.b(a, .5, .26, .04, .08, .02, C.oro);
+    m.p(-.5, 1.02, 0, .12, .06, 8, C.oro); m.p(-.5, 1.08, 0, .04, .12, 6, C.oro); m.p(-.5, 1.2, 0, .14, .16, 8, '#f6c453', 7); for (const a of [-1, 1]) m.b(-.5 + a * .17, 1.24, 0, .05, .1, .03, C.oro);
+    m.b(-.12, 1.02, 0, .2, .08, .2, '#3f3f46'); m.k(-.12, 1.1, 0, .13, .2, 6, C.esmeralda, 7); m.b(-.12, 1.06, 0, .2, .04, .2, '#34d399', 7);
+    m.b(.25, 1.02, -.05, .3, .38, .05, '#94a3b8'); m.b(.25, 1.08, -.02, .22, .28, .04, '#1d4ed8'); m.b(.25, 1.18, 0, .08, .08, .03, C.oro, 7);
+    m.b(.55, 1.02, 0, .06, .26, .06, '#b83228'); m.p(.55, 1.28, 0, .09, .03, 10, C.oro, 7);
+  },
+  cuadro(L, x, z, ry) {   // caballete con un paisaje andino: cielo, nevado, sol y lago
+    const m = Mx(L, x, z, ry);
+    for (const a of [-1, 1]) m.b(a * .38, .1, .1, .06, 1.25, .06, MAD); m.b(0, .1, -.25, .06, 1.2, .06, MAD); m.b(0, .45, .12, .9, .06, .08, MAD);
+    m.b(0, .5, .14, 1, .78, .05, '#5e3b1c'); m.b(0, .56, .17, .88, .66, .02, '#7dd3fc');
+    m.b(0, .56, .18, .88, .18, .02, '#1d7f9a'); m.b(-.15, .72, .185, .5, .2, .02, '#64748b'); m.b(-.15, .9, .19, .22, .1, .02, '#f8fafc'); m.b(.22, .74, .185, .4, .12, .02, '#475569');
+    m.b(.3, 1.02, .19, .12, .12, .02, '#fde047', 7); m.b(.2, .62, .19, .3, .04, .02, '#22c55e');
+    m.b(0, 1.24, .14, 1.04, .06, .07, C.oro);
+  },
+  bandera(L, x, z, ry) {   // bandera del Perú ondeando en su asta
+    const m = Mx(L, x, z, ry);
+    m.p(-.55, .1, .1, .16, .1, 8, C.piedra, 3); m.p(-.55, .2, .1, .035, 1.6, 6, MAD); m.p(-.55, 1.8, .1, .06, .07, 8, C.oro, 7);
+    for (let i = 0; i < 9; i++) { const u = i / 8, col = u < .34 || u > .66 ? '#d91023' : '#ffffff'; m.b(-.48 + i * .12, 1.05 + Math.sin(i * .9) * .04, .1 + Math.sin(i * .9 + 1) * .05, .125, .65, .035, col); }
+    m.b(-.48 + 4 * .12, 1.3, .14 + Math.sin(4 * .9 + 1) * .05, .12, .14, .02, '#16a34a');
+  },
+  ventana(L, x, z, ry) {   // ventanita con marco, alféizar, contraventanas y jardinera
+    const m = Mx(L, x, z, ry);
+    m.b(0, .42, 0, 1.06, .7, .08, MADO); m.b(0, .47, .02, .9, .6, .06, '#9be7ff', 7); m.b(0, .47, .05, .05, .6, .06, MAD); m.b(0, .75, .05, .9, .05, .06, MAD);
+    m.b(0, .36, .1, 1.2, .06, .22, MADC); for (const a of [-1, 1]) m.b(a * .68, .42, .08, .26, .7, .04, '#1f8a5b');
+    m.b(0, .2, .2, .9, .16, .18, '#a0522d'); for (let i = 0; i < 6; i++) { m.b(-.35 + i * .14, .36, .2, .1, .1, .1, '#3f9a3a'); m.b(-.35 + i * .14, .44, .2, .07, .07, .07, ['#f472b6', '#fde047', '#f87171'][i % 3]); }
+  },
+  chimenea(L, x, z, ry) {   // chimenea de piedra con arco, leños ardiendo, repisa con velas y cántaros
+    const m = Mx(L, x, z, ry);
+    m.b(0, .1, -.27, 1.6, 1.2, .18, C.piedra, 3, C.musgo); for (const a of [-1, 1]) m.b(a * .62, .1, .04, .36, 1.2, .5, C.piedra, 3, C.musgo);
+    m.b(0, .8, .04, .9, .4, .5, C.piedra, 3, C.musgo); m.b(0, .78, .3, 1, .1, .06, '#7c7468'); m.b(0, .1, .38, 1.8, .08, .3, '#7c7468');
+    m.b(0, .1, -.15, .88, .7, .06, '#1c1007'); m.b(0, .1, .02, .88, .03, .4, '#2a1a0c');
+    for (const a of [-1, 1]) m.b(a * .14, .13, .05, .5, .1, .12, MADO); m.b(0, .2, .05, .12, .1, .45, MADO);
+    m.k(0, .22, .05, .24, .48, 6, C.fuego, 7); m.k(.1, .24, .08, .12, .3, 5, '#ffb347', 7); m.k(-.05, .26, .04, .1, .32, 5, '#ffe08a', 7);
+    m.b(0, 1.3, .02, 1.8, .1, .82, MAD); for (const a of [-.6, -.45, .55]) { m.p(a, 1.4, .1, .04, .14, 6, '#fff7e6'); m.b(a, 1.56, .1, .04, .06, .04, '#ffcf6b', 7); }
+    m.p(.1, 1.4, .1, .1, .2, 8, '#b45309'); m.p(-.15, 1.4, .1, .08, .16, 8, '#7c3aed');
+    m.b(0, 1.4, -.12, .6, 1.4, .46, C.piedra, 3);
+  },
+  arbolito(L, x, z) {   // árbol de Navidad en maceta, con estrella, bolas, guirnalda y regalos
+    const m = Mx(L, x, z, 0);
+    m.p(0, .1, 0, .22, .28, 8, '#b91c1c'); m.p(0, .38, 0, .25, .04, 8, '#f2c14e'); m.p(0, .4, 0, .07, .2, 6, MADO);
+    for (let k = 0; k < 4; k++) m.k(0, .5 + k * .32, 0, .62 - k * .13, .6, 9, k % 2 ? '#15803d' : '#166534');
+    m.k(0, 1.82, 0, .1, .16, 5, '#fde047', 7); m.b(0, 1.98, 0, .16, .16, .05, '#fde047', 7);
+    for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .46 - i * .03; m.b(Math.cos(a) * r, .62 + i * .095, Math.sin(a) * r, .08, .08, .08, ['#ef4444', '#fde047', '#38bdf8', '#e879f9'][i % 4], 7); }
+    for (const [gx, gz, w, gc] of [[.38, .3, .3, '#2563eb'], [-.36, .32, .26, '#dc2626'], [.05, .45, .22, '#16a34a']]) { m.b(gx, .1, gz, w, w * .8, w, gc); m.b(gx, .1, gz, .05, w * .82, w * 1.02, '#fde047'); }
+  },
+  altar3(L, x, z, ry) {   // altar del Cántaro: gradas de adobe, cántaro de luz, velas y flores
+    const m = Mx(L, x, z, ry);
+    m.b(0, .1, 0, 1.3, .25, .95, C.adobeO, 0, C.adobe); m.b(0, .35, -.05, 1.1, .5, .8, C.adobe, 0, '#e8c9a0'); m.b(0, .85, -.05, 1.2, .08, .9, C.piedra, 3);
+    for (let i = 0; i < 5; i++) m.b(-.4 + i * .2, .5, .36, .12, .12, .02, i % 2 ? '#1f8a5b' : '#f2c14e');
+    m.p(0, .93, -.05, .2, .1, 10, '#0f766e'); m.p(0, 1.03, -.05, .26, .3, 10, '#14b8a6', 7, '#99f6e4'); m.p(0, 1.33, -.05, .14, .16, 10, '#2dd4bf', 7); m.b(0, 1.5, -.05, .1, .1, .1, '#ccfbf1', 7);
+    for (const a of [-1, 1]) { m.p(a * .45, .93, .15, .05, .2, 6, '#fff7e6'); m.b(a * .45, 1.15, .15, .05, .07, .05, '#ffcf6b', 7); m.b(a * .45, .93, -.3, .12, .1, .12, '#b45309'); m.b(a * .45, 1.03, -.3, .14, .08, .14, a > 0 ? '#f472b6' : '#fde047'); }
+  },
 };
 for (const [k, pool] of Object.entries({ cama: 'camas', cama3: 'camas', baul: 'lado', planta: 'rinc', farol: 'rinc', estante: 'fondo', fogon: 'lado', cantaro: 'fondo', muneco: 'lado', yunque: 'lado', trofeos: 'fondo', cuadro: 'pared', bandera: 'pared', ventana: 'pared', chimenea: 'fondo', arbolito: 'rinc', altar3: 'fondo' })) MUEBLE3D[k].pool = pool;
 // Lo que se ve FUERA de la casa: muro del patio, cocina de barro y un camino de lajas hasta el cartel.

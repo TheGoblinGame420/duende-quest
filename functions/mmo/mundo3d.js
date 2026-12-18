@@ -1507,7 +1507,7 @@ export const Mundo3D = {
     const enSuIsla = x => !isla || islaEn(x.p.x, x.p.z) === isla;
     // Los del asedio (puerta, Guardian, guardia) no van contra la faccion duena: ella no les puede pegar.
     const duenaN = o.asedio ? this.duenoNucleo() : null;
-    const valido = x => x && x.m3 && !x.muerto && !x.cerrado && mismo(x, o) && !(x.h > 8) && dist(x.p, casa) < CORREA + 20 && (o.cueva || enAbismo(o.x) || zonaEn(x.p.x, x.p.z) !== 'pueblo') && enSuIsla(x) && !(duenaN && x.c && x.c.faccion === duenaN);
+    const valido = x => x && x.m3 && !x.muerto && !x.cerrado && !this.refugio3(x) && mismo(x, o) && !(x.h > 8) && dist(x.p, casa) < CORREA + 20 && (o.cueva || enAbismo(o.x) || zonaEn(x.p.x, x.p.z) !== 'pueblo') && enSuIsla(x) && !(duenaN && x.c && x.c.faccion === duenaN);
     // Objetivo: Provocar manda; si no, la tabla de amenaza (para quitarle el
     // foco hay que superar el 110 % cuerpo a cuerpo o el 130 % a distancia).
     const teniaObj = !!o.obj || o.amen.size > 0;
@@ -1538,7 +1538,7 @@ export const Mundo3D = {
     const vigia = !o.jefe && !o.cueva && !o.agresivo && !o.ex3 && !o.i3 && (o.nv || 0) >= VIGIA.nv;
     const meVe = x => { const dx = x.p.x - o.x, dz = x.p.z - o.z, d = Math.hypot(dx, dz) || 1; return d < VIGIA.cerca3 || (dx * Math.sin(o.ry || 0) + dz * Math.cos(o.ry || 0)) / d > VIGIA.cono; };
     if (!s && (o.jefe || o.cueva || o.agresivo || vigia) && !o.vuelve) {
-      const cerca = vivos.find(x => dist(x.p, o) < (o.agresivo ? 20 : o.jefe ? 16 : vigia ? VIGIA.m3 : 11) && (!vigia || meVe(x)) && !this.aura(x, 'sigilo') && !(x.h > 8) && ve(x.p.x, x.p.z) && enSuIsla(x) && (o.cueva || enAbismo(o.x) || zonaEn(x.p.x, x.p.z) !== 'pueblo'));
+      const cerca = vivos.find(x => !this.refugio3(x) && dist(x.p, o) < (o.agresivo ? 20 : o.jefe ? 16 : vigia ? VIGIA.m3 : 11) && (!vigia || meVe(x)) && !this.aura(x, 'sigilo') && !(x.h > 8) && ve(x.p.x, x.p.z) && enSuIsla(x) && (o.cueva || enAbismo(o.x) || zonaEn(x.p.x, x.p.z) !== 'pueblo'));
       if (cerca) {
         o.obj = cerca.id; s = cerca;
         // En la cueva acude el grupo entero de esa sala.

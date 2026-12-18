@@ -13,7 +13,7 @@
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA } from '../../mmo/js/casa.js';
+import { dentroCasa, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, pendienteEn, zonaEn } from '../../mmo/js/mundo3d.js';
 import { NIVEL_MAX, nombreCriatura, xpParaSubir, DESCANSO_MAX } from '../../mmo/js/data.js';
 
@@ -109,6 +109,8 @@ export const Casa = {
     this.enviar(s, this.infoPatio(s.c, s));
     if (this.aClave && this.info3d) this.aClave('~3d', { t: 'pj3', p: this.info3d(s) }, s);
   },
+  // v499: ¿está dentro de SU casa de la base 3D? (refugio: los monstruos no lo atacan ni le hacen daño). Fuera de la cueva y del Abismo.
+  refugio3(s) { return !!(s && s.m3 && s.p && s.c && s.c.casa && !s.i3 && dentroCasa(this.casaDe(s.c), s.p.x, s.p.z, -.15)); },
   enBase3d(s) { if (!s.m3 || !s.p || !s.c) return false; const b = baseCentro(this.casaDe(s.c)); return Math.hypot(s.p.x - b.x, s.p.z - b.z) <= BASE3D.r; },
   // v495: ¿se puede fundar aquí la base? ('' = sí). Siempre fuera de la aldea, en tierra firme y dentro del mundo.
   sitioBase3d(x, z) { return sitioBase(x, z, { MUNDO, alturaEn, pendienteEn, zonaEn }); },
