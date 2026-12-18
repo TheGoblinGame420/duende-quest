@@ -4069,7 +4069,7 @@ async function pruebasPatio() {
     }
     // v509: construir pieza por pieza. Empalizadas, muros y torres: cuestan, paran, se golpean y disparan.
     {
-      const kP = mundo.casaDe(t.c); kP.pz = []; kP.mt = Object.assign(kP.mt || {}, { tabla: 40, adobe: 30, teja: 5 });
+      const kP = mundo.casaDe(t.c); kP.pz = []; t.asalto = null; t.asTir = Date.now() + 1e9; kP.mt = Object.assign(kP.mt || {}, { tabla: 40, adobe: 30, teja: 5 });   // sin asaltos al azar en medio de la prueba
       const cB = K.baseCentro(kP); t.p = { x: cB.x, z: cB.z }; t.casaT = 0; t.limpiar();
       const [cx, cz] = K.posEstr(kP, 'casa');
       await t.mandar({ t: 'patio', a: 'pieza', b: 'poner', tipo: 'empalizada', dx: cx, dz: cz, ry: 0 });
@@ -4122,7 +4122,28 @@ async function pruebasPatio() {
         mundo.torresTick(t, Date.now());
         chequear(ms.every(o => o.hp < o.max), 'la torre de fuego quema a todos los de alrededor');
         ms.forEach((o, j) => { [o.x, o.z, o.obj, o.hp] = sv[j]; }); }
-      kP.pz = []; delete t.c.planos; t.p = { x: sx, z: sz };
+      kP.pz = []; delete t.c.planos;
+      // v511: cofre y bolsa al morir.
+      t.c.mat = { madera: 50, mineral: 20, cristal: 3 }; kP.cf = {}; t.p = { x: cB.x, z: cB.z };
+      t.casaT = 0; await t.mandar({ t: 'patio', a: 'cofre', b: 'guardar', id: 'madera' });
+      chequear(kP.cf.madera === 50 && !t.c.mat.madera && t.c.mat.mineral === 20, 'guardar en el cofre (un material)');
+      chequear(!mundo.soltarBolsa(t), 'caer dentro de tu base no suelta bolsa');
+      const lej = K.baseAMundo(cB, 0, 60); t.p = { x: lej.x, z: lej.z }; t.c.mat.madera = 10; delete t.c.bolsaM;
+      const nv0 = t.c.nivel; t.c.nivel = Math.max(t.c.nivel || 1, K.BOLSA.nvMin); t.limpiar();
+      const bo = mundo.soltarBolsa(t);
+      chequear(bo && bo.mat.mineral === 4 && bo.mat.madera === 2 && t.c.mat.mineral === 16 && t.c.mat.cristal === 3, 'al caer fuera sueltas el 20 % de lo básico (el cristal no)');
+      chequear(t.ultimos('bolsa').some(m => m.n === 6), 'el cliente sabe dónde está tu bolsa');
+      t.c.mat.mineral = 10; mundo.soltarBolsa(t);
+      chequear(t.c.bolsaM.mat.mineral === 6, 'si vuelves a caer, la bolsa vieja se suma a la nueva');
+      t.p = { x: lej.x + 20, z: lej.z }; t.limpiar(); mundo.recogerBolsa(t);
+      chequear(t.c.bolsaM && t.ultimos('no').length, 'lejos no se recoge');
+      t.p = { x: t.c.bolsaM.x + 1, z: t.c.bolsaM.z }; const mi = t.c.mat.mineral; mundo.recogerBolsa(t);
+      chequear(!t.c.bolsaM && t.c.mat.mineral === mi + 6, 'recoges tu bolsa entera');
+      mundo.soltarBolsa(t); t.c.bolsaM.h = Date.now() - 1; t.p = { x: t.c.bolsaM.x, z: t.c.bolsaM.z }; const mi2 = t.c.mat.mineral; mundo.recogerBolsa(t);
+      chequear(!t.c.bolsaM && t.c.mat.mineral === mi2, 'a los 15 min la bolsa se pierde');
+      t.p = { x: cB.x, z: cB.z }; t.casaT = 0; await t.mandar({ t: 'patio', a: 'cofre', b: 'sacar' });
+      chequear(t.c.mat.madera >= 50 && !kP.cf.madera, 'sacar todo del cofre');
+      t.c.nivel = nv0; delete t.c.bolsaM; kP.cf = {}; t.p = { x: sx, z: sz }; t.asTir = 0;
     }
     // Visitas y corazones.
     const v = await entrar3d('Visitante', 'granja3');

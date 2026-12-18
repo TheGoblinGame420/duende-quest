@@ -13,9 +13,9 @@
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
 import { MAPAS, limpiarNombre } from '../../mmo/js/data.js';
-import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV, HERR, HERR_NV, herrNv, piezasDe } from '../../mmo/js/casa.js';
+import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV, HERR, HERR_NV, herrNv, piezasDe, BOLSA, COFRE_MATS } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, pendienteEn, zonaEn, esNoche } from '../../mmo/js/mundo3d.js';
-import { NIVEL_MAX, nombreCriatura, xpParaSubir, DESCANSO_MAX } from '../../mmo/js/data.js';
+import { NIVEL_MAX, nombreCriatura, xpParaSubir, DESCANSO_MAX, MATERIALES } from '../../mmo/js/data.js';
 
 const hoyLima = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
 const clampX = x => Math.max(CASA.minX, Math.min(CASA.maxX, Math.round(x)));
@@ -81,7 +81,7 @@ export const Casa = {
     return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0,
       b3: [b.x, b.z], pd, b3t: Math.max(0, (k.b3T || 0) + BASE_MOVER_MS - ahora),
       pt: Object.keys(k.pt), lk: k.lk | 0, pz: piezasDe(k).map(p => [p[0], p[1], p[2], p[3], Math.ceil(p[4])]), conf: confortBase(k) + confortCasa(k), mb: k.m.map(p => [p.i, p.id]),
-      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice(), cr: Math.max(0, (k.crT || 0) + CAMA_REV.ms - ahora), crNo: camaRevivir(k) } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k), hr: dueC.herr || {}, pl: Object.keys(dueC.planos || {}) } : {}) };
+      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice(), cr: Math.max(0, (k.crT || 0) + CAMA_REV.ms - ahora), crNo: camaRevivir(k) } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k), hr: dueC.herr || {}, pl: Object.keys(dueC.planos || {}), cf: k.cf || {} } : {}) };
   },
   // v497: lo que ya se usó hoy (Lima) de la cama, el altar y la cocina.
   bonosHoy(k) { const hoy = hoyLima(); if (!k.bd || k.bd.d !== hoy) k.bd = { d: hoy }; return k.bd; },
@@ -108,6 +108,45 @@ export const Casa = {
     this.enviar(s, { t: 'tp3', x: s.p.x, z: s.p.z });
     this.enviar(s, this.infoPatio(s.c, s));
     if (this.aClave && this.info3d) this.aClave('~3d', { t: 'pj3', p: this.info3d(s) }, s);
+  },
+  // v511: BOLSA al morir (mundo abierto del 3D). Devuelve lo soltado o null.
+  soltarBolsa(s) {
+    const c = s.c; if (!c || (c.nivel | 0) < BOLSA.nvMin || s.i3 || s.p.x > 2000 || zonaEn(s.p.x, s.p.z) === 'pueblo' || (c.casa && this.enBase3d(s))) return null;
+    const ahora = Date.now(), mat = c.bolsaM && ahora < c.bolsaM.h ? { ...c.bolsaM.mat } : {};
+    let n = 0; c.mat = c.mat || {};
+    for (const id of BOLSA.mats) { const q = Math.floor((c.mat[id] || 0) * BOLSA.pct); if (q > 0) { c.mat[id] -= q; mat[id] = (mat[id] || 0) + q; n += q; } }
+    const tot = Object.values(mat).reduce((a, b) => a + b, 0);
+    if (!tot) { delete c.bolsaM; return null; }
+    c.bolsaM = { x: Math.round(s.p.x * 10) / 10, z: Math.round(s.p.z * 10) / 10, h: ahora + BOLSA.ms, mat }; s.sucio = true;
+    this.enviar(s, { t: 'bolsa', x: c.bolsaM.x, z: c.bolsaM.z, ms: BOLSA.ms, n: tot, mat });
+    return c.bolsaM;
+  },
+  // Recoger tu bolsa: a BOLSA.dist m y antes de que caduque. Nadie más puede.
+  recogerBolsa(s) {
+    const c = s.c, b = c && c.bolsaM; if (!b || s.muerto) return;
+    if (Date.now() >= b.h) { delete c.bolsaM; s.sucio = true; this.enviar(s, { t: 'bolsa', fin: 1 }); return this.no(s, 'Tu bolsa se perdió: pasaron 15 minutos.'); }
+    if (Math.hypot(s.p.x - b.x, s.p.z - b.z) > BOLSA.dist + 1) return this.no(s, 'Acércate más a tu bolsa.');
+    c.mat = c.mat || {};
+    const txt = [];
+    for (const id in b.mat) { c.mat[id] = Math.min(999, (c.mat[id] || 0) + b.mat[id]); txt.push(b.mat[id] + ' ' + ((MATERIALES[id] || {}).nombre || id).toLowerCase()); }
+    delete c.bolsaM; s.sucio = true;
+    this.enviar(s, { t: 'bolsa', fin: 1, ok: 1 });
+    this.enviar(s, { t: 'toast', ok: true, m: '💼 Recuperaste tu bolsa: ' + txt.join(', ') + '.' });
+    this.actualizarYo(s);
+  },
+  // COFRE de tu casa: guardar o sacar materiales (a salvo de la bolsa). m.b = 'guardar' | 'sacar', m.id (o todo).
+  cofre(s, m) {
+    const c = s.c, k = this.casaDe(c), b = String(m.b || ''), ids = m.id && COFRE_MATS.includes(String(m.id)) ? [String(m.id)] : COFRE_MATS;
+    if (!this.enBase3d(s)) return this.no(s, 'El cofre está en tu casa: ve a tu base.');
+    k.cf = k.cf || {}; c.mat = c.mat || {};
+    let n = 0;
+    for (const id of ids) {
+      if (b === 'guardar') { const q = c.mat[id] | 0; if (q > 0) { k.cf[id] = Math.min(9999, (k.cf[id] || 0) + q); c.mat[id] = 0; n += q; } }
+      else if (b === 'sacar') { const q = Math.min(k.cf[id] | 0, 999 - (c.mat[id] | 0)); if (q > 0) { c.mat[id] = (c.mat[id] || 0) + q; k.cf[id] -= q; n += q; } }
+    }
+    if (!n) return this.no(s, b === 'guardar' ? 'No llevas nada que guardar.' : 'El cofre está vacío (o tu bolsa, llena).');
+    this.actualizarYo(s);
+    return this.patioCambio(s, b === 'guardar' ? '📦 Guardaste ' + n + ' materiales en el cofre: aquí no se pierden.' : '📦 Sacaste ' + n + ' materiales del cofre.');
   },
   // v507: ¿está en su base con la fogata? (de noche ahí los monstruos no se crecen y se cura más rápido)
   fogata3(s) { return !!(s && s.c && s.c.casa && s.c.casa.pt && s.c.casa.pt.fogata && !s.i3 && this.enBase3d(s)); },
@@ -161,6 +200,7 @@ export const Casa = {
       if (m.a === 'puerta') return this.puertaCasa(s, m);
       if (m.a === 'pua') return this.ponerPua(s, m);   // v503 (v505: m.i = sitio)
       if (m.a === 'pieza') return this.pieza(s, m);   // v509: construir pieza por pieza
+      if (m.a === 'cofre') return this.cofre(s, m);   // v511: cofre de tu casa
       if (m.a === 'mueble') { s.casaT = 0; return this.casa(s, { a: String(m.b || ''), id: m.id, i: m.i }, true); }   // v498: muebles desde la casa 3D
     } else {
       if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }

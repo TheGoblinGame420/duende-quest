@@ -285,5 +285,10 @@ export function huecoPieza(tipo, dx, dz, k, salvo) {
 }
 // ¿El punto (bx, bz) de la base choca con la pieza p? (caja girada, con margen m)
 export function dentroPieza(p, bx, bz, m) { const P = PIEZAS[p[0]], X = bx - p[1], Z = bz - p[2], c = Math.cos(p[3]), s = Math.sin(p[3]), lx = X * c - Z * s, lz = X * s + Z * c; return Math.abs(lx) < P.w / 2 + (m || 0) && Math.abs(lz) < P.d / 2 + (m || 0); }
+// v511: BOLSA AL MORIR y COFRE (Rust, versión suave). Al caer en el mundo abierto del 3D (no ante otra facción, ni en la cueva,
+// el Abismo o tu base) sueltas el 20 % de los materiales básicos que llevas encima en una bolsa que solo tú puedes recoger
+// durante 15 min (si vuelves a caer antes, la bolsa vieja se suma a la nueva). Lo guardado en el cofre de tu casa nunca se pierde.
+export const BOLSA = { pct: .2, mats: ['madera', 'mineral', 'hierba', 'pescado'], ms: 15 * 60e3, dist: 3, nvMin: 5 };
+export const COFRE_MATS = ['madera', 'mineral', 'hierba', 'pescado', 'cristal', 'flor', 'mithril'];
 export const confortBase = k => PARTE_IDS.reduce((s, id) => s + (k && k.pt && k.pt[id] ? PARTES[id].conf : 0), 0);
 export const VISITA_LISTA = 12;   // bases que se ven en «Visitar»

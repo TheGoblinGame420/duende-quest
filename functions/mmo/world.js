@@ -2284,7 +2284,7 @@ export class MmoWorld {
     // solo para su dueño. El pid no sirve: cambia en cada despliegue. Con 'k' delante, para no confundirla con un pid viejo.
     if (!c.ck) { c.ck = 'k' + crypto.randomUUID().replace(/-/g, '').slice(0, 15); s.sucio = true; }
     return {
-      ck: c.ck, diaria: c.diaria, fiestaDias: c.fiestaDias || null, cm: c.comida && Date.now() < c.comida.h ? c.comida.h - Date.now() : 0,   // v507: asado (ms que le quedan)
+      ck: c.ck, diaria: c.diaria, fiestaDias: c.fiestaDias || null, bo: c.bolsaM && Date.now() < c.bolsaM.h ? { x: c.bolsaM.x, z: c.bolsaM.z, ms: c.bolsaM.h - Date.now(), n: Object.values(c.bolsaM.mat || {}).reduce((a, b) => a + b, 0) } : null,   /* v511: bolsa */ cm: c.comida && Date.now() < c.comida.h ? c.comida.h - Date.now() : 0,   // v507: asado (ms que le quedan)
       nombre: c.nombre, nivel: c.nivel, xp: c.nivel >= NIVEL_MAX ? (c.mae || {}).p || 0 : c.xp, xpSig: c.nivel >= NIVEL_MAX ? MAESTRIA_XP : xpParaSubir(c.nivel), mae: (c.mae || {}).n || 0, oro: c.oro,
       hp: Math.ceil(s.hp), maxHp: s.st.maxHp, atk: s.st.atk, def: s.st.def,
       arma: c.arma, armas: c.armas, skin: c.skin, skins: c.skins, pw: c.pw,
@@ -3267,6 +3267,7 @@ export class MmoWorld {
       if (!c.caida1 && c.nivel < 10) { s.espiral = true; c.caida1 = 1; s.sucio = true; primera = true; }
       if (s.espiral) c.espiralP = 1;   // se guarda: si cierra muerto, al volver igual revive sin perder XP y bendecido
     }
+    if (!pvp && s.m3 && this.soltarBolsa) this.soltarBolsa(s);   // v511: bolsa al morir (casa.js)
     // Lo que costara revivir (lo mismo que descuentan revivir y revivir3d).
     const xpPerdida = c.nivel < 10 || s.espiral || pvp ? 0 : Math.min(c.xp || 0, Math.round(xpParaSubir(c.nivel) * 0.05));
     const gs = s.golpes || [], ult = gs[gs.length - 1];   // el ultimo golpe: a quien le quedaba vida

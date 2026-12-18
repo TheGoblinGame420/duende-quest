@@ -271,6 +271,7 @@ export const Mundo3D = {
       case 'look': return this.cambiarLook(s, m);
       case 'recolectar': return this.recolectar3d(s, m);
       case 'talar': return this.talar3d(s, m);
+      case 'bolsa': return this.recogerBolsa && this.recogerBolsa(s);   // v511: recoger tu bolsa
       case 'pescar': return this.pescar3d(s);
       case 'tirar': return this.tirar(s, m);
       case 'fabricar': return this.fabricar(s, m);   // cercaDeArtesana() sabe del 3D

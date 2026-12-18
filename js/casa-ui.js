@@ -8,8 +8,8 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV, HERR, HERR_IDS, HERR_NV, PIEZAS, PIEZA_IDS, PIEZAS_MAX } from '/mmo/js/casa.js?v=510';
-import { MATERIALES } from '/mmo/js/data.js?v=510';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS, SUPERV, HERR, HERR_IDS, HERR_NV, PIEZAS, PIEZA_IDS, PIEZAS_MAX, BOLSA, COFRE_MATS } from '/mmo/js/casa.js?v=511';
+import { MATERIALES } from '/mmo/js/data.js?v=511';
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -125,6 +125,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     if (mover) c.insertAdjacentHTML('beforeend', pintarObra());
     c.querySelectorAll('button[data-mv]').forEach(b => b.onclick = () => { ruido(); cerrar(); mover(b.dataset.mv); });
     c.querySelectorAll('button[data-pzc]').forEach(b => b.onclick = () => { ruido(); cerrar(); pieza && pieza(b.dataset.pzc); });   // v509
+    c.querySelectorAll('button[data-cf]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: 'cofre', b: b.dataset.cf }); });   // v511
     c.querySelectorAll('button[data-pzb]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: 'pieza', b: b.dataset.pzb, i: +b.dataset.i }); });
     c.querySelectorAll('button[data-mu]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: 'mueble', b: b.dataset.mu, id: b.dataset.id, i: b.dataset.i ? +b.dataset.i : undefined }); });
     c.querySelectorAll('canvas[data-dib]').forEach(cv => { try { (dibujoMueble || retratoMueble)(cv, cv.dataset.dib); } catch (e) {} });
@@ -133,7 +134,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
   }
   // v503: retratos de los materiales de obra (assets/casa/obra/<id>.webp); si no cargan, se ocultan.
-  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=510" alt="" onerror="this.remove()">`;
+  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=511" alt="" onerror="this.remove()">`;
   // v500: defensa de la base (asaltos). El muro protege tu casa: mientras aguante, dentro estás a salvo.
   function pintarDefensa() {
     const Y = yo() || {}, mt = pat.mt || {}, pt = new Set(pat.pt || []);
@@ -177,6 +178,10 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
       pz.forEach((p, i) => { const P = PIEZAS[p[0]]; if (!P || p[4] >= P.vida) return; h += `<div class="dqk-f"><div><b>${esc(P.nombre)} dañada</b><small>Vida ${p[4]}/${P.vida}</small></div><button data-pzb="reparar" data-i="${i}">Reparar</button><button class="sec" data-pzb="quitar" data-i="${i}">Quitar</button></div>`; });
       if (pz.length) h += `<details class="dqk-mas"><summary>Quitar piezas (te devuelve la mitad)</summary>${pz.map((p, i) => `<div class="dqk-f"><div><b>${esc(PIEZAS[p[0]].nombre)} ${i + 1}</b><small>Vida ${p[4]}/${PIEZAS[p[0]].vida}</small></div><button class="sec" data-pzb="quitar" data-i="${i}">Quitar</button></div>`).join('')}</details>`;
     }
+    // v511: COFRE de tu casa. Lo guardado aquí no se pierde al morir (la bolsa solo se lleva lo que cargas encima).
+    { const cf = pat.cf || {}, ids = COFRE_MATS.filter(id => (mat[id] || 0) > 0 || (cf[id] || 0) > 0), lleva = COFRE_MATS.reduce((a, id) => a + (mat[id] || 0), 0), dentro = COFRE_MATS.reduce((a, id) => a + (cf[id] || 0), 0);
+      h += `<h3>Cofre de tu casa</h3><p class="dqk-sub" style="margin:0 0 6px">Al caer fuera de tu base sueltas el ${Math.round(BOLSA.pct * 100)} % de la madera, el mineral, las hierbas y el pescado que llevas en una bolsa (solo tú la recoges, en 15 min). Lo del cofre nunca se pierde.</p>`;
+      h += `<div class="dqk-f"><div><b>Llevas ${lleva} · en el cofre ${dentro}</b><small>${ids.map(id => `${esc(nomMat(id))}: ${mat[id] || 0} / ${cf[id] || 0}`).join(' · ') || 'Nada todavía.'}</small></div><button data-cf="guardar" ${lleva ? '' : 'disabled'}>Guardar todo</button><button class="sec" data-cf="sacar" ${dentro ? '' : 'disabled'}>Sacar todo</button></div>`; }
     h += `<h3>Herramientas</h3><p class="dqk-sub" style="margin:0 0 6px">Mejor herramienta = más material por golpe, recoges más rápido y encuentras más raros.</p>`;
     for (const id of HERR_IDS) {
       const H = HERR[id], nv = ((pat.hr || {})[id] | 0), act = HERR_NV[nv], sig = HERR_NV[nv + 1];
