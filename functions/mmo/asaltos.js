@@ -3,19 +3,19 @@
 // Todo lo decide el servidor: cuándo llegan, dónde, la vida del muro (c.casa.mu), el premio y la reparación.
 // Premio: oro y materiales de obra. Nunca mTON ni nada de dinero.
 import { MAPAS, MONSTRUOS } from '../../mmo/js/data.js';
-import { ASALTO, BASE3D, baseCentro, casaGeo, muroMax, muroVida, asaltantesPorOla } from '../../mmo/js/casa.js';
+import { ASALTO, BASE3D, baseCentro, casaGeo, muroMax, muroVida, asaltantesPorOla, PUAS, sitiosPuas } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, zonaEn } from '../../mmo/js/mundo3d.js';
 
 const K3 = 'mundo3d';
 const r1 = v => Math.round(v * 10) / 10;
 
 export const Asaltos = {
-  infoMuro(k) { return { mu: Math.ceil(muroVida(k)), mx: muroMax(k) }; },
+  infoMuro(k) { return { mu: Math.ceil(muroVida(k)), mx: muroMax(k), pu: this.puasDe(k).slice() }; },
   // Cada tick del 3D: tiradas para que empiece uno y avance de los que están en curso.
   tickAsaltos3d(ahora, jugadores) {
     for (const s of jugadores) {
       if (!s.c) continue;
-      if (s.asalto) { this.pasoAsalto(s, ahora); continue; }
+      if (s.asalto) { this.pasoAsalto(s, ahora); if (s.asalto) this.puasTick(s, ahora); continue; }
       if (s.muerto || s.i3 || (s.c.nivel | 0) < ASALTO.nv || ahora < (s.asTir || 0)) continue;
       s.asTir = ahora + ASALTO.tiradaMs;
       if (!s.c.casa || !this.enBase3d(s)) continue;
@@ -134,6 +134,35 @@ export const Asaltos = {
     const falta = (k.asT || 0) + ASALTO.pedirMs - ahora;
     if (falta > 0) return this.no(s, `Tus defensas aún se recuperan: espera ${Math.ceil(falta / 60000)} min.`);
     this.iniciarAsalto(s, ahora);
+  },
+  // v503: trampas de púas. pu[i] = usos que le quedan al sitio i (0 = vacío).
+  puasDe(k) { if (!Array.isArray(k.pu)) k.pu = []; k.pu = Array.from({ length: PUAS.sitios }, (_, i) => Math.max(0, Math.min(PUAS.usos, Math.floor(Number(k.pu[i])) || 0))); return k.pu; },
+  ponerPua(s) {
+    const k = this.casaDe(s.c), pu = this.puasDe(k);
+    if ((k.mt.pua || 0) < 1) return this.no(s, 'No tienes trampas de púas: hazlas en el Taller (4 madera y 3 mineral cada una).');
+    let i = pu.findIndex(u => u <= 0);
+    if (i < 0) { const m = Math.min(...pu); if (m >= PUAS.usos) return this.no(s, 'Ya tienes las ' + PUAS.sitios + ' trampas puestas y enteras.'); i = pu.indexOf(m); }
+    k.mt.pua -= 1; pu[i] = PUAS.usos;
+    this.patioCambio(s, '🪤 Pusiste una trampa de púas junto al muro (' + pu.filter(u => u > 0).length + '/' + PUAS.sitios + ').');
+  },
+  puasTick(s, ahora) {
+    const k = this.casaDe(s.c), pu = this.puasDe(k);
+    if (!pu.some(u => u > 0)) return;
+    const W = this.iniciar3d(), g = casaGeo(k), sit = sitiosPuas(g.W, g.D), A = s.asalto;
+    let cambio = false;
+    for (const id of A.ids) {
+      const o = W.mons.get(id); if (!o || o.muere) continue;
+      if (ahora < (o.puaT || 0)) continue;
+      const l = g.local(o.x, o.z);
+      const i = sit.findIndex(([x, z], j) => pu[j] > 0 && Math.hypot(l.lx - x, l.lz - z) < PUAS.radio);
+      if (i < 0) continue;
+      o.puaT = ahora + PUAS.cadaMs;
+      const d = this.danar3d(o, Math.max(PUAS.min, Math.round(o.max * PUAS.pct)), s);
+      pu[i]--; cambio = true;
+      this.aCerca3d(o, { t: 'at3', p: s.id, tg: o.id, d, c: 0, dot: 1 });
+      this.enviar(s, { t: 'asalto', a: 'pua', i, u: pu[i], id: o.id, ...this.infoMuro(k) });
+    }
+    if (cambio) s.sucio = true;
   },
   // Reparar el muro: adobe y tablas del taller (25 % de la vida por vez).
   repararMuro(s) {

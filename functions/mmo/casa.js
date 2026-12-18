@@ -81,7 +81,7 @@ export const Casa = {
     return { t: 'patio', u: dueC.uid, n: dueC.nombre, cnv: k.nv, e, ent: k.ce === hoyLima() ? 1 : 0, mia: paraS && paraS.c === dueC ? 1 : 0,
       b3: [b.x, b.z], pd, b3t: Math.max(0, (k.b3T || 0) + BASE_MOVER_MS - ahora),
       pt: Object.keys(k.pt), lk: k.lk | 0, conf: confortBase(k) + confortCasa(k), mb: k.m.map(p => [p.i, p.id]),
-      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0 } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k) } : {}) };
+      ...(paraS && paraS.c === dueC ? { g: k.g, mu: Math.ceil(muroVida(k)), mx: muroMax(k), as: paraS.asalto ? 1 : 0, pu: this.puasDe(k).slice() } : {}), ...(paraS && paraS.c === dueC ? { mt: k.mt, bd: this.bonosHoy(k) } : {}) };
   },
   // v497: lo que ya se usó hoy (Lima) de la cama, el altar y la cocina.
   bonosHoy(k) { const hoy = hoyLima(); if (!k.bd || k.bd.d !== hoy) k.bd = { d: hoy }; return k.bd; },
@@ -143,6 +143,7 @@ export const Casa = {
       if (m.a === 'reparar') return this.repararMuro(s);   // v500: asaltos.js
       if (m.a === 'asalto') return this.pedirAsalto(s);
       if (m.a === 'puerta') return this.puertaCasa(s, m);
+      if (m.a === 'pua') return this.ponerPua(s);   // v503
       if (m.a === 'mueble') { s.casaT = 0; return this.casa(s, { a: String(m.b || ''), id: m.id, i: m.i }, true); }   // v498: muebles desde la casa 3D
     } else {
       if (m.a === 'ver') { const u = this.patioDondeEsta(s), d = u && (u === c.uid ? s : this.sesionDeUid(u)); return d && this.enviar(s, this.infoPatio(d.c, s)); }

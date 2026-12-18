@@ -116,6 +116,14 @@ export const ASALTO = {
   reparar: { adobe: 2, tabla: 1, pct: 0.25 },
   premio: { oroNv: 25, mt: { adobe: 3, tabla: 3, teja: 2 } },
 };
+// v503: TRAMPAS DE PÚAS alrededor del muro (se hacen en el Taller: OBRA_MAT.pua). Hay 8 sitios: las 4 esquinas
+// y el medio de cada pared, por fuera, donde los asaltantes se paran a golpear. Cada trampa hiere a los que tiene cerca
+// (un 8 % de su vida, mínimo 20, cada segundo) y se gasta con el uso. Se guardan en c.casa.pu (usos que le quedan a cada sitio).
+export const PUAS = { sitios: 8, usos: 12, pct: 0.08, min: 20, cadaMs: 1000, radio: 1.7, fuera: 0.8 };
+export function sitiosPuas(W, D) {
+  const x = W / 2 + PUAS.fuera, z = D / 2 + PUAS.fuera;
+  return [[-x, z], [x, z], [x, -z], [-x, -z], [-(W / 4 + .6), z], [x, 0], [0, -z], [-x, 0]];   // la de delante, a un lado: la puerta queda libre
+}
 export const asaltantesPorOla = nv => Math.min(5, 2 + Math.floor((nv | 0) / 12));
 export function muroMax(k) { const nv = Math.max(1, Math.min(3, (k && k.nv) | 0 || 1)); return Math.round(ASALTO.muro[nv] * (k && k.pt && k.pt.muro ? ASALTO.muroParte : 1)); }
 export function muroVida(k) { const mx = muroMax(k); return k && Number.isFinite(k.mu) ? Math.max(0, Math.min(mx, k.mu)) : mx; }
@@ -194,6 +202,7 @@ export const OBRA_MAT = {
   adobe:  { nombre: 'Adobes',  pide: { mineral: 2, hierba: 1 }, desc: 'Barro con paja secado al sol.' },
   teja:   { nombre: 'Tejas',   pide: { mineral: 3 },            desc: 'Arcilla cocida, roja como la de Chancay.' },
   vidrio: { nombre: 'Vidrio',  pide: { cristal: 1, mineral: 2 }, desc: 'Cristal fundido, claro como el agua.' },
+  pua:    { nombre: 'Trampas de púas', pide: { madera: 4, mineral: 3 }, desc: 'Estacas afiladas con punta de hierro. Ponlas alrededor del muro de tu casa.' },   // v503
 };
 export const OBRA_IDS = Object.keys(OBRA_MAT);
 export const TALLER_MAX = 10;   // de una vez

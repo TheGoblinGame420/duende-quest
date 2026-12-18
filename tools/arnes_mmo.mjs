@@ -3970,6 +3970,19 @@ async function pruebasPatio() {
       mundo.puertaCasa(t, { c: 1 });
       chequear(!t.asalto.pAb && mundo.refugio3(t), 'al cerrarla vuelves a estar a salvo');
       o1.x = o1.hx = pf.x; o1.z = o1.hz = pf.z; o1.obj = 0; o1.amen.clear(); o1.atkEn = 0;
+      // v503: trampas de púas. Se hacen en el taller, se ponen junto al muro y hieren a quien golpea al lado.
+      t.c.mat = Object.assign(t.c.mat || {}, { madera: 50, mineral: 50 }); kA.mt.pua = 0; kA.pu = [];
+      reloj += 1100; await t.mandar({ t: 'patio', a: 'taller', id: 'pua', n: 2 });
+      chequear(kA.mt.pua === 2 && t.c.mat.madera === 42 && t.c.mat.mineral === 44, 'el taller hace trampas de púas (4 madera y 3 mineral cada una)');
+      mundo.ponerPua(t);
+      chequear(kA.mt.pua === 1 && kA.pu[0] === K.PUAS.usos, 'poner una trampa gasta una y llena el primer sitio');
+      { const [sx0, sz0] = K.sitiosPuas(gA.W, gA.D)[0], w0 = gA.mundo(sx0, sz0); o1.x = w0.x; o1.z = w0.z; o1.puaT = 0; o1.hp = o1.max; o1.muere = false;
+        mundo.puasTick(t, Date.now());
+        chequear(o1.hp < o1.max && kA.pu[0] === K.PUAS.usos - 1 && t.ultimos('asalto').some(m => m.a === 'pua'), 'la trampa hiere al asaltante que tiene al lado y se gasta');
+        const h1 = o1.hp; mundo.puasTick(t, Date.now());
+        chequear(o1.hp === h1, 'y no lo vuelve a herir hasta pasado un segundo'); o1.hp = o1.max; o1.puaT = 0; }
+      kA.pu = [1, 0, 0, 0, 0, 0, 0, 0]; { const w0 = gA.mundo(...K.sitiosPuas(gA.W, gA.D)[0]); o1.x = w0.x; o1.z = w0.z; mundo.puasTick(t, Date.now()); }
+      chequear(kA.pu[0] === 0, 'con el último uso la trampa se rompe'); o1.hp = o1.max;
       kA.mu = 1; mundo.golpeMuro(o1, Date.now());
       chequear(kA.mu === 0 && !mundo.refugio3(t), 'si rompen el muro, dentro ya no estás a salvo');
       o1.atkEn = Date.now() + 1e9; o1.obj = t.id; o1.amen.set(t.id, 100);

@@ -11,8 +11,8 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=502';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM } from '/mmo/js/casa.js?v=502';
+import { triangulos } from './kenney.js?v=503';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas } from '/mmo/js/casa.js?v=503';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -591,6 +591,29 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
     return { L, extra };
   }
   let nChoqCasa = 0;
+  // v503: trampas de púas por fuera del muro (pu[i] = usos que le quedan a cada sitio). Con menos usos, menos estacas.
+  let ultPu = [], puClave = '';
+  function puas(pu, forzar) {
+    ultPu = Array.isArray(pu) ? pu.slice() : ultPu;
+    const g = partes.casa; if (!g || !casaInfo) return;
+    const clave = ultPu.map(u => Math.ceil(6 * u / PUAS.usos)).join(',') + ':' + casaInfo.W;
+    let v = g.getObjectByName('puas'); if (v && clave === puClave && !forzar) return;
+    puClave = clave;
+    if (v) { g.remove(v); v.traverse(o => o.geometry && o.geometry.dispose()); }
+    const L = Lienzo(), sit = sitiosPuas(casaInfo.W, casaInfo.D);
+    sit.forEach(([x, z], i) => {
+      const u = ultPu[i] | 0; if (u <= 0) return;
+      const n = Math.max(1, Math.ceil(6 * u / PUAS.usos)), ry = Math.atan2(x, z);
+      const c = Math.cos(ry), s = Math.sin(ry), P = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
+      // Dos troncos cruzados de base y estacas con punta de hierro (las gastadas se van cayendo).
+      L.caja(x, .02, z, 1.7, .16, .22, '#5e3b1c', 0, ry); L.caja(x, .02, z, .22, .16, 1.0, '#6b4526', 0, ry);
+      const est = [[-.6, -.2], [-.3, .25], [0, -.2], [.3, .25], [.6, -.2], [0, .3]];
+      for (let j = 0; j < n; j++) { const [ex, ez] = est[j], [wx, wz] = P(ex, ez); L.cono(wx, .1, wz, .12, .75, 6, '#8a5a2e', 0); L.cono(wx, .72, wz, .065, .3, 6, '#b8c0c8', 3); }
+    });
+    if (L.vacio()) return;
+    const m = new THREE.Mesh(KIT.fundir(L.piezas()), KIT.material); m.name = 'puas'; if (sombras) m.castShadow = true;
+    g.add(m);
+  }
   // v502: la puerta. Cerrada, tapa el hueco (choques) y se anima girando sobre su bisagra.
   let puertaCerrada = false, puertaAnim = 0;
   function choquesPuerta() {
@@ -650,10 +673,11 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
       if (hechos[id] === clave) continue;
       const { L, extra, K } = lienzoDe(id, nv, cnv, pt, pat.mb);
       malla(id, L, extra, dx, dz, ry); hechos[id] = clave;
-      if (id === 'casa') { choquesCasa(K, dx, dz, ry); casaInfo = { dx, dz, ry, W: K.W, D: K.D }; cortar(cortado, true); choquesPuerta(); }
+      if (id === 'casa') { choquesCasa(K, dx, dz, ry); casaInfo = { dx, dz, ry, W: K.W, D: K.D }; cortar(cortado, true); choquesPuerta(); puClave = ''; }
       else if (nv) choque(id, dx, dz, 1.6);
     }
     rotular(pat.n, pat.lk);
+    puas(pat.pu || ultPu);
   }
   // La base visitada se esconde al irte (sus choques también).
   function ocultar() { raiz.visible = false; for (const id of BASE_IDS) if (quitarChoque) quitarChoque(pre + id); for (let i = 0; i < nChoqCasa; i++) if (quitarChoque) quitarChoque(pre + 'casa' + i); for (let i = 0; i < 4; i++) if (quitarChoque) quitarChoque(pre + 'puerta' + i); nChoqCasa = 0; casaInfo = null; for (const k in hechos) delete hechos[k]; }
@@ -695,7 +719,7 @@ export function crearBase3({ escena, KIT, alturaEn, ponerChoque, quitarChoque, s
   const baseLocal = (x, z) => mundoABase(B, x, z);
   situar(); hechos._ok = 1;
   return {
-    poner, fantasma, moverFantasma, quitarFantasma, ocultar, dentro, cortar, puerta, puertaCerrada: () => puertaCerrada,
+    poner, fantasma, moverFantasma, quitarFantasma, ocultar, dentro, cortar, puerta, puas, puertaCerrada: () => puertaCerrada,
     centro: () => B,
     cerca: (x, z, r) => Math.hypot(x - B.x, z - B.z) <= (r || BASE3D.r),
     raiz,

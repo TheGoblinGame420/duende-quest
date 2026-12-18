@@ -8,8 +8,8 @@
 //   const CU = crearCasaUI({ mandar, yo: () => yo, sfx });
 //   CU.info(m)   (mensaje 'casa')   ·   CU.salir()   (al dejar la casa)
 // ═══════════════════════════════════════════════════════
-import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO } from '/mmo/js/casa.js?v=502';
-import { MATERIALES } from '/mmo/js/data.js?v=502';
+import { CASA_NIVELES, CASA_NV_MAX, MUEBLES, MUEBLE_IDS, confortCasa, bendicionDe, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO, costoEstructura, OBRA_MAT, OBRA_IDS, PARTES, PARTE_IDS, BONO_CASA, ASALTO, PUAS } from '/mmo/js/casa.js?v=503';
+import { MATERIALES } from '/mmo/js/data.js?v=503';
 
 const CSS = `
 .dqk-barra{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:99px;
@@ -37,6 +37,7 @@ const CSS = `
 .dqk-f button.sec{background:#2a1d0e;color:#ffd77a}
 .dqk-f button[disabled]{opacity:.4;cursor:default}
 .dqk details.dqk-mas{margin:6px 0 4px}.dqk details.dqk-mas summary{cursor:pointer;padding:8px 10px;border-radius:10px;background:rgba(226,180,90,.12);color:#ffd77a;font-weight:800}
+.dqk-ico{width:52px;height:52px;flex:0 0 52px;border-radius:10px;object-fit:cover;background:rgba(0,0,0,.35);border:1px solid rgba(226,180,90,.35);margin-right:4px}
 .dqk-mat{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
 .dqk-mat span{padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid rgba(226,180,90,.2);font:700 11px var(--sans,system-ui,sans-serif);color:#cdb98f}
 `;
@@ -129,6 +130,8 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     c.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { ruido(); b.disabled = true; mandar({ t: 'patio', a: b.dataset.p, id: b.dataset.id }); });
     c.querySelectorAll('canvas[data-est]').forEach(cv => { try { dibujo && dibujo(cv, cv.dataset.est, true, pat.e[cv.dataset.est] ? pat.e[cv.dataset.est].nv : 1); } catch (e) {} });
   }
+  // v503: retratos de los materiales de obra (assets/casa/obra/<id>.webp); si no cargan, se ocultan.
+  const iconoObra = id => `<img class="dqk-ico" src="/assets/casa/obra/${id}.webp?v=503" alt="" onerror="this.remove()">`;
   // v500: defensa de la base (asaltos). El muro protege tu casa: mientras aguante, dentro estás a salvo.
   function pintarDefensa() {
     const Y = yo() || {}, mt = pat.mt || {}, pt = new Set(pat.pt || []);
@@ -139,6 +142,10 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
         + `<div class="dqk-f"><div><b>Muro de tu casa: ${pat.mu | 0}/${pat.mx}${pat.mu <= 0 ? ' · ¡ROTO!' : ''}</b><div style="height:8px;border-radius:4px;background:#0006;margin:4px 0;overflow:hidden"><div style="height:100%;width:${pc}%;background:${col}"></div></div><small class="dqk-c">Reparar (+${Math.round(R.pct * 100)} %): <span class="${(mt.adobe || 0) >= R.adobe ? '' : 'dqk-no'}">${R.adobe} adobe</span> · <span class="${(mt.tabla || 0) >= R.tabla ? '' : 'dqk-no'}">${R.tabla} tabla</span>${pt.has('muro') ? '' : ' · El «Muro de adobe» le da +50 % de vida.'}</small></div>`
         + `<button data-o="reparar" ${pat.mu < pat.mx && (mt.adobe || 0) >= R.adobe && (mt.tabla || 0) >= R.tabla ? '' : 'disabled'}>Reparar</button>`
         + `<button class="sec" data-o="asalto" ${pat.as || (Y.nivel | 0) < ASALTO.nv ? 'disabled' : ''}>${pat.as ? 'En curso' : '¡Que vengan!'}</button></div>`;
+      // v503: trampas de púas (se hacen en el Taller).
+      const pu = pat.pu || [], puestas = pu.filter(u => u > 0).length, gast = pu.filter(u => u > 0 && u < PUAS.usos).length;
+      h += `<div class="dqk-f">${iconoObra('pua')}<div><b>Trampas de púas: ${puestas}/${PUAS.sitios}</b><small>Van por fuera del muro, donde se paran los asaltantes: les quitan un ${Math.round(PUAS.pct * 100)} % de vida por segundo y se gastan con el uso (${PUAS.usos} golpes).${gast ? ' ' + gast + ' ya gastada' + (gast > 1 ? 's' : '') + '.' : ''}</small><small class="dqk-c">Tienes ${mt.pua || 0} · hazlas en el Taller</small></div>`
+        + `<button data-o="pua" ${(mt.pua || 0) > 0 && (puestas < PUAS.sitios || gast) ? '' : 'disabled'}>Poner trampa</button></div>`;
     }
     return h;
   }
@@ -153,7 +160,7 @@ export function crearCasaUI({ mandar, yo, sfx, dibujo, mover, mudar, dibujoMuebl
     h += '<div class="dqk-mat">' + OBRA_IDS.map(k => `<span>${esc(OBRA_MAT[k].nombre)}: ${mt[k] || 0}</span>`).join('') + '</div>';
     for (const id of OBRA_IDS) {
       const R = OBRA_MAT[id], x5 = {}; for (const k in R.pide) x5[k] = R.pide[k] * 5;
-      h += `<div class="dqk-f"><div><b>${esc(R.nombre)}</b><small>${esc(R.desc)}</small><small class="dqk-c">1 = ${lista(R.pide, mat, nomMat)}</small></div>`
+      h += `<div class="dqk-f">${iconoObra(id)}<div><b>${esc(R.nombre)}</b><small>${esc(R.desc)}</small><small class="dqk-c">1 = ${lista(R.pide, mat, nomMat)}</small></div>`
         + `<button data-o="taller" data-id="${id}" data-n="1" ${tiene(R.pide, mat) ? '' : 'disabled'}>Hacer 1</button><button class="sec" data-o="taller" data-id="${id}" data-n="5" ${tiene(x5, mat) ? '' : 'disabled'}>×5</button></div>`;
     }
     h += `<h3>Partes de tu casa</h3><p class="dqk-sub" style="margin:0 0 6px">Se ven por fuera y suben el confort (${pat.conf || 0}).</p>`;
