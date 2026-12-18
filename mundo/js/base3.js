@@ -11,8 +11,8 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=517';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=517';
+import { triangulos } from './kenney.js?v=518';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=518';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -21,13 +21,28 @@ const C = {
   paja: '#e5c46a', blanco: '#f1ece0',
 };
 const rnd = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+// v518: ¿es un color de madera? (marrón: rojo > verde > azul, sin llegar a dorado, naranja ni rojo de tela)
+const esMadera = col => { if (typeof col !== 'string' || col[0] !== '#' || col.length !== 7) return false; const r = parseInt(col.slice(1, 3), 16) / 255, g = parseInt(col.slice(3, 5), 16) / 255, b = parseInt(col.slice(5, 7), 16) / 255; return r > g && g > b && r < .8 && r > .2 && g / r > .5 && g / r < .78 && b / r < .5; };
 
 // Junta triángulos por marca de obra. Cada cara se orienta hacia fuera (según `fuera`).
 function Lienzo() {
   const por = new Map();
   // Marca + 0,5 = «edificio modelado» en el shader de obra (arquitectura.js): respeta el color y solo pone grano
   // (2,5 paja, 3,5 piedra). La 7 (brasa) va sin el medio: brilla de noche.
-  const tri = (a, b, c, col, t) => { t = t === 7 ? 7 : (t || 0) + .5; let l = por.get(t); if (!l) por.set(t, l = []); l.push([a, b, c, col]); };
+  // v518: con ao activo (muebles de la casa 3D) la madera lleva la veta pintada de obra_hd (marca 4) y cada vértice se
+  // oscurece cerca del suelo (oclusión): los muebles quedan apoyados y con volumen. Las caras que miran arriba casi no.
+  let aoOn = false, caja0 = null;   // caja0: [x0, z0, x1, z1] de lo dibujado desde marcarCaja() (sombra de contacto)
+  const tri = (a, b, c, col, t) => {
+    let ao = null;
+    if (caja0) for (const p of [a, b, c]) { if (p[0] < caja0[0]) caja0[0] = p[0]; if (p[2] < caja0[1]) caja0[1] = p[2]; if (p[0] > caja0[2]) caja0[2] = p[0]; if (p[2] > caja0[3]) caja0[3] = p[2]; }
+    if (aoOn) {
+      if (!t && esMadera(col)) t = 4;
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const ny = u[2] * v[0] - u[0] * v[2], nl = Math.hypot(u[1] * v[2] - u[2] * v[1], ny, u[0] * v[1] - u[1] * v[0]) || 1, arriba = ny / nl > .7;
+      ao = [a, b, c].map(p => { const k = .62 + .38 * Math.min(1, Math.max(0, (p[1] - .1) / .75)); return arriba ? Math.max(k, .93) : k; });
+    }
+    t = t === 7 ? 7 : (t || 0) + .5; let l = por.get(t); if (!l) por.set(t, l = []); l.push(ao ? [a, b, c, col, ao] : [a, b, c, col]);
+  };
   const sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
   const cruz = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
   function cara(a, b, c, d, col, t, fuera) {
@@ -79,7 +94,7 @@ function Lienzo() {
     cara([x + L, y, z - S], [x - L, y, z - S], [x - L, y - .12, z - S - .05], [x + L, y - .12, z - S - .05], C.ichuO, 0, [0, -1, -1]);
   }
   const piezas = () => [...por.entries()].map(([t, l]) => ({ geo: triangulos(l, t) }));
-  return { caja, prisma, cono, tejado, piezas, vacio: () => !por.size };
+  return { caja, prisma, cono, tejado, piezas, vacio: () => !por.size, ao: v => { aoOn = !!v; }, marcarCaja: () => { caja0 = [1e9, 1e9, -1e9, -1e9]; }, soltarCaja: () => { const c = caja0; caja0 = null; return c && c[0] < c[2] ? c : null; } };
 }
 
 // ── Una pieza por estructura y nivel (origen: centro del suelo; frente hacia z+) ──
@@ -249,7 +264,7 @@ function casaDentro(nv, pt, mb) {
   const TEJA = '#b4532a', TEJAO = '#8a3a1c', techoCol = pt.techo ? TEJA : C.ichu, techoO = pt.techo ? TEJAO : C.ichuO;
   // Zócalo de piedra (baja hasta -0,7 para tapar la ladera) y piso de tablas.
   B.caja(0, -.7, 0, W + .5, .78, D + .5, C.piedra, 3, 0, C.musgo);
-  for (let i = 0; i < Math.round(W / .55); i++) B.caja(-w + .3 + i * .55, .08, 0, .5, .04, D - .2, i % 2 ? '#9a6a3a' : '#a87444');
+  for (let i = 0; i < Math.round(W / .55); i++) B.caja(-w + .3 + i * .55, .08, 0, .5, .04, D - .2, i % 2 ? '#9a6a3a' : '#a87444', 4);   /* v518: con veta */
   B.caja(0, -.7, d + .75, PUERTA + .8, .62, 1, C.piedra, 3, 0, C.musgo);   // escalón de la puerta
   // Paredes: lados [x0, z0, x1, z1, hueco de puerta?]
   const lados = [[-w, d, w, d, true], [w, d, w, -d], [w, -d, -w, -d], [-w, -d, -w, d]];
@@ -270,6 +285,17 @@ function casaDentro(nv, pt, mb) {
       A.caja(0, 2.05, d, PUERTA + .4, .22, GRUESO + .14, C.maderaO);
       A.caja(0, 2.27, d, PUERTA, ALTO - 2.45, GRUESO, C.adobe, 0, 0, C.adobeO);
     } else if (L > 5) for (const f of [.3, .7]) ventanas.push([x0 + ux * L * f, z0 + uz * L * f, ry]);
+    // v518: por dentro, friso de tablas con veta, listón y una franja andina (se ve con el techo cortado).
+    { const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, sg = (-uz * -mx + ux * -mz) > 0 ? 1 : -1, nx = -uz * sg, nz = ux * sg, off = GRUESO / 2 + .025;
+      for (const [a, b] of tramos) {
+        const a2 = a + .3, b2 = b - .3; if (b2 - a2 < .3) continue;
+        const m = (a2 + b2) / 2, cx = x0 + ux * m + nx * off, cz = z0 + uz * m + nz * off, lg = b2 - a2;
+        B.caja(cx, .12, cz, lg, .66, .05, MADC, 4, ry);
+        B.caja(cx + nx * .02, .78, cz + nz * .02, lg, .07, .09, MADO, 4, ry);
+        const n = Math.max(1, Math.floor(lg / .34));
+        for (let i = 0; i < n; i++) { const t2 = a2 + (i + .5) * lg / n; B.caja(x0 + ux * t2 + nx * off, .92, z0 + uz * t2 + nz * off, lg / n * .8, .1, .05, ['#b8322a', '#f2c14e', '#1f8a5b', '#f2c14e'][i % 4], 0, ry); }
+      }
+    }
   }
   // Ventanas: con vidrio si ya las construiste; si no, postigos de madera.
   for (const [x, z, ry] of ventanas) {
@@ -303,14 +329,20 @@ function casaDentro(nv, pt, mb) {
   const ids = mb.map(x => Array.isArray(x) ? x[1] : x);
   if (pt.cama && !ids.includes('cama')) ids.unshift('cama3');
   if (pt.altar) ids.push('altar3');
+  B.ao(true);   // v518: veta y oclusión en los muebles
   if (ids.includes('alfombra')) MUEBLE3D.alfombra(B, 0, .3, 0, W, D);
-  if (ids.includes('mesa')) MUEBLE3D.mesa(B, 0, .3, 0, ids.filter(x => x === 'silla').length);
+  if (ids.includes('mesa')) { B.marcarCaja(); MUEBLE3D.mesa(B, 0, .3, 0, ids.filter(x => x === 'silla').length); const cj = B.soltarCaja(); if (cj) { B.ao(false); B.caja((cj[0] + cj[2]) / 2, .121, (cj[1] + cj[3]) / 2, (cj[2] - cj[0]) * .8, .006, (cj[3] - cj[1]) * .8, '#4a3018', 4); B.ao(true); } }
   for (const id of ids) {
     if (id === 'alfombra' || id === 'mesa' || id === 'silla') continue;
     const f = MUEBLE3D[id]; if (!f) continue;
     const h = usar(f.pool); if (!h) continue;
+    const pared = f.pool === 'pared';
+    if (!pared) B.marcarCaja();
     f(B, h[0], h[1], h[2], W, D);
+    const cj = !pared && B.soltarCaja();
+    if (cj) { B.ao(false); B.caja((cj[0] + cj[2]) / 2, .121, (cj[1] + cj[3]) / 2, cj[2] - cj[0] + .16, .006, cj[3] - cj[1] + .16, '#4a3018', 4); B.ao(true); }   // v518: sombra de contacto
   }
+  B.ao(false);
   return { B, A, choques, W, D };
 }
 // Muebles en 3D (ids de MUEBLES de mmo/js/casa.js + cama3/altar3 de las partes). f(L, x, z, ry) y f.pool = dónde va.

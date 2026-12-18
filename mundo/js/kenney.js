@@ -9,7 +9,7 @@
 // (los troncos y piedras quedan como estan).
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { transparentar } from './tapa.js?v=517';
+import { transparentar } from './tapa.js?v=518';
 
 const LIN = new Float32Array(256);
 for (let i = 0; i < 256; i++) { const c = i / 255; LIN[i] = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }
@@ -143,9 +143,9 @@ function crearKit(ind, buf) {
 const tcol = new THREE.Color();
 export function triangulos(lista, tinte) {
   const pos = new Float32Array(lista.length * 9), col = new Float32Array(lista.length * 9);
-  lista.forEach(([a, b, c, color], i) => {
+  lista.forEach(([a, b, c, color, ao], i) => {   // ao (opcional): [k0, k1, k2], sombra por vértice (muebles de la casa 3D)
     tcol.set(color);
-    [a, b, c].forEach((p, k) => { pos.set(p, i * 9 + k * 3); col.set([tcol.r, tcol.g, tcol.b], i * 9 + k * 3); });
+    [a, b, c].forEach((p, k) => { const m = ao ? ao[k] : 1; pos.set(p, i * 9 + k * 3); col.set([tcol.r * m, tcol.g * m, tcol.b * m], i * 9 + k * 3); });
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
