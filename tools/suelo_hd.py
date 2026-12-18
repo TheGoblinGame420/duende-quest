@@ -52,6 +52,13 @@ def main():
     rel = 1 + (rel - 1) * 2.2                          # más contraste de tono (de lejos se notaba poco)
     col = Image.fromarray((np.clip(rel * 0.5, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGB')
     col.resize((512, 512), Image.LANCZOS).save('assets/3d/suelo_col.webp', 'WEBP', quality=84, method=6)
+    # v522: lo mismo para la roca (liquen, vetas cálidas): tono relativo en roca_col.webp (lo usan las laderas).
+    im = Image.open(sys.argv[2]).convert('RGB'); w, h = im.size; m = min(w, h)
+    a = np.asarray(im.crop(((w - m) // 2, (h - m) // 2, (w - m) // 2 + m, (h - m) // 2 + m)).resize((N, N), Image.LANCZOS)).astype(np.float32) / 255.0
+    a = np.stack([mosaico(a[..., k]) for k in range(3)], -1)
+    lum = (a[..., 0] * 0.2126 + a[..., 1] * 0.7152 + a[..., 2] * 0.0722)[..., None]
+    rel = a / np.maximum(lum, 1e-3); rel = rel / rel.reshape(-1, 3).mean(0); rel = 1 + (rel - 1) * 1.8
+    Image.fromarray((np.clip(rel * 0.5, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGB').resize((512, 512), Image.LANCZOS).save('assets/3d/roca_col.webp', 'WEBP', quality=84, method=6)
     if len(sys.argv) > 4:
         im = Image.open(sys.argv[4]).convert('RGB').resize((N, N), Image.LANCZOS)
         a = np.asarray(im).astype(np.float32) / 255.0

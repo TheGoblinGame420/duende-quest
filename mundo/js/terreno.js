@@ -61,6 +61,8 @@ const COL_ON = { value: 0 };
 const CAM_TEX = new THREE.DataTexture(new Uint8Array([128, 96, 64, 255]), 1, 1);
 CAM_TEX.wrapS = CAM_TEX.wrapT = THREE.RepeatWrapping; CAM_TEX.needsUpdate = true;
 const CAM_ON = { value: 0 };
+const ROC_TEX = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
+ROC_TEX.wrapS = ROC_TEX.wrapT = THREE.RepeatWrapping; ROC_TEX.needsUpdate = true;
 const EMP_TEX = new THREE.DataTexture(new Uint8Array([110, 104, 96, 255]), 1, 1);
 EMP_TEX.wrapS = EMP_TEX.wrapT = THREE.RepeatWrapping; EMP_TEX.needsUpdate = true;
 function volcar(url, tex, n, listo) {
@@ -90,6 +92,7 @@ export function cargarSueloHD(tex, N, v) {
     } catch (e) { /* sin color: queda el gris */ }
   };
   ic.src = new URL('../../assets/3d/suelo_col.webp?v=' + (v || ''), import.meta.url).href;
+  volcar(new URL('../../assets/3d/roca_col.webp?v=' + (v || ''), import.meta.url).href, ROC_TEX, Math.min(512, N));   // v522: tono de la roca (neutro mientras carga)
   let nCam = 0; const ok2 = () => { if (++nCam === 2) CAM_ON.value = 1; };
   volcar(new URL('../../assets/3d/camino_col.webp?v=' + (v || ''), import.meta.url).href, CAM_TEX, Math.min(512, N), ok2);
   volcar(new URL('../../assets/3d/emp_col.webp?v=' + (v || ''), import.meta.url).href, EMP_TEX, Math.min(512, N), ok2);
@@ -114,10 +117,10 @@ export function vestirSuelo(mat, tex, caminos, anis) {
   if (anis) tex.anisotropy = anis;
   const cam = caminos.map(([ax, az, bx, bz]) => { const l = Math.hypot(bx - ax, bz - az) || 1; return new THREE.Vector3((bx - ax) / l, (bz - az) / l, l); });
   mat.onBeforeCompile = sh => {
-    sh.uniforms.dqSuelo = { value: tex }; sh.uniforms.dqCam = { value: cam }; sh.uniforms.dqCol = { value: COL_TEX }; sh.uniforms.dqColOn = COL_ON; sh.uniforms.dqCamT = { value: CAM_TEX }; sh.uniforms.dqEmpT = { value: EMP_TEX }; sh.uniforms.dqCamOn = CAM_ON;
+    sh.uniforms.dqSuelo = { value: tex }; sh.uniforms.dqCam = { value: cam }; sh.uniforms.dqCol = { value: COL_TEX }; sh.uniforms.dqColOn = COL_ON; sh.uniforms.dqCamT = { value: CAM_TEX }; sh.uniforms.dqEmpT = { value: EMP_TEX }; sh.uniforms.dqRocT = { value: ROC_TEX }; sh.uniforms.dqCamOn = CAM_ON;
     sh.vertexShader = '// dq:suelo\nattribute vec3 dqM;\nvarying vec3 vDqM;\nvarying vec2 vDqW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vDqM = dqM; vDqW = position.xz;');
     sh.fragmentShader = `// dq:suelo
-      uniform sampler2D dqSuelo; uniform sampler2D dqCol; uniform float dqColOn; uniform sampler2D dqCamT; uniform sampler2D dqEmpT; uniform float dqCamOn; uniform vec3 dqCam[${cam.length}]; varying vec3 vDqM; varying vec2 vDqW;
+      uniform sampler2D dqSuelo; uniform sampler2D dqCol; uniform float dqColOn; uniform sampler2D dqCamT; uniform sampler2D dqEmpT; uniform sampler2D dqRocT; uniform float dqCamOn; uniform vec3 dqCam[${cam.length}]; varying vec3 vDqM; varying vec2 vDqW;
       ` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec3 fa = texture2D(dqSuelo, vDqW * 0.2).rgb;                 /* de cerca: 5 m por baldosa */
@@ -130,6 +133,8 @@ export function vestirSuelo(mat, tex, caminos, anis) {
           vec3 tc = texture2D(dqCol, vDqW * 0.2).rgb * 2.0, tl = texture2D(dqCol, vDqW.yx * 0.037 + 0.31).rgb * 2.0;
           diffuseColor.rgb = mix(v0, v0 * mix(tc, tl, 0.35), verde * 0.85);
         }
+        /* v522: laderas de roca con el tono pintado (liquen, vetas cálidas); neutro (0,5) hasta que llega la textura. */
+        diffuseColor.rgb *= mix(vec3(1.0), texture2D(dqRocT, vDqW * 0.2).rgb * 2.0, vDqM.x * 0.85);
 
         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.8, 0.9, 0.72), smoothstep(0.5, 0.68, fb.r) * (1.0 - vDqM.x));   /* manchas de musgo y hierba vieja */
         if (vDqM.y < 9.0) {
