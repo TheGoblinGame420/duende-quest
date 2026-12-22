@@ -11,7 +11,7 @@ import { evValido } from './functions/mmo/retencion.js';
 import { tocaMudanza, respuestaMudanza } from './functions/api/mudanza.js';
 import { authApi } from './functions/api/auth.js';
 import { SITIO, HSTS } from './functions/api/dominio.js';
-import { claveInterna } from './functions/api/lib.js';
+import { claveInterna, igualesTiempoConstante } from './functions/api/lib.js';
 export { MmoWorld } from './functions/mmo/world.js';
 
 export default {
@@ -52,7 +52,7 @@ export default {
     if (path === '/api/mantenimiento') {
       const sec = String(env.DEPLOY_SECRET || '');
       if (request.method !== 'POST' || sec.length < 16 || !env.MMO) return new Response('no', { status: 404 });
-      if (request.headers.get('x-deploy') !== sec) return new Response('no', { status: 403 });
+      if (!igualesTiempoConstante(String(request.headers.get('x-deploy') || ''), sec)) return new Response('no', { status: 403 });
       let b = {};
       try { b = await request.json(); } catch (e) {}
       const r = await env.MMO.get(env.MMO.idFromName('mundo-1')).fetch('https://mmo/interno/mantenimiento', { method: 'POST', headers: { 'x-interno': claveInterna(env) }, body: JSON.stringify({ solo: b && b.solo ? 1 : 0 }) });

@@ -138,6 +138,13 @@ if (!args.has('--sin-arnes')) console.log(`Arnés: ${arnes() || '?'}`);
   if (r.status !== 0) mal('mudanza', `${fin}\n${(r.stdout || '').split('\n').filter(l => l.includes('MAL')).slice(0, 10).join('\n')}${r.stderr ? '\n' + r.stderr.split('\n').slice(-4).join('\n') : ''}`);
   console.log(`Mudanza de dominio: ${fin}`);
 }
+// v527: fuzzer del servidor (mensajes rotos o maliciosos a world.js real, 2D y 3D): ni revienta ni deja números imposibles.
+{
+  const r = spawnSync(process.execPath, ['tools/fuzz_mmo.mjs'], { cwd: RAIZ, encoding: 'utf8', env: { ...process.env, N: '700' }, maxBuffer: 16 * 1024 * 1024 });
+  const lineas = (r.stdout || '').trim().split('\n');
+  if (r.status !== 0) mal('fuzz', lineas.slice(0, 20).join('\n') + (r.stderr ? '\n' + r.stderr.split('\n').filter(l => !l.includes('MODULE_TYPELESS')).slice(-4).join('\n') : ''));
+  console.log('Fuzz del servidor: ' + (r.status === 0 ? (lineas[0] || '?') : 'FALLA'));
+}
 if (fallos.length) {
   console.error(`\n✗ ${fallos.length} problema(s):\n` + fallos.map(x => '  ' + x).join('\n'));
   process.exit(1);
