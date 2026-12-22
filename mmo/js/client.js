@@ -18,34 +18,34 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=525';
-import { vasijasDe } from './vasijas2d.js?v=525';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=525';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=525';
-import * as vivo from '/js/vivo.js?v=525';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=525';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=525';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=525';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=525';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=525';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=525';
-import { franjaInstalar } from '/js/instalar.js?v=525';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=526';
+import { vasijasDe } from './vasijas2d.js?v=526';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=526';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=526';
+import * as vivo from '/js/vivo.js?v=526';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=526';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=526';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=526';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=526';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=526';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=526';
+import { franjaInstalar } from '/js/instalar.js?v=526';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=525';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=525';
-import { ambienteDe } from './calendario.js?v=525';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=525';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=525';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=525';
-import { crearPase } from '/js/pase-ui.js?v=525';
-import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=525';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
-import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=525';
-import { crearCasaUI } from '/js/casa-ui.js?v=525';
-import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=525';   // v486: arma propia
-import { verArmaPropia } from './armapropia.js?v=525';   // v485: la casa del duende
-import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=525';
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=526';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=526';
+import { ambienteDe } from './calendario.js?v=526';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=526';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=526';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=526';
+import { crearPase } from '/js/pase-ui.js?v=526';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=526';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
+import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=526';
+import { crearCasaUI } from '/js/casa-ui.js?v=526';
+import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=526';   // v486: arma propia
+import { verArmaPropia } from './armapropia.js?v=526';   // v485: la casa del duende
+import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=526';
 //   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=525';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=526';   // ventana de mascotas místicas (la misma en ORIGINS)
 
 // Durante un despliegue puede llegar este JS con un HTML de la version
 // anterior (y al reves): si falta un elemento, se usa uno suelto en vez de
@@ -2284,8 +2284,9 @@ function abrirChat() {
   // Movil: mientras se escribe se ocultan los controles (body.escribiendo).
   if (TACTIL && !document.body.classList.contains('escribiendo')) { document.body.classList.add('escribiendo'); altoChat = innerHeight; tecladoVisto = false; }
   const i = $('chat-in'); i.style.display = 'block'; i.focus();
-  // Movil: con el chat abierto se ve el historial entero.
-  if ($('hud').classList.contains('estrecho')) $('chat-log').classList.add('abierto');
+  // Con el chat abierto se ve el historial con barra para subir (v526: también en PC).
+  const lg = $('chat-log'); lg.classList.add('abierto'); clearTimeout(lg._t); lg._t = 0; lg.scrollTop = lg.scrollHeight; requestAnimationFrame(() => { lg.scrollTop = lg.scrollHeight; });
+  chatNoLeidos = 0; pintarNoLeidos();
   // En el movil, frases de un toque encima del teclado.
   if (TACTIL) {
     const f = $('frases');
@@ -2303,11 +2304,13 @@ $('chat-log').addEventListener('click', () => {
   const l = $('chat-log');
   l.classList.toggle('abierto');
   clearTimeout(l._t);
-  if (l.classList.contains('abierto')) l._t = setTimeout(() => l.classList.remove('abierto'), 8000);
+  l._t = l.classList.contains('abierto') ? setTimeout(() => { l._t = 0; l.classList.remove('abierto'); l.scrollTop = l.scrollHeight; }, 8000) : 0;
 });
 function cerrarChat() {
-  $('chat-log').classList.remove('abierto'); $('chat-in').value = ''; $('chat-in').blur(); $('chat-in').style.display = 'none'; ponCss($('frases'), 'display', 'none'); document.body.classList.remove('escribiendo'); }
-$('chat-in').addEventListener('blur', () => setTimeout(() => { if (chatAbierto()) return; ponCss($('frases'), 'display', 'none'); document.body.classList.remove('escribiendo'); }, 150));
+  $('chat-log').classList.remove('abierto'); $('chat-log').scrollTop = $('chat-log').scrollHeight; $('chat-in').value = ''; $('chat-in').blur(); $('chat-in').style.display = 'none'; ponCss($('frases'), 'display', 'none'); document.body.classList.remove('escribiendo'); }
+$('chat-log').addEventListener('mousedown', e => { if (chatAbierto()) e.preventDefault(); });   // v526: subir por el historial no cierra el chat
+new MutationObserver(() => { const lg = $('chat-log'); if ($('chat-in').style.display === 'none' && !lg._t && lg.classList.contains('abierto')) { lg.classList.remove('abierto'); lg.scrollTop = lg.scrollHeight; } }).observe($('chat-in'), { attributes: true, attributeFilter: ['style'] });   // al esconder la caja (Enter, Esc) se pliega el historial
+$('chat-in').addEventListener('blur', () => setTimeout(() => { if (chatAbierto()) return; const lg = $('chat-log'); if (!lg._t) { lg.classList.remove('abierto'); lg.scrollTop = lg.scrollHeight; } ponCss($('frases'), 'display', 'none'); document.body.classList.remove('escribiendo'); }, 150));
 // Android: cerrar el teclado con el boton atras no quita el foco y los controles
 // seguirian ocultos; cuando el alto vuelve a ser el de antes se suelta el campo.
 addEventListener('resize', () => {
@@ -7297,6 +7300,15 @@ function aviso(txt, tipo, ms) {
   while (capa.children.length > (capa.id === 'avisos' ? maxAv : 3)) { const v = [...capa.children].find(x => !x.dataset.imp) || capa.firstChild; v.remove(); }
 }
 
+// v526: mensajes del chat que llegaron sin mirarlo: numerito rojo en el botón táctil del chat.
+let chatNoLeidos = 0;
+function pintarNoLeidos() {
+  const b = $('t-chat'); if (!b) return;
+  let s = b.querySelector('.nl');
+  if (!chatNoLeidos) { if (s) s.remove(); return; }
+  if (!s) { s = document.createElement('span'); s.className = 'nl'; b.appendChild(s); }
+  s.textContent = chatNoLeidos > 9 ? '9+' : String(chatNoLeidos);
+}
 function lineaChat(nombre, txt, canal, colorNombre) {
   const d = document.createElement('div');
   if (nombre) {
@@ -7306,8 +7318,11 @@ function lineaChat(nombre, txt, canal, colorNombre) {
     if (canal && COLOR_CANAL[canal]) d.style.color = COLOR_CANAL[canal];
   }
   else { d.className = 'sis'; d.textContent = txt; if (canal && COLOR_CANAL[canal]) d.style.color = COLOR_CANAL[canal]; }
-  $('chat-log').appendChild(d);
-  while ($('chat-log').children.length > 8) $('chat-log').firstChild.remove();
+  const log = $('chat-log'), abajo = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.appendChild(d);
+  while (log.children.length > 80) log.firstChild.remove();   // v526: guarda el historial (antes 8); cerrado solo se ven las últimas líneas
+  if (log.classList.contains('abierto')) { if (abajo) log.scrollTop = log.scrollHeight; }
+  else if (nombre && !chatAbierto()) { chatNoLeidos++; pintarNoLeidos(); }
   setTimeout(() => d.classList.add('viejo'), 12000);   // en el telefono se apaga (CSS) y deja ver el mundo
 }
 
@@ -8164,5 +8179,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=525').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=526').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));
