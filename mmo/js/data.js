@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=526';
+import { FIESTAS } from './calendario.js?v=527';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 526;
+export const VERSION = 527;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 271, fecha: '22 dic 2026', items: [
+    'Celular en horizontal (ORIGINS): el menú ⋯ abierto ya no tapa los botones de saltar y volar, y el botón para cerrarlo ya no queda escondido.',
+    'Arreglos pequeños: el 2D ya no pide dos imágenes que no existían y la vibración espera a tu primer toque.',
+  ] },
   { n: 270, fecha: '22 dic 2026', items: [
     'Chat con historial: al abrirlo (Enter o el botón del chat) ves los últimos 80 mensajes y puedes subir para leer lo que te perdiste. Cerrado se ve igual que antes y no tapa el juego.',
     'Los mensajes que llegan sin que mires el chat salen como un numerito rojo en el botón del chat.',
