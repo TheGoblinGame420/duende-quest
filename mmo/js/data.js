@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=529';
+import { FIESTAS } from './calendario.js?v=530';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -448,20 +448,20 @@ export const CLASES = {
 export const ESPEC_NIVEL = 10;
 export const ESPECS = {
   guerrero: {
-    armas:      { nombre: 'Puño de Piedra', icono: 'S_Sword17', rol: 'Daño',    desc: '+15% de daño y el Golpe del Puma cuesta 10 de Ira.', mod: { atk: 1.15 }, costo: { golpe_heroico: 10 } },
-    proteccion: { nombre: 'Muralla',    icono: 'E_Metal08', rol: 'Tanque',  desc: '+15% de vida, +20% de defensa y +50% de amenaza: el tanque del grupo.', mod: { hp: 1.15, def: 1.2 }, amenaza: 1.5 },
+    armas:      { nombre: 'Puño de Piedra', icono: '../iconos/tal_puno', rol: 'Daño',    desc: '+15% de daño y el Golpe del Puma cuesta 10 de Ira.', mod: { atk: 1.15 }, costo: { golpe_heroico: 10 } },
+    proteccion: { nombre: 'Muralla',    icono: '../iconos/tal_muralla', rol: 'Tanque',  desc: '+15% de vida, +20% de defensa y +50% de amenaza: el tanque del grupo.', mod: { hp: 1.15, def: 1.2 }, amenaza: 1.5 },
   },
   mago: {
-    fuego:    { nombre: 'Fuego',    icono: 'S_Fire02', rol: 'Daño',    desc: '+8% de crítico; Bola de Fuego y Lluvia de Meteoros hacen +20%.', mod: { crit: 0.08 }, hab: { bola_fuego: 1.2, meteoros: 1.2 } },
-    escarcha: { nombre: 'Escarcha', icono: 'S_Ice05',  rol: 'Control', desc: 'La Helada de la Puna congela el doble y hace +50%; +10% de vida y +15% de defensa.', mod: { hp: 1.1, def: 1.15 }, hab: { nova: 1.5 }, raiz: 2 },
+    fuego:    { nombre: 'Fuego',    icono: '../iconos/tal_fuego', rol: 'Daño',    desc: '+8% de crítico; Bola de Fuego y Lluvia de Meteoros hacen +20%.', mod: { crit: 0.08 }, hab: { bola_fuego: 1.2, meteoros: 1.2 } },
+    escarcha: { nombre: 'Escarcha', icono: '../iconos/tal_escarcha',  rol: 'Control', desc: 'La Helada de la Puna congela el doble y hace +50%; +10% de vida y +15% de defensa.', mod: { hp: 1.1, def: 1.15 }, hab: { nova: 1.5 }, raiz: 2 },
   },
   sacerdote: {
-    sagrado: { nombre: 'Luz del Inti', icono: 'S_Holy04',   rol: 'Sanador', desc: 'Tus curas y escudos son un 25% más fuertes.', cura: 1.25 },
-    sombras: { nombre: 'Sombra de la Luna', icono: 'S_Shadow03', rol: 'Daño',    desc: '+20% de daño y la Maldición del Supay hace +50%, pero curas un 20% menos.', mod: { atk: 1.2 }, hab: { dolor: 1.5 }, cura: 0.8 },
+    sagrado: { nombre: 'Luz del Inti', icono: '../iconos/tal_inti',   rol: 'Sanador', desc: 'Tus curas y escudos son un 25% más fuertes.', cura: 1.25 },
+    sombras: { nombre: 'Sombra de la Luna', icono: '../iconos/tal_luna', rol: 'Daño',    desc: '+20% de daño y la Maldición del Supay hace +50%, pero curas un 20% menos.', mod: { atk: 1.2 }, hab: { dolor: 1.5 }, cura: 0.8 },
   },
   picaro: {
-    asesinato: { nombre: 'Veneno de Víbora', icono: 'S_Poison03', rol: 'Daño', desc: '+5% de crítico y el Tajo del Otorongo hace +25%.', mod: { crit: 0.05 }, hab: { eviscerar: 1.25 } },
-    combate:   { nombre: 'Navaja',    icono: 'S_Sword18',  rol: 'Daño', desc: '+10% de daño y la energía vuelve un 25% más rápido.', mod: { atk: 1.1 }, energia: 1.25 },
+    asesinato: { nombre: 'Veneno de Víbora', icono: '../iconos/tal_vibora', rol: 'Daño', desc: '+5% de crítico y el Tajo del Otorongo hace +25%.', mod: { crit: 0.05 }, hab: { eviscerar: 1.25 } },
+    combate:   { nombre: 'Navaja',    icono: '../iconos/tal_navaja',  rol: 'Daño', desc: '+10% de daño y la energía vuelve un 25% más rápido.', mod: { atk: 1.1 }, energia: 1.25 },
   },
 };
 export const especDe = (clase, espec) => (ESPECS[clase] && ESPECS[clase][espec]) || null;
@@ -473,16 +473,16 @@ export const especDe = (clase, espec) => (ESPECS[clase] && ESPECS[clase][espec])
 export const TALENTO_NIVEL = 10;
 export const TALENTO_MAX = 8;
 export const TALENTOS = [
-  { id: 'fuerza',    nombre: 'Fuerza',       icono: 'S_Sword19', por: 0.02, txt: '+2% de ataque' },
-  { id: 'vida',      nombre: 'Vitalidad',    icono: 'S_Holy10',  por: 0.03, txt: '+3% de vida' },
-  { id: 'critico',   nombre: 'Precisión',    icono: 'S_Bow09',   por: 0.01, txt: '+1% de crítico' },
-  { id: 'defensa',   nombre: 'Armadura',     icono: 'E_Metal07', por: 0.03, txt: '+3% de defensa' },
-  { id: 'celeridad', nombre: 'Celeridad',    icono: 'S_Thunder03', por: 0.03, txt: '-3% de recarga de habilidades' },
-  { id: 'sabiduria', nombre: 'Sabiduría',    icono: 'S_Magic03', por: 0.08, txt: '+8% de regeneración de maná, ira o energía' },
-  { id: 'sanacion',  nombre: 'Sanación',     icono: 'S_Holy02',  por: 0.04, txt: '+4% a tus curas y escudos' },
-  { id: 'fortuna',   nombre: 'Fortuna',      icono: 'I_GoldCoin', por: 0.03, txt: '+3% de oro de los monstruos' },
-  { id: 'erudicion', nombre: 'Erudición',    icono: 'I_Book',    por: 0.02, txt: '+2% de experiencia' },
-  { id: 'agilidad',  nombre: 'Agilidad',     icono: 'S_Wind03',  por: 0.02, txt: '+2% de velocidad al caminar' },
+  { id: 'fuerza',    nombre: 'Fuerza',       icono: '../iconos/tal_fuerza', por: 0.02, txt: '+2% de ataque' },
+  { id: 'vida',      nombre: 'Vitalidad',    icono: '../iconos/tal_vida',  por: 0.03, txt: '+3% de vida' },
+  { id: 'critico',   nombre: 'Precisión',    icono: '../iconos/tal_precision',   por: 0.01, txt: '+1% de crítico' },
+  { id: 'defensa',   nombre: 'Armadura',     icono: '../iconos/tal_armadura', por: 0.03, txt: '+3% de defensa' },
+  { id: 'celeridad', nombre: 'Celeridad',    icono: '../iconos/tal_celeridad', por: 0.03, txt: '-3% de recarga de habilidades' },
+  { id: 'sabiduria', nombre: 'Sabiduría',    icono: '../iconos/tal_sabiduria', por: 0.08, txt: '+8% de regeneración de maná, ira o energía' },
+  { id: 'sanacion',  nombre: 'Sanación',     icono: '../iconos/tal_sanacion',  por: 0.04, txt: '+4% a tus curas y escudos' },
+  { id: 'fortuna',   nombre: 'Fortuna',      icono: '../iconos/ic_oro', por: 0.03, txt: '+3% de oro de los monstruos' },
+  { id: 'erudicion', nombre: 'Erudición',    icono: '../iconos/ic_libro',    por: 0.02, txt: '+2% de experiencia' },
+  { id: 'agilidad',  nombre: 'Agilidad',     icono: '../iconos/tal_agilidad',  por: 0.02, txt: '+2% de velocidad al caminar' },
 ];
 // Tres talentos que encajan con cada rol ('_' = aun sin especializacion).
 export const TALENTOS_SUGERIDOS = {
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 529;
+export const VERSION = 530;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 274, fecha: '23 dic 2026', items: [
+    'Más arte nuevo: las 8 alas, los 10 talentos, las 8 especializaciones, los efectos (Muralla Inca, Caparazón, Bendición, maldiciones), la Flor de Luna, la Esencia Abisal y las runas tienen icono propio.',
+    'En el 3D, la tienda de alas ya muestra cada par de alas en vez de un punto de color.',
+    'Arreglado: en el 2D, los iconos del libro de hechizos podían quedarse en blanco.',
+  ] },
   { n: 273, fecha: '23 dic 2026', items: [
     'Equipo con arte nuevo: los 25 cascos, armaduras, botas, anillos y amuletos están pintados a mano y por fin se parecen a su nombre (chullo, yelmo rúnico, escamas de dragón…).',
     'Armas: Katana, Dagas, Odachi y Chispa con su propio dibujo (antes las Dagas y la Odachi usaban el de la Katana).',
@@ -2183,9 +2188,9 @@ export const AURAS = {
   escudo:      { nombre: 'Escudo (invulnerable)', icono: 'iconos/pw_escudo', dir: 'items/' },
   fuego:       { nombre: 'Golpes de fuego', icono: 'iconos/pw_fuego', dir: 'items/' },
   escudoPoder: { nombre: 'Escudo del Apu', icono: '../iconos/hab_S_Holy09' },
-  almaDebil:   { nombre: 'Alma Debilitada', icono: 'S_Shadow11', mala: true },
+  almaDebil:   { nombre: 'Alma Debilitada', icono: '../iconos/au_maldicion', mala: true },
   renovar:     { nombre: 'Renovar', icono: '../iconos/hab_S_Holy01' },
-  muro:        { nombre: 'Muralla Inca', icono: 'E_Metal06' },
+  muro:        { nombre: 'Muralla Inca', icono: '../iconos/au_muralla' },
   supresion:   { nombre: 'Calma del Apu', icono: '../iconos/hab_S_Holy08' },
   evasion:     { nombre: 'Evasión', icono: '../iconos/hab_S_Wind05' },
   bloque:      { nombre: 'Ataúd de Escarcha', icono: '../iconos/hab_S_Ice07' },
@@ -2193,20 +2198,20 @@ export const AURAS = {
   grito:       { nombre: 'Grito de Batalla', icono: '../iconos/hab_S_Buff08' },
   reposicion:  { nombre: 'Reposicionar', icono: '../iconos/hab_S_Wind05' },
   sostener:    { nombre: 'Sostener', icono: '../iconos/hab_S_Holy01' },
-  toxina:      { nombre: 'Toxina', icono: 'S_Shadow11', mala: true },
+  toxina:      { nombre: 'Toxina', icono: '../iconos/au_maldicion', mala: true },
   raiz:        { nombre: 'Congelado', icono: '../iconos/hab_S_Ice02', mala: true },
   aturdido:    { nombre: 'Aturdido', icono: '../iconos/hab_S_Dagger03', mala: true },
   oveja:       { nombre: 'Hechizo de Llamita', icono: '../iconos/hab_S_Magic01', mala: true },
   dolor:       { nombre: 'Maldición del Supay', icono: '../iconos/hab_S_Shadow06', mala: true },
   silencio:    { nombre: 'Interrumpido', icono: '../iconos/hab_S_Dagger06', mala: true },
   provoca:     { nombre: 'Provocado', icono: '../iconos/hab_S_Buff14', mala: true },
-  caparazon:   { nombre: 'Caparazón (casi inmune)', icono: 'E_Metal05' },
+  caparazon:   { nombre: 'Caparazón (casi inmune)', icono: '../iconos/au_caparazon' },
   elixirF:     { nombre: 'Elixir de Fuerza (+10% daño)', icono: '../iconos/com_fuerza' },
   elixirP:     { nombre: 'Elixir de Piel de Piedra (-10% daño recibido)', icono: '../iconos/com_piedra' },
   elixirX:     { nombre: 'Elixir de Sabiduría (+10% experiencia de caza)', icono: '../iconos/com_sabiduria' },
   ceviche:     { nombre: 'Ceviche del Duende (+10% oro de caza)', icono: '../iconos/com_ceviche' },
   sudado:      { nombre: 'Sudado Dorado (+5% daño, -5% daño recibido)', icono: '../iconos/com_sudado' },
-  bendicion:   { nombre: 'Bendición del Duende (−25% de daño recibido)', icono: 'S_Holy09' },
+  bendicion:   { nombre: 'Bendición del Duende (−25% de daño recibido)', icono: '../iconos/au_bendicion' },
   vaso:        { nombre: 'Chicha del Duende (+10% XP de caza y vida poco a poco)', icono: '../iconos/com_chicha' },
 };
 
@@ -2789,9 +2794,9 @@ export const MATERIALES = {
   cristal: { nombre: 'Cristal Arcano',    icono: '../iconos/mat_cristal', donde: 'Se refina con la Artesana: 8 Mineral de Hierro', uso: 'Los elixires de 30 minutos (fuerza, piedra y sabiduría)' },
   // De nivel alto: en las zonas Nv 30+ las plantas dan Flor de Luna y las
   // vetas Mithril; la Esencia la sueltan los jefes de mazmorra y de banda.
-  flor:    { nombre: 'Flor de Luna',      icono: 'S_Magic02', donde: 'Plantas de las zonas de Nv 30 o más (o destilando hierbas)', uso: 'La Chicha Morada del Duende y las runas permanentes' },
+  flor:    { nombre: 'Flor de Luna',      icono: '../iconos/mat_flor', donde: 'Plantas de las zonas de Nv 30 o más (o destilando hierbas)', uso: 'La Chicha Morada del Duende y las runas permanentes' },
   mithril: { nombre: 'Mithril',           icono: '../iconos/mat_mithril', donde: 'Vetas de las zonas de Nv 30 o más', uso: 'Runas permanentes (desde Nv 40)' },
-  esencia: { nombre: 'Esencia Abisal',    icono: 'S_Shadow06', donde: 'Jefes de mazmorra y de banda de Nv 40 o más (en CLASSIC)', uso: 'Runas permanentes (desde Nv 40)' },
+  esencia: { nombre: 'Esencia Abisal',    icono: '../iconos/mat_esencia', donde: 'Jefes de mazmorra y de banda de Nv 40 o más (en CLASSIC)', uso: 'Runas permanentes (desde Nv 40)' },
   // De la pesca (PESCA): el pescado en cualquier pesquero, el dorado a veces.
   pescado:    { nombre: 'Pescado',    icono: '../iconos/mat_pescado', donde: 'Pescando en el muelle del pueblo o en el pesquero de cada zona', uso: 'Pescado frito (pociones), ceviche (+oro) y la olla de chicha' },
   // Talando arboles en ORIGINS (v378): los del Campamento de los Leñadores y algunos de las primeras zonas.
@@ -2832,7 +2837,7 @@ export const RECETAS = [
   { id: 'refinar', nombre: 'Refinar cristal', icono: '../iconos/mat_cristal', pide: { mineral: 8 }, da: { mat: { cristal: 1 } }, desc: '8 minerales se funden en 1 Cristal Arcano' },
   { id: 'elixirF', nombre: 'Elixir de Fuerza', icono: '../iconos/com_fuerza', pide: { hierba: 6, cristal: 1 }, da: { elixir: 'elixirF' }, desc: '+10% de daño durante 30 min (persiste al morir)' },
   { id: 'elixirP', nombre: 'Elixir de Piel de Piedra', icono: '../iconos/com_piedra', pide: { mineral: 6, cristal: 1 }, da: { elixir: 'elixirP' }, desc: 'Recibes un 10% menos de daño durante 30 min' },
-  { id: 'destilar', nombre: 'Destilar Flor de Luna', icono: 'S_Magic02', pide: { hierba: 10, cristal: 1 }, da: { mat: { flor: 1 } }, desc: '10 hierbas y un cristal se destilan en 1 Flor de Luna', oculta: 1, pista: 'Muchas hierbas y un cristal, a la luz de la luna…' },
+  { id: 'destilar', nombre: 'Destilar Flor de Luna', icono: '../iconos/mat_flor', pide: { hierba: 10, cristal: 1 }, da: { mat: { flor: 1 } }, desc: '10 hierbas y un cristal se destilan en 1 Flor de Luna', oculta: 1, pista: 'Muchas hierbas y un cristal, a la luz de la luna…' },
   { id: 'elixirX', nombre: 'Elixir de Sabiduría', icono: '../iconos/com_sabiduria', pide: { hierba: 4, mineral: 2, cristal: 1 }, da: { elixir: 'elixirX' }, desc: '+10% de experiencia por caza durante 30 min (persiste al morir)' },
   // Con lo que se pesca (PESCA).
   { id: 'frito', nombre: 'Pescado frito ×3', icono: '../iconos/com_frito', pide: { pescado: 3 }, da: { pw: { pocion: 3 } }, desc: 'Tres pociones de vida (como las de hierba)' },
@@ -2877,9 +2882,9 @@ export function pesqueroDe(mapaId) {
 // sin compra.
 export const RUNA_NIVEL = 40, RUNA_MAX = 5, RUNA_PCT = 0.02;
 export const RUNAS = {
-  fuerza: { nombre: 'Runa de Fuerza', icono: 'S_Buff14',  st: 'atk', desc: 'ataque',  pide: r => ({ mithril: 4 * r, esencia: 2 * r, cristal: r }) },
+  fuerza: { nombre: 'Runa de Fuerza', icono: '../iconos/runa_fuerza',  st: 'atk', desc: 'ataque',  pide: r => ({ mithril: 4 * r, esencia: 2 * r, cristal: r }) },
   piedra: { nombre: 'Runa de Piedra', icono: '../iconos/mat_runa', st: 'def', desc: 'defensa', pide: r => ({ mithril: 6 * r, esencia: 2 * r }) },
-  vida:   { nombre: 'Runa de Vida',   icono: 'S_Holy01',  st: 'hp',  desc: 'vida máxima', pide: r => ({ flor: 6 * r, esencia: 2 * r }) },
+  vida:   { nombre: 'Runa de Vida',   icono: '../iconos/runa_vida',  st: 'hp',  desc: 'vida máxima', pide: r => ({ flor: 6 * r, esencia: 2 * r }) },
 };
 // Lo que cuesta subir una runa AL rango r (1..5).
 export const costoRuna = (id, r) => ({ mat: RUNAS[id].pide(r), oro: 2500 * r * r });
@@ -3451,14 +3456,14 @@ export const STAR_USD = 0.013;   // lo mismo que usa el bot para las skins
 // mazmorras completadas; las de $DUENDE y Solares son premium (pago con SOL o
 // $DUENDE): algo mejores, nada que rompa el juego.
 export const ALAS = {
-  aprendiz: { nombre: 'Alas de Aprendiz',    forma: 'luz',      color: '#c4b5fd', vuelo: 60,  vel: 1.25, nv: 1,  precio: 0, icono: 'S_Wind02' },
-  pluma:    { nombre: 'Alas de Pluma Blanca', forma: 'pluma',   color: '#f5f5f4', vuelo: 80,  vel: 1.3,  nv: 15, precio: 6000, icono: 'S_Holy01' },
-  hada:     { nombre: 'Alas de Hada',         forma: 'mariposa', color: '#f0abfc', vuelo: 95,  vel: 1.33, nv: 25, precio: 20000, icono: 'S_Magic02' },
-  fenix:    { nombre: 'Alas de Fénix',        forma: 'pluma',   color: '#fb923c', vuelo: 110, vel: 1.36, nv: 35, precio: 50000, brillo: true, icono: 'S_Fire02' },
-  dragon:   { nombre: 'Alas de Dragón',       forma: 'membrana', color: '#7c3aed', vuelo: 130, vel: 1.4,  nv: 45, precio: 120000, icono: 'S_Shadow06' },
-  cueva:    { nombre: 'Alas del Rey Goblin',  forma: 'membrana', color: '#ffd84a', vuelo: 100, vel: 1.35, nv: 1,  precio: 0, mazmorras: 5, icono: 'S_Buff14' },
-  duende:   { nombre: 'Alas del Duende',     forma: 'luz',      color: '#22d3ee', vuelo: 120, vel: 1.4,  nv: 1,  usd: 4, brillo: true, premium: true, icono: '../iconos/tienda_alas' },
-  solar:    { nombre: 'Alas Solares',         forma: 'pluma',    color: '#facc15', vuelo: 140, vel: 1.42, nv: 1,  usd: 8, brillo: true, premium: true, icono: 'S_Fire02' },
+  aprendiz: { nombre: 'Alas de Aprendiz',    forma: 'luz',      color: '#c4b5fd', vuelo: 60,  vel: 1.25, nv: 1,  precio: 0, icono: '../iconos/ala_aprendiz' },
+  pluma:    { nombre: 'Alas de Pluma Blanca', forma: 'pluma',   color: '#f5f5f4', vuelo: 80,  vel: 1.3,  nv: 15, precio: 6000, icono: '../iconos/ala_pluma' },
+  hada:     { nombre: 'Alas de Hada',         forma: 'mariposa', color: '#f0abfc', vuelo: 95,  vel: 1.33, nv: 25, precio: 20000, icono: '../iconos/ala_hada' },
+  fenix:    { nombre: 'Alas de Fénix',        forma: 'pluma',   color: '#fb923c', vuelo: 110, vel: 1.36, nv: 35, precio: 50000, brillo: true, icono: '../iconos/ala_fenix' },
+  dragon:   { nombre: 'Alas de Dragón',       forma: 'membrana', color: '#7c3aed', vuelo: 130, vel: 1.4,  nv: 45, precio: 120000, icono: '../iconos/ala_dragon' },
+  cueva:    { nombre: 'Alas del Rey Goblin',  forma: 'membrana', color: '#ffd84a', vuelo: 100, vel: 1.35, nv: 1,  precio: 0, mazmorras: 5, icono: '../iconos/ala_cueva' },
+  duende:   { nombre: 'Alas del Duende',     forma: 'luz',      color: '#22d3ee', vuelo: 120, vel: 1.4,  nv: 1,  usd: 4, brillo: true, premium: true, icono: '../iconos/ala_duende' },
+  solar:    { nombre: 'Alas Solares',         forma: 'pluma',    color: '#facc15', vuelo: 140, vel: 1.42, nv: 1,  usd: 8, brillo: true, premium: true, icono: '../iconos/ala_solar' },
 };
 // En el Abismo (donde caer es morir) ninguna ala de pago vuela mas ni mas
 // rapido que las mejores que se ganan jugando (Dragon): ahi son solo estetica.

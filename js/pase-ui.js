@@ -11,9 +11,9 @@
 //   PA.listos(yo)               premios por cobrar (para el globito del botón)
 // Sin emojis como marca: CLASSIC los quita de sus ventanas (limpiarEmojis).
 // ═══════════════════════════════════════════════════════
-import { PASE, TEMPORADA, paseMes, premioPase, premioPaseD, paseDorado, paseWspUrl, retosAbiertos, TINTES, SKINS, skinVisible } from '/mmo/js/data.js?v=529';
+import { PASE, TEMPORADA, paseMes, premioPase, premioPaseD, paseDorado, paseWspUrl, retosAbiertos, TINTES, SKINS, skinVisible } from '/mmo/js/data.js?v=530';
 
-const V = '?v=529';
+const V = '?v=530';
 const CSS = `
 .dqp{font:500 13px/1.45 var(--sans,system-ui,sans-serif);color:var(--text-2,#a9bdb3)}
 .dqp-cab{position:relative;border-radius:14px;overflow:hidden;min-height:112px;padding:14px 16px;margin:0 0 12px;background:#2a1a08 center/cover no-repeat;border:1px solid rgba(245,184,46,.45);box-shadow:inset 0 -60px 60px -20px rgba(0,0,0,.75)}
@@ -87,7 +87,7 @@ export function verPremio(pr) {
   if (pr.item) return { img: `/assets/cofres/${pr.item >= 3 ? 'cofrelegendario' : pr.item === 2 ? 'cofre_epico' : 'cofre_comun'}.png`, txt: 'Objeto ' + (pr.item >= 3 ? 'legendario' : pr.item === 2 ? 'épico' : 'raro') + (pr.oro ? ' + oro' : '') };
   if (pr.czmon) return { img: '/assets/pase/monedas_caza.webp' + V, txt: fmt(pr.czmon) + ' monedas de caza' };
   if (pr.pw) return { img: '/assets/pase/pociones.webp' + V, txt: Object.entries(pr.pw).map(([k, n]) => n + ' ' + ({ pocion: 'pociones', escudo: 'escudos', rayo: 'rayos', fuego: 'fuegos' }[k] || k)).join(', ') };
-  return { img: '/assets/items/equipo/I_GoldCoin.png', txt: fmt(pr.oro || 0) + ' de oro' };
+  return { img: '/assets/items/iconos/ic_oro.png', txt: fmt(pr.oro || 0) + ' de oro' };
 }
 const nivelDe = pa => Math.min(PASE.niveles, Math.floor((pa.p || 0) / PASE.porNivel));
 

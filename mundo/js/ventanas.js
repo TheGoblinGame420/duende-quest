@@ -25,9 +25,9 @@ import {
   temporadaDe, TEMPORADAS, TEMP_DIAS, premioDiaFiesta, esNochebuena, diaFiesta, diasFiesta,
   ESPECIES, MAPAS, MONSTRUOS, BESTIARIO_HITOS, premioBestiario, DEBIL_EMO,
   skinVisible, DUR, durMax, durDe, rotoItem, durArma, durMaxArma, oroRepItem, oroRepArma,
-} from '/mmo/js/data.js?v=529';
-import { LORE_MONSTRUOS } from './lore.js?v=529';
-import * as vivo from '/js/vivo.js?v=529';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+} from '/mmo/js/data.js?v=530';
+import { LORE_MONSTRUOS } from './lore.js?v=530';
+import * as vivo from '/js/vivo.js?v=530';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
 
 const A = '/assets/';
 const TACTIL = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -766,7 +766,7 @@ function htmlAlas(y) {
       : al.premium ? btn('Ver en PAQUETES', 'ttab', { id: 'premium' }, 'sec')
       : al.mazmorras ? etq(`🏆 Mazmorras ${y.mazmorras || 0}/${al.mazmorras}`)
       : precioYBoton(y, al.precio, 'alas', id, al.nv);
-    const ico = `<span style="display:inline-block;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,${al.color},transparent 70%);box-shadow:0 0 ${al.brillo ? 12 : 4}px ${al.color}"></span>`;
+    const ico = `<img src="${A}items/equipo/${al.icono}.png" alt="" style="filter:drop-shadow(0 0 ${al.brillo ? 6 : 3}px ${al.color})">`;   // v530: alas pintadas (Gemini), antes un punto de color
     h += tarjeta(ico, `<span style="color:${al.color}">${esc(al.nombre)}</span>`, `${al.vuelo} s de vuelo · +${Math.round((al.vel - 1) * 100)}% en el aire · ` + (al.premium ? (anuncio() ? 'premium' : 'premium (SOL o $DUENDE)') : al.mazmorras ? `se ganan con ${al.mazmorras} mazmorras` : al.precio ? `desde Nv ${al.nv}` : 'las de todos'), acc);
   }
   return h + '</div><p class="vv-nota">En el mundo 3D: V o doble salto para volar; mantén Espacio al caer para planear gratis.</p>';
@@ -1051,7 +1051,7 @@ function pintarLogros() {
     let pr = null;
     if (!ok) try { pr = progresoLogro(L.id, { ...y, amigos: y.amigosN || 0 }); } catch (e) { pr = null; }
     const barra = pr && pr[0] > 0 ? `<div class="vv-barra"><i style="width:${Math.round(pr[0] / pr[1] * 100)}%"></i></div><span class="vv-dim">${fmt(pr[0])} / ${fmt(pr[1])}</span>` : '';
-    h += tarjeta(icoEquipo('Ac_Medal02', !ok), `<span class="${ok ? '' : 'vv-dim'}" style="${ok ? 'color:var(--oro)' : ''}">${esc(L.titulo)}</span>`, esc(L.desc) + barra, acc, ok ? ' style="--rz:var(--oro)"' : '');
+    h += tarjeta(icoEquipo('../iconos/ic_medalla', !ok), `<span class="${ok ? '' : 'vv-dim'}" style="${ok ? 'color:var(--oro)' : ''}">${esc(L.titulo)}</span>`, esc(L.desc) + barra, acc, ok ? ' style="--rz:var(--oro)"' : '');
   }
   parte(id, 'cuerpo').innerHTML = h + '</div>';
 }

@@ -18,34 +18,34 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=529';
-import { vasijasDe } from './vasijas2d.js?v=529';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=529';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=529';
-import * as vivo from '/js/vivo.js?v=529';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=529';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=529';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=529';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=529';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=529';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=529';
-import { franjaInstalar } from '/js/instalar.js?v=529';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=530';
+import { vasijasDe } from './vasijas2d.js?v=530';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=530';   // monstruos con el arte del duende y animacion por malla (v450)
+import { iniciarRegalo } from './regalo.js?v=530';
+import * as vivo from '/js/vivo.js?v=530';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=530';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=530';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=530';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=530';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=530';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=530';
+import { franjaInstalar } from '/js/instalar.js?v=530';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=529';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=529';
-import { ambienteDe } from './calendario.js?v=529';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=529';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=529';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=529';
-import { crearPase } from '/js/pase-ui.js?v=529';
-import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=529';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
-import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=529';
-import { crearCasaUI } from '/js/casa-ui.js?v=529';
-import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=529';   // v486: arma propia
-import { verArmaPropia } from './armapropia.js?v=529';   // v485: la casa del duende
-import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=529';
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=530';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=530';
+import { ambienteDe } from './calendario.js?v=530';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=530';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=530';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=530';
+import { crearPase } from '/js/pase-ui.js?v=530';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=530';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
+import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=530';
+import { crearCasaUI } from '/js/casa-ui.js?v=530';
+import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=530';   // v486: arma propia
+import { verArmaPropia } from './armapropia.js?v=530';   // v485: la casa del duende
+import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=530';
 //   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=529';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=530';   // ventana de mascotas místicas (la misma en ORIGINS)
 // Sin un toque del jugador Chrome bloquea la vibracion y lo apunta como error en la consola: se espera al primer toque.
 try { const v0 = navigator.vibrate && navigator.vibrate.bind(navigator), ua = navigator.userActivation; if (v0 && ua && !navigator.__dqVib) { navigator.__dqVib = 1; navigator.vibrate = p => ua.hasBeenActive ? v0(p) : false; } } catch (e) {}
 
@@ -3550,7 +3550,7 @@ function abrirBuscador() {
   let hTorreBloq = '';
   {
     const bloq = yo.nivel < TORRE.nv;
-    const tj = tarjeta(icoPack('I_Torch02'), `Torre del Duende <span style="color:${bloq ? 'var(--warn)' : 'var(--txt2)'}">Nv ${TORRE.nv}+</span>`,
+    const tj = tarjeta(icoPack('../iconos/ic_antorcha'), `Torre del Duende <span style="color:${bloq ? 'var(--warn)' : 'var(--txt2)'}">Nv ${TORRE.nv}+</span>`,
       `Pisos sin fin: oleadas de monstruos de tu nivel cada vez más duras y un jefe cada ${TORRE.jefeCada}. Limpia cada piso en ${textoMinutos(TORRE.tiempo)}. Solo o con tu grupo.<br><span style="color:var(--txt2)">Esta semana: piso ${yo.torreSem || 0} · tu récord: ${yo.torreMax || 0}</span><br><span style="color:var(--ok)">Cada 5 pisos nuevos de la semana: cofre con oro y equipo (épico desde el 15).</span>`,
       bloq ? `<span class="precio" style="color:var(--txt3)">🔒 Nv ${TORRE.nv} (te faltan ${TORRE.nv - yo.nivel})</span>`
         : '<button class="btn" data-torre="0">Piso 1</button>' + (atajoTorre(yo.torreSem || 0) ? `<button class="btn sec" data-torre="${atajoTorre(yo.torreSem || 0)}" style="margin-top:4px" title="Empezar desde el piso ${atajoTorre(yo.torreSem || 0) + 1}">Piso ${atajoTorre(yo.torreSem || 0) + 1}</button>` : ''));
@@ -3936,6 +3936,9 @@ function pintarLibro() {
     : `<button class="btn sec" id="b-tal-reset" style="width:100%;margin-top:6px" ${yo.oro < costoReinicioTalentos(yo.nivel) ? 'disabled' : ''}>Reiniciar talentos (${costoReinicioTalentos(yo.nivel).toLocaleString('es', { useGrouping: 'always' })} oro)</button>`;
   const fijaC = claseFija(yo, yo.dios);
   h += `<button class="btn sec" id="b-cambiar-clase" style="width:100%;margin-top:8px">${fijaC ? 'Clase permanente (desde Nv ' + CLASE_FIJA_NV + ')' : yo.dios ? 'Cambiar de clase (moderador)' : !yo.claseOk ? 'Elige tu clase (gratis)' : 'Cambiar de clase (gratis hasta Nv ' + (CLASE_FIJA_NV - 1) + ')'}</button>`;
+  // v530: cada 'yo' (varias veces por segundo) llamaba aquí; repintar igual reiniciaba las imágenes que aún cargaban.
+  if ($('libro-lista')._h === h) return;
+  $('libro-lista')._h = h;
   $('libro-lista').innerHTML = h;
   $('b-cambiar-clase').onclick = () => abrirClases(false);
   $('libro-lista').querySelectorAll('[data-tal]').forEach(b => b.onclick = () => { sfx('boton', .3); mandar({ t: 'talento', id: b.dataset.tal }); });
@@ -4491,14 +4494,14 @@ function pintarChicha() {
     const f60 = falta60(ch);
     const acc = hecho ? accHecho('nv60')
       : nv < CHICHA.nv60 ? `<span class="precio">Nv ${nv}/${CHICHA.nv60}</span>` : !cuenta ? accFalta('Falta tu cuenta') : f60 ? accFalta('Te falta jugar ' + f60) : '<button class="btn" data-chicha="nv60">Reclamar</button>';
-    h += tarjeta(icoPack('I_Bottle02'), `Nivel ${CHICHA.nv60}: ${CHICHA.litros60} litros`, `Llega a nivel ${CHICHA.nv60} en este mundo y te llevas ${CHICHA.litros60} litros de chicha morada a tu casa.<div class="mis-barra"><i style="width:${pct}%"></i></div>`, acc);
+    h += tarjeta(icoPack('../iconos/ic_chicha'), `Nivel ${CHICHA.nv60}: ${CHICHA.litros60} litros`, `Llega a nivel ${CHICHA.nv60} en este mundo y te llevas ${CHICHA.litros60} litros de chicha morada a tu casa.<div class="mis-barra"><i style="width:${pct}%"></i></div>`, acc);
   }
   for (const meta of CHICHA.niveles) {
     const hecho = (ch.rec || []).includes(meta);
     const pct = Math.min(100, Math.round(ch.p / meta * 100));
     const acc = hecho ? accHecho(meta)
       : ch.p < meta ? `<span class="precio">${pct}%</span>` : !cuenta ? accFalta('Falta tu cuenta') : (yo.nivel || 1) < CHICHA.nvReclamo ? accFalta('Desde Nv ' + CHICHA.nvReclamo) : `<button class="btn" data-chicha="${meta}">Reclamar</button>`;
-    h += tarjeta(icoPack('I_Bottle02'), `${meta.toLocaleString('es', { useGrouping: 'always' })} puntos`, `Un litro de chicha morada peruana enviado a tu casa.<div class="mis-barra"><i style="width:${pct}%"></i></div>`, acc);
+    h += tarjeta(icoPack('../iconos/ic_chicha'), `${meta.toLocaleString('es', { useGrouping: 'always' })} puntos`, `Un litro de chicha morada peruana enviado a tu casa.<div class="mis-barra"><i style="width:${pct}%"></i></div>`, acc);
   }
   h += `<ul style="padding-left:18px;margin-top:8px;font-size:12px;line-height:1.45;color:var(--txt2)">
     <li>Promoción gratuita: no hay que comprar nada. Los puntos no se compran, no se venden y no se gastan al reclamar.</li>
@@ -4563,7 +4566,7 @@ function pintarLogros() {
     // Los que se cuentan: barra de progreso mientras no se tienen.
     const pr = !ok && progresoLogro(L.id, { ...yo, amigos: yo.amigosN || 0 });
     const barra = pr && pr[0] > 0 ? `<div class="mis-barra"><i style="width:${Math.round(pr[0] / pr[1] * 100)}%"></i></div><small style="color:var(--txt2)">${pr[0].toLocaleString('es', { useGrouping: 'always' })} / ${pr[1].toLocaleString('es', { useGrouping: 'always' })}</small>` : '';
-    h += tarjeta(icoPack('Ac_Medal02', !ok), esc(L.titulo), esc(L.desc) + barra, acc);
+    h += tarjeta(icoPack('../iconos/ic_medalla', !ok), esc(L.titulo), esc(L.desc) + barra, acc);
   }
   $('inv-lista').innerHTML = h;
   $('inv-lista').querySelectorAll('[data-titulo]').forEach(b => b.onclick = () => { sfx('boton', .3); mandar({ t: 'titulo', id: b.dataset.titulo }); });
@@ -4662,7 +4665,7 @@ function mostrarLogin(m) {
   LOGIN_PREMIOS.forEach((pr, i) => {
     const n = i + 1;
     const cls = n < dHoy ? 'hecho' : n === dHoy ? 'hoy' : '';
-    h += `<div class="dia ${cls}"><b>Día ${n}</b><span>${icoPack(n === 7 ? 'I_Chest01' : pr.oro ? 'I_GoldCoin' : pr.pw && pr.pw.fuego ? 'S_Fire03' : pr.pw && pr.pw.rayo ? 'S_Thunder03' : 'P_Red01').replace('width:36px;height:36px', 'width:24px;height:24px')}</span><small>${esc(pr.txt)}</small></div>`;
+    h += `<div class="dia ${cls}"><b>Día ${n}</b><span>${icoPack(n === 7 ? '../iconos/ic_cofre' : pr.oro ? '../iconos/ic_oro' : pr.pw && pr.pw.fuego ? 'S_Fire03' : pr.pw && pr.pw.rayo ? 'S_Thunder03' : 'P_Red01').replace('width:36px;height:36px', 'width:24px;height:24px')}</span><small>${esc(pr.txt)}</small></div>`;
   });
   h += '</div>';
   let txt = 'Hoy recibes ' + m.txt + '.';
@@ -8183,5 +8186,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=529').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=530').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));
