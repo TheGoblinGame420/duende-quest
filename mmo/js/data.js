@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=530';
+import { FIESTAS } from './calendario.js?v=531';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 530;
+export const VERSION = 531;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 275, fecha: '23 dic 2026', items: [
+    'Habilidades con arte nuevo: Muralla Inca, Estallido del Inti, Pisotón del Apu, Anillo de Fuego y Nube de Veneno.',
+    'Mazmorras: el Templo Hundido, el Nido de la Reina Araña, la Ciudadela del Dragón, el Santuario del Titán y la Torre del Duende tienen su propia imagen.',
+  ] },
   { n: 274, fecha: '23 dic 2026', items: [
     'Más arte nuevo: las 8 alas, los 10 talentos, las 8 especializaciones, los efectos (Muralla Inca, Caparazón, Bendición, maldiciones), la Flor de Luna, la Esencia Abisal y las runas tienen icono propio.',
     'En el 3D, la tienda de alas ya muestra cada par de alas en vez de un punto de color.',
@@ -2094,7 +2098,7 @@ export const HABS = [
     desc: 'Giras con el arma y golpeas a todo lo que te rodea (×2,2).' },
   { id: 'grito', clase: 'guerrero', nombre: 'Grito de Batalla', nv: 20, icono: '../iconos/hab_S_Buff08', costo: 10, cd: 30000, radio: 500, obj: 'yo', dura: 120000,
     desc: '+10% de ataque para ti y los aliados cercanos durante 2 minutos.' },
-  { id: 'muro', clase: 'guerrero', nombre: 'Muralla Inca', nv: 28, icono: 'E_Metal06', costo: 0, cd: 45000, obj: 'yo', dura: 8000, reduce: 0.6, gcd: false,
+  { id: 'muro', clase: 'guerrero', nombre: 'Muralla Inca', nv: 28, icono: '../iconos/hab_muro', costo: 0, cd: 45000, obj: 'yo', dura: 8000, reduce: 0.6, gcd: false,
     desc: 'Recibes un 60% menos de daño durante 8 s.' },
   { id: 'ejecutar', clase: 'guerrero', nombre: 'Ejecutar', nv: 36, icono: '../iconos/hab_S_Sword10', costo: 30, cd: 0, rango: MELEE, obj: 'enemigo', mult: 9, bajo: 0.25,
     desc: 'Remata a un enemigo con menos del 25% de vida (×9).' },
@@ -2133,7 +2137,7 @@ export const HABS = [
   { id: 'supresion', clase: 'sacerdote', nombre: 'Calma del Apu', nv: 32, icono: '../iconos/hab_S_Holy08', costo: 8, cd: 60000, rango: 420, obj: 'aliado', dura: 8000, reduce: 0.4, gcd: false,
     desc: 'El aliado recibe un 40% menos de daño durante 8 s.' },
   // v465: daño en area temprano para el sacerdote (antes no tenia ninguno). Va al final para no mover las teclas.
-  { id: 'estallido', clase: 'sacerdote', nombre: 'Estallido del Inti', nv: 5, icono: 'S_Thunder03', costo: 12, cd: 8000, radio: 150, obj: 'area', mult: 2, curaPor: 0.5, curaMax: 3,
+  { id: 'estallido', clase: 'sacerdote', nombre: 'Estallido del Inti', nv: 5, icono: '../iconos/hab_estallido', costo: 12, cd: 8000, radio: 150, obj: 'area', mult: 2, curaPor: 0.5, curaMax: 3,
     desc: 'Un estallido de luz que daña a todo lo cercano (×2) y te cura un poco por cada enemigo alcanzado (hasta 3).' },
   // Resurreccion: no va en la barra, sale en el boton de accion junto a un
   // aliado caido (como "hablar" o "entrar").
@@ -2156,11 +2160,11 @@ export const HABS = [
     desc: 'Desapareces: los monstruos se olvidan de ti y entras en Sigilo aunque estés en combate.' },
   // v490 (dueño: «dale también poder de daño en área a las clases»): un segundo golpe de área a media partida.
   // Van al final para no mover las teclas de las demás.
-  { id: 'terremoto', clase: 'guerrero', nombre: 'Pisotón del Apu', nv: 15, icono: 'S_Wind03', costo: 30, cd: 15000, radio: 170, obj: 'area', mult: 2.6, aturde: 1200, amenaza: 1.5,
+  { id: 'terremoto', clase: 'guerrero', nombre: 'Pisotón del Apu', nv: 15, icono: '../iconos/hab_terremoto', costo: 30, cd: 15000, radio: 170, obj: 'area', mult: 2.6, aturde: 1200, amenaza: 1.5,
     desc: 'Golpeas la tierra: daña a todo lo cercano (×2,6) y aturde 1,2 s a los que no son jefes.' },
-  { id: 'llamarada', clase: 'mago', nombre: 'Anillo de Fuego', nv: 12, icono: 'S_Fire06', costo: 12, cd: 10000, radio: 170, obj: 'area', mult: 3.2,
+  { id: 'llamarada', clase: 'mago', nombre: 'Anillo de Fuego', nv: 12, icono: '../iconos/hab_llamarada', costo: 12, cd: 10000, radio: 170, obj: 'area', mult: 3.2,
     desc: 'Un anillo de llamas sale de ti y quema a todo lo cercano (×3,2). Al instante.' },
-  { id: 'nube_veneno', clase: 'picaro', nombre: 'Nube de Veneno', nv: 12, icono: 'S_Poison03', costo: 40, cd: 12000, radio: 160, obj: 'area', mult: 1, veneno: 2.4, venenoMs: 6000, combo: 1,
+  { id: 'nube_veneno', clase: 'picaro', nombre: 'Nube de Veneno', nv: 12, icono: '../iconos/hab_nube', costo: 40, cd: 12000, radio: 160, obj: 'area', mult: 1, veneno: 2.4, venenoMs: 6000, combo: 1,
     desc: 'Rompes un frasco de veneno: daña a todo lo cercano (×1) y los envenena 6 s (×2,4 más). Suma 1 punto de combo.' },
 ];
 export const habsDe = clase => HABS.filter(h => h.clase === clase && h.barra !== false);
@@ -3104,7 +3108,7 @@ export const MAZMORRAS = {
     jefes: [{ k: 'mz_capataz', x: 1620, muro: 1820 }, { k: 'mz_chaman', x: 2800, muro: 3000 }, { k: 'mz_rey_goblin', x: 3950, muro: 4200, final: true }],
   },
   templo: {
-    nombre: 'Templo Hundido', mapa: 'templo', nv: [30, 48], icono: 'S_Water07',
+    nombre: 'Templo Hundido', mapa: 'templo', nv: [30, 48], icono: '../iconos/maz_templo',
     desc: 'Un templo tragado por el mar. Algo enorme se mueve entre sus columnas.',
     packs: [
       { x: 520, k: ['cangrejo', 'cangrejo'] }, { x: 900, k: ['pez', 'pez_dardo', 'pez'] }, { x: 1250, k: ['pulpo', 'cosa'] },
@@ -3114,7 +3118,7 @@ export const MAZMORRAS = {
     jefes: [{ k: 'mz_cangrejo', x: 1620, muro: 1820 }, { k: 'mz_sirena', x: 2800, muro: 3000 }, { k: 'mz_kraken', x: 3950, muro: 4200, final: true }],
   },
   nido: {
-    nombre: 'Nido de la Reina Araña', mapa: 'nido', nv: [40, 58], icono: 'S_Poison03',
+    nombre: 'Nido de la Reina Araña', mapa: 'nido', nv: [40, 58], icono: '../iconos/maz_nido',
     desc: 'Bajo los picos, una red de túneles de seda. Algo de tres cabezas guarda la salida.',
     packs: [
       { x: 520, k: ['arana', 'arana'] }, { x: 900, k: ['murcielago', 'esqueleto_capa'] }, { x: 1250, k: ['arana', 'hellgato', 'arana'] },
@@ -3124,7 +3128,7 @@ export const MAZMORRAS = {
     jefes: [{ k: 'mz_reina', x: 1620, muro: 1820 }, { k: 'mz_liche', x: 2800, muro: 3000 }, { k: 'mz_cancerbero', x: 3950, muro: 4200, final: true }],
   },
   ciudadela: {
-    nombre: 'Ciudadela del Dragón', mapa: 'ciudadela', nv: [45, 60], icono: 'S_Fire06',
+    nombre: 'Ciudadela del Dragón', mapa: 'ciudadela', nv: [45, 60], icono: '../iconos/maz_ciudadela',
     desc: 'La fortaleza del Dragón Carmesí. Solo los duendes más fuertes vuelven a contarlo.',
     packs: [
       { x: 520, k: ['guardia_real', 'guardia_real'] }, { x: 900, k: ['caballero_negro', 'hechicero_corte'] }, { x: 1250, k: ['paladin_goblin', 'guardia_real', 'hechicero_corte'] },
@@ -3139,7 +3143,7 @@ export const MAZMORRAS = {
   // semana y jefe; el Titan, vencido en 3 semanas distintas, da su montura.
   // Sin Desafios. Nunca mTON.
   santuario: {
-    nombre: 'Santuario del Titán', mapa: 'santuario', nv: [60, 60], banda: true, icono: 'S_Shadow07',
+    nombre: 'Santuario del Titán', mapa: 'santuario', nv: [60, 60], banda: true, icono: '../iconos/maz_santuario',
     dif: { vida: 1.5, atk: 1.2 },
     desc: 'BANDA de 1 a 10 jugadores. Bajo el Coliseo despierta el Titán que corrompió al Gran Duende. Su botín se cobra una vez por semana.',
     packs: [
