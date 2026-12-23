@@ -1406,7 +1406,7 @@ async function pruebasLook3d() {
 // ── CHICHA WARS (functions/mmo/chichawars.js) ──
 async function pruebasChichaWars() {
   console.log('Chicha Wars: cuenta, cambio a oro, mercado y pase');
-  const ids = { a: { uid: 'web:cw-a', nombre: 'Chichera A', cuenta: true, dueno: false }, b: { uid: 'web:cw-b', nombre: 'Chichero B', cuenta: true, dueno: false }, inv: { uid: 'inv:cw-i', nombre: '', cuenta: false, dueno: false }, dueno: { uid: 'tg:cw-d', nombre: 'Dueño', cuenta: true, dueno: true } };
+  const ids = { a: { uid: 'web:cw-a', nombre: 'Chichera A', cuenta: true, registrado: true, dueno: false }, b: { uid: 'web:cw-b', nombre: 'Chichero B', cuenta: true, registrado: true, dueno: false }, sinc: { uid: 'web:cw-s', nombre: 'Sin confirmar', cuenta: true, registrado: false, dueno: false }, inv: { uid: 'inv:cw-i', nombre: '', cuenta: false, dueno: false }, dueno: { uid: 'tg:cw-d', nombre: 'Dueño', cuenta: true, dueno: true } };
   const orig = mundo.cwIdentidad;
   mundo.cwIdentidad = async auth => ids[auth && auth.quien] || null;
   const pedir = async (quien, cuerpo) => (await mundo.cwHttp(new Request('https://mmo/mmo/cw', { method: 'POST', headers: { 'CF-Connecting-IP': '10.9.' + quien.length + '.1' }, body: JSON.stringify({ auth: { quien }, ...cuerpo }) }))).json();
@@ -1422,6 +1422,23 @@ async function pruebasChichaWars() {
   r = await pedir('a', { a: 'cambiar', est: est(5000, 100, 50), oro: 10 });
   chequear(!r.ok && /Duende Quest/.test(r.m), 'sin personaje en Duende Quest no hay donde recibir el oro');
   await state.storage.put('c:web:cw-a', { uid: 'web:cw-a', nombre: 'Chichera A', oro: 100, nivel: 3 });
+  // v528: trampa de las monedas inventadas: sin minutos de juego medidos por el servidor no sale oro.
+  r = await pedir('a', { a: 'cambiar', est: est(1e12, 100, 50), oro: 100 });
+  chequear(!r.ok && /minuto/.test(r.m) && (await state.storage.get('c:web:cw-a')).oro === 100, 'monedas inventadas sin jugar no se cambian por oro');
+  await state.storage.put('c:web:cw-s', { uid: 'web:cw-s', nombre: 'S', oro: 0, nivel: 3 });
+  r = await pedir('sinc', { a: 'cambiar', est: est(9999, 0, 0), oro: 10 });
+  chequear(!r.ok && /correo confirmado/.test(r.m), 'una cuenta con correo sin confirmar no cambia oro (granjas de cuentas)');
+  { const hoy = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10), k = 'cw:web:cw-a', reg = await state.storage.get(k);
+    reg.jug = { d: hoy, ms: 4 * 60000 }; await state.storage.put(k, reg);
+    r = await pedir('a', { a: 'cambiar', est: est(5000, 100, 50), oro: 200 });
+    chequear(!r.ok && /100 oro/.test(r.m), '4 minutos jugados desbloquean solo 100 oro');
+    reg.jug = { d: hoy, ms: 60 * 60000 }; await state.storage.put(k, reg);
+    const t0 = Date.now(); reg.t = t0 - 30000; reg.jug.ms = 0; await state.storage.put(k, reg);
+    await pedir('a', { a: 'guardar', est: est(5000, 100, 50) });
+    chequear((await state.storage.get(k)).jug.ms === 30000, 'un guardado a los 30 s suma 30 s de juego');
+    await pedir('a', { a: 'guardar', est: est(5000, 100, 50) });
+    chequear((await state.storage.get(k)).jug.ms === 30000, 'guardar seguido (bot) no suma tiempo');
+    const reg2 = await state.storage.get(k); reg2.jug.ms = 60 * 60000; await state.storage.put(k, reg2); }
   r = await pedir('a', { a: 'cambiar', est: est(5000, 100, 50), oro: 300 });
   const c = await state.storage.get('c:web:cw-a');
   chequear(r.ok && r.hecho.monedas === -3000 && c.oro === 400, '3000 monedas se cambian por 300 oro de Duende Quest');
@@ -1455,8 +1472,13 @@ async function pruebasChichaWars() {
   r = await pedir('dueno', { a: 'darPase', cod });
   const ra = await pedir('a', { a: 'cargar' });
   chequear(r.ok && ra.premium && ra.abonos.some(x => x.premium), 'el dueño activa el pase con el codigo y le llega al jugador');
+  for (const k of ['cw:web:cw-a', 'cw:web:cw-b']) { const reg = (await state.storage.get(k)) || { abonos: [], cambio: { d: '', oro: 0 } }; reg.ol = { o: 1, t: Date.now() - 3600000 }; await state.storage.put(k, reg); }
   await pedir('a', { a: 'guardar', est: { ...est(100, 1, 1), oleada: 14 } });
   await pedir('b', { a: 'guardar', est: { ...est(100, 1, 1), oleada: 9 } });
+  { const k = 'cw:web:cw-s', reg = (await state.storage.get(k)) || { abonos: [], cambio: { d: '', oro: 0 } }; reg.ol = { o: 3, t: Date.now() }; await state.storage.put(k, reg);
+    await pedir('sinc', { a: 'guardar', est: { ...est(100, 1, 1), oleada: 9999 } });
+    const rk = await state.storage.get('cwr');
+    chequear(rk.find(x => x.uid === 'web:cw-s').o === 5, 'el ranking no acepta oleadas mas rapidas que el reloj (9999 → 5)'); }
   r = await pedir('b', { a: 'ranking' });
   chequear(r.ok && r.ranking[0].o === 14 && r.ranking[0].n === 'Chichera A' && r.mio === 2, 'ranking de oleadas ordenado con mi puesto');
   mundo.cwIdentidad = orig;
@@ -7342,6 +7364,15 @@ async function pruebasCazador() {
   chequear(r.ok && r.cuenta && r.yo.reg && r.yo.mon === monInv, 'tienda: al entrar con cuenta, las monedas del invitado de este aparato pasan a la cuenta');
   r = await pedir('cargar', { inv: tok }, tg);
   chequear(r.yo.mon === monInv, 'tienda: el traspaso del invitado no se repite');
+  { // v528: granja de invitados: lo que pasa a la cuenta cuenta en su tope del dia; el resto espera a otro dia.
+    const tok2 = 'beef01'.repeat(6).slice(0, 32), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dq-mmo:' + tok2)))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
+    await state.storage.put('cz:inv:' + h, { mon: 20000 });
+    const tg2 = { k: 'tg', d: await initDataTg(770009, 'granjero') };
+    r = await pedir('cargar', { inv: tok2 }, tg2);
+    const resto = (await state.storage.get('cz:inv:' + h)).mon;
+    chequear(r.ok && r.yo.mon === 8000 && resto === 12000, 'tienda: 20000 monedas de un invitado pasan de 8000 en 8000 por dia (no saltan el tope)');
+    r = await pedir('cargar', { inv: tok2 }, tg2);
+    chequear(r.yo.mon === 8000, 'tienda: el mismo dia no pasa mas'); }
   r = await pedir('comprar', { item: 'escarcha:arma' }, tg);
   chequear(!r.ok && /faltan/i.test(r.m), 'tienda: sin monedas suficientes no se compra');
   const claveTg = [...almacen.keys()].find(k => k.startsWith('cz:tg:770001'));

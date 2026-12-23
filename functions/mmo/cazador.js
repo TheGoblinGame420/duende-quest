@@ -239,7 +239,11 @@ export const Cazador = {
         const claveInv = 'cz:inv:' + (await sha256hex('dq-mmo:' + b.inv)).slice(0, 24);
         if (claveInv !== clave) {
           const ri = await this.state.storage.get(claveInv);
-          if (ri && ri.mon > 0) { r.mon = (r.mon || 0) + ri.mon; ri.mon = 0; ri.pasoA = id.uid; await this.state.storage.put({ [claveInv]: ri, [clave]: r }); }
+          // v528: lo que pasa cuenta en el tope del dia de la cuenta (varios invitados no saltan las 8000 diarias);
+          // lo que no cabe se queda en el invitado y pasa otro dia (no se pierde lo jugado legal en varios dias).
+          if (r.mdia.d !== hoyPeru()) r.mdia = { d: hoyPeru(), n: 0 };
+          const pasa = ri ? Math.max(0, Math.min(ri.mon || 0, CZ_TIENDA.diaMax - r.mdia.n)) : 0;
+          if (pasa > 0) { r.mon = (r.mon || 0) + pasa; r.mdia.n += pasa; ri.mon -= pasa; ri.pasoA = id.uid; await this.state.storage.put({ [claveInv]: ri, [clave]: r }); }
         }
       }
       return base({ yo: await this.czYo(id, r) });

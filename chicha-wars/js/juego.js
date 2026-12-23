@@ -6,11 +6,11 @@
 // Guardado en el navegador (cw_estado). La cuenta compartida con Duende Quest,
 // el pase premium y el mercado entre jugadores llegan con el servidor.
 // ═══════════════════════════════════════════════════════
-import * as D from './datos.js?v=527';
-import * as A from './arte.js?v=527';
-import { pedir } from './red.js?v=527';
-import { abrirCuenta } from '/js/cuenta.js?v=527';   // la misma cuenta de Duende Quest, sin salir del juego
-import * as R from './rig.js?v=527';
+import * as D from './datos.js?v=528';
+import * as A from './arte.js?v=528';
+import { pedir } from './red.js?v=528';
+import { abrirCuenta } from '/js/cuenta.js?v=528';   // la misma cuenta de Duende Quest, sin salir del juego
+import * as R from './rig.js?v=528';
 
 const W = 540, PISO = 360;
 let H = 640, Y_OLLA = 505, Y_CH = 590;   // la escena llena el alto libre de la pantalla: ajustar() recalcula H y baja ollas y chichera
@@ -58,11 +58,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) guard
 // ── CUENTA EN EL SERVIDOR (red.js → functions/mmo/chichawars.js) ──
 // La partida se guarda tambien en tu cuenta de Duende Quest cada 30 s: si abres el juego en otro aparato
 // con la misma cuenta, sigues donde te quedaste. Lo que llega de fuera (ventas, pase) son abonos.
-const NUBE = { ok: false, cuenta: false, dueno: false, premium: false, cod: '', cambio: 0, ack: [], mercado: [], mios: [], tipoM: 'maiz' };
+const NUBE = { ok: false, cuenta: false, dueno: false, premium: false, cod: '', cambio: 0, cambiable: 1000, ack: [], mercado: [], mios: [], tipoM: 'maiz' };
 E.abHechos = E.abHechos || [];
 function aplicar(r) {
   if (!r || !r.ok) { if (r && r.m && !r.red && r.auth !== false) aviso(r.m, 'err'); return false; }
-  NUBE.ok = true; NUBE.cuenta = !!r.cuenta; NUBE.dueno = !!r.dueno; NUBE.cod = r.cod || ''; NUBE.cambio = r.cambio || 0;
+  NUBE.ok = true; NUBE.cuenta = !!r.cuenta; NUBE.dueno = !!r.dueno; NUBE.cod = r.cod || ''; NUBE.cambio = r.cambio || 0; NUBE.cambiable = r.cambiable == null ? 1000 : r.cambiable;
   if (r.premium && !E.pase.premium) { E.pase.premium = true; marcarTab('pase'); }
   NUBE.premium = !!r.premium;
   for (const ab of r.abonos || []) {
@@ -989,8 +989,8 @@ function htmlCuenta() {
   let h = '';
   if (!NUBE.ok) return `<div class="card proximo"><div class="ico">☁</div><div class="tx"><b>Conectando con tu cuenta…</b><small>El cambio a oro y el mercado entre jugadores necesitan conexión.</small></div></div>`;
   if (!NUBE.cuenta) return `<a class="card enlace" href="/mmo/" target="_blank" rel="noopener" data-dq-cuenta><div class="ico">👤</div><div class="tx"><b>Entra con tu cuenta de Duende Quest</b><small>Juegas como invitado. Con tu cuenta (correo o Telegram) guardas la partida en la nube, cambias monedas por oro de Duende Quest y usas el mercado entre jugadores.</small></div></a>`;
-  const libre = 1000 - NUBE.cambio;
-  h += `<div class="sub">Cambiar monedas por oro de Duende Quest</div><div class="card"><div class="ico">⇄</div><div class="tx"><b>10 monedas = 1 oro</b><small>Hoy puedes cambiar ${libre} oro más (máximo 1000 al día). Llega a tu duende al instante.</small></div></div>`;
+  const libre = Math.max(0, Math.min(1000, NUBE.cambiable) - NUBE.cambio);   // v528: el servidor lo desbloquea por minutos jugados hoy
+  h += `<div class="sub">Cambiar monedas por oro de Duende Quest</div><div class="card"><div class="ico">⇄</div><div class="tx"><b>10 monedas = 1 oro</b><small>Hoy puedes cambiar ${libre} oro más. Cada minuto que juegas hoy desbloquea 25 (máximo 1000 al día). Llega a tu duende al instante.</small></div></div>`;
   h += `<div class="elige">${[10, 100, 500].map(o => btn(`${o} oro`, 'cambiar', { o }, E.monedas < o * 10 || o > libre, 'oro')).join('')}</div>`;
   h += `<div class="sub">Mercado entre jugadores</div><div class="elige">${btn('Maíz morado', 'tipoM', { k: 'maiz' }, false, NUBE.tipoM === 'maiz' ? 'on' : '')}${btn('Vasos de chicha', 'tipoM', { k: 'vasos' }, false, NUBE.tipoM === 'vasos' ? 'on' : '')}</div>`;
   const uni = NUBE.tipoM === 'maiz' ? 'kg' : 'vasos', icoM = NUBE.tipoM === 'maiz' ? '🌽' : '🥤';
@@ -1324,5 +1324,5 @@ if (document.fonts && document.fonts.load) document.fonts.load('20px "Lilita One
 pintarPanel(); pintarHud(); pintarChacra(true);
 requestAnimationFrame(cuadro);
 bajar();
-// Para pruebas (consola): __cw.avanzar(segundos) corre el juego sin esperar.
-window.__cw = { E, get duendes() { return duendes; }, avanzar(seg) { for (let i = 0; i < seg * 20; i++) { T += 0.05; logica(0.05); } dibujar(); }, oleadaYa() { proxOleada = 0.01; }, abrir(t) { abrirHoja(t); }, cerrar() { cerrarHoja(); }, granja(si = true) { verGranja(si); }, get H() { return H; }, chacra(seg = 600) { for (const q of E.chacra) if (q) { q.ini -= seg * 1000; q.fin -= seg * 1000; } pintarChacra(true); }, prep(id) { prepararChicha(id); }, saz(n = 10) { ganarSazon(n); }, ruleta() { ruleta(); }, jugar() { portadaLista(); if (enPortada) $('p-jugar').click(); }, tocar() { for (const d of duendes) if (!d.muerto) golpear(d, dano()); }, recoger() { for (let i = 0; i < nOllas(); i++) if (E.ollas[i].lista) recoger(i); }, comprar() { const m = mejorAsequible(); if (m) { const b = document.createElement('button'); b.dataset.act = m[2]; for (const k in m[3]) b.dataset[k] = m[3][k]; $('panel').appendChild(b); b.click(); return m[1]; } }, ing(n = 10) { for (const k in E.ing) E.ing[k] += n; pintarPanel(); }, fama(p) { ganarFama(p); pintarPanel(); } };
+// Para pruebas (consola, solo en local: en duendequest.com era un panel de trucos a mano): __cw.avanzar(segundos) corre el juego sin esperar.
+if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__cw = { E, get duendes() { return duendes; }, avanzar(seg) { for (let i = 0; i < seg * 20; i++) { T += 0.05; logica(0.05); } dibujar(); }, oleadaYa() { proxOleada = 0.01; }, abrir(t) { abrirHoja(t); }, cerrar() { cerrarHoja(); }, granja(si = true) { verGranja(si); }, get H() { return H; }, chacra(seg = 600) { for (const q of E.chacra) if (q) { q.ini -= seg * 1000; q.fin -= seg * 1000; } pintarChacra(true); }, prep(id) { prepararChicha(id); }, saz(n = 10) { ganarSazon(n); }, ruleta() { ruleta(); }, jugar() { portadaLista(); if (enPortada) $('p-jugar').click(); }, tocar() { for (const d of duendes) if (!d.muerto) golpear(d, dano()); }, recoger() { for (let i = 0; i < nOllas(); i++) if (E.ollas[i].lista) recoger(i); }, comprar() { const m = mejorAsequible(); if (m) { const b = document.createElement('button'); b.dataset.act = m[2]; for (const k in m[3]) b.dataset[k] = m[3][k]; $('panel').appendChild(b); b.click(); return m[1]; } }, ing(n = 10) { for (const k in E.ing) E.ing[k] += n; pintarPanel(); }, fama(p) { ganarFama(p); pintarPanel(); } };

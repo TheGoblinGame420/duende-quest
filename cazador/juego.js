@@ -297,7 +297,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=527').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=528').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -599,7 +599,7 @@ function avisar(txt) { aviso = { txt, t: 2.2 }; }
 let pantalla = 'carga', pausado = false;
 let P = null, mons = [], balas = [], redes = [], parts = [], textos = [];
 let puntos = 0, oleada = 0, cola = [], esperaSpawn = 0, entreOleadas = 0, cadena = 0, cadenaT = 0, danoOleada = false;
-let sacudida = 0, congelar = 0, nuevasCap = {}, recordNuevo = false, tiempo = 0, idM = 0;
+let finJefe = 0, sacudida = 0, congelar = 0, nuevasCap = {}, recordNuevo = false, tiempo = 0, idM = 0;
 // Potenciadores, estrellas, efectos, retos y tutorial (ver «Mejoras» mas abajo).
 let tiros = [], items = [], estrellas = [], poder = {}, vuelos = [], envolturas = [], fantasmas = [], ondas = [], desfile = [], peligros = [], choques = [];
 let stats = null, tuto = null, poderT = 0, destello = 0, avisoJefe = 0, ligero = false, finT = 0, fundido = 0, vista = '';
@@ -964,6 +964,8 @@ function herirMonstruo(m, d) {
 function matarJefe(m) {
   m.muere = 1.2; ganar(2000, m.x, m.y - m.h);
   sacudida = 10; congelar = 0.12; destello = 0.5;
+  finJefe = 1.1; texto(m.x, m.y - m.h - 30, L.jefeFin, '#ffd84a', 26, 1.8);   // v528: remate en camara lenta (solo se ve: el tiempo de la partida sigue siendo el real)
+  for (let i = 0; i < 24; i++) chispas(m.x, m.y - m.h / 2, ['#ff7a9a', '#67e8f9', '#a3e635', '#ffd84a'][i % 4], 1);
   for (let i = 0; i < 40; i++) chispas(m.x + (Math.random() - 0.5) * 60, m.y - Math.random() * m.h, i % 2 ? '#ffd84a' : '#ffffff', 1);
   if (P.vidas < vidaMax()) { P.vidas++; texto(P.x, P.y - 70, L.vida, '#ff7a9a', 16, 1.2); SFX.vida(); }
   soltarEstrellas(m.x, m.y - m.h / 2, 12);
@@ -1054,7 +1056,7 @@ Object.assign(T.en, {
   tRedT: 'Dizzy! Tap NET to catch it', tRedK: 'Dizzy! Press X to throw the net',
   tBien: 'Caught! Catch in a row for a COMBO', tDashT: 'Tip: » dodges through monsters · slide down to drop',
   tDashK: 'Tip: Shift dodges through monsters · ↓ + jump drops down',
-  redx: 'WIDE NET', iman: 'STAR MAGNET', escudo: 'SHIELD', lento: 'SLOW-MO', escudoRoto: 'SHIELD!', trebol: 'LUCKY CLOVER x2', prisa: 'SPEED!',
+  redx: 'WIDE NET', iman: 'STAR MAGNET', escudo: 'SHIELD', lento: 'SLOW-MO', jefeFin: 'BOSS DEFEATED!', escudoRoto: 'SHIELD!', trebol: 'LUCKY CLOVER x2', prisa: 'SPEED!',
   retos: "TODAY'S CHALLENGES", reto: 'CHALLENGE DONE!', capturas: 'Caught', mejorCombo: 'Best combo',
   estrellas: 'Stars', aviso: 'WARNING', jefeNombre: 'GOBLIN LORD', listo: 'done',
 });
@@ -1064,7 +1066,7 @@ Object.assign(T.es, {
   tRedT: '¡Mareado! Toca RED para atraparlo', tRedK: '¡Mareado! Pulsa X para lanzar la red',
   tBien: '¡Capturado! Captura seguido para hacer COMBO', tDashT: 'Truco: » esquiva monstruos · desliza abajo para bajar',
   tDashK: 'Truco: Shift esquiva monstruos · ↓ + salto baja de la plataforma',
-  redx: 'RED ANCHA', iman: 'IMÁN DE ESTRELLAS', escudo: 'ESCUDO', lento: 'CÁMARA LENTA', escudoRoto: '¡ESCUDO!', trebol: 'TRÉBOL x2', prisa: '¡VELOCIDAD!',
+  redx: 'RED ANCHA', iman: 'IMÁN DE ESTRELLAS', escudo: 'ESCUDO', lento: 'CÁMARA LENTA', jefeFin: '¡JEFE VENCIDO!', escudoRoto: '¡ESCUDO!', trebol: 'TRÉBOL x2', prisa: '¡VELOCIDAD!',
   retos: 'RETOS DE HOY', reto: '¡RETO CUMPLIDO!', capturas: 'Capturas', mejorCombo: 'Mejor combo',
   estrellas: 'Estrellas', aviso: 'PELIGRO', jefeNombre: 'SEÑOR GOBLIN', listo: 'hecho',
 });
@@ -1346,6 +1348,7 @@ function actualizar(dt) {
   destello = Math.max(0, destello - dt * 2.2);
   bump.pts = Math.max(0, bump.pts - dt * 5); bump.cap = Math.max(0, bump.cap - dt * 4);
   if (congelar > 0) { congelar -= dt; return; }
+  if (finJefe > 0) { finJefe = Math.max(0, finJefe - dt); dt *= 0.3 + 0.7 * (1 - finJefe / 1.1); }   // v528: del 30 % a la velocidad normal en 1,1 s
   sacudida = Math.max(0, sacudida - dt * 30);
   for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 500 * dt; }
   parts = parts.filter(p => p.t < p.vida);
@@ -3056,7 +3059,7 @@ function dibujarZonas() {
   } else letraAjustada(compasDisponibles().length > 1 ? tz('ninguno') : tz('compaAyuda'), cx, y + 32, 11, '#c9d8cf', wc - 100);
   pintarBotones();
 }
-function irTitulo() { pantalla = 'titulo'; pausado = false; musica(false); P = null; mons = []; balas = []; redes = []; oleada = 0; items = []; estrellas = []; poder = {}; armarDesfile(); armarBotones(); }
+function irTitulo() { finJefe = 0; pantalla = 'titulo'; pausado = false; musica(false); P = null; mons = []; balas = []; redes = []; oleada = 0; items = []; estrellas = []; poder = {}; armarDesfile(); armarBotones(); }
 
 function retrato(k, cx, cy, alto, visto, c = g) {
   if (TIPOS[k].mascota) {
@@ -3380,7 +3383,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=527';
+const VSK = '?v=528';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {

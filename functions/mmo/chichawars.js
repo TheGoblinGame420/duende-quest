@@ -31,11 +31,18 @@ export const CW = {
   cant: { maiz: [5, 2000], vasos: [5, 1000] },
   temporada: 't1',
   maxEst: 16000,          // bytes de la partida guardada
+  // v528: la partida la manda el cliente (sus monedas se pueden inventar), asi que el oro de Duende Quest
+  // se gana con minutos de juego que mide el servidor (un guardado cada 30 s) y no solo con las monedas que diga.
+  oroPorMin: 25,          // 40 min jugados en el dia = el tope de 1000
+  guardadoMs: [12000, 95000],   // un guardado cuenta su hueco si llega entre 12 s y 95 s despues del anterior
+  segOla: 15,             // una oleada dura 40 s (12 la primera): el ranking no acepta mas de 1 cada 15 s reales
 };
 
 const hoyPeru = () => new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 async function sha256hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+// Oro que hoy se puede cambiar segun los minutos jugados (medidos por el servidor).
+export const cambiable = r => Math.min(CW.oroDia, (r.jug && r.jug.d === hoyPeru() ? Math.floor(r.jug.ms / 60000) : 0) * CW.oroPorMin);
 const entero = (v, a, b) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= a && n <= b ? n : null; };
 
 // Partida guardada: solo numeros y listas conocidas, con topes (una partida falsa no rompe nada).
@@ -98,7 +105,7 @@ export const ChichaWars = {
     const r = (await this.state.storage.get(clave)) || { est: null, abonos: [], cambio: { d: '', oro: 0 }, premium: '', cod: '', sig: 1 };
     const guardar = () => this.state.storage.put(clave, r);
     const no = m => json({ ok: false, m });
-    const resp = o => json({ ok: true, cuenta: id.cuenta, dueno: id.dueno, premium: r.premium === CW.temporada, cod: r.cod || '', abonos: r.abonos, cambio: r.cambio.d === hoyPeru() ? r.cambio.oro : 0, ...o });
+    const resp = o => json({ ok: true, cuenta: id.cuenta, dueno: id.dueno, premium: r.premium === CW.temporada, cod: r.cod || '', abonos: r.abonos, cambio: r.cambio.d === hoyPeru() ? r.cambio.oro : 0, cambiable: cambiable(r), ...o });
     const exigirCuenta = () => (id.cuenta ? null : no('Necesitas tu cuenta de Duende Quest (Telegram o correo) para esto.'));
     const a = String(b.a || '');
 
@@ -108,8 +115,15 @@ export const ChichaWars = {
     if (a === 'cargar') { await guardar(); return resp({ est: r.est }); }
     if (a === 'guardar') {
       const est = limpiarEst(b.est); if (!est) return no('Partida no válida.');
-      r.est = est; r.t = Date.now(); await guardar();
-      await this.cwRanking(id, est);
+      const ahora = Date.now(), hueco = ahora - (r.t || 0);
+      if (!r.jug || r.jug.d !== hoyPeru()) r.jug = { d: hoyPeru(), ms: 0 };
+      if (hueco >= CW.guardadoMs[0] && hueco <= CW.guardadoMs[1]) r.jug.ms += Math.min(hueco, 35000);   // dos pestañas no suman doble
+      // Oleada creible para el ranking: no mas rapido que el reloj del servidor.
+      const ol = r.ol || { o: 1, t: ahora }, tope = ol.o + 2 + Math.floor((ahora - ol.t) / (CW.segOla * 1000));
+      const o = Math.max(1, Math.min(Math.floor(Number(est.oleada) || 1), tope));
+      r.ol = { o, t: ahora };
+      r.est = est; r.t = ahora; await guardar();
+      await this.cwRanking(id, { oleada: o });
       return resp({});
     }
     if (a === 'ranking') {
@@ -122,6 +136,7 @@ export const ChichaWars = {
 
     if (a === 'cambiar') {
       const f = exigirCuenta(); if (f) return f;
+      if (!id.registrado) return no('Para cambiar monedas por oro necesitas Telegram o tu correo confirmado.');
       const est = conEst(); if (!est) return no('Partida no válida.');
       const oro = entero(b.oro, 1, CW.oroDia); if (!oro) return no('Cantidad no válida.');
       if (r.cambio.d !== hoyPeru()) r.cambio = { d: hoyPeru(), oro: 0 };
@@ -130,6 +145,8 @@ export const ChichaWars = {
       if (est.monedas < monedas) return no('No te alcanzan las monedas.');
       const { s, c } = await this.pjDe(id.uid);
       if (!c) return no('Primero entra una vez a Duende Quest con esta cuenta para tener dónde recibir el oro.');
+      const porTiempo = cambiable(r);
+      if (r.cambio.oro + oro > porTiempo) return no(porTiempo - r.cambio.oro > 0 ? `Por lo que jugaste hoy puedes cambiar ${porTiempo - r.cambio.oro} oro más (cada minuto de juego suma ${CW.oroPorMin}).` : `Juega un rato: cada minuto de juego de hoy te deja cambiar ${CW.oroPorMin} oro.`);
       c.oro = (c.oro || 0) + oro;
       if (s) { s.sucio = true; this.actualizarYo(s); this.enviar(s, { t: 'toast', m: `🥤 +${oro.toLocaleString('es')} oro desde Chicha Wars`, ok: true }); await this.guardar(s); }
       else await this.state.storage.put('c:' + id.uid, c);

@@ -11,9 +11,9 @@
 // 3 piedra con juntas, 7 brasa (brilla de noche), 0 color liso.
 // ═══════════════════════════════════════════════════════
 import * as THREE from 'three';
-import { triangulos } from './kenney.js?v=527';
-import { OBRA_FX } from './arquitectura.js?v=527';
-import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=527';
+import { triangulos } from './kenney.js?v=528';
+import { OBRA_FX } from './arquitectura.js?v=528';
+import { BASE3D, BASE_DEF, BASE_IDS, baseRy, baseAMundo, mundoABase, CASA_TAM, PUAS, sitiosPuas, PIEZAS } from '/mmo/js/casa.js?v=528';
 
 const C = {
   ichu: '#d9b45a', ichuO: '#a9853a', adobe: '#d8b48a', adobeO: '#b98f63', piedra: '#9a958a', musgo: '#6f8f3a',
@@ -465,6 +465,12 @@ const MUEBLE3D = {
     }
     m.p(.5, 2.2, 0, .05, .12, 6, '#fff7e6'); m.b(.5, 2.34, 0, .05, .07, .05, '#ffcf6b', 7);
   },
+  armario(L, x, z, ry) {   // v528: ropero tallado de dos puertas (modelo de Blender; si no carga, cajas)
+    const m = Mx(L, x, z, ry);
+    if (m.mod('m_armario', 0, .1, -.02, 1)) return;
+    m.b(0, .22, -.02, 1.3, 1.88, .58, MAD); m.b(0, 2.1, -.02, 1.42, .1, .66, MADC); m.b(0, .1, -.02, 1.36, .12, .62, MADO);
+    for (const a of [-1, 1]) { m.b(a * .32, .3, .28, .6, 1.72, .03, MADC); m.b(a * .32, 1.2, .3, .44, .6, .02, MAD); m.b(a * .32, .55, .3, .44, .45, .02, MAD); m.b(a * .06, 1.1, .32, .04, .12, .03, '#f2c14e'); }
+  },
   fogon(L, x, z, ry) {   // cocina de barro con boca de fuego, leña, olla y vapor
     const m = Mx(L, x, z, ry);
     if (m.mod('horno', 0, .1, 0, .55)) { m.mod('lena', .1, .1, .85, .9); return; }
@@ -558,7 +564,7 @@ const MUEBLE3D = {
     for (const a of [-1, 1]) { m.p(a * .45, .93, .15, .05, .2, 6, '#fff7e6'); m.b(a * .45, 1.15, .15, .05, .07, .05, '#ffcf6b', 7); m.b(a * .45, .93, -.3, .12, .1, .12, '#b45309'); m.b(a * .45, 1.03, -.3, .14, .08, .14, a > 0 ? '#f472b6' : '#fde047'); }
   },
 };
-for (const [k, pool] of Object.entries({ cama: 'camas', cama3: 'camas', baul: 'lado', planta: 'rinc', farol: 'rinc', estante: 'fondo', fogon: 'lado', cantaro: 'fondo', muneco: 'lado', yunque: 'lado', trofeos: 'fondo', cuadro: 'pared', bandera: 'pared', ventana: 'pared', chimenea: 'fondo', arbolito: 'rinc', altar3: 'fondo' })) MUEBLE3D[k].pool = pool;
+for (const [k, pool] of Object.entries({ cama: 'camas', cama3: 'camas', baul: 'lado', planta: 'rinc', farol: 'rinc', estante: 'fondo', armario: 'fondo', fogon: 'lado', cantaro: 'fondo', muneco: 'lado', yunque: 'lado', trofeos: 'fondo', cuadro: 'pared', bandera: 'pared', ventana: 'pared', chimenea: 'fondo', arbolito: 'rinc', altar3: 'fondo' })) MUEBLE3D[k].pool = pool;
 // Lo que se ve FUERA de la casa: muro del patio, cocina de barro y un camino de lajas hasta el cartel.
 function casaFuera(L, nv, pt) {
   pt = pt || {};

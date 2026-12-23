@@ -43,6 +43,7 @@ export const MUEBLES = {
   ventana:  { nombre: 'Ventana al mar',     oro: 1400,  mat: { madera: 6, cristal: 1 },     ancho: 80,  confort: 3, desc: 'Se ve el mar y, de noche, la luna.', pared: 1, nv: 2 },
   chimenea: { nombre: 'Chimenea de piedra', oro: 6000,  mat: { mineral: 40, madera: 20 },   ancho: 110, confort: 6, desc: 'Calor de hogar en las noches frías de la sierra.', nv: 3 },
   arbolito: { nombre: 'Arbolito de Navidad', oro: 1200, mat: { madera: 6, hierba: 6 },      ancho: 60,  confort: 3, desc: 'Con estrella dorada y luces de colores.' },
+  armario:  { nombre: 'Ropero tallado',     oro: 2200,  mat: { madera: 16, mineral: 2 },    ancho: 76,  confort: 3, desc: 'Ahí cuelga el duende su capa de los domingos.' },   // v528
 };
 export const MUEBLE_IDS = Object.keys(MUEBLES);
 
