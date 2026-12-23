@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=528';
+import { FIESTAS } from './calendario.js?v=529';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 528;
+export const VERSION = 529;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 273, fecha: '23 dic 2026', items: [
+    'Equipo con arte nuevo: los 25 cascos, armaduras, botas, anillos y amuletos están pintados a mano y por fin se parecen a su nombre (chullo, yelmo rúnico, escamas de dragón…).',
+    'Armas: Katana, Dagas, Odachi y Chispa con su propio dibujo (antes las Dagas y la Odachi usaban el de la Katana).',
+  ] },
   { n: 272, fecha: '22 dic 2026', items: [
     'Chicha Wars más justo: el oro que cambias se desbloquea jugando (25 por minuto, hasta 1000 al día) y el ranking de oleadas ya no acepta récords imposibles.',
     'Duende Cazador: al vencer a un jefe, remate en cámara lenta con «¡JEFE VENCIDO!» y una lluvia de chispas.',
@@ -2212,15 +2216,15 @@ export const AURAS = {
 // azar al soltarse, pero NUNCA se compra con dinero ni con oro (nada de
 // cajas de pago): se consigue jugando.
 export const RANURAS = {
-  casco:    { nombre: 'Casco',    iconos: ['C_Hat01', 'C_Hat02', 'C_Elm01', 'C_Elm03', 'C_Elm04'],
+  casco:    { nombre: 'Casco',    iconos: ['eq_casco_0', 'eq_casco_1', 'eq_casco_2', 'eq_casco_3', 'eq_casco_4'],
               nombres: ['Gorro de Tela', 'Gorro de Cuero', 'Yelmo de Hierro', 'Yelmo Rúnico', 'Yelmo Dracónico'] },
-  armadura: { nombre: 'Armadura', iconos: ['A_Clothing01', 'A_Armour01', 'A_Armour02', 'A_Armor04', 'A_Armor05'],
+  armadura: { nombre: 'Armadura', iconos: ['eq_armadura_0', 'eq_armadura_1', 'eq_armadura_2', 'eq_armadura_3', 'eq_armadura_4'],
               nombres: ['Túnica de Duende', 'Coraza de Cuero', 'Cota de Malla', 'Armadura Rúnica', 'Armadura Dracónica'] },
-  botas:    { nombre: 'Botas',    iconos: ['A_Shoes01', 'A_Shoes03', 'A_Shoes05', 'A_Shoes06', 'A_Shoes07'],
+  botas:    { nombre: 'Botas',    iconos: ['eq_botas_0', 'eq_botas_1', 'eq_botas_2', 'eq_botas_3', 'eq_botas_4'],
               nombres: ['Sandalias', 'Botas de Cuero', 'Grebas de Hierro', 'Botas Rúnicas', 'Botas Dracónicas'] },
-  anillo:   { nombre: 'Anillo',   iconos: ['Ac_Ring01', 'Ac_Ring02', 'Ac_Medal01', 'Ac_Medal02', 'Ac_Medal04'],
+  anillo:   { nombre: 'Anillo',   iconos: ['eq_anillo_0', 'eq_anillo_1', 'eq_anillo_2', 'eq_anillo_3', 'eq_anillo_4'],
               nombres: ['Anillo de Cobre', 'Anillo de Plata', 'Sello de Oro', 'Sello Rúnico', 'Sello Dracónico'] },
-  amuleto:  { nombre: 'Amuleto',  iconos: ['Ac_Necklace01', 'Ac_Necklace03', 'Ac_Necklace05', 'Ac_Necklace07', 'Ac_Necklace08'],
+  amuleto:  { nombre: 'Amuleto',  iconos: ['eq_amuleto_0', 'eq_amuleto_1', 'eq_amuleto_2', 'eq_amuleto_3', 'eq_amuleto_4'],
               nombres: ['Colgante de Hueso', 'Amuleto de Jade', 'Amuleto de Rubí', 'Amuleto Rúnico', 'Amuleto Dracónico'] },
 };
 export const RAREZAS = [
@@ -2532,12 +2536,12 @@ export function precioOro(tab, id, d) {
 
 // ── ARMAS (las 4 del juego, mismos multiplicadores) ──
 export const ARMAS = {
-  katana: { nombre: 'Katana', precio: 0,    alcance: 1,   cd: 1,   dano: 1,   color: '#ffe600', icono: 'katana_comun', desc: 'Equilibrada' },
+  katana: { nombre: 'Katana', precio: 0,    alcance: 1,   cd: 1,   dano: 1,   color: '#ffe600', icono: 'katana_comun', img: '/assets/armas/katana.webp', desc: 'Equilibrada' },
   // dano/cd = daño por segundo relativo: katana 1, dagas .96, odachi 1.21 (pero
   // lenta), chispa 1.05 + 50% al segundo enemigo. Mismo reparto que el arcade.
-  dagas:  { nombre: 'Dagas',  precio: 600,  alcance: .8,  cd: .5,  dano: .48, color: '#c084fc', icono: 'katana_comun', desc: 'Rapidísimas' },
-  odachi: { nombre: 'Odachi', precio: 2000, alcance: 1.5, cd: 1.4, dano: 1.7, color: '#ffffff', icono: 'katana_comun', desc: 'Lenta, alcance enorme' },
-  chispa: { nombre: 'Chispa', precio: 5000, alcance: 1,   cd: 1,   dano: 1.05, color: '#00eeff', icono: 'katana_spark', desc: 'El rayo salta a otro enemigo' },
+  dagas:  { nombre: 'Dagas',  precio: 600,  alcance: .8,  cd: .5,  dano: .48, color: '#c084fc', icono: 'katana_comun', img: '/assets/armas/dagas.webp', desc: 'Rapidísimas' },
+  odachi: { nombre: 'Odachi', precio: 2000, alcance: 1.5, cd: 1.4, dano: 1.7, color: '#ffffff', icono: 'katana_comun', img: '/assets/armas/odachi.webp', desc: 'Lenta, alcance enorme' },
+  chispa: { nombre: 'Chispa', precio: 5000, alcance: 1,   cd: 1,   dano: 1.05, color: '#00eeff', icono: 'katana_spark', img: '/assets/armas/chispa.webp', desc: 'El rayo salta a otro enemigo' },
 };
 // ── ARSENAL DE CLASE (dueño, 2-dic-2026): 16 armas, data-driven ──
 // Cada fila es la ficha del dueño: clase que la puede equipar, tipo, rareza y estadisticas. De ellas
