@@ -111,9 +111,9 @@ const premiosT1 = n => ({
 });
 // Temporada 2: dos trajes nuevos gratis y dos premium (arte Gemini); las skins gratis de la 1 vuelven para quien llego tarde.
 const premiosT2 = n => ({
-  gratis: n === 6 ? { tipo: 'skin', id: 'carnaval' } : n === 10 ? { tipo: 'skin', id: 'fiesta' } : n === 16 ? { tipo: 'skin', id: 'marinera' } : n === 22 ? { tipo: 'skin', id: 'danzante' }
+  gratis: n === 6 ? { tipo: 'skin', id: 'carnaval' } : n === 10 ? { tipo: 'skin', id: 'fiesta' } : n === 12 ? { tipo: 'skin', id: 'chalan' } : n === 16 ? { tipo: 'skin', id: 'marinera' } : n === 22 ? { tipo: 'skin', id: 'danzante' }
     : n % 3 === 0 ? { tipo: 'maiz', n: 24 + n * 4 } : { tipo: 'monedas', n: 50 + n * 25 },
-  premium: n === 15 ? { tipo: 'skin', id: 'diablada' } : n === 30 ? { tipo: 'skin', id: 'inti' } : n === 24 ? { tipo: 'skin', id: 'reina' }
+  premium: n === 15 ? { tipo: 'skin', id: 'diablada' } : n === 30 ? { tipo: 'skin', id: 'inti' } : n === 24 ? { tipo: 'skin', id: 'reina' } : n === 27 ? { tipo: 'skin', id: 'raymi' }
     : n % 2 === 0 ? { tipo: 'maiz', n: 40 + n * 8 } : { tipo: 'monedas', n: 120 + n * 60 },
 });
 export const TEMPORADAS_CW = [
@@ -161,6 +161,8 @@ export const SKINS = {
   danzante: { para: 'chichero', img: 'sk_danzante', nombre: 'Danzante de tijeras', paleta: { poncho: '#1e88e5', franja: '#ff5252', camisa: '#ffffff', pantalon: '#263238', mandil: '#ffebee', chullo: '#ff5252', pompon: '#ffd740' }, filtro: 'hue-rotate(160deg) saturate(1.3)', de: 'Pase · nivel 8' },
   pescador: { para: 'chichero', img: 'sk_pescador', nombre: 'Pescador de Chancay', paleta: { poncho: '#0f6e74', franja: '#f6e7c1', camisa: '#e0f2f1', pantalon: '#37474f', mandil: '#fff', chullo: '#f6e7c1', pompon: '#0f6e74' }, filtro: 'hue-rotate(120deg) saturate(.9)', de: 'Pase · nivel 18' },
   pirata:   { para: 'chichero', img: 'sk_pirata', nombre: 'Pirata del Callao', paleta: { poncho: '#2b2b2b', franja: '#c62828', camisa: '#fafafa', pantalon: '#4e342e', mandil: '#ffebee', chullo: '#c62828', pompon: '#fafafa' }, filtro: 'grayscale(.5) contrast(1.15)', de: 'Pase premium · nivel 25', premium: true },
+  chalan:   { para: 'chichero', img: 'sk_chalan', nombre: 'Chalán de paso', paleta: { poncho: '#f4efe4', franja: '#8d6e63', camisa: '#fffaf0', pantalon: '#efe6d4', mandil: '#fff', chullo: '#d9b26a', pompon: '#b71c1c' }, filtro: 'saturate(.4) brightness(1.2)' },
+  raymi:    { para: 'chichero', img: 'sk_raymi', nombre: 'Inti Raymi', paleta: { poncho: '#c62828', franja: '#ffd54a', camisa: '#ffcdd2', pantalon: '#8d1b1b', mandil: '#ffd54a', chullo: '#ffb300', pompon: '#ffd54a' }, filtro: 'hue-rotate(-30deg) saturate(1.6)' },
 };
 
 // Contacto oficial de la chicha real (solo enlace: el juego no regala chicha).

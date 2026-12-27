@@ -279,6 +279,7 @@ Un mismo personaje, oro y skins valen en los dos juegos. Es una beta privada con
 | v543 Pulpo, Alma, Saltarín y Piraña nuevos (27-dic-2026) | `assets/cazador/mon/{pulpo,alma,saltarin,piranha}.webp` (Gemini; fuente `tools/iconos/fuentes/mon_pulpo_alma_salt_pir.png`; viejos en `respaldo_mon/`). La piraña se guardó volteada (mira a la izquierda) porque `MIRA`/`MIRA_MON` la esperan así. |
 | v544 Aviso de fin de temporada en Chicha Wars (27-dic-2026) | `proxTemp` en `chicha-wars/js/juego.js` (pestaña Pase): en los últimos 7 días de `D.PASE.fin` dice los días que quedan y los trajes nuevos de la temporada siguiente de `TEMPORADAS_CW` (fecha real; sin cuenta atrás falsa). Clase `.prox-temp` en `chicha-wars/index.html`. |
 | v545 Textos del nivel máximo (27-dic-2026) | «hasta el nivel 60» → «hasta el nivel 100» en `mmo/index.html` (descripción, JSON-LD y entrada), `index.html`, `inicio/index.html` y `mundo/index.html` (el máximo es `NIVEL_MAX = 100` desde la v514). Siguen en Nv 60 la banda, los Desafíos (`NIVEL_FIN`) y el premio de chicha (`CHICHA.nv60`, no se toca). |
+| v546 Trajes del chichero en la Temporada 2 (27-dic-2026) | SKINS `chalan` y `raymi` (`para: 'chichero'`, img `sk_chalan`/`sk_raymi`, 491 px; fuente `tools/chicha_fuentes/chicheros_t2.png`, Gemini con `sk_pescador` de referencia) en `chicha-wars/js/datos.js`; `premiosT2`: gratis 12 `chalan`, premium 27 `raymi`. Registrados en `assets/chicha-wars/sprites.json`. |
 ## Reglas del dueño (siguen vigentes)
 
 - Trabajo autónomo: mejorar, probar y publicar sin preguntar.
