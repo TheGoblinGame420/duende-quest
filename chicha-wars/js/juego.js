@@ -6,11 +6,11 @@
 // Guardado en el navegador (cw_estado). La cuenta compartida con Duende Quest,
 // el pase premium y el mercado entre jugadores llegan con el servidor.
 // ═══════════════════════════════════════════════════════
-import * as D from './datos.js?v=543';
-import * as A from './arte.js?v=543';
-import { pedir } from './red.js?v=543';
-import { abrirCuenta } from '/js/cuenta.js?v=543';   // la misma cuenta de Duende Quest, sin salir del juego
-import * as R from './rig.js?v=543';
+import * as D from './datos.js?v=544';
+import * as A from './arte.js?v=544';
+import { pedir } from './red.js?v=544';
+import { abrirCuenta } from '/js/cuenta.js?v=544';   // la misma cuenta de Duende Quest, sin salir del juego
+import * as R from './rig.js?v=544';
 
 const W = 540, PISO = 360;
 let H = 640, Y_OLLA = 505, Y_CH = 590;   // la escena llena el alto libre de la pantalla: ajustar() recalcula H y baja ollas y chichera
@@ -932,9 +932,14 @@ function htmlPanelT(tab) {
     }
     return h;
   }
+  // En la última semana de la temporada: cuántos días quedan y qué trae la siguiente (fecha real, TEMPORADAS_CW).
+  const proxTemp = () => { const i = D.TEMPORADAS_CW.findIndex(x => x.id === D.PASE.id), sig = D.TEMPORADAS_CW[i + 1]; if (!sig) return '';
+    const dias = Math.round((Date.parse(D.PASE.fin) - Date.parse(D.hoyCW())) / 864e5) + 1; if (dias > 7 || dias < 1) return '';
+    const skins = Object.keys(D.SKINS).filter(k => sig.premios && Array.from({ length: 30 }, (_, n) => sig.premios(n + 1)).some(r => [r.gratis, r.premium].some(p => p.tipo === 'skin' && p.id === k)) && !D.PREMIOS_PASE.some(r => [r.gratis, r.premium].some(p => p.tipo === 'skin' && p.id === k)));
+    return `<small class="prox-temp">${dias === 1 ? 'Último día' : 'Quedan ' + dias + ' días'}: cobra tus premios. ${sig.temporada} empieza el ${+sig.desde.slice(8)} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+sig.desde.slice(5, 7) - 1]}${skins.length ? ' con trajes nuevos: ' + skins.map(k => D.SKINS[k].nombre).join(', ').replace(/, ([^,]*)$/, ' y $1') : ''}.</small>`; };
   if (tab === 'pase') {
     const nv = nivelPase();
-    let h = `<div class="pase-cab"><b>${D.PASE.temporada}</b><small>Nivel ${nv} de ${D.PASE.niveles} · termina el ${D.PASE.finTxt}</small><div class="barra"><i style="width:${(E.pase.xp % D.PASE.xpNivel) / D.PASE.xpNivel * 100}%"></i></div>
+    let h = `<div class="pase-cab"><b>${D.PASE.temporada}</b><small>Nivel ${nv} de ${D.PASE.niveles} · termina el ${D.PASE.finTxt}</small>${proxTemp()}<div class="barra"><i style="width:${(E.pase.xp % D.PASE.xpNivel) / D.PASE.xpNivel * 100}%"></i></div>
       ${E.pase.premium ? '<small class="premium-on">★ Pase premium activo</small>' : btn('★ Pase premium · S/ 10', 'premium', {}, false, 'premium')}</div>`;
     const txtP = p => p.tipo === 'skin' ? '👑 ' + D.SKINS[p.id].nombre : p.tipo === 'maiz' ? p.n + ' kg maíz' : fmt(p.n) + ' monedas';
     const nl = paseListos(); if (nl) h += `<div class="card mejora-ya"><div class="ico">🎁</div><div class="tx"><b>Tienes ${nl} ${nl > 1 ? 'premios' : 'premio'} por reclamar</b><small>Todos de un toque.</small></div>${btn('Reclamar todo', 'paseTodo', {}, false, 'oro')}</div>`;
