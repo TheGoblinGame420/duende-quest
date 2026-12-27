@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=538';
+import { FIESTAS } from './calendario.js?v=539';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 538;
+export const VERSION = 539;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 283, fecha: '27 dic 2026', items: [
+    'DUENDE CAZADOR y CLASSIC (2D): el Fantasma y el Pez Ogro tienen arte nuevo, más detallado y más aterrador.',
+  ] },
   { n: 282, fecha: '27 dic 2026', items: [
     'CLASSIC (2D): los cuatro personajes del Pueblo Duende están pintados de nuevo: el Mercader Grumo con su mochila, el Guardia Tito con armadura, el Sabio Hechicero con su báculo y la Artesana Lila con su runa. Respiran y te miran al pasar.',
   ] },
