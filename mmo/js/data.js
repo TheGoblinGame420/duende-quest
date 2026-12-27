@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=534';
+import { FIESTAS } from './calendario.js?v=535';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 534;
+export const VERSION = 535;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,9 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 279, fecha: '27 dic 2026', items: [
+    'CHICHA WARS: las 7 skins tienen su propio traje pintado (Fiesta patronal, Invierno de puna, Reina de la chicha, Chichera dorada, Danzante de tijeras, Pescador de Chancay y Pirata del Callao), en la tienda y en el puesto.',
+  ] },
   { n: 278, fecha: '27 dic 2026', items: [
     'CLASSIC (2D): los botones Inicio y 3D del menú también tienen su dibujo pintado. Ya no queda ningún botón con dibujo simple.',
   ] },

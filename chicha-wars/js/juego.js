@@ -6,11 +6,11 @@
 // Guardado en el navegador (cw_estado). La cuenta compartida con Duende Quest,
 // el pase premium y el mercado entre jugadores llegan con el servidor.
 // ═══════════════════════════════════════════════════════
-import * as D from './datos.js?v=534';
-import * as A from './arte.js?v=534';
-import { pedir } from './red.js?v=534';
-import { abrirCuenta } from '/js/cuenta.js?v=534';   // la misma cuenta de Duende Quest, sin salir del juego
-import * as R from './rig.js?v=534';
+import * as D from './datos.js?v=535';
+import * as A from './arte.js?v=535';
+import { pedir } from './red.js?v=535';
+import { abrirCuenta } from '/js/cuenta.js?v=535';   // la misma cuenta de Duende Quest, sin salir del juego
+import * as R from './rig.js?v=535';
 
 const W = 540, PISO = 360;
 let H = 640, Y_OLLA = 505, Y_CH = 590;   // la escena llena el alto libre de la pantalla: ajustar() recalcula H y baja ollas y chichera
@@ -162,7 +162,10 @@ const capStock = () => Math.round(D.STOCK_BASE * (1 + HR('jarra').cap));
 const horaPunta = () => (Date.now() / 1000) % D.HORA_PUNTA.cada < D.HORA_PUNTA.dura;
 const segCliente = () => D.TOLDOS[E.nv.toldo].seg / (1 + HR('colador').rep) / (horaPunta() ? D.HORA_PUNTA.mult : 1) / (activo('reloj') ? 2 : 1);
 const PUESTOS = [118, 238, 352];
-const SPR_PJ = { chichera: 'chichera_maestra', chichero: 'agricultor' };   // donde se paran los clientes (las jarras van a la derecha del mostrador)
+const SPR_PJ = { chichera: 'chichera_maestra', chichero: 'agricultor' };
+// Figura del que atiende: la de su skin si tiene una propia y ya bajo; si no, la base con el filtro de color de la skin.
+const imgSkin = s => (s && s.img && A.img(s.img)) || null;
+const imgPj = () => { const sk = D.SKINS[E.skin[E.personaje]] || {}, own = imgSkin(sk); return own ? { k: sk.img, im: own, filtro: '' } : { k: SPR_PJ[E.personaje], im: A.img(SPR_PJ[E.personaje]), filtro: sk.filtro }; };   // donde se paran los clientes (las jarras van a la derecha del mostrador)
 const dano = () => HR('cucharon').dano;
 const fmtP = n => n >= 100 ? fmt(n) : NUM.format(Math.round(n * 10) / 10);
 const coma = n => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -170,7 +173,7 @@ const coma = n => String(Math.round(n * 10) / 10).replace('.', ',');
 function extraEspecial(n) { const s = E.esp; if (!(s.n > 0)) return 0; const k = Math.min(n, s.n); s.n -= k; return k * precio() * (s.mult - 1); }
 const ayud = () => D.AYUDANTES[E.nv.ayudante];
 let HOJA_CH = null;   // hoja de sprites de la chichera (12 poses junto a su olla): assets/chicha-wars/chichera_hoja.json
-const conHoja = () => !!HOJA_CH && E.personaje === 'chichera' && !!A.img('chichera_hoja');
+const conHoja = () => !!HOJA_CH && E.personaje === 'chichera' && !!A.img('chichera_hoja') && !imgSkin(D.SKINS[E.skin.chichera]);
 const xOlla = i => conHoja() ? 236 + i * 80 : 182 + i * 92;
 const nivelPase = () => Math.min(D.PASE.niveles, Math.floor(E.pase.xp / D.PASE.xpNivel));
 
@@ -269,6 +272,7 @@ const TIT = {
   chichera_maestra: { cuello: 0.30, falda: true, brazos: [{ pu: 0.30, pv: 0.40, cu: 0.10, cv: 0.30, r: 0.17, amp: 0.035 }, { pu: 0.70, pv: 0.42, cu: 0.88, cv: 0.36, r: 0.13, amp: 0.03, fase: 1.5 }] },
   _: { cuello: 0.27 },
 };
+for (const s of Object.values(D.SKINS)) if (s.img && s.para === 'chichera') TIT[s.img] = TIT.chichera_maestra;   // misma pose: mismo cucharon
 const TITS = new Map();   // hoja ya hecha por imagen y modo: sin crear el campo (una funcion nueva) en cada cuadro
 const titere = (k, im, modo) => { let m = TITS.get(im); if (!m) TITS.set(im, m = {}); return m[modo] || (m[modo] = R.hojaMalla(im, modo, modo === 'idle' ? 16 : 12, R.campo(TIT[k] || TIT._, modo))); };
 let chVy = 0;
@@ -646,13 +650,13 @@ function dibujar() {
       x.save(); x.font = '14px "DQ Iconos","Lilita One", system-ui'; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = '#2a1712'; x.fillStyle = '#ffd54a'; x.strokeText('Rey de los Ladrones', d.x, d.y - hb - 6); x.fillText('Rey de los Ladrones', d.x, d.y - hb - 6); x.restore();
     }
     if (d.max > 1) { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(d.x - 24, d.y - hb, 48, 6); x.fillStyle = '#ef5350'; x.fillRect(d.x - 24, d.y - hb, 48 * Math.max(0, d.vida / d.max), 6); }
-  } })), { y: Y_CH, f: () => { const sk = D.SKINS[E.skin[E.personaje]], im = A.img(SPR_PJ[E.personaje]);
+  } })), { y: Y_CH, f: () => { const sk = D.SKINS[E.skin[E.personaje]], pj = imgPj(), im = pj.im;
     if (conHoja()) { const M = HOJA_CH, hi = A.img('chichera_hoja'), [cw, ch] = M.celda, s = 205 / M.altoPersona, ci = M.ciclo || [4, 5, 6, 7];
       const f = T < poseHasta && poseAct === 'celebra' ? 11 : poseAct === 'espanta' ? 2 : poseAct === 'susto' ? 0 : poseAct === 'remueve' ? ci[Math.floor(T * 6) % ci.length] : E.esp.n > 0 ? 10 : 3;
       x.save(); x.translate(150 - M.olla[0] * s, Y_CH + rigCh.dy); x.scale(1, 1 + rigCh.breathe * 0.5);
       x.drawImage(R.filtrada(hi, sk.filtro), (f % M.cols) * cw, Math.floor(f / M.cols) * ch, cw, ch, 0, -M.pie[1] * s, cw * s, ch * s); x.restore();
       if (puedeChicha) { const yy = Y_CH - 150 + Math.sin(T * 4) * 3; x.save(); x.font = '14px "Lilita One", system-ui'; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = '#2a1200'; x.fillStyle = '#ffd54a'; x.strokeText('★ Preparar chicha', 150, yy); x.fillText('★ Preparar chicha', 150, yy); x.restore(); }
-    } else if (im) { const acc = poseAct === 'remueve'; R.dibujarCuadro(x, titere(SPR_PJ[E.personaje], im, acc ? 'accion' : 'idle'), acc ? T * 9 : T * 5.5, 70, Y_CH, 205, rigCh, false, sk.filtro); } else (E.personaje === 'chichero' ? A.chichero : A.chichera)(x, 70, Y_CH, 0.82, poseAct, T, { ...sk.paleta, filtro: sk.filtro }); } }];
+    } else if (im) { const acc = poseAct === 'remueve'; R.dibujarCuadro(x, titere(pj.k, im, acc ? 'accion' : 'idle'), acc ? T * 9 : T * 5.5, 70, Y_CH, 205, rigCh, false, pj.filtro); } else (E.personaje === 'chichero' ? A.chichero : A.chichera)(x, 70, Y_CH, 0.82, poseAct, T, { ...sk.paleta, filtro: sk.filtro }); } }];
   if (E.nv.ayudante > 0 && A.img('ayudante')) orden.push({ y: 455, f: () => R.dibujarCuadro(x, titere('ayudante', A.img('ayudante'), 'idle'), T * 5.5 + 4, W - 46, 455, 112, rigAy, true) });
   for (const v of voladores) orden.push({ y: 999, f: () => { const im = A.img('duende_' + v.var); if (!im) return; x.save(); x.translate(v.x, v.y - 50); x.rotate(v.rot); x.translate(-v.x, -(v.y - 50)); R.dibujarRig(x, im, v.x, v.y, A.altoDuende(v.k, 0.8), v.rig, true); x.restore(); } });
   orden.sort((a, b) => a.y - b.y).forEach(o => o.f());
@@ -1005,8 +1009,8 @@ function htmlCuenta() {
   return h;
 }
 // Dibujo de las miniaturas de skins (despues de pintar el panel).
-new MutationObserver(() => { document.querySelectorAll('canvas.mini').forEach(c => { if (c.dataset.ok) return; c.dataset.ok = 1; const g = c.getContext('2d'), s = D.SKINS[c.dataset.skin], im = A.img(SPR_PJ[s.para]);
-  if (im) { const h = 104, w = h * im.width / im.height; if (s.filtro) g.filter = s.filtro; g.drawImage(im, (90 - w) / 2, 110 - h - 3, w, h); return; }
+new MutationObserver(() => { document.querySelectorAll('canvas.mini').forEach(c => { if (c.dataset.ok) return; c.dataset.ok = 1; const g = c.getContext('2d'), s = D.SKINS[c.dataset.skin], own = imgSkin(s), im = own || A.img(SPR_PJ[s.para]);
+  if (im) { const h = 104, w = h * im.width / im.height; if (s.filtro && !own) g.filter = s.filtro; g.drawImage(im, (90 - w) / 2, 110 - h - 3, w, h); return; }
   g.scale(0.4, 0.4); (s.para === 'chichero' ? A.chichero : A.chichera)(g, 112, 268, 1, 'quieta', 1, s.paleta); }); }).observe($('panel'), { childList: true });
 
 $('panel').addEventListener('click', ev => {
@@ -1242,7 +1246,7 @@ const portada = $('portada');
 function pintarPortada() {
   const nocheP = new Date().getHours() >= 19 || new Date().getHours() < 6;
   portada.querySelector('.p-fondo').style.backgroundImage = `url(/assets/chicha-wars/fondo_mercado_${nocheP ? 'noche' : 'dia'}.webp)`;
-  $('p-pj').src = '/assets/chicha-wars/' + SPR_PJ[E.personaje] + '.webp';
+  $('p-pj').src = '/assets/chicha-wars/' + ((D.SKINS[E.skin[E.personaje]] || {}).img || SPR_PJ[E.personaje]) + '.webp';
   $('p-res').textContent = E.elegido ? `Fama ${E.fama.n} · Oleada ${E.oleada}${E.rs ? ' · ' + E.rs + ' Recetas Secretas' : ''} · ${fmt(E.monedas)} monedas` : 'Tu puesto te espera en la plaza';
   $('p-son').textContent = 'Sonido: ' + (E.sonido ? 'sí' : 'no');
   $('p-ver').textContent = 'v' + (new URL(import.meta.url).searchParams.get('v') || '');
@@ -1310,6 +1314,7 @@ function alInicio(k) {
   if (k.startsWith('fondo_mercado_')) { const h = new Date().getHours(); return k === 'fondo_mercado_' + (h >= 19 || h < 6 ? 'noche' : 'dia'); }
   if (k.startsWith('puesto_toldo_')) return k === 'puesto_toldo_' + Math.min(2, E.nv.toldo || 0);
   if (k === 'chichera_hoja') return E.personaje !== 'chichero';
+  if (k.startsWith('sk_')) return Object.values(E.skin || {}).some(id => (D.SKINS[id] || {}).img === k);
   const m = /^(olla|jarra|vaso|cucharon|tabla|colador|exprimidor)_(\d)$/.exec(k); if (!m) return true;
   const usados = new Set([...Object.values(D.HABILIDADES), ...Object.values(D.POCIONES)].map(h => h.img));
   if (usados.has(k)) return true;
