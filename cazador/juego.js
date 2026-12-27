@@ -218,6 +218,7 @@ const INSIGNIAS = [
   { id: 'best_cavernas', c: '#c084fc', s: 'libro', es: ['Bestiario: Cavernas', 'Todas las especies de las Cavernas'], en: ['Caverns Bestiary', 'Every Caverns species'] },
   { id: 'best_noche', c: '#9db4ff', s: 'libro', es: ['Bestiario: Valle', 'Todas las especies del Valle de la Luna'], en: ['Moon Valley Bestiary', 'Every Moon Valley species'] },
   { id: 'best_cumbres', c: '#f4f6ff', s: 'libro', es: ['Bestiario: Cumbres', 'Todas las especies de las Cumbres'], en: ['Peaks Bestiary', 'Every Peaks species'] },
+  { id: 'best_costa', c: '#7dd3fc', s: 'libro', es: ['Bestiario: Costa', 'Todas las especies de la Costa de Chancay'], en: ['Coast Bestiary', 'Every Chancay Coast species'] },
 ];
 const INS_CON_IMAGEN = ['primera', 'cazador10', 'coleccion', 'mistica', 'misticas5', 'misticas10', 'jefe', 'ola10', 'ola20', 'combo5', 'puntos50k', 'pionero'];
 const ORDEN_TIPOS = Object.keys(TIPOS);
@@ -229,6 +230,7 @@ const ZONAS = {
   cavernas: { es: 'Cavernas de Cristal', en: 'Crystal Caverns', t: ['arana', 'baba', 'cosa', 'mago', 'pulpo', 'dardo', 'piranha', 'murcielago', 'cristal', 'ghoul', 'caballero', 'amatista', 'sapo'] },
   noche:    { es: 'Valle de la Luna', en: 'Moon Valley', t: ['esqueleto', 'pajaro', 'fantasma', 'alma', 'espectro', 'murcielago', 'nigromante', 'sabueso', 'acechador', 'dragonm'] },
   cumbres:  { es: 'Cumbres del Apu', en: 'Apu Peaks', t: ['aguila', 'guardia', 'samurai', 'caballero', 'murcielago', 'espectro', 'sabueso', 'gato', 'halcon', 'reno', 'dragonm'] },
+  costa:    { es: 'Costa de Chancay', en: 'Chancay Coast', t: ['cangrejo', 'pulpo', 'piranha', 'dardo', 'sapo', 'rana', 'serpiente', 'halcon', 'aguila', 'lagarto', 'baba'] },
 };
 const zonaDe = ol => ESCENAS[Math.floor(Math.max(0, ol - 1) / 5) % ESCENAS.length];
 // v461: la zona se ELIGE antes de jugar (pantalla «zonas») y se queda fija toda la partida. Empieza en la
@@ -239,6 +241,7 @@ const ZONA_JEFE = {
   cavernas: { arte: 'arana', alto: 80, an: 1.3, es: 'Reina Araña', en: 'Spider Queen' },
   noche:    { arte: 'nigromante', alto: 116, es: 'Gran Nigromante', en: 'Grand Necromancer' },
   cumbres:  { arte: 'sabueso', alto: 86, an: 1.5, es: 'Gran Sabueso del Apu', en: 'Apu Hellhound' },
+  costa:    { arte: 'pulpo', alto: 100, an: 1.4, es: 'Gran Pulpo de Chancay', en: 'Great Chancay Octopus' },
 };
 let zonaSel = 0, zonaRun = null, zonaZ0 = 1;
 const zonaIdx = id => Object.keys(ZONAS).indexOf(id);
@@ -262,7 +265,7 @@ function poderCompa(k) {
 const COMPA_CD = { aturde: 13, pisa: 8, muerde: 9, escudo: 16 };
 function compasDisponibles() { return ['', ...ORDEN_TIPOS.filter(k => !TIPOS[k].mascota && capCuenta(k) > 0)]; }
 let compa = null;   // { k, nv, poder, cd, x, y, ... } durante la partida   // primero los normales, al final las misticas
-const ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres'];
+const ESCENAS = ['selva', 'desierto', 'cavernas', 'noche', 'cumbres', 'costa'];
 
 // ── Imagenes ──
 const IMG = {};
@@ -297,7 +300,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=541').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=542').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -1546,6 +1549,7 @@ const HAB_JEFE = {
   cavernas: { set: ['lluvia', 'abanico', 'onda', 'coco'], cae: 'hielo', rayo: '#7ee08a' },
   noche:    { set: ['abanico', 'lluvia', 'coco', 'abanico'], cae: 'alma', rayo: '#c084fc' },
   cumbres:  { set: ['embestida', 'onda', 'lluvia', 'abanico'], cae: 'roca', rayo: '#7dd3fc' },
+  costa:    { set: ['lluvia', 'abanico', 'onda', 'embestida'], cae: 'roca', rayo: '#38bdf8' },
 };
 const NOM_HAB = {
   es: { lluvia: '¡LLUVIA!', embestida: '¡EMBESTIDA!', onda: '¡TERREMOTO!', abanico: '¡ABANICO!', furia: '¡EL JEFE SE ENFURECE!' },
@@ -1773,6 +1777,8 @@ const PAL = {
     top: '#3f7f5f', top2: '#2a5a45', brillo: '#7fc29c', mech: '#5aa07a', tierra: '#2f2a3c', tierra2: '#221e2d', borde: '#0b0910', piedra: '#4a4462', cuelga: 'raiz', flor: ['#9db4ff', '#e0e7ff'] },
   cumbres: { cielo: '#3a2a48', luz: 'rgba(255,215,230,', niebla: 'rgba(255,225,240,', medio: 'rgba(80,54,92,.7)', forma: 'picos', amb: 'nieve', rayos: 1,
     top: '#f4f6ff', top2: '#c4c9e6', brillo: '#ffffff', mech: '#e6ebff', tierra: '#5a5270', tierra2: '#454060', borde: '#1e1a2c', piedra: '#7a7296', cuelga: 'hielo', flor: [] },
+  costa: { cielo: '#2a1830', luz: 'rgba(255,196,150,', niebla: 'rgba(255,205,175,', medio: 'rgba(70,40,74,.7)', forma: 'dunas', amb: 'arena', sol: 1,
+    top: '#e9cf8f', top2: '#c9a86a', brillo: '#fff4cc', mech: '#d8bd7a', tierra: '#9c7a52', tierra2: '#7a5c3c', borde: '#2e1e12', piedra: '#b8a07a', cuelga: 'arena', flor: ['#ff8fa3', '#7dd3fc'] },
 };
 function modulo(a, b) { return ((a % b) + b) % b; }
 let escVista = null, escAnt = null, escT = 0, nivelVer = 0, vin = null;
@@ -3392,7 +3398,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=541';
+const VSK = '?v=542';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {

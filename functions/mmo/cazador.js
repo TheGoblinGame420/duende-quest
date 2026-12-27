@@ -43,6 +43,7 @@ export const CZ_ZONAS = [
   { id: 'cavernas', es: 'Cavernas de Cristal',    t: ['arana', 'baba', 'cosa', 'mago', 'pulpo', 'dardo', 'piranha', 'murcielago', 'cristal', 'ghoul', 'caballero', 'amatista', 'sapo'] },
   { id: 'noche',    es: 'Valle de la Luna',       t: ['esqueleto', 'pajaro', 'fantasma', 'alma', 'espectro', 'murcielago', 'nigromante', 'sabueso', 'acechador', 'dragonm'] },
   { id: 'cumbres',  es: 'Cumbres del Apu',        t: ['aguila', 'guardia', 'samurai', 'caballero', 'murcielago', 'espectro', 'sabueso', 'gato', 'halcon', 'reno', 'dragonm'] },
+  { id: 'costa',    es: 'Costa de Chancay',       t: ['cangrejo', 'pulpo', 'piranha', 'dardo', 'sapo', 'rana', 'serpiente', 'halcon', 'aguila', 'lagarto', 'baba'] },
 ];
 export const czZonaAbierta = (r, z) => z === 0 || ((r.zon && r.zon[z - 1]) || 0) >= 6 || (r.mejorOla || 0) >= 5 * z + 1;
 export const CZ_BESTIARIO_MON = 1500;   // monedas al completar el bestiario de una zona (una vez)
