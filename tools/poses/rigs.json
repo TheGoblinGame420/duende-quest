@@ -1,0 +1,208 @@
+{
+ "goblin": {
+  "celdas": [
+   "cabeza",
+   "torso",
+   "brazo",
+   "ante",
+   "muslo",
+   "pierna",
+   "arma",
+   null
+  ],
+  "h": {
+   "cabeza": 0.48,
+   "torso": 0.41,
+   "brazo": 0.17,
+   "ante": 0.19,
+   "muslo": 0.17,
+   "pierna": 0.19,
+   "arma": 0.42
+  }
+ },
+ "esqueleto": {
+  "celdas": [
+   "cabeza",
+   "torso",
+   "brazo",
+   "ante",
+   "muslo",
+   "pierna",
+   "arma",
+   "escudo"
+  ],
+  "h": {
+   "cabeza": 0.36,
+   "torso": 0.42,
+   "brazo": 0.2,
+   "ante": 0.22,
+   "muslo": 0.21,
+   "pierna": 0.25,
+   "arma": 0.46,
+   "escudo": 0.36
+  },
+  "anc": {
+   "torso": 1.05,
+   "brazo": 1.2,
+   "ante": 1.15,
+   "muslo": 1.2,
+   "pierna": 1.15
+  },
+  "cadera": 0.385,
+  "hombro": 0.235,
+  "cuello": 0.25,
+  "torB": 0.1,
+  "mL": 0.165,
+  "pL": 0.165,
+  "bL": 0.145,
+  "aL": 0.15,
+  "sepH": 0.12,
+  "sepC": 0.09,
+  "punta": 0.085,
+  "brC": [
+   0.05,
+   1.15
+  ],
+  "aniP": 0.38
+ },
+ "asesino": {
+  "celdas": [
+   "cabeza",
+   "torso",
+   "brazo",
+   "ante",
+   "muslo",
+   "pierna",
+   "arma",
+   "arma2"
+  ],
+  "h": {
+   "cabeza": 0.38,
+   "torso": 0.44,
+   "brazo": 0.19,
+   "ante": 0.21,
+   "muslo": 0.2,
+   "pierna": 0.25,
+   "arma": 0.36,
+   "arma2": 0.36
+  },
+  "anc": {
+   "torso": 1.1,
+   "brazo": 1.1,
+   "ante": 1.1,
+   "muslo": 1.0,
+   "pierna": 1.05
+  },
+  "cadera": 0.365,
+  "hombro": 0.235,
+  "cuello": 0.25,
+  "torB": 0.1,
+  "mL": 0.165,
+  "pL": 0.165,
+  "bL": 0.145,
+  "aL": 0.15,
+  "sepH": 0.12,
+  "sepC": 0.09,
+  "punta": 0.085,
+  "brC": [
+   -0.2,
+   1.1
+  ],
+  "armaA": 0.9,
+  "aniP": 0.4
+ },
+ "centurion": {
+  "celdas": [
+   "cabeza",
+   "torso",
+   "brazo",
+   "ante",
+   "muslo",
+   "pierna",
+   "arma",
+   "escudo"
+  ],
+  "h": {
+   "cabeza": 0.41,
+   "torso": 0.42,
+   "brazo": 0.22,
+   "ante": 0.22,
+   "muslo": 0.19,
+   "pierna": 0.25,
+   "arma": 0.4,
+   "escudo": 0.44
+  },
+  "anc": {
+   "torso": 1.0,
+   "brazo": 1.1,
+   "ante": 1.15,
+   "muslo": 1.15,
+   "pierna": 1.05
+  },
+  "cadera": 0.365,
+  "hombro": 0.235,
+  "cuello": 0.25,
+  "torB": 0.1,
+  "mL": 0.165,
+  "pL": 0.165,
+  "bL": 0.145,
+  "aL": 0.15,
+  "sepH": 0.14,
+  "sepC": 0.09,
+  "punta": 0.085,
+  "cabP": [
+   0.52,
+   0.95
+  ],
+  "brC": [
+   0.05,
+   1.0
+  ],
+  "aniP": 0.36
+ },
+ "senor": {
+  "celdas": [
+   "cabeza",
+   "torso",
+   "brazo",
+   "ante",
+   "muslo",
+   "pierna",
+   "arma",
+   null
+  ],
+  "h": {
+   "cabeza": 0.38,
+   "torso": 0.46,
+   "brazo": 0.24,
+   "ante": 0.23,
+   "muslo": 0.2,
+   "pierna": 0.25,
+   "arma": 0.6
+  },
+  "anc": {
+   "torso": 1.2,
+   "brazo": 1.25,
+   "ante": 1.3,
+   "muslo": 1.25,
+   "pierna": 1.2
+  },
+  "cadera": 0.36,
+  "hombro": 0.26,
+  "cuello": 0.27,
+  "torB": 0.1,
+  "mL": 0.165,
+  "pL": 0.165,
+  "bL": 0.145,
+  "aL": 0.15,
+  "sepH": 0.17,
+  "sepC": 0.13,
+  "punta": 0.085,
+  "armaA": 0.7,
+  "cabP": [
+   0.54,
+   0.95
+  ],
+  "aniP": 0.36
+ }
+}

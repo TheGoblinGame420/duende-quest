@@ -300,7 +300,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=548').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=549').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -2185,6 +2185,12 @@ function dibujarRocaBase(b) {
   g.fillStyle = '#a07a50'; g.fillRect(b.x - 3, b.y - 4, 3, 3);
   g.fillStyle = '#5a4028'; g.fillRect(b.x + 1, b.y + 1, 3, 2);
 }
+// v549: monstruos con esqueleto (piernas, brazos y arma articulados). Mismo motor que CLASSIC; si no carga, sigue la malla.
+let RIG = null;
+import('/mmo/js/rig2d.js?v=549').then(m => { RIG = m; for (const a of m.CON_RIG) m.rigListo(a, '/assets/cazador/rig/' + a + '.webp?v=549'); }).catch(() => {});
+const artRig = m => m.mistica ? null : claveFigura(m).slice(3);
+function rigDe(m) { const a = RIG && artRig(m); return a && RIG.rigListo(a, '/assets/cazador/rig/' + a + '.webp?v=549') ? a : null; }
+const altoFigura = m => m.alto * (m.jefe ? 1.0 : 1.15);
 function claveFigura(m) { return m.mistica ? 'ms_' + m.k : 'mn_' + (m.jefe ? (m.arte && IMG['mn_' + m.arte] ? m.arte : 'jefe') : m.k); }
 function dibujarMonstruo(m) {
   if (dibujarCriatura(m)) return;
@@ -2391,6 +2397,16 @@ function animarFigura(m, dt) {
   if (m.fx === undefined) m.fx = m.f;
   m.fx += (m.f - m.fx) * Math.min(1, dt * 22);          // al darse vuelta gira en vez de voltearse de golpe
   const aire = !m.vuela && m.suelo === null;
+  const ar = rigDe(m);
+  if (ar) {
+    // Lanza el golpe cuando tiene al duende delante y cerca (solo se ve: el daño sigue siendo por contacto).
+    m.atkR = m.atkR === undefined ? -1 : m.atkR >= 0 ? m.atkR + dt / 0.5 : -1;
+    m.atkE = Math.max(0, (m.atkE || 0) - dt);
+    if (m.atkR >= 1) { m.atkR = -1; m.atkE = 0.9; }
+    const dx = P.x - m.x;
+    if (m.atkR < 0 && !m.atkE && !quieto && !aire && !P.muerto && dx * m.f > 0 && Math.abs(dx) < alto * 1.25 + 14 && Math.abs(P.y - m.y) < alto) m.atkR = 0;
+    m._cmr = RIG.moverRig(m._rg || (m._rg = {}), ar, { vel: m.vx, alto: altoFigura(m), dt, t: m.t || 0, parado: quieto || m.muere || m.capt, aire, atk: m.atkR, id: m.id || 0 });
+  } else m._cmr = null;
   if (m.enAire && !aire && m.vyA > 200) m.aterr = 0.2;   // aterrizaje: se aplasta
   m.enAire = aire; m.vyA = m.vy; m.aterr = Math.max(0, (m.aterr || 0) - dt);
 }
@@ -2411,7 +2427,8 @@ function dibujarFigura(m) {
   if (m.trans) alpha *= 0.35;
   // A punto de irse: parpadea.
   if (mist && movil && m.queda < 3 && Math.floor(m.t * 8) % 2) alpha *= 0.55;
-  const resp = 1 + Math.sin(m.t * 3.2 + (m.id || 0)) * 0.035;   // respiracion
+  const cr = m._cmr;   // cuadro del esqueleto: ya trae pasos, respiracion y golpe
+  const resp = cr ? 1 : 1 + Math.sin(m.t * 3.2 + (m.id || 0)) * 0.035;   // respiracion
   sx *= 2 - resp; sy *= resp;
   const anda = andaDe(m), est = estiloMalla(m), fa = (m.fase || 0) * Math.PI * 2;
   const mueve = Math.abs(m.vx) > 15;
@@ -2420,7 +2437,7 @@ function dibujarFigura(m) {
       // Vuela: sube con cada aletazo y se inclina hacia donde va.
       yOff += (est === 'alas' ? Math.sin(fa) * 3 : Math.sin(m.t * 3 + (m.id || 0)) * 4) - (anda === 'flota' && !m.vuela ? 6 : 0);
       rot = Math.max(-0.25, Math.min(0.25, m.vx / 500));
-    } else if (mueve && (anda === 'corre' || anda === 'camina' || anda === 'salta')) {
+    } else if (!cr && mueve && (anda === 'corre' || anda === 'camina' || anda === 'salta')) {
       yOff -= Math.abs(Math.sin(fa)) * (anda === 'corre' ? 4 : 2.5);   // el cuerpo sube en cada paso
       rot = Math.sin(fa) * 0.025 + Math.sign(m.vx) * Math.min(0.1, Math.abs(m.vx) / 1200);   // se inclina hacia donde va
     } else if (anda === 'rebota' && m.suelo !== null) { const s2 = Math.abs(Math.sin(fa)); yOff -= s2 * 4; }
@@ -2460,7 +2477,7 @@ function dibujarFigura(m) {
   const tiembla = quieto && m.mareo < 1.2 ? (Math.random() - 0.5) * 3 : 0;
   g.translate(m.x + tiembla, m.y + yOff);
   const fx = m.fx === undefined ? (m.f > 0 ? 1 : -1) : m.fx, giro = Math.sign(fx || 1) * (0.4 + 0.6 * Math.abs(fx));
-  const mira = (mist ? d.mira || 1 : MIRA_MON[m.jefe ? m.arte : m.k] || 1) * giro;
+  const mira = (cr ? 1 : mist ? d.mira || 1 : MIRA_MON[m.jefe ? m.arte : m.k] || 1) * giro;
   g.rotate(rot + (quieto ? Math.sin(m.t * 6) * 0.1 : 0));
   g.scale(mira * sx, sy);
   g.imageSmoothingEnabled = true;
@@ -2468,7 +2485,17 @@ function dibujarFigura(m) {
   const ci = Math.floor((((m.fase || 0) % 1) + 1) % 1 * ANIM_CUADROS) % ANIM_CUADROS;
   // Con tinte (golpe, furia, jefe) se tiñe el cuadro ya horneado de la imagen normal: antes se horneaban
   // otros 8 cuadros por tinte (96 triangulos cada uno) justo al pegarle a un monstruo nuevo y el juego se trababa.
-  const base = cuadroMalla(img0, clave, est, ci);
+  if (cr) {
+    const k = altoFigura(m) / cr.mh;
+    const c = m.flash > 0 ? RIG.tintarRig(cr, '#ffffff', 0.85) : m.furioso ? RIG.tintarRig(cr, '#ff1133', 0.3) : m.jefe ? RIG.tintarRig(cr, '#ff9d00', 0.12) : cr;
+    if (movil && !ligero && Math.abs(m.vx) > 240) {
+      const a0 = g.globalAlpha;
+      for (let j = 2; j >= 1; j--) { g.globalAlpha = a0 * (j === 1 ? 0.22 : 0.1); g.drawImage(c, -cr.ox * k - (m.vx * 0.022 * j) / (mira * sx || 1), -cr.oy * k, cr.width * k, cr.height * k); }
+      g.globalAlpha = a0;
+    }
+    g.drawImage(c, -cr.ox * k, -cr.oy * k, cr.width * k, cr.height * k);
+  }
+  const base = cr ? null : cuadroMalla(img0, clave, est, ci);
   const cm = base && img !== img0 ? tenirCuadro(base, m.flash > 0 ? '#ffffff' : m.furioso ? '#ff1133' : '#ff9d00', m.flash > 0 ? 0.85 : m.furioso ? 0.3 : 0.12) : base;
   if (cm) {
     const k = dw / cm.mw;
@@ -2487,7 +2514,7 @@ function dibujarFigura(m) {
       if (sig) { const k2 = dw / sig.mw; const a0 = g.globalAlpha; g.globalAlpha = a0 * fr; g.drawImage(sig, -dw / 2 - sig.px * k2, -dh - sig.py * k2, sig.width * k2, sig.height * k2); g.globalAlpha = a0; }
     }
   }
-  else g.drawImage(img, -dw / 2, -dh, dw, dh);
+  else if (!cr) g.drawImage(img, -dw / 2, -dh, dw, dh);
   g.imageSmoothingEnabled = false;
   g.restore();
   // Estrellitas de mareo + anillo del tiempo que le queda.
@@ -3398,7 +3425,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=548';
+const VSK = '?v=549';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#46506e"><canvas id="c"></canvas>
+<script>window.errs=[];addEventListener('error',e=>errs.push(e.message));addEventListener('unhandledrejection',e=>errs.push(String(e.reason)));</script>
+<script type="module">
+import { _prueba, rigListo } from '/mmo/js/rig2d.js?v=1';
+const RIGS = _prueba.RIGS, q = new URLSearchParams(location.search), artes = (q.get('a') || Object.keys(RIGS).join()).split(','), an = (q.get('an') || 'quieto,anda,corre,ataca').split(','), N = 8, E = +q.get('e') || 170;
+const c = document.getElementById('c'), g = c.getContext('2d'); c.width = (N + 1) * E * 1.15; c.height = artes.length * an.length * E * 1.35;
+const t = Date.now();
+while (!artes.every(a => rigListo(a, '/assets/cazador/rig/' + a + '.webp?t=' + t))) await new Promise(r => setTimeout(r, 50));
+const im = {}; for (const a of artes) { im[a] = new Image(); im[a].src = '/assets/cazador/mon/' + a + '.webp'; await im[a].decode(); }
+let y = 0;
+for (const a of artes) for (const n of an) { y += E * 1.35; const I = im[a]; g.drawImage(I, E * .57 - E * I.width / I.height / 2, y - E * 1.08, E * I.width / I.height, E);
+  g.fillStyle = '#0004'; g.fillRect(0, y - E * .08, c.width, 2);
+  for (let i = 0; i < N; i++) { g.save(); g.translate((i + 1.55) * E * 1.15, y - E * .08); _prueba.armar(g, a, n, i / N, E); g.restore(); } }
+window.listo = 1;
+</script>

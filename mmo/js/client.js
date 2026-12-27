@@ -18,34 +18,35 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=548';
-import { vasijasDe } from './vasijas2d.js?v=548';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=548';   // monstruos con el arte del duende y animacion por malla (v450)
-import { iniciarRegalo } from './regalo.js?v=548';
-import * as vivo from '/js/vivo.js?v=548';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=548';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=548';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=548';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=548';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=548';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=548';
-import { franjaInstalar } from '/js/instalar.js?v=548';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=549';
+import { vasijasDe } from './vasijas2d.js?v=549';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=549';   // monstruos con el arte del duende y animacion por malla (v450)
+import { rigListo, moverRig, tintarRig } from './rig2d.js?v=549';   // monstruos con esqueleto (v549)
+import { iniciarRegalo } from './regalo.js?v=549';
+import * as vivo from '/js/vivo.js?v=549';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=549';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=549';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=549';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=549';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=549';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=549';
+import { franjaInstalar } from '/js/instalar.js?v=549';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=548';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=548';
-import { ambienteDe } from './calendario.js?v=548';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=548';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=548';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=548';
-import { crearPase } from '/js/pase-ui.js?v=548';
-import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=548';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
-import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=548';
-import { crearCasaUI } from '/js/casa-ui.js?v=548';
-import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=548';   // v486: arma propia
-import { verArmaPropia } from './armapropia.js?v=548';   // v485: la casa del duende
-import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=548';
+import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=549';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=549';
+import { ambienteDe } from './calendario.js?v=549';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=549';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=549';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=549';
+import { crearPase } from '/js/pase-ui.js?v=549';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=549';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
+import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=549';
+import { crearCasaUI } from '/js/casa-ui.js?v=549';
+import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=549';   // v486: arma propia
+import { verArmaPropia } from './armapropia.js?v=549';   // v485: la casa del duende
+import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=549';
 //   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=548';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=549';   // ventana de mascotas místicas (la misma en ORIGINS)
 // Sin un toque del jugador Chrome bloquea la vibracion y lo apunta como error en la consola: se espera al primer toque.
 try { const v0 = navigator.vibrate && navigator.vibrate.bind(navigator), ua = navigator.userActivation; if (v0 && ua && !navigator.__dqVib) { navigator.__dqVib = 1; navigator.vibrate = p => ua.hasBeenActive ? v0(p) : false; } } catch (e) {}
 
@@ -315,7 +316,7 @@ function pedirZona(id) {
   const mp = MAPAS[id];
   if (!mp) return;
   pedir('lejos_' + mp.fondo); pedir('cerca_' + mp.fondo);
-  if (mp.monstruos) for (const k of mp.monstruos) if (MONSTRUOS[k]) { pedir('sh_' + MONSTRUOS[k].hoja); const ar = arteDe(k, MONSTRUOS[k]); if (ar) pedir('ar_' + ar); }
+  if (mp.monstruos) for (const k of mp.monstruos) if (MONSTRUOS[k]) { pedir('sh_' + MONSTRUOS[k].hoja); const ar = arteDe(k, MONSTRUOS[k]); if (ar) { pedir('ar_' + ar); rigListo(ar, urlRig(ar)); } }
 }
 // El resto, de a 2 en los ratos libres del navegador; al terminar se
 // preparan sus tintes (antes no se podia: la imagen no estaba).
@@ -5737,6 +5738,7 @@ function barraMini(x, y, w, k, color) {
 // cuerpo vivo: sube en cada paso, se inclina hacia donde va, gira en vez de
 // voltearse de golpe, se aplasta al recibir un golpe y cae al morir.
 // Devuelve false si no hay arte (o no ha llegado): entonces se usa la hoja.
+function urlRig(ar) { return A + 'cazador/rig/' + ar + '.webp?v=549'; }
 function dibujarFiguraMon(o, def, x, alpha, nace, tinte, flash, extra, ahora) {
   const ar = arteDe(o.k, def);
   if (!ar) return false;
@@ -5765,11 +5767,13 @@ function dibujarFiguraMon(o, def, x, alpha, nace, tinte, flash, extra, ahora) {
   // v481: quieto respira (los que andan); andando, piernas y brazos articulados (figura2d.js).
   const anda = est === 'camina' || est === 'corre' || est === 'jefe';
   const respira = anda && !mueve && !quieto && !o.muereT && !ligero;
-  const cm = flash ? null : respira ? cuadroMalla(img, clave + marca, 'respira', ahora / 2600 + (o.id % 5) / 5) : cuadroMalla(img, clave + marca, est, o.fase);
+  // v549: si el arte tiene esqueleto (rig2d.js), camina, corre, respira y ataca con sus articulaciones.
+  const rig = rigListo(ar, urlRig(ar));
+  let cm = flash || rig ? null : respira ? cuadroMalla(img, clave + marca, 'respira', ahora / 2600 + (o.id % 5) / 5) : cuadroMalla(img, clave + marca, est, o.fase);
   // Cuerpo vivo
   const fa = o.fase * Math.PI * 2;
   let sx = (extra && extra.sx) || 1, sy = (extra && extra.sy) || 1, yOff = 0, rot = 0;
-  if (!o.muereT && !quieto) {
+  if (!o.muereT && !quieto && !rig) {
     if (def.vuela) { yOff = est === 'alas' ? Math.sin(fa) * 3 - 4 : Math.sin(frame * .05 + o.id) * 4 - 4; rot = Math.max(-.22, Math.min(.22, o._vx / 600)); }
     else if (mueve && (est === 'camina' || est === 'corre' || est === 'jefe')) {
       yOff = -Math.abs(Math.sin(fa)) * (est === 'corre' ? 4 : est === 'jefe' ? 2 : 2.5);
@@ -5784,7 +5788,7 @@ function dibujarFiguraMon(o, def, x, alpha, nace, tinte, flash, extra, ahora) {
     const k = dA < 90 ? -dA / 90 * .35 : dA < 180 ? -.35 + (dA - 90) / 90 * 1.35 : 1 - (dA - 180) / 240;
     const dir = o.f > 0 ? 1 : -1;
     xAtk = dir * k * Math.min(14, (o.w || 40) * .3);
-    rot += dir * k * .14; sx *= 1 + Math.max(0, k) * .1; sy *= 1 - Math.max(0, k) * .05;
+    if (!rig) { rot += dir * k * .14; sx *= 1 + Math.max(0, k) * .1; sy *= 1 - Math.max(0, k) * .05; }
   }
   if (o.muereT) {
     const k = Math.min(1, (ahora - o.muereT) / 900);
@@ -5794,7 +5798,13 @@ function dibujarFiguraMon(o, def, x, alpha, nace, tinte, flash, extra, ahora) {
   const iw = img0.naturalWidth, ih = img0.naturalHeight;
   let dh = (o.alto || 50) * (def.jefe ? 1 : 1.08) * (0.4 + 0.6 * nace), dw = dh * iw / ih;
   const tope = (o.w || 40) * 2.6; if (dw > tope) { dh *= tope / dw; dw = tope; }
-  const mira = miraArte(ar) * Math.sign(o.fgx || 1) * (.35 + .65 * Math.abs(o.fgx));
+  if (rig) {
+    dh = (o.alto || 50) * (def.jefe ? 1 : 1.08) * (0.4 + 0.6 * nace);
+    cm = moverRig(o._rg || (o._rg = {}), ar, { vel: o._vx, alto: dh, dt, t: ahora / 1000, parado: quieto || o.muereT, atk: dA < 460 ? .2 + dA / 460 * .8 : -1, id: o.id || 0 });
+    if (flash) cm = tintarRig(cm, '#ffffff', .45);
+    else if (usaTinte) cm = o.st === 3 && !def.tinte && !(o.ex && o.ex.ti) ? tintarRig(cm, tinte, .45) : tintarRig(cm, tinte, .62, 'color');
+  }
+  const mira = (rig ? 1 : miraArte(ar)) * Math.sign(o.fgx || 1) * (.35 + .65 * Math.abs(o.fgx));
   g.save();
   g.globalAlpha = alpha * nace;
   g.translate(x + xAtk, o.y + yOff);
@@ -5802,7 +5812,7 @@ function dibujarFiguraMon(o, def, x, alpha, nace, tinte, flash, extra, ahora) {
   g.scale(mira * sx, sy);
   g.imageSmoothingEnabled = true;
   if (cm) {
-    const k = dw / cm.mw, X = -dw / 2 - cm.px * k, Y = -dh - cm.py * k, W = cm.width * k, H = cm.height * k;
+    const k = rig ? dh / cm.mh : dw / cm.mw, X = rig ? -cm.ox * k : -dw / 2 - cm.px * k, Y = rig ? -cm.oy * k : -dh - cm.py * k, W = cm.width * k, H = cm.height * k;
     if (extra && extra.borde && extra.borde !== CONTORNO) {
       const sil = siluetaCuadro(cm, extra.borde), d = extra.grosor || 1.5;
       g.globalAlpha = alpha * nace * (extra.bordeA || .9);
@@ -8205,5 +8215,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, abrirBuscador, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=548').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=549').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));
