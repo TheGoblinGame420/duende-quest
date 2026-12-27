@@ -4,7 +4,7 @@
 <!-- El sitio viejo de Netlify ya no se actualiza: quien llegue ahi pasa al de Cloudflare -->
 <script>/* Enlace de un solo uso de Telegram (?ott=): sale de la barra antes de que ningún otro script lea la dirección (js/llave.js lo canjea). */(function(){try{var m=/[?&]ott=([^&#]*)/.exec(location.search);if(!m)return;var i=/[?&]ir=(mundo|mmo)(&|$)/.exec(location.search);sessionStorage.setItem('dq_ott',m[1]);if(i)sessionStorage.setItem('dq_ott_ir',i[1]);var q=location.search.replace(/([?&])(ott|ir)=[^&#]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&+/,'?').replace(/&&+/g,'&');history.replaceState(history.state,'',location.pathname+(q.length>1?q:'')+location.hash);}catch(e){}})();</script>
 <script>if(/netlify\.app$/.test(location.hostname))location.replace("https://duendequest.com"+location.pathname+location.search+location.hash)</script>
-<script src="/js/origen.js?v=540"></script>
+<script src="/js/origen.js?v=541"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Duende Quest CLASSIC · MMORPG 2D gratis en el navegador</title>
@@ -17,22 +17,22 @@
 <meta property="og:site_name" content="Duende Quest">
 <meta property="og:title" content="Duende Quest CLASSIC · MMORPG 2D gratis en el navegador">
 <meta property="og:description" content="Elige Guerrero, Mago, Sacerdote o Pícaro, forma grupo y entra a mazmorras con jefes. Gratis, sin descargas, en el navegador o en Telegram.">
-<meta property="og:image" content="https://duendequest.com/assets/mmo_banner.png">
+<meta property="og:image" content="https://duendequest.com/assets/og/classic.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Duende Quest Online: duendes en pixel art en un mundo de fantasía">
+<meta property="og:image:alt" content="Duende Quest Classic: MMORPG 2D en pixel art, gratis en el navegador">
 <meta property="og:url" content="https://duendequest.com/mmo/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Duende Quest CLASSIC · MMORPG 2D gratis en el navegador">
 <meta name="twitter:description" content="Juego RPG online gratis: clases, grupos, mazmorras y 10 zonas. Sin descargas, en el navegador o en Telegram.">
-<meta name="twitter:image" content="https://duendequest.com/assets/mmo_banner.png">
+<meta name="twitter:image" content="https://duendequest.com/assets/og/classic.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "VideoGame",
   "name": "Duende Quest CLASSIC (Duende Quest Online)",
   "url": "https://duendequest.com/mmo/",
-  "image": "https://duendequest.com/assets/mmo_banner.png",
+  "image": "https://duendequest.com/assets/og/classic.jpg",
   "description": "MMORPG gratuito de duendes en pixel art: 4 clases, grupos, mazmorras con jefes, hermandades y 10 zonas hasta el nivel 60. Se juega en el navegador o en Telegram, sin descargas.",
   "genre": ["RPG", "MMORPG"],
   "gamePlatform": ["Web Browser", "Telegram"],
@@ -72,14 +72,14 @@
 })();
 </script>
 <!-- defer se ejecuta en orden y todo antes del modulo client.js -->
-<script src="/js/pwa.js?v=540" defer></script>
+<script src="/js/pwa.js?v=541" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>
-<script src="/js/config.js?v=540" defer></script>
+<script src="/js/config.js?v=541" defer></script>
 <style>
 /* ── Tokens (guia de diseno, oct 2026). Las variables viejas (--verde, --amarillo,
    --rosa, --cian, --rojo) siguen existiendo porque client.js las usa, pero ahora
    apuntan a tonos sobrios. ── */
-@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=540) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
+@font-face{font-family:"DQ Iconos";src:url(/assets/ui/dq-iconos.woff2?v=541) format("woff2");font-display:block;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+1F000-1FAFF;}
 :root{
   --bg:#070c0b;--panel:#0d1614;--panel2:#13201c;--borde:#213832;
   --txt:#ecf7f1;--txt2:#a9bdb3;--txt3:#7f958a;
@@ -1290,7 +1290,7 @@ img[src*="/equipo/eq_"],img[src*="/iconos/"]{image-rendering:auto!important}  /*
 <!-- ?v= y el mismo numero en el import de data.js (client.js): subirlos
      juntos en cada cambio del cliente, asi un HTML nuevo nunca se queda con
      un JS o unos datos viejos de la cache. -->
-<script type="module" src="/mmo/js/client.js?v=540"></script>
+<script type="module" src="/mmo/js/client.js?v=541"></script>
 <div id="nuevo3d" role="dialog" aria-label="Nuevo mundo 3D">
   <video src="/assets/video/promo3d.mp4" muted loop playsinline preload="none"></video>
   <div class="t">🌌 NUEVO: Duende Quest Origins, el mundo abierto en 3D</div>
