@@ -8,7 +8,7 @@
 // · Cada animación se hornea una vez en lienzos chicos, igual que la malla.
 // Piezas: tools/poses (hojas de Gemini) → assets/cazador/rig/*.webp + rigs2d.js.
 // ═══════════════════════════════════════════════════════
-import { RIGS, RIG_ALTO } from './rigs2d.js?v=549';
+import { RIGS, RIG_ALTO } from './rigs2d.js?v=550';
 
 // Medidas por defecto en fracción del alto de la figura (origen: suelo, centro; y hacia arriba negativa).
 // Los ángulos son en radianes: 0 = la pieza cuelga recta; positivo = hacia delante (derecha).
@@ -30,6 +30,7 @@ const BASE = {
   brF: [0.35, 1.25],      // brazo del arma en reposo: hombro y codo
   brC: [-0.12, 0.45],     // brazo cercano
   arma2A: 0.6,            // inclinación de la segunda arma (mano cercana)
+  golpe: '',              // '' tajo por arriba · 'lanza' embestida · 'baculo' lo inclina · 'punos' los dos brazos
   zanc: 1, oscuro: 0.7,
 };
 const _d = {}, _img = {}, _hor = new Map();
@@ -105,6 +106,15 @@ function pose(d, an, p) {
       o.pf = [S + 0.09 * ad, 0.025 * at, 0.3 * at]; o.pc = [-S - 0.02 * ad, d.punta * sen(0.5 * ad), -0.5 * ad];
       o.bf = [d.brF[0] + 1.75 * at + 0.85 * ad, d.brF[1] - 0.35 * at - 1.0 * ad]; o.ar = d.armaA - 1.0 * at + 1.0 * ad;
       if (d.p.escudo) o.bc = [d.brC[0] + 0.2 * at - 0.35 * ad, d.brC[1]]; else o.bc = [d.brC[0] + 0.5 * at - 0.7 * ad, d.brC[1] + 0.5 * at + 0.3 * ad]; o.cab = -o.inc * 0.7;
+      if (d.golpe === 'lanza') {          // recoge el brazo con la punta ya al frente y estira: embestida
+        const niv = p < 0.25 ? suave(p / 0.25) : p < 0.65 ? 1 : 1 - suave((p - 0.65) / 0.35);
+        o.bf = [d.brF[0] - 0.95 * at + 0.8 * ad, d.brF[1] + 0.55 * at - 1.05 * ad]; o.ar = mez(d.armaA, 1.5 - o.inc, niv);
+      } else if (d.golpe === 'baculo') {  // lo alza derecho y lo inclina hacia delante
+        o.bf = [d.brF[0] + 1.1 * at + 0.6 * ad, d.brF[1] + 0.1 * at - 0.75 * ad]; o.ar = d.armaA - 0.2 * at + 0.65 * ad;
+      } else if (d.golpe === 'punos') {   // levanta los dos puños y los descarga al frente
+        o.bf = [d.brF[0] + 2.35 * at + 0.75 * ad, d.brF[1] + 0.15 * at - 0.2 * ad]; o.bc = [d.brC[0] + 2.55 * at + 0.95 * ad, d.brC[1] + 0.25 * at - 0.1 * ad];
+        o.inc = -0.12 * at + 0.34 * ad; o.cab = -o.inc * 0.7;
+      }
     }
   }
   return o;
