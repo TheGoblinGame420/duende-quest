@@ -6,11 +6,11 @@
 // Guardado en el navegador (cw_estado). La cuenta compartida con Duende Quest,
 // el pase premium y el mercado entre jugadores llegan con el servidor.
 // ═══════════════════════════════════════════════════════
-import * as D from './datos.js?v=535';
-import * as A from './arte.js?v=535';
-import { pedir } from './red.js?v=535';
-import { abrirCuenta } from '/js/cuenta.js?v=535';   // la misma cuenta de Duende Quest, sin salir del juego
-import * as R from './rig.js?v=535';
+import * as D from './datos.js?v=536';
+import * as A from './arte.js?v=536';
+import { pedir } from './red.js?v=536';
+import { abrirCuenta } from '/js/cuenta.js?v=536';   // la misma cuenta de Duende Quest, sin salir del juego
+import * as R from './rig.js?v=536';
 
 const W = 540, PISO = 360;
 let H = 640, Y_OLLA = 505, Y_CH = 590;   // la escena llena el alto libre de la pantalla: ajustar() recalcula H y baja ollas y chichera

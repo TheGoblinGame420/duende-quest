@@ -297,7 +297,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=535').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=536').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -2835,6 +2835,9 @@ function botonUI(id, txt, cx, y, w, h, accion, principal, chico) {
   botones.push(b);
   return b;
 }
+// Iconos pintados de los botones (los mismos del 2D y el 3D, assets/items/iconos/). Sin la imagen, solo texto.
+const ICONO_BT = { col: 'hud_criaturas', rk: 'ic_trofeo', ins: 'ic_medalla', tienda: 'ic_cofre', pase: 'hud3_pase', cuenta: 'hud_cuenta', menu: 'hud_inicio', zon: 'ic_mapa' };
+for (const k of new Set(Object.values(ICONO_BT))) cargar('bt_' + k, A + 'items/iconos/' + k + '.png');
 function pintarBotones() {
   for (const b of botones) {
     if (b.oculto) continue;
@@ -2844,7 +2847,13 @@ function pintarBotones() {
     g.fillStyle = b.oro ? '#c9921a' : b.principal ? '#2fbf71' : 'rgba(24,44,34,.88)'; caja(b.x, b.y, b.w, b.h); g.fill();
     g.fillStyle = b.principal ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.06)'; caja(b.x + 2, b.y + 2, b.w - 4, b.h * 0.42); g.fill();
     g.strokeStyle = b.principal ? '#b9ffd5' : 'rgba(255,255,255,.35)'; g.lineWidth = 2; caja(b.x, b.y, b.w, b.h); g.stroke();
-    letra(b.txt, b.x + b.w / 2, b.y + b.h / 2 + 1, b.chico ? 11 : b.principal ? 18 : 14, '#ffffff');
+    const tam = b.chico ? 11 : b.principal ? 18 : 14, ic = IMG['bt_' + (ICONO_BT[b.id] || '')];
+    if (ic && b.h >= 24) {   // icono pintado a la izquierda del texto, el conjunto centrado
+      g.font = '900 ' + tam + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+      const s = Math.round(b.h * (b.principal ? .62 : .7)), tw = g.measureText(b.txt).width, x0 = b.x + (b.w - (s + 5 + tw)) / 2;
+      g.drawImage(ic, Math.round(x0), Math.round(b.y + (b.h - s) / 2), s, s);
+      letra(b.txt, x0 + s + 5, b.y + b.h / 2 + 1, tam, '#ffffff', 'left');
+    } else letra(b.txt, b.x + b.w / 2, b.y + b.h / 2 + 1, tam, '#ffffff');
   }
 }
 function armarBotones() {
@@ -3383,7 +3392,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=535';
+const VSK = '?v=536';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {

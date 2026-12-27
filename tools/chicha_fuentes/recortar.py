@@ -1,5 +1,6 @@
-"""Recorta personajes en fila sobre fondo verde puro: python recortar.py hoja.jpg alto nombre1 nombre2 ...
-Salida: assets/chicha-wars/<nombre>.webp (alto fijo, fondo transparente, sin halo verde)."""
+"""Recorta personajes u objetos en fila sobre fondo verde puro: python recortar.py hoja.jpg alto nombre1 nombre2 ...
+Salida: assets/chicha-wars/<nombre>.webp (alto fijo, fondo transparente, sin halo).
+FONDO=magenta para hojas sobre magenta; DESTINO=carpeta (relativa a la raiz) y EXT=png|webp; PIXEL=1 escala sin suavizar."""
 import sys, os
 import numpy as np
 from PIL import Image
@@ -7,10 +8,13 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 hoja, alto, nombres = sys.argv[1], int(sys.argv[2]), sys.argv[3:]
 a = np.asarray(Image.open(hoja).convert('RGB')).astype(np.float32)
 r, g, b = a[..., 0], a[..., 1], a[..., 2]
-v = g - np.maximum(r, b)                       # cuánto "verde de fondo" hay
+MAG = os.environ.get('FONDO') == 'magenta'
+v = (np.minimum(r, b) - g) if MAG else (g - np.maximum(r, b))   # cuánto color de fondo hay
 alfa = np.clip(1 - (v - 40) / 80, 0, 1)        # >120 transparente, <40 opaco
-sp = np.minimum(g, np.maximum(r, b) * 1.05)     # quita el halo verde
-a[..., 1] = np.where(v > 0, sp, g)
+if MAG:   # quita el halo magenta: baja r y b hasta g
+    a[..., 0] = np.where(v > 0, np.minimum(r, g * 1.05 + 10), r); a[..., 2] = np.where(v > 0, np.minimum(b, g * 1.05 + 10), b)
+else:
+    a[..., 1] = np.where(v > 0, np.minimum(g, np.maximum(r, b) * 1.05), g)
 cols = (alfa > .5).sum(0) > 3
 # cortes: la columna más vacía cerca de cada k*W/N; luego se recorta cada tramo a su figura
 cnt = (alfa > .5).sum(0); W = len(cnt); N = len(nombres); cortes = [0]
@@ -33,6 +37,8 @@ for q, n in enumerate(nombres):
     # fuera del tramo propio no debe quedar nada del vecino
     filas = np.where((sub[..., 3] > 127).sum(1) > 2)[0]
     im = Image.fromarray(sub[filas[0]:filas[-1] + 1])
-    im = im.resize((round(im.width * alto / im.height), alto), Image.LANCZOS)
-    im.save(os.path.join(RAIZ, 'assets', 'chicha-wars', n + '.webp'), quality=92)
+    im = im.resize((round(im.width * alto / im.height), alto), Image.NEAREST if os.environ.get('PIXEL') else Image.LANCZOS)
+    dest = os.path.join(RAIZ, *(os.environ.get('DESTINO', 'assets/chicha-wars').split('/')))
+    ext = os.environ.get('EXT', 'webp')
+    im.save(os.path.join(dest, n + '.' + ext), **({'quality': 92} if ext == 'webp' else {}))
     print('ok', n, im.size)
