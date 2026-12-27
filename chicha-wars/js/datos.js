@@ -100,17 +100,36 @@ export const premioDuende = (k, n) => DUENDES[k].premio + Math.floor(n / 2);
 // Sin conexion: las ollas siguen y los clientes compran a la mitad de ritmo, hasta 8 h; los duendes no roban.
 export const OFFLINE_MAX_H = 8;
 
-// ── PASE DE BATALLA (temporada 1) ──
-export const PASE = { temporada: 'Temporada 1 · La Gran Cosecha', niveles: 30, xpNivel: 120, fin: '2026-12-31' };
-// Premio de cada nivel: gratis y premium. tipo: monedas | maiz | skin
-export const PREMIOS_PASE = Array.from({ length: 30 }, (_, i) => {
-  const n = i + 1;
-  const gratis = n === 5 ? { tipo: 'skin', id: 'fiesta' } : n === 12 ? { tipo: 'skin', id: 'puna' } : n === 8 ? { tipo: 'skin', id: 'danzante' } : n === 18 ? { tipo: 'skin', id: 'pescador' }
-    : n % 3 === 0 ? { tipo: 'maiz', n: 20 + n * 4 } : { tipo: 'monedas', n: 40 + n * 25 };
-  const premium = n === 20 ? { tipo: 'skin', id: 'reina' } : n === 25 ? { tipo: 'skin', id: 'pirata' } : n === 30 ? { tipo: 'skin', id: 'dorada' }
-    : n % 2 === 0 ? { tipo: 'maiz', n: 40 + n * 8 } : { tipo: 'monedas', n: 120 + n * 60 };
-  return { n, gratis, premium };
+// ── PASE DE BATALLA: una temporada por fecha de Lima (el servidor usa la misma, CW.temporada en functions/mmo/chichawars.js) ──
+// Al cambiar de temporada el pase de la partida vuelve a cero (juego.js, alInicio) y el premium se compra de nuevo.
+// Los desafios cuentan desde el inicio de la temporada (E.pase.base); los que son un tope (oleada, fama, herramientas) no se repiten.
+const premiosT1 = n => ({
+  gratis: n === 5 ? { tipo: 'skin', id: 'fiesta' } : n === 12 ? { tipo: 'skin', id: 'puna' } : n === 8 ? { tipo: 'skin', id: 'danzante' } : n === 18 ? { tipo: 'skin', id: 'pescador' }
+    : n % 3 === 0 ? { tipo: 'maiz', n: 20 + n * 4 } : { tipo: 'monedas', n: 40 + n * 25 },
+  premium: n === 20 ? { tipo: 'skin', id: 'reina' } : n === 25 ? { tipo: 'skin', id: 'pirata' } : n === 30 ? { tipo: 'skin', id: 'dorada' }
+    : n % 2 === 0 ? { tipo: 'maiz', n: 40 + n * 8 } : { tipo: 'monedas', n: 120 + n * 60 },
 });
+// Temporada 2: dos trajes nuevos gratis y dos premium (arte Gemini); las skins gratis de la 1 vuelven para quien llego tarde.
+const premiosT2 = n => ({
+  gratis: n === 6 ? { tipo: 'skin', id: 'carnaval' } : n === 10 ? { tipo: 'skin', id: 'fiesta' } : n === 16 ? { tipo: 'skin', id: 'marinera' } : n === 22 ? { tipo: 'skin', id: 'danzante' }
+    : n % 3 === 0 ? { tipo: 'maiz', n: 24 + n * 4 } : { tipo: 'monedas', n: 50 + n * 25 },
+  premium: n === 15 ? { tipo: 'skin', id: 'diablada' } : n === 30 ? { tipo: 'skin', id: 'inti' } : n === 24 ? { tipo: 'skin', id: 'reina' }
+    : n % 2 === 0 ? { tipo: 'maiz', n: 40 + n * 8 } : { tipo: 'monedas', n: 120 + n * 60 },
+});
+export const TEMPORADAS_CW = [
+  { id: 't1', temporada: 'Temporada 1 · La Gran Cosecha', desde: '', fin: '2026-12-31', finTxt: '31 de diciembre', premios: premiosT1 },
+  { id: 't2', temporada: 'Temporada 2 · Carnaval de la Chicha', desde: '2027-01-01', fin: '2027-03-31', finTxt: '31 de marzo', premios: premiosT2 },
+];
+// La de hoy en Lima. En localhost se puede probar otra con ?hoy=AAAA-MM-DD.
+export const hoyCW = () => {
+  try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { const q = new URLSearchParams(location.search).get('hoy'); if (/^\d{4}-\d\d-\d\d$/.test(q || '')) return q; } } catch (e) {}
+  return new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+};
+export const temporadaCW = (hoy = hoyCW()) => TEMPORADAS_CW.filter(x => x.desde <= hoy).pop();
+const TEMP = temporadaCW();
+export const PASE = { id: TEMP.id, temporada: TEMP.temporada, niveles: 30, xpNivel: 120, fin: TEMP.fin, finTxt: TEMP.finTxt };
+// Premio de cada nivel: gratis y premium. tipo: monedas | maiz | skin
+export const PREMIOS_PASE = Array.from({ length: 30 }, (_, i) => ({ n: i + 1, ...TEMP.premios(i + 1) }));
 export const XP = { vaso: 1, duende: 3, tanda: 2, mision: 60, jefe: 40 };
 
 // ── MISIONES DIARIAS (3 al dia, se renuevan a medianoche de Peru) ──
@@ -134,6 +153,10 @@ export const SKINS = {
   puna:     { para: 'chichera', img: 'sk_puna', nombre: 'Invierno de puna', paleta: { pollera: '#3d5a99', franja: '#e8e1cf', blusa: '#d9c7a8', manta: '#8a3b2c', mandil: '#efe6d4', sombrero: '#5a4636', cinta: '#d9a441' }, filtro: 'hue-rotate(-32deg) saturate(.9) brightness(.97)', de: 'Pase · nivel 12' },
   reina:    { para: 'chichera', img: 'sk_reina', nombre: 'Reina de la chicha', paleta: { pollera: '#6a1b9a', franja: '#ffd54a', blusa: '#fff8e1', manta: '#ffd54a', mandil: '#f3e5f5', sombrero: '#4a148c', cinta: '#ffd54a' }, filtro: 'hue-rotate(58deg) saturate(1.25)', de: 'Pase premium · nivel 20', premium: true },
   dorada:   { para: 'chichera', img: 'sk_dorada', nombre: 'Chichera dorada', paleta: { pollera: '#d4a017', franja: '#7a1fa2', blusa: '#fffbe6', manta: '#b8860b', mandil: '#fff3c4', sombrero: '#7a5a00', cinta: '#7a1fa2' }, filtro: 'sepia(.45) saturate(1.7) brightness(1.06)', de: 'Pase premium · nivel 30', premium: true },
+  marinera: { para: 'chichera', img: 'sk_marinera', nombre: 'Marinera norteña', paleta: { pollera: '#f4efe4', franja: '#d9a441', blusa: '#fffaf0', manta: '#e8dcc0', mandil: '#fffaf0', sombrero: '#c9a86a', cinta: '#d9a441' }, filtro: 'saturate(.35) brightness(1.25)' },
+  carnaval: { para: 'chichera', img: 'sk_carnaval', nombre: 'Carnaval de Cajamarca', paleta: { pollera: '#d32f2f', franja: '#fbc02d', blusa: '#f3e5f5', manta: '#7b1fa2', mandil: '#fff8e1', sombrero: '#4e342e', cinta: '#fbc02d' }, filtro: 'saturate(1.5)' },
+  diablada: { para: 'chichera', img: 'sk_diablada', nombre: 'Diablada de Puno', paleta: { pollera: '#b71c1c', franja: '#ffd54a', blusa: '#ffcdd2', manta: '#7f0000', mandil: '#ffd54a', sombrero: '#3e0000', cinta: '#ffd54a' }, filtro: 'hue-rotate(-20deg) saturate(1.6)' },
+  inti:     { para: 'chichera', img: 'sk_inti', nombre: 'Reina del Sol', paleta: { pollera: '#f57c00', franja: '#ffe082', blusa: '#fff3e0', manta: '#ffb300', mandil: '#fff8e1', sombrero: '#8d5a00', cinta: '#ffe082' }, filtro: 'sepia(.5) saturate(2) hue-rotate(-10deg)' },
   clasico:  { para: 'chichero', nombre: 'Clásico', paleta: { poncho: '#b3262e', franja: '#f2c23a', camisa: '#f4efe4', pantalon: '#3b3f58', mandil: '#fffaf0', chullo: '#2f62c0', pompon: '#f2c23a' }, de: 'inicio' },
   danzante: { para: 'chichero', img: 'sk_danzante', nombre: 'Danzante de tijeras', paleta: { poncho: '#1e88e5', franja: '#ff5252', camisa: '#ffffff', pantalon: '#263238', mandil: '#ffebee', chullo: '#ff5252', pompon: '#ffd740' }, filtro: 'hue-rotate(160deg) saturate(1.3)', de: 'Pase · nivel 8' },
   pescador: { para: 'chichero', img: 'sk_pescador', nombre: 'Pescador de Chancay', paleta: { poncho: '#0f6e74', franja: '#f6e7c1', camisa: '#e0f2f1', pantalon: '#37474f', mandil: '#fff', chullo: '#f6e7c1', pompon: '#0f6e74' }, filtro: 'hue-rotate(120deg) saturate(.9)', de: 'Pase · nivel 18' },
@@ -231,7 +254,7 @@ export const recetasPorGanar = g => Math.floor(Math.sqrt(Math.max(0, g) / HERENC
 export const ganadoPara = k => k * k * HERENCIA.div;
 
 // ── DESAFIOS DE TEMPORADA (XP de pase, una sola vez) ──
-export const DESAFIOS = [
+const DESAFIOS_T1 = [
   { id: 'd_vasos1', stat: 'vasos', n: 500, txt: 'Vende 500 vasos', xp: 150 },
   { id: 'd_duendes1', stat: 'duendes', n: 150, txt: 'Espanta 150 duendes', xp: 150 },
   { id: 'd_tandas1', stat: 'tandas', n: 120, txt: 'Cocina 120 tandas', xp: 150 },
@@ -247,6 +270,21 @@ export const DESAFIOS = [
   { id: 'd_vasos2', stat: 'vasos', n: 5000, txt: 'Vende 5000 vasos', xp: 300 },
   { id: 'd_ola30', stat: 'oleadaMax', n: 30, txt: 'Llega a la oleada 30', xp: 350 },
 ];
+// Temporada 2: cuentan desde que empezo la temporada (solo contadores que suben).
+const DESAFIOS_T2 = [
+  { id: 'e_vasos1', stat: 'vasos', n: 800, txt: 'Vende 800 vasos esta temporada', xp: 150 },
+  { id: 'e_duendes1', stat: 'duendes', n: 200, txt: 'Espanta 200 duendes esta temporada', xp: 150 },
+  { id: 'e_tandas1', stat: 'tandas', n: 150, txt: 'Cocina 150 tandas esta temporada', xp: 150 },
+  { id: 'e_pociones1', stat: 'pociones', n: 15, txt: 'Usa 15 pociones del Taller', xp: 200 },
+  { id: 'e_dorados', stat: 'dorados', n: 8, txt: 'Atrapa 8 duendes dorados', xp: 220 },
+  { id: 'e_jefes', stat: 'jefes', n: 4, txt: 'Vence 4 veces al Rey de los Ladrones', xp: 260 },
+  { id: 'e_cosechas', stat: 'cosechas', n: 60, txt: 'Cosecha 60 parcelas de tu chacra', xp: 220 },
+  { id: 'e_chichas', stat: 'chichas', n: 10, txt: 'Prepara 10 chichas especiales', xp: 260 },
+  { id: 'e_vasos2', stat: 'vasos', n: 6000, txt: 'Vende 6000 vasos esta temporada', xp: 350 },
+  { id: 'e_duendes2', stat: 'duendes', n: 1500, txt: 'Espanta 1500 duendes esta temporada', xp: 350 },
+];
+export const DESAFIOS = TEMP.id === 't1' ? DESAFIOS_T1 : DESAFIOS_T2;
+
 
 // ── LOGROS (para siempre; dan monedas e ingredientes). Se muestra el siguiente de cada tipo. ──
 const esc = (id, stat, txt, pasos) => pasos.map(([n, mon, ing], i) => ({ id: id + i, stat, n, txt: txt(n), mon, ing, g: id }));

@@ -29,7 +29,8 @@ export const CW = {
   maxMercado: 300,
   precio: { maiz: [0.5, 5], vasos: [1, 40] },   // monedas por unidad (sin lavar monedas entre cuentas)
   cant: { maiz: [5, 2000], vasos: [5, 1000] },
-  temporada: 't1',
+  // Temporada del pase premium: la misma regla de fechas que el juego (TEMPORADAS_CW en chicha-wars/js/datos.js).
+  get temporada() { return new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10) >= '2027-01-01' ? 't2' : 't1'; },
   maxEst: 16000,          // bytes de la partida guardada
   // v528: la partida la manda el cliente (sus monedas se pueden inventar), asi que el oro de Duende Quest
   // se gana con minutos de juego que mide el servidor (un guardado cada 30 s) y no solo con las monedas que diga.

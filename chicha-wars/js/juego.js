@@ -6,11 +6,11 @@
 // Guardado en el navegador (cw_estado). La cuenta compartida con Duende Quest,
 // el pase premium y el mercado entre jugadores llegan con el servidor.
 // ═══════════════════════════════════════════════════════
-import * as D from './datos.js?v=536';
-import * as A from './arte.js?v=536';
-import { pedir } from './red.js?v=536';
-import { abrirCuenta } from '/js/cuenta.js?v=536';   // la misma cuenta de Duende Quest, sin salir del juego
-import * as R from './rig.js?v=536';
+import * as D from './datos.js?v=537';
+import * as A from './arte.js?v=537';
+import { pedir } from './red.js?v=537';
+import { abrirCuenta } from '/js/cuenta.js?v=537';   // la misma cuenta de Duende Quest, sin salir del juego
+import * as R from './rig.js?v=537';
 
 const W = 540, PISO = 360;
 let H = 640, Y_OLLA = 505, Y_CH = 590;   // la escena llena el alto libre de la pantalla: ajustar() recalcula H y baja ollas y chichera
@@ -27,7 +27,7 @@ function nuevo() {
     v: 1, monedas: D.MONEDAS_INICIO, maiz: D.MAIZ_INICIO, stock: 0,
     nv: { ollas: [0, 0, 0, 0], fuego: 0, hornillas: 0, receta: 0, cucharon: 0, toldo: 0, ayudante: 0 },
     ollas: [{ fin: 0, lista: false }, { fin: 0, lista: false }, { fin: 0, lista: false }, { fin: 0, lista: false }],
-    oleada: 1, pase: { xp: 0, premium: false, g: [], p: [] }, mis: null, racha: { dia: '', n: 0, cobrado: '' },
+    oleada: 1, pase: { xp: 0, premium: false, g: [], p: [], t: D.PASE.id }, mis: null, racha: { dia: '', n: 0, cobrado: '' },
     stats: { vasos: 0, duendes: 0, tandas: 0, mejoras: 0, oleadas: 0, dorados: 0, jefes: 0, pociones: 0, herencias: 0, oleadaMax: 0 },
     ing: { pina: 0, manzana: 0, canela: 0, limon: 0, azucar: 0, clavo: 0 }, poc: {}, act: {}, fama: { n: 1, p: 0 }, rs: 0, ganado: 0, logros: [],
     saz: { n: 1, xp: 0, hab: {}, pend: 0, dur: {} },
@@ -43,6 +43,9 @@ if (!E || E.v !== 1) E = nuevo();
 E = Object.assign(nuevo(), E);
 E.eq = Object.assign({ cucharon: 0, tabla: 0, exprimidor: 0, colador: 0, vaso: 0, jarra: 0 }, E.eq);
 E.stats = Object.assign(nuevo().stats, E.stats); E.ing = Object.assign(nuevo().ing, E.ing); E.pase.d = E.pase.d || [];
+// Temporada nueva (D.PASE.id, por fecha de Lima): el pase empieza de cero y los desafios cuentan desde hoy (E.pase.base).
+// Las partidas sin t son de la temporada 1. Las skins ya ganadas se quedan.
+if ((E.pase.t || 't1') !== D.PASE.id) E.pase = { xp: 0, premium: false, g: [], p: [], d: [], t: D.PASE.id, base: { ...E.stats } }; else E.pase.t = D.PASE.id;
 E.stats.cosechas = E.stats.cosechas || 0; E.stats.chichas = E.stats.chichas || 0;
 if (!Array.isArray(E.chacra)) E.chacra = nuevo().chacra;
 while (E.chacra.length < D.PARCELAS.max) E.chacra.push(null); E.chacra.length = D.PARCELAS.max;
@@ -216,7 +219,8 @@ function stat(k) {
 }
 const logrosVisibles = () => { const g = {}; for (const l of D.LOGROS) if (!E.logros.includes(l.id) && !g[l.g]) g[l.g] = l; return Object.values(g); };
 const logrosListos = () => logrosVisibles().filter(l => stat(l.stat) >= l.n);
-const desafiosListos = () => D.DESAFIOS.filter(d => !E.pase.d.includes(d.id) && stat(d.stat) >= d.n);
+const statPase = k => Math.max(0, stat(k) - ((E.pase.base && E.pase.base[k]) || 0));   // lo hecho en esta temporada
+const desafiosListos = () => D.DESAFIOS.filter(d => !E.pase.d.includes(d.id) && statPase(d.stat) >= d.n);
 const paseListos = () => { const nv = nivelPase(); let n = 0; for (let i = 1; i <= nv; i++) { if (!E.pase.g.includes(i)) n++; if (E.pase.premium && !E.pase.p.includes(i)) n++; } return n; };
 const avisados = new Set();
 setInterval(() => {
@@ -930,7 +934,7 @@ function htmlPanelT(tab) {
   }
   if (tab === 'pase') {
     const nv = nivelPase();
-    let h = `<div class="pase-cab"><b>${D.PASE.temporada}</b><small>Nivel ${nv} de ${D.PASE.niveles} · termina el 31 de diciembre</small><div class="barra"><i style="width:${(E.pase.xp % D.PASE.xpNivel) / D.PASE.xpNivel * 100}%"></i></div>
+    let h = `<div class="pase-cab"><b>${D.PASE.temporada}</b><small>Nivel ${nv} de ${D.PASE.niveles} · termina el ${D.PASE.finTxt}</small><div class="barra"><i style="width:${(E.pase.xp % D.PASE.xpNivel) / D.PASE.xpNivel * 100}%"></i></div>
       ${E.pase.premium ? '<small class="premium-on">★ Pase premium activo</small>' : btn('★ Pase premium · S/ 10', 'premium', {}, false, 'premium')}</div>`;
     const txtP = p => p.tipo === 'skin' ? '👑 ' + D.SKINS[p.id].nombre : p.tipo === 'maiz' ? p.n + ' kg maíz' : fmt(p.n) + ' monedas';
     const nl = paseListos(); if (nl) h += `<div class="card mejora-ya"><div class="ico">🎁</div><div class="tx"><b>Tienes ${nl} ${nl > 1 ? 'premios' : 'premio'} por reclamar</b><small>Todos de un toque.</small></div>${btn('Reclamar todo', 'paseTodo', {}, false, 'oro')}</div>`;
@@ -938,7 +942,7 @@ function htmlPanelT(tab) {
       h += `<div class="card proximo"><div class="ico">⭐</div><div class="tx"><b>Próximo: nivel ${nv + 1}</b><small>Gratis: ${txtP(rr.gratis)} · Premium: ${txtP(rr.premium)}</small><small>Te faltan ${fmt(falta)} XP: vende, cocina, espanta duendes y cumple desafíos.</small></div></div>`; }
     const dl = D.DESAFIOS.filter(dd => !E.pase.d.includes(dd.id));
     if (dl.length) { h += `<div class="sub">Desafíos de temporada · ${D.DESAFIOS.length - dl.length} de ${D.DESAFIOS.length}</div>`;
-      for (const dd of dl.sort((a, b) => (stat(b.stat) >= b.n) - (stat(a.stat) >= a.n)).slice(0, 5)) { const v = Math.min(dd.n, stat(dd.stat)), ok = v >= dd.n;
+      for (const dd of dl.sort((a, b) => (statPase(b.stat) >= b.n) - (statPase(a.stat) >= a.n)).slice(0, 5)) { const v = Math.min(dd.n, statPase(dd.stat)), ok = v >= dd.n;
         h += `<div class="card${ok ? ' mejora-ya' : ''}"><div class="ico">🎯</div><div class="tx"><b>${dd.txt}</b><div class="barra"><i style="width:${v / dd.n * 100}%"></i></div><small>${fmt(v)} / ${fmt(dd.n)} · +${dd.xp} XP de pase</small></div>${btn('Cobrar', 'desafio', { id: dd.id }, !ok, ok ? 'oro' : '')}</div>`; } }
     h += '<div class="sub">Premios por nivel</div>';
     for (const r of D.PREMIOS_PASE) {
@@ -949,12 +953,18 @@ function htmlPanelT(tab) {
     }
     return h;
   }
+  // De donde sale una skin en la temporada de hoy (las de otra temporada vuelven mas adelante).
+  const deSkin = (id, s) => { for (const r of D.PREMIOS_PASE) { if (r.gratis.tipo === 'skin' && r.gratis.id === id) return 'Pase · nivel ' + r.n; if (r.premium.tipo === 'skin' && r.premium.id === id) return 'Pase premium · nivel ' + r.n; }
+    return /Pase/.test(s.de || '') || !s.de ? 'una próxima temporada del pase' : s.de; };
   if (tab === 'skins') {
     let h = `<div class="sub">Elige quién prepara la chicha</div><div class="elige">${Object.entries(D.PERSONAJES).map(([k, n]) => btn(n, 'personaje', { k }, false, E.personaje === k ? 'on' : '')).join('')}</div>`;
-    for (const [id, s] of Object.entries(D.SKINS)) {
+    // Primero la puesta, luego las de la temporada de hoy, luego el resto.
+    const enPase = id => D.PREMIOS_PASE.some(r => (r.gratis.tipo === 'skin' && r.gratis.id === id) || (r.premium.tipo === 'skin' && r.premium.id === id));
+    const orden = Object.entries(D.SKINS).map(([id, s], i) => [id, s, (E.skin[E.personaje] === id ? 0 : !s.img ? 1 : enPase(id) ? 2 : 3) * 100 + i]).sort((a, b) => a[2] - b[2]);
+    for (const [id, s] of orden) {
       if (s.para !== E.personaje) continue;
       const tiene = E.skins.includes(id), puesta = E.skin[E.personaje] === id;
-      h += `<div class="card"><canvas class="mini" data-skin="${id}" width="90" height="110"></canvas><div class="tx"><b>${s.nombre}</b><small>${tiene ? (puesta ? 'La llevas puesta' : 'Ya es tuya') : 'Se gana en: ' + s.de}</small></div>${tiene ? btn(puesta ? '✓ Puesta' : 'Ponerme', 'skin', { id }, puesta) : btn('🔒', 'nada', {}, true)}</div>`;
+      h += `<div class="card"><canvas class="mini" data-skin="${id}" width="90" height="110"></canvas><div class="tx"><b>${s.nombre}</b><small>${tiene ? (puesta ? 'La llevas puesta' : 'Ya es tuya') : 'Se gana en: ' + deSkin(id, s)}</small></div>${tiene ? btn(puesta ? '✓ Puesta' : 'Ponerme', 'skin', { id }, puesta) : btn('🔒', 'nada', {}, true)}</div>`;
     }
     return h;
   }
@@ -977,6 +987,7 @@ function cobrarPase(n, c) {
   if (!r || nivelPase() < n || lista.includes(n) || (c === 'p' && !E.pase.premium)) return false;
   lista.push(n);
   if (p.tipo === 'monedas') E.monedas += p.n; else if (p.tipo === 'maiz') E.maiz += p.n; else if (!E.skins.includes(p.id)) { E.skins.push(p.id); aviso('👑 ¡Skin nueva: ' + D.SKINS[p.id].nombre + '! Póntela en «Skins».', 'ok'); }
+  else { E.monedas += 1500; aviso('👑 Ya tenías «' + D.SKINS[p.id].nombre + '»: te damos 1500 monedas.', 'ok'); }   // skin repetida de otra temporada
   return true;
 }
 // Ranking de la oleada mas alta (servidor: cwRanking).
@@ -1028,7 +1039,7 @@ $('panel').addEventListener('click', ev => {
   else if (a === 'racha') { const rh = E.racha; if (rh.cobrado === rh.dia) return; rh.cobrado = rh.dia; const dia = (rh.n - 1) % 7; if (D.RACHA_MAIZ.includes(dia)) E.maiz += D.RACHA[dia]; else E.monedas += D.RACHA[dia]; son('moneda'); aviso('📅 Premio del día ' + rh.n + ' cobrado', 'ok'); }
   else if (a === 'pase') { if (!cobrarPase(+d.n, d.c)) return; son('mejora'); }
   else if (a === 'paseTodo') { let n = 0; for (let i = 1; i <= nivelPase(); i++) { n += cobrarPase(i, 'g') ? 1 : 0; if (E.pase.premium) n += cobrarPase(i, 'p') ? 1 : 0; } if (!n) return; son('nivel'); pose('celebra', 1.4); aviso('🎁 Reclamaste ' + n + ' premios del pase', 'ok'); }
-  else if (a === 'desafio') { const dd = D.DESAFIOS.find(x => x.id === d.id); if (!dd || E.pase.d.includes(dd.id) || stat(dd.stat) < dd.n) return; E.pase.d.push(dd.id); xp(dd.xp); son('moneda'); aviso('⭐ +' + dd.xp + ' XP de pase', 'ok'); }
+  else if (a === 'desafio') { const dd = D.DESAFIOS.find(x => x.id === d.id); if (!dd || E.pase.d.includes(dd.id) || statPase(dd.stat) < dd.n) return; E.pase.d.push(dd.id); xp(dd.xp); son('moneda'); aviso('⭐ +' + dd.xp + ' XP de pase', 'ok'); }
   else if (a === 'logro') { const l = D.LOGROS.find(x => x.id === d.id); if (!l || E.logros.includes(l.id) || stat(l.stat) < l.n) return; E.logros.push(l.id); E.monedas += l.mon; darIng(l.ing); son('nivel'); aviso('🏆 ' + l.txt + (l.mon ? ': +' + fmt(l.mon) + ' monedas' : '') + ' y ' + l.ing + ' ingredientes', 'ok'); }
   else if (a === 'craft') {
     const po = D.POCIONES[d.id]; if (!po || E.fama.n < po.fama || !Object.entries(po.receta).every(([k, n]) => E.ing[k] >= n)) return;

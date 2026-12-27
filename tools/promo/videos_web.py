@@ -18,6 +18,7 @@ CTA = {
     'cazador': 'Crea tu cuenta gratis en duendequest punto com. Link en mi perfil.',
     'chicha': 'Crea tu cuenta gratis y juega Chicha Wars en duendequest punto com. Link en mi perfil.',
 }
+CTA_CLIP = {'mundo': ('c3_vuelo_acantilados', 0.6), 'mmo': ('c2_selva', 0.6), 'cazador': ('caz_pelea', 4.0), 'chicha': ('cw_juego', 4.0)}
 F = lambda texto, clip, ss=0.4, rojo=(), **k: dict(texto=texto, clip=clip + '.mp4', ss=ss, rojo=list(rojo), **k)
 V = {
   # ── ORIGINS 3D
@@ -78,7 +79,7 @@ V = {
     F('Hay cuevas, cumbres y desiertos.', 'c2_cumbres', 0.4, ['cuevas', 'cumbres', 'desiertos']),
     F('Con tu cuenta no pierdes nada de lo que ganas.', 'c2_selva', 1.5, ['cuenta'])]),
   'mmo5': ('mmo', 'Hice un MMORPG\nyo solo', [
-    F('Estudio Derecho y en mis ratos hice este juego.', '2d_mundo1', 0.4, ['Derecho', 'juego']),
+    F('Estudio Derecho y en mis ratos hice este juego.', '2d_mov', 0.4, ['Derecho', 'juego']),
     F('Es un MMORPG en 2D,', '2d_mundo2', 0.4, ['MMORPG']),
     F('con skins,', '2d_skins', 0.4, ['skins']),
     F('monstruos y jefes.', '2d_enemigos', 0.4, ['jefes']),
@@ -113,7 +114,7 @@ V = {
     F('y armaduras que cambian tu estilo.', 'caz_tienda', 1.8, ['armaduras']),
     F('Las monedas se ganan jugando,', 'caz_pelea', 1.0, ['jugando']),
     F('oleada tras oleada.', 'caz_cavernas', 1.0, ['oleada']),
-    F('Para usar la tienda necesitas tu cuenta.', 'caz_tienda', 2.4, ['tienda', 'cuenta'])]),
+    F('Para usar la tienda necesitas tu cuenta.', 'caz_tienda', 1.2, ['tienda', 'cuenta'])]),
   # ── CHICHA WARS
   'chicha1': ('chicha', 'Un juego de\nchicha morada', [
     F('Hice un juego sobre la chicha morada.', 'cw_portada', 0.3, ['chicha', 'morada']),
@@ -132,25 +133,28 @@ V = {
     F('piña, canela y limón.', 'cw_chacra', 2.0, ['piña', 'canela', 'limón']),
     F('Con tu cosecha preparas la chicha', 'cw_cocina', 0.4, ['cosecha']),
     F('y con lo que vendes mejoras tu puesto.', 'cw_mejoras', 0.4, ['mejoras']),
-    F('Tu granja queda guardada en tu cuenta.', 'cw_chacra', 3.0, ['cuenta'])]),
+    F('Tu granja queda guardada en tu cuenta.', 'cw_chacra', 2.4, ['cuenta'])]),
   'chicha4': ('chicha', 'Del cucharón de madera\nal de oro', [
     F('Tus herramientas tienen cinco rarezas.', 'cw_mejoras', 0.3, ['cinco', 'rarezas']),
     F('El cucharón cocina más rápido,', 'cw_mejoras', 1.2, ['cucharón']),
-    F('el exprimidor da tandas críticas', 'cw_mejoras', 2.4, ['críticas']),
+    F('el exprimidor da tandas críticas', 'cw_mejoras', 1.4, ['críticas']),
     F('y en el taller fabricas armas para tu puesto.', 'cw_taller', 0.3, ['taller']),
     F('Todo se gana jugando.', 'cw_juego', 2.0, ['jugando'])]),
   'chicha5': ('chicha', 'Recetas de\nla abuela', [
     F('Hay chicha de la casa,', 'cw_cocina', 0.3, ['casa']),
-    F('con piña, frutada y la de la abuela.', 'cw_cocina', 1.6, ['abuela']),
+    F('con piña, frutada y la de la abuela.', 'cw_cocina', 1.2, ['abuela']),
     F('Elige quién atiende: chichera o chichero,', 'cw_skins', 0.3, ['chichera', 'chichero']),
-    F('cada uno con sus trajes de fiesta.', 'cw_skins', 1.8, ['fiesta']),
+    F('cada uno con sus trajes de fiesta.', 'cw_skins', 1.2, ['fiesta']),
     F('Un juego peruano, gratis en la web.', 'cw_portada', 1.0, ['peruano', 'gratis'])]),
 }
 
 pedidos = sys.argv[1:] or list(V)
 for vid in pedidos:
     juego, gancho, frases = V[vid]
-    frases = frases + [dict(texto=CTA[juego], clip='fin', sin_subtitulos=True, extra=0.8)]
+    # El llamado se dice todavía sobre el juego (con subtítulos); la placa final queda corta (~2 s).
+    ult = frases[-1]
+    cta = dict(texto='Crea tu cuenta gratis en duendequest punto com.', clip=CTA_CLIP[juego][0] + '.mp4', ss=CTA_CLIP[juego][1], rojo=['gratis', 'duendequest'])
+    frases = frases + [cta, dict(texto='Link en mi perfil.', clip='fin', sin_subtitulos=True, extra=0.9)]
     g = dict(alto=1920, carpeta_clips=os.path.join(WEB, 'tomas').replace('\\', '/'), cierre_png=os.path.join(WEB, f'cierre_{juego}.png').replace('\\', '/'),
              volumen_musica=0.9, salida=os.path.join(SAL, vid + '.mp4').replace('\\', '/'), gancho=gancho, gancho_dur=2.4, frases=frases)
     ruta = os.path.join(WEB, 'guiones', vid + '.json')
