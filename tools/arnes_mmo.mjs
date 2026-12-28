@@ -458,7 +458,7 @@ async function pruebas() {
   await aMapa(q1, 'castillo', 1000); await aMapa(q2, 'castillo', 1200); limpiarMapa(q1);
   q2.c.diaria = { d: new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10), p: 0, ok: false };   // dia de juego (Lima)
   const v1 = monstruo(q1, 'guardia_real', 30); v1.e2En = Date.now() + 1e12; q1.f = 1;   // v491: sin especial (aquí se prueba la caza del día)
-  for (let i = 0; i < 80 && !v1.muere; i++) { avanzar(400); q1.hp = q1.st.maxHp; q1.muerto = false; await q1.mandar({ t: 'atk', s: i % 3 }); }   // v490: con la defensa nueva tarda más (y que el guardia no lo tumbe)
+  for (let i = 0; i < 80 && !v1.muere; i++) { avanzar(400); v1.x = q1.x + 30; q1.hp = q1.st.maxHp; q1.muerto = false; await q1.mandar({ t: 'atk', s: i % 3 }); }   // cada golpe lo empuja 7 px y aquí la IA no corre: sin devolverlo a su sitio acababa fuera de alcance
   chequear(v1.muere && q2.c.diaria.p === 0 && q2.c.xp > 0, 'el compañero quieto cobra XP pero no avanza la caza del día');
   // Escudo sin absorber no da participacion
   const pr = await entrar('Escudera', '1d'); ponerNivel(pr, 30, 'sacerdote');
@@ -2433,7 +2433,7 @@ async function pruebasNovato() {
   w.spawnEn = 0;
   for (let i = 0; i < 300; i++) { tick(1); avanzar(800); w.spawnEn = 0; }
   const cuenta = {};
-  for (const o of w.mons.values()) if (!o.jefe) cuenta[o.k] = (cuenta[o.k] || 0) + 1;
+  for (const o of w.mons.values()) if (!o.jefe && !o.ex) cuenta[o.k] = (cuenta[o.k] || 0) + 1;   // los raros y de fiesta van aparte del cupo
   const maxTipo = Math.max(...Object.values(cuenta));
   chequear(maxTipo <= Math.ceil(Math.round(12 * 1.35) / 5) + 1, 'ningún tipo acapara la zona (' + JSON.stringify(cuenta) + ')');
   // Mision sin presa: si falta su tipo, sale aunque la zona este llena
@@ -4269,7 +4269,8 @@ async function pruebasArmero() {
   await pide({ a: 'banco', s: 'casco' });
   chequear(a.ultimos('no').some(m => /lingotes/.test(m.m)), 'sin lingotes no se forja');
   k.mt.lingote = 100; const q = K.BANCO.costo(30), oro0 = a.c.oro, nb = a.c.bolsa.length;
-  await pide({ a: 'banco', s: 'botas' });
+  const rB = Math.random; Math.random = () => 0.5;   // sin Legendario: su logro paga oro y no cuadraría el cobro
+  await pide({ a: 'banco', s: 'botas' }); Math.random = rB;
   const nuevo = a.c.bolsa[a.c.bolsa.length - 1];
   chequear(a.c.bolsa.length === nb + 1 && nuevo.s === 'botas' && nuevo.nv === 30, 'el banco forja la pieza elegida a tu nivel');
   chequear(k.mt.lingote === 100 - q.lingote && a.c.mat.cristal === 50 - q.cristal && a.c.oro === oro0 - q.oro, 'cobra lingotes, cristal y oro');
@@ -5249,7 +5250,7 @@ async function pruebasFotoYReconciliacion() {
   if (iMis >= 0) {
     // Sin el cercano del mismo tipo: el mas cercano de ese tipo pasa a ser el lejano.
     const w = mundo.mundoDe(a), guardado = cerca;
-    w.mons.delete(cerca.id);
+    for (const o of [...w.mons.values()]) if (o !== lejos && o !== especial) w.mons.delete(o.id);   // también un raro que haya salido al azar más cerca
     a.c.mis = { i: iMis, p: 0 };
     a.limpiar(); tick();
     chequear(enFoto(lejos), 'el más cercano del tipo de su misión va aunque esté lejos (la guía lo señala)');

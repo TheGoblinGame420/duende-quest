@@ -112,8 +112,14 @@ function mensajes() {
 function arnes() {
   const correr = () => spawnSync(process.execPath, ['tools/arnes_mmo.mjs'], { cwd: RAIZ, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   let r = correr();
-  // Hay una prueba aleatoria conocida («ningún tipo acapara la zona»): un segundo intento.
-  if (r.status !== 0) { console.log('  el arnés falló; segundo intento…'); r = correr(); }
+  // El juego usa azar: si algo falla una vez se intenta de nuevo, pero siempre se dice qué falló para arreglarlo.
+  if (r.status !== 0) {
+    // Se dice por qué falló: si no, un fallo que sale a veces queda escondido por el segundo intento.
+    const sal = (r.stdout || '').split('\n'), malas = sal.filter(l => l.includes('✗')).slice(0, 8);
+    console.log(`  el arnés falló (código ${r.status}${r.signal ? ', ' + r.signal : ''}${r.error ? ', ' + r.error.message : ''}); segundo intento…`);
+    console.log((malas.length ? malas : [...sal.slice(-4), ...(r.stderr || '').split('\n').slice(-8)]).map(l => '    ' + l).join('\n'));
+    r = correr();
+  }
   const fin = ((r.stdout || '').match(/\d+ bien, \d+ mal/g) || []).pop() || '';
   if (r.status !== 0) mal('arnes', `${fin || 'no terminó'}\n${(r.stdout || '').split('\n').filter(l => l.includes('✗')).slice(0, 15).join('\n')}${r.stderr ? '\n' + r.stderr.split('\n').slice(-6).join('\n') : ''}`);
   return fin;
