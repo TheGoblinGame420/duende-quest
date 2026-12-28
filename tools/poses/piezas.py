@@ -16,6 +16,10 @@ def sin_fondo(ruta):
     if Image.open(ruta).mode == 'RGBA' and Image.open(ruta).getextrema()[3][0] < 10: return np.asarray(Image.open(ruta))   # hoja que ya trae transparencia (peces.py)
     im = np.asarray(Image.open(ruta).convert('RGB')).astype(np.float32)
     r, gr, b = im[..., 0], im[..., 1], im[..., 2]
+    if gr[2, 2] > 150 and r[2, 2] < 120:              # hoja con fondo VERDE (monstruos morados)
+        ver = gr - np.maximum(r, b); a = np.clip(1 - (ver - 60) / 110, 0, 1)
+        im[..., 1] -= np.clip(ver, 0, None) * (cv2.dilate((a < .5).astype(np.uint8), np.ones((5, 5))) > 0)
+        return np.dstack([np.clip(im, 0, 255), a * 255]).astype(np.uint8)
     mag = np.minimum(r, b) - gr                       # cuanto tiene de magenta
     a = np.clip(1 - (mag - 60) / 110, 0, 1)
     # Quita el tinte rosado del borde: R y B no pasan de G + un margen donde hay mezcla.

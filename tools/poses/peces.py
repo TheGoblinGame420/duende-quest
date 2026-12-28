@@ -27,3 +27,7 @@ for a, d in DEF.items():
     Image.fromarray(hoja).save(os.path.join(AQ, 'fuentes', a + '.png'))
     bb = lambda p: (np.where(p[..., 3] > 120)[1].min(), np.where(p[..., 3] > 120)[0].min(), np.where(p[..., 3] > 120)[1].max() + 1, np.where(p[..., 3] > 120)[0].max() + 1)
     print(a, (W, H), 'cuerpo', *map(int, bb(cuerpo)), '| mandibula', *map(int, bb(mand)), '| aleta', *map(int, bb(aleta)))
+# Baba: una sola pieza (su dibujo sin las gotas sueltas); el motor la deforma entera.
+im = np.array(Image.open(os.path.join(RAIZ, 'assets', 'cazador', 'mon', 'baba.webp')).convert('RGBA')); H, W = im.shape[:2]
+n, lab, st, _ = cv2.connectedComponentsWithStats((im[..., 3] > 40).astype('uint8'), connectivity=8); im[lab != 1 + np.argmax(st[1:, 4]), 3] = 0
+hoja = np.zeros((2 * (H + 8), 4 * (W + 8), 4), 'uint8'); hoja[4:4 + H, 4:4 + W] = im; Image.fromarray(hoja).save(os.path.join(AQ, 'fuentes', 'baba.png'))

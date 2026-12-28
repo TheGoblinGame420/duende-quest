@@ -300,7 +300,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=554').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=555').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -2187,9 +2187,9 @@ function dibujarRocaBase(b) {
 }
 // v549: monstruos con esqueleto (piernas, brazos y arma articulados). Mismo motor que CLASSIC; si no carga, sigue la malla.
 let RIG = null;
-import('/mmo/js/rig2d.js?v=554').then(m => { RIG = m; for (const a of m.CON_RIG) m.rigListo(a, '/assets/cazador/rig/' + a + '.webp?v=554'); }).catch(() => {});
+import('/mmo/js/rig2d.js?v=555').then(m => { RIG = m; for (const a of m.CON_RIG) m.rigListo(a, '/assets/cazador/rig/' + a + '.webp?v=555'); }).catch(() => {});
 const artRig = m => m.mistica ? null : claveFigura(m).slice(3);
-function rigDe(m) { const a = RIG && artRig(m); return a && RIG.rigListo(a, '/assets/cazador/rig/' + a + '.webp?v=554') ? a : null; }
+function rigDe(m) { const a = RIG && artRig(m); return a && RIG.rigListo(a, '/assets/cazador/rig/' + a + '.webp?v=555') ? a : null; }
 const altoFigura = m => m.alto * (m.jefe ? 1.0 : 1.15);
 function claveFigura(m) { return m.mistica ? 'ms_' + m.k : 'mn_' + (m.jefe ? (m.arte && IMG['mn_' + m.arte] ? m.arte : 'jefe') : m.k); }
 function dibujarMonstruo(m) {
@@ -2440,7 +2440,7 @@ function dibujarFigura(m) {
     } else if (!cr && mueve && (anda === 'corre' || anda === 'camina' || anda === 'salta')) {
       yOff -= Math.abs(Math.sin(fa)) * (anda === 'corre' ? 4 : 2.5);   // el cuerpo sube en cada paso
       rot = Math.sin(fa) * 0.025 + Math.sign(m.vx) * Math.min(0.1, Math.abs(m.vx) / 1200);   // se inclina hacia donde va
-    } else if (anda === 'rebota' && m.suelo !== null) { const s2 = Math.abs(Math.sin(fa)); yOff -= s2 * 4; }
+    } else if (!cr && anda === 'rebota' && m.suelo !== null) { const s2 = Math.abs(Math.sin(fa)); yOff -= s2 * 4; }
     if (!m.vuela && m.suelo === null) { const k = Math.min(1, Math.abs(m.vy) / 500); if (m.vy < 0) { sy *= 1 + 0.12 * k; sx *= 1 - 0.08 * k; } else { sy *= 1 + 0.05 * k; sx *= 1 - 0.03 * k; } }
     // Se agacha justo antes de saltar
     if (d.salta && m.suelo && m.saltoT < 0.18) { const k = 1 - m.saltoT / 0.18; sy *= 1 - 0.16 * k; sx *= 1 + 0.12 * k; }
@@ -3425,7 +3425,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=554';
+const VSK = '?v=555';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {

@@ -8,7 +8,7 @@
 // · Cada animación se hornea una vez en lienzos chicos, igual que la malla.
 // Piezas: tools/poses (hojas de Gemini) → assets/cazador/rig/*.webp + rigs2d.js.
 // ═══════════════════════════════════════════════════════
-import { RIGS, RIG_ALTO } from './rigs2d.js?v=554';
+import { RIGS, RIG_ALTO } from './rigs2d.js?v=555';
 
 // Medidas por defecto en fracción del alto de la figura (origen: suelo, centro; y hacia arriba negativa).
 // Los ángulos son en radianes: 0 = la pieza cuelga recta; positivo = hacia delante (derecha).
@@ -33,6 +33,7 @@ const BASE = {
   golpe: '',              // '' tajo por arriba · 'lanza' embestida · 'baculo' lo inclina · 'punos' los dos brazos
   escP: [0.5, 0.5], escC: 0,   // por dónde se sujeta el escudo; escC: 1 = cuelga (farol)
   rab: [-0.14, 0.02], colP: 0.5, colA: -1.2, colC: -0.05, colO: 0.12,   // cola, si tiene: base respecto a la cadera, ángulo, curva y onda
+  alaH: [-0.03, 0.24], alaP: [0.95, 0.88], alaA: 0.2, alaS: 0.95, alaF: 0.8, alaT: 0.15, cam: 0.3, halo: '',   // alas y aureola, si tiene
   zanc: 1, oscuro: 0.7,
 };
 const _d = {}, _img = {}, _hor = new Map();
@@ -56,7 +57,7 @@ const BASEV = {
   cabP: [0.25, 0.6], cab0: 0, colP: 0.5, colA: -1.35, colC: 0, colO: 0.08, patA: 0.5, patP: [0.5, 0.12],
   oscuro: 0.62, ritmo: 1, lz: [2.4, 1.2, 2.1, 1.5],
 };
-function datos(a) { const r = RIGS[a]; return _d[a] || (_d[a] = { ...({ cuatro: BASE4, vuela: BASEV, patas: BASEP, repta: BASES, tentaculos: BASET, nada: BASEN }[r.tipo] || BASE), ...r }); }
+function datos(a) { const r = RIGS[a]; return _d[a] || (_d[a] = { ...({ cuatro: BASE4, vuela: BASEV, patas: BASEP, repta: BASES, tentaculos: BASET, nada: BASEN, flota: BASEF, gelatina: BASEG }[r.tipo] || BASE), ...r }); }
 export function tipoRig(a) { return (RIGS[a] && RIGS[a].tipo) || ''; }
 // Imagen con las piezas (se pide sola la primera vez) y su copia oscurecida para las extremidades de atrás.
 export function rigListo(a, url) {
@@ -86,7 +87,7 @@ function zancada(d, corre) {
 }
 const APOYO4 = { anda: 0.64, corre: 0.32 };
 const apoyo4 = (d, an) => d.brinco ? 0.5 : APOYO4[an];   // los que van a saltos pasan medio ciclo en el aire
-export function cicloRig(a, corre) { const d = datos(a); if (d.tipo === 'repta') return (d.esc || 1) * (corre ? d.lonC : d.lon); if (d.tipo) return (d.esc || 1) * 2 * (corre ? d.salto : d.paso) / apoyo4(d, corre ? 'corre' : 'anda'); return 2 * zancada(d, corre) / APOYO[corre ? 'corre' : 'anda']; }
+export function cicloRig(a, corre) { const d = datos(a); if (d.tipo === 'repta') return (d.esc || 1) * (corre ? d.lonC : d.lon); if (d.tipo === 'gelatina') return d.ciclo * (corre ? 1.5 : 1); if (d.tipo) return (d.esc || 1) * 2 * (corre ? d.salto : d.paso) / apoyo4(d, corre ? 'corre' : 'anda'); return 2 * zancada(d, corre) / APOYO[corre ? 'corre' : 'anda']; }
 
 // Camino del pie en su ciclo: [x, altura del tobillo sobre su sitio apoyado, giro del pie (+ = punta arriba)].
 // Entra con el talón, apoya plano, levanta el talón al final y empuja con la punta.
@@ -154,7 +155,7 @@ function pose4(d, an, p) {
       // Salto de rana: se agacha, empuja con las de atrás, vuela estirada y cae con las manos primero.
       const q = p - Math.floor(p), k = Math.max(0, (q - 0.5) * 2), h = d.brinco * (co ? 1.25 : 1) * 4 * k * (1 - k), v = sen(Math.PI * k);
       o.pies = [0, 0.1, 0.02, 0.12].map((f, i) => { const r = pie(d, p + f, S, 0.5, 0.03); return [r[0] + (i % 2 ? 0.06 : -0.16) * v, r[1] + h * (i % 2 ? 0.95 : 0.8), r[2] - (i % 2 ? 0.2 : 0.7) * v]; });
-      o.y = h - (k ? 0 : 0.055 * sen(Math.PI * q * 2)); o.inc += (k ? -cos(Math.PI * k) : cos(Math.PI * q * 2)) * (co ? 0.3 : 0.22); o.cab += -o.inc * 0.5;
+      o.y = h - (k ? 0 : 0.055 * sen(Math.PI * q * 2)); o.inc += (k ? -cos(Math.PI * k) : cos(Math.PI * q * 2)) * (co ? 0.3 : 0.22) * (d.incB || 1); o.cab += -o.inc * 0.5; o.apl = k ? 0.6 * Math.abs(cos(Math.PI * k)) : -Math.max(0, sen(Math.PI * q * 2));
     } else if (co) {
       // Galope: el pecho sube al empujar con las de atrás y baja al caer sobre las de delante; vuela dos veces por ciclo.
       o.inc += -0.1 * cos(w - 1.25); o.y = 0.03 * cos(2 * w - TAU * 0.9) + 0.012; o.cab += 0.1 * cos(w - 1.0); o.cy = 0.012 * sen(w - 0.6); o.col += -0.12 + 0.12 * cos(w - 0.4);
@@ -204,7 +205,7 @@ function armar4(x, a, an, fase, E) {
     x.save(); x.translate(X * E, Y * E); x.rotate(-t); x.scale(u, u * ey); x.drawImage(im, r[0], r[1] + y0, r[2], y1 - y0, -gx, y0 - gy, r[2], y1 - y0); x.restore();
   };
   const pata = (sup, inf, sP, iP, art, pp, x0, dobla, os) => {
-    const im = os ? I.o : I.n, rs = P[sup], ri = P[inf], [X0, Y0] = en(art);
+    const im = os ? I.o : I.n, rs = P[sup] || P.muslo, ri = P[inf] || P.pata, [X0, Y0] = en(art);
     const v = (r, q2) => { const dx = (q2[1][0] - q2[0][0]) * r[2], dy = (q2[1][1] - q2[0][1]) * r[3]; return [Math.hypot(dx, dy) / A, Math.atan2(dx, dy)]; };
     const [L1, d1] = v(rs, sP), [L2, d2] = v(ri, iP), alto = ri[3] * (1 - iP[1][1]) / A;
     const tp = pp[2] || 0, hun = Math.max(0, alto * (cos(tp) - 1) + (1 - iP[1][0]) * ri[2] / A * sen(-tp) - pp[1]);   // las puntas no se hunden en el suelo
@@ -227,7 +228,10 @@ function armar4(x, a, an, fase, E) {
   pata('musloD', 'pataD', d.mD, d.pD, [d.hom[0] + s, d.hom[1]], f[3], d.pieD, -1, true);
   pata('musloT', 'pataT', d.mT, d.pT, [d.cad[0] + s, d.cad[1]], f[2], d.pieT, 1, true);
   if (P.cola) { const [X, Y] = en(d.rab); cadena(x, I.n, P.cola, X * E, Y * E, P.cola[2] * d.colP, E, 9, i => q.col - q.inc + i * d.colC + d.colO * (0.3 + i / 9) * sen(q.onda - i * 0.55)); }
-  const [bx, by] = en([0, 0]); pon(I.n, P.cuerpo, bx, by, -q.inc, P.cuerpo[2] / 2, P.cuerpo[3] / 2, 0, P.cuerpo[3], 1 + 0.03 * q.res);
+  const [bx, by] = en([0, 0]); 
+  if (d.gel) {   // bola de gelatina: se aplasta al caer y se estira al volar, sin cambiar de volumen
+    const ey = 1 + 0.04 * q.res + d.gel * ((q.apl || 0) - 0.8 * aAt + 0.6 * aAd), r = P.cuerpo; x.save(); x.translate(bx * E, by * E); x.rotate(q.inc); x.scale(u / Math.sqrt(ey), u * ey); x.drawImage(I.n, r[0], r[1], r[2], r[3], -r[2] / 2, -r[3] / 2, r[2], r[3]); x.restore();
+  } else pon(I.n, P.cuerpo, bx, by, -q.inc, P.cuerpo[2] / 2, P.cuerpo[3] / 2, 0, P.cuerpo[3], 1 + 0.03 * q.res);
   pata('musloT', 'pataT', d.mT, d.pT, d.cad, f[0], d.pieT, 1, false);
   pata('musloD', 'pataD', d.mD, d.pD, d.hom, f[1], d.pieD, -1, false);
   ala(false);
@@ -357,6 +361,41 @@ function armarN(x, a, an, fase, E) {
   if (P.aleta) { const m = P.aleta; x.save(); x.translate(cx + d.aleX, d.aleY); x.rotate(0.35 * sen(w * 1 - 0.5) + 0.3 * at); x.scale(1, 0.8 + 0.25 * cos(w)); x.drawImage(I.n, m[0], m[1], m[2], m[3], -m[2] * d.aleP[0], -m[3] * d.aleP[1], m[2], m[3]); x.restore(); }
   x.restore();
 }
+// ── Fantasmas (tipo 'flota'): la túnica ondea de los hombros a la punta y las mangas van con retraso ──
+const BASEF = { alto: 0.62, hom: 0.02, tel: 0.05, onda: 4.2, cola: 0.14, cabO: [0.02, 0.03], cabP: [0.55, 0.9], brX: [0.1, -0.09], brY: -0.06, brA: 1.15, brC: 0.06, brP: 0.45, aurO: [0, 0.5], ritmo: 0.5, oscuro: 0.72, lz: [2.6, 1.3, 1.8, 1.55] };
+function armarF(x, a, an, fase, E) {
+  const d = datos(a), I = _img[a], P = d.p, A = RIG_ALTO, u = E / A, w = fase * TAU, [at, ad] = an === 'ataca' ? golpeAt(fase) : [0, 0], v = an === 'corre' ? 1.5 : an === 'anda' ? 1 : 0.35;
+  const inc = 0.05 * v + 0.02 * sen(w - 0.6) - 0.14 * at + 0.2 * ad, X0 = -0.08 * at + 0.2 * ad, Y0 = -(d.alto + 0.025 * sen(w) + 0.05 * at - 0.02 * ad), ci = cos(inc), si = sen(inc);
+  const en = (tx, ty) => [X0 + tx * ci + ty * si, Y0 + tx * si - ty * ci];
+  const brazo = lejos => {
+    const [X, Y] = en(d.brX[lejos ? 0 : 1], d.brY), f = lejos ? 0.7 : 0, r = P.brazo;
+    cadena(x, lejos ? I.o : I.n, r, X * E, Y * E, r[2] * d.brP, E, 9, i => d.brA + (lejos ? 0.15 : 0) + i * d.brC * (1 - 0.6 * at) + 0.09 * (0.5 + i / 6) * sen(w - f - i * 0.4) + 1.0 * at - 0.75 * ad);
+  };
+  if (P.aureola) { const [X, Y] = en(d.cabO[0] + d.aurO[0], d.cabO[1] + d.aurO[1] + 0.015 * sen(w - 1.2)), r = P.aureola; x.save(); x.translate(X * E, Y * E); x.rotate(inc * 0.4 + 0.06 * sen(w - 1.5)); x.scale(u, u); x.drawImage(I.n, r[0], r[1], r[2], r[3], -r[2] / 2, -r[3] / 2, r[2], r[3]); x.restore(); }
+  brazo(true);
+  // Túnica: franjas de 3 filas corridas de lado; abajo se mueve más y, al avanzar, queda atrás.
+  const r = P.cuerpo, [bx, by] = en(0, 0), h = 3, cor = s => A * (d.tel * Math.pow(s, 1.3) * sen(w - d.onda * s) - d.cola * v * s * s - 0.12 * (ad - at) * s * s);
+  x.save(); x.translate(bx * E, by * E); x.rotate(inc * 0.5); x.scale(u, u);
+  for (let y = 0; y < r[3]; y += h) { const hh = Math.min(h + 0.8, r[3] - y), c0 = cor(y / r[3]), c1 = cor(Math.min(1, (y + h) / r[3])), k = (c1 - c0) / h; x.save(); x.transform(1, 0, k, 1, c0 - k * y, 0); x.drawImage(I.n, r[0], r[1] + y, r[2], hh, -r[2] / 2, y - d.hom * A, r[2], hh); x.restore(); }
+  x.restore();
+  const c = P.cabeza, [hx, hy] = en(...d.cabO); x.save(); x.translate(hx * E, hy * E); x.rotate(inc * 0.4 + 0.05 * sen(w - 0.9) - 0.12 * at + 0.14 * ad); x.scale(u, u); x.drawImage(I.n, c[0], c[1], c[2], c[3], -c[2] * d.cabP[0], -c[3] * d.cabP[1], c[2], c[3]); x.restore();
+  brazo(false);
+}
+// ── Baba (tipo 'gelatina'): se arrastra con una onda que recorre la base de atrás hacia delante; los ojos se bambolean ──
+const BASEG = { onda: 5.2, amp: 0.13, alt: 0.07, vai: 0.05, ciclo: 0.42, lz: [2.6, 1.3, 1.7, 1.55] };
+let _tmpG = null;
+function armarG(x, a, an, fase, E) {
+  const d = datos(a), I = _img[a], r = d.p.cuerpo, u = E / RIG_ALTO, w = fase * TAU, [at, ad] = an === 'ataca' ? golpeAt(fase) : [0, 0], m = an === 'corre' ? 1.25 : an === 'anda' ? 1 : 0.3;
+  const c = _tmpG || (_tmpG = document.createElement('canvas')), M = 60; c.width = r[2] + M * 2; c.height = Math.ceil(r[3] * 1.4); const g = c.getContext('2d'), H = c.height;
+  const N = 48, dx = r[2] / N, an2 = []; let tot = 0;
+  for (let i = 0; i < N; i++) { const k = 1 + 2.2 * d.amp * m * cos(w + d.onda * (1 - i / N)); an2.push(k); tot += k * dx; }
+  let X = M + (r[2] - tot) / 2;
+  for (let i = 0; i < N; i++) { const ey = (1 + d.alt * m * -cos(w + d.onda * (1 - i / N))) * (1 + 0.12 * at - 0.1 * ad); g.drawImage(I.n, r[0] + i * dx, r[1], Math.min(dx + 0.8, r[2] - i * dx), r[3], X, H - r[3] * ey, dx * an2[i] + 0.8, r[3] * ey); X += dx * an2[i]; }
+  const cor = s => RIG_ALTO * (d.vai * s * s * sen(w - 2.4 * s) + s * s * (0.05 * (m - 0.3) - 0.16 * at + 0.3 * ad)), h = 3;   // s: 0 suelo, 1 ojos
+  x.save(); x.translate((-0.03 * at + 0.08 * ad) * E, 0); x.scale(u, u);
+  for (let y = 0; y < H; y += h) { const s0 = (H - y) / r[3], s1 = (H - y - h) / r[3], k = (cor(s1) - cor(s0)) / h; x.save(); x.transform(1, 0, k, 1, cor(s0) - k * (y - H), 0); x.drawImage(c, 0, y, c.width, Math.min(h + 0.8, H - y), -c.width / 2, y - H, c.width, Math.min(h + 0.8, H - y)); x.restore(); }
+  x.restore();
+}
 // ── Pulpo: cada tentáculo es una cinta que pisa, empuja y enrosca la punta ──
 const BASET = { cy: 0.36, cabP: [0.6, 0.9], pt: [[-0.12, -0.42], [-0.05, -0.2], [0.03, 0.05], [0.11, 0.3]], ptL: [[-0.08, -0.3], [0.0, -0.06], [0.1, 0.2]], ancho: 1, mano: [0.42, 0.62], paso: 0.1, salto: 0.15, alza: 0.08, oscuro: 0.62, lz: [2.4, 1.2, 1.6, 1.4] };
 function armarT(x, a, an, fase, E) {
@@ -387,6 +426,8 @@ function armar(x, a, an, fase, E) {
   if (RIGS[a].tipo === 'vuela') return armarV(x, a, an, fase, E);
   if (RIGS[a].tipo === 'patas') return armarP(x, a, an, fase, E);
   if (RIGS[a].tipo === 'repta') return armarS(x, a, an, fase, E);
+  if (RIGS[a].tipo === 'flota') return armarF(x, a, an, fase, E);
+  if (RIGS[a].tipo === 'gelatina') return armarG(x, a, an, fase, E);
   if (RIGS[a].tipo === 'nada') return armarN(x, a, an, fase, E);
   if (RIGS[a].tipo === 'tentaculos') return armarT(x, a, an, fase, E);
   const d = datos(a), I = _img[a], P = d.p, q = pose(d, an, fase), u = E / RIG_ALTO;
@@ -425,6 +466,11 @@ function armar(x, a, an, fase, E) {
     pon('ante', ex, ey, t2, ra[2] / 2, (ra[3] - d.aL * RIG_ALTO) * 0.45, os);
     if (cer && P.escudo) pon('escudo', mx + (d.escC ? 0 : 0.02), my - 0.01, d.escC ? 0.12 * sen(fase * TAU - 0.8) - q.inc * 0.5 : -(q.inc + (t2 - q.inc - d.brC[0] - d.brC[1]) * 0.4), P.escudo[2] * d.escP[0], P.escudo[3] * d.escP[1], false);
   };
+  if (P.ala) {
+    const wa = fase * TAU, [aAt, aAd] = an === 'ataca' ? golpeAt(fase) : [0, 0], ab = an === 'ataca' ? d.alaS + 0.4 * aAt - 0.6 * aAd : null;
+    for (const l of [true, false]) pintaAla(x, d, I, P, E, ...enTorso(d.alaH[0] + (l ? 0.07 : 0), d.alaH[1]), q.inc, wa, ab, l);
+  }
+  if (d.cola2) { const [X, Y] = enTorso(d.cola2[0], d.cola2[1]); cadena(x, I.o, P.cola, X * E, Y * E, P.cola[2] * d.colP, E, 9, i => d.cola2[2] - q.inc + i * d.cola2[3] + 1.2 * d.colO * (0.3 + i / 9) * sen(fase * TAU + 1.7 - i * 0.5)); }
   brazo(d.sepH, q.bf, true, !d.armaCerca);
   if (P.cola) { const [X, Y] = enTorso(d.rab[0], d.rab[1]); cadena(x, I.n, P.cola, X * E, Y * E, P.cola[2] * d.colP, E, 8, i => d.colA - q.inc + i * d.colC + d.colO * (0.3 + i / 8) * sen(fase * TAU - i * 0.5)); }
   pierna(q.pf, d.sepC / 2, true);
@@ -433,6 +479,10 @@ function armar(x, a, an, fase, E) {
   pon('torso', tx, ty, -q.inc, P.torso[2] / 2, P.torso[3], false, 1 + 0.012 * q.res, 1 + 0.022 * q.res);
   brazo(-d.sepH, q.bc, false, d.armaCerca);
   const [cx, cy] = enTorso(d.cabX, d.cuello + 0.016 * q.res + q.cabY);
+  if (d.halo) {
+    x.save(); x.translate((cx + 0.03) * E, (cy - P.cabeza[3] / RIG_ALTO * d.cabP[1] - 0.045 - 0.008 * sen(fase * TAU)) * E); x.lineWidth = 0.034 * E; x.strokeStyle = '#7a5a12'; x.beginPath(); x.ellipse(0, 0, 0.075 * E, 0.02 * E, 0, 0, TAU); x.stroke();
+    x.lineWidth = 0.02 * E; x.strokeStyle = d.halo; x.stroke(); x.restore();
+  }
   pon('cabeza', cx, cy, -(q.inc + q.cab), P.cabeza[2] * d.cabP[0], P.cabeza[3] * d.cabP[1], false);
 }
 // Memoria: con muchos cuadros horneados suelta las animaciones que nadie usa desde hace rato (celulares).
@@ -477,7 +527,7 @@ export function moverRig(st, a, q) {
   if (st.f === undefined) { st.f = 0.29; st.an = 'quieto'; }
   if (q.atk >= 0 && q.atk < 1 && !q.parado) { st.an = 'quieto'; st.f = 0.29; return cuadroRig(a, 'ataca', q.atk); }
   if (q.parado) return cuadroRig(a, 'quieto', 0);
-  if (tipoRig(a) === 'vuela' || tipoRig(a) === 'nada' || datos(a).aire) {
+  if (tipoRig(a) === 'vuela' || tipoRig(a) === 'nada' || tipoRig(a) === 'flota' || datos(a).aire) {
     // Aletea (o nada) siempre, más rápido si avanza; los chicos baten más seguido.
     st.f += q.dt * datos(a).ritmo * (1.5 + Math.min(1.2, vel / q.alto * 0.35)); st.f -= Math.floor(st.f);
     st.an = vel > (st.an === 'corre' ? 90 : 120) ? 'corre' : vel > (st.an === 'quieto' ? 14 : 8) ? 'anda' : 'quieto';
