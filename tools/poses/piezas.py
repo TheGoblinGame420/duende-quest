@@ -52,6 +52,9 @@ for arte, c in cfg.items():
     pz = cortar(sin_fondo(os.path.join(AQ, 'fuentes', arte + '.png')), c['celdas'])
     falta = [x for x in c['celdas'] if x and x not in pz]
     if falta: raise SystemExit(f'{arte}: faltan piezas {falta}')
+    esp = c.get('espejo')   # true = toda la hoja mira a la izquierda; o lista de piezas
+    for n in pz:
+        if esp is True or (esp and n in esp): pz[n] = pz[n].transpose(Image.FLIP_LEFT_RIGHT)
     ims = {}
     for n, im in pz.items():
         h = max(4, round(c['h'][n] * ALTO)); ims[n] = premul(im, (max(3, round(im.width * h / im.height * c.get('anc', {}).get(n, ANC.get(n, 1)))), h))
@@ -59,7 +62,7 @@ for arte, c in cfg.items():
     at = Image.new('RGBA', (W, Hh)); x = 0; rect = {}
     for n, i in ims.items(): at.paste(i, (x, 0)); rect[n] = [x, 0, i.width, i.height]; x += i.width + 2
     at.save(os.path.join(SAL, arte + '.webp'), quality=92, method=6)
-    js[arte] = {'p': rect, **{k: v for k, v in c.items() if k not in ('celdas', 'h', 'anc')}}
+    js[arte] = {'p': rect, **{k: v for k, v in c.items() if k not in ('celdas', 'h', 'anc', 'espejo')}}
     print(arte, at.size, os.path.getsize(os.path.join(SAL, arte + '.webp')) // 1024, 'KB')
 s = '// GENERADO por tools/poses/piezas.py desde tools/poses/rigs.json: no editar a mano.\nexport const RIG_ALTO = %d;\nexport const RIGS = {\n' % ALTO
 s += ''.join(f'  {k}: {json.dumps(v, ensure_ascii=False)},\n' for k, v in js.items()) + '};\n'

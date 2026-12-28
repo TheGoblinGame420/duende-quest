@@ -9,10 +9,10 @@ const srv = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': TIPO[path.extname(f)], 'cache-control': 'no-store' }); r.end(fs.readFileSync(f));
 }).listen(0, '127.0.0.1');
 await new Promise(r => srv.once('listening', r));
-const [sal, a = '', an = ''] = process.argv.slice(2);
+const [sal, a = '', an = '', s = ''] = process.argv.slice(2);
 const nav = await abrirNavegador({ ancho: 1700, alto: 1000 });
 try {
-  await nav.ir(`http://127.0.0.1:${srv.address().port}/tools/poses/ver.html?a=${a}${an ? '&an=' + an : ''}`);
+  await nav.ir(`http://127.0.0.1:${srv.address().port}/tools/poses/ver.html?a=${a}${an ? '&an=' + an : ''}${s ? '&s=' + s : ''}`);
   let l = 0; for (let i = 0; i < 60 && !(l = await nav.js('window.listo||0')); i++) await nav.esperar(120);
   const d = await nav.js(`document.getElementById('c').toDataURL('image/png')`);
   fs.writeFileSync(sal, Buffer.from(d.split(',')[1], 'base64')); console.log(l ? 'ok' : 'INCOMPLETA ' + await nav.js('JSON.stringify(errs)'));

@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=550';
+import { FIESTAS } from './calendario.js?v=551';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 550;
+export const VERSION = 551;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 293, fecha: '28 dic 2026', items: [
+    'Los monstruos de cuatro patas caminan, galopan y saltan al ataque moviendo cada pata: Sabueso, Gato Infernal, Zarigüeya y Lagarto, en CLASSIC (2D) y en DUENDE CAZADOR.',
+    'Los voladores baten las alas de verdad y se lanzan en picada con las garras: Águila, Pájaro Hueso y Murciélago; el Halcón de Roca, en DUENDE CAZADOR.',
+  ] },
   { n: 292, fecha: '28 dic 2026', items: [
     'Ocho monstruos más se mueven con articulaciones en CLASSIC (2D): Campesino, Guardia, Escudero, Caballero, Samurái, Mago, Coloso y Rey Goblin. Todos menos el Coloso también en DUENDE CAZADOR.',
     'Cada arma pega a su manera: las lanzas y el trinche embisten de punta, los báculos se inclinan y el Coloso descarga los dos puños.',
