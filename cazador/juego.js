@@ -300,7 +300,7 @@ cargas.push(Promise.all(cargas.slice()).then(() => {
 }));
 for (const k of INS_CON_IMAGEN) cargas.push(cargar('in_' + k, A + 'insignias/' + k + '.webp'));
 // Lejos: paisaje pintado (v458, Venice con ideas de Gemini), sin costuras; si no carga, el pixel art de antes.
-for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=551').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
+for (const e of ESCENAS) { cargas.push(cargar('f_' + e, A + 'fondos/hd/' + e + '.webp?v=552').then(() => { if (!IMG['f_' + e]) return cargar('f_' + e, A + 'fondos/' + e + '_lejos.png'); })); cargas.push(cargar('c_' + e, A + 'fondos/' + e + '_cerca.png')); }
 
 // Copia teñida (destello blanco, furia roja, jefe dorado), en cache.
 const _tinte = new Map();
@@ -2187,9 +2187,9 @@ function dibujarRocaBase(b) {
 }
 // v549: monstruos con esqueleto (piernas, brazos y arma articulados). Mismo motor que CLASSIC; si no carga, sigue la malla.
 let RIG = null;
-import('/mmo/js/rig2d.js?v=551').then(m => { RIG = m; for (const a of m.CON_RIG) m.rigListo(a, '/assets/cazador/rig/' + a + '.webp?v=551'); }).catch(() => {});
+import('/mmo/js/rig2d.js?v=552').then(m => { RIG = m; for (const a of m.CON_RIG) m.rigListo(a, '/assets/cazador/rig/' + a + '.webp?v=552'); }).catch(() => {});
 const artRig = m => m.mistica ? null : claveFigura(m).slice(3);
-function rigDe(m) { const a = RIG && artRig(m); return a && RIG.rigListo(a, '/assets/cazador/rig/' + a + '.webp?v=551') ? a : null; }
+function rigDe(m) { const a = RIG && artRig(m); return a && RIG.rigListo(a, '/assets/cazador/rig/' + a + '.webp?v=552') ? a : null; }
 const altoFigura = m => m.alto * (m.jefe ? 1.0 : 1.15);
 function claveFigura(m) { return m.mistica ? 'ms_' + m.k : 'mn_' + (m.jefe ? (m.arte && IMG['mn_' + m.arte] ? m.arte : 'jefe') : m.k); }
 function dibujarMonstruo(m) {
@@ -3425,7 +3425,7 @@ const TT = {
 const tt = k => (L === T.es ? TT.es : TT.en)[k];
 let tienda = null, tiSet = 0, tiSel = 'skin', tiConf = '', tiPide = false;
 // La version en la direccion: si se rehace una imagen, el celular no se queda con la vieja (cache de 1 dia + sw.js).
-const VSK = '?v=551';
+const VSK = '?v=552';
 function cargarSkins(todas) {
   const lista = todas && tienda ? tienda.sets.map(x => x.id) : cuenta && cuenta.eq && cuenta.eq.skin ? [cuenta.eq.skin] : [];
   for (const id of lista) {

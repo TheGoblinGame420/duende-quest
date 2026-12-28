@@ -8,7 +8,7 @@
 // · Cada animación se hornea una vez en lienzos chicos, igual que la malla.
 // Piezas: tools/poses (hojas de Gemini) → assets/cazador/rig/*.webp + rigs2d.js.
 // ═══════════════════════════════════════════════════════
-import { RIGS, RIG_ALTO } from './rigs2d.js?v=551';
+import { RIGS, RIG_ALTO } from './rigs2d.js?v=552';
 
 // Medidas por defecto en fracción del alto de la figura (origen: suelo, centro; y hacia arriba negativa).
 // Los ángulos son en radianes: 0 = la pieza cuelga recta; positivo = hacia delante (derecha).
@@ -31,6 +31,8 @@ const BASE = {
   brC: [-0.12, 0.45],     // brazo cercano
   arma2A: 0.6,            // inclinación de la segunda arma (mano cercana)
   golpe: '',              // '' tajo por arriba · 'lanza' embestida · 'baculo' lo inclina · 'punos' los dos brazos
+  escP: [0.5, 0.5], escC: 0,   // por dónde se sujeta el escudo; escC: 1 = cuelga (farol)
+  rab: [-0.14, 0.02], colP: 0.5, colA: -1.2, colC: -0.05, colO: 0.12,   // cola, si tiene: base respecto a la cadera, ángulo, curva y onda
   zanc: 1, oscuro: 0.7,
 };
 const _d = {}, _img = {}, _hor = new Map();
@@ -273,9 +275,10 @@ function armar(x, a, an, fase, E) {
     if (cer && P.arma2) pon('arma2', mx, my, -(d.arma2A - an2[0] * 0.5 + q.inc), P.arma2[2] * 0.5, P.arma2[3] * d.armaP[1], false);
     if (arma && P.arma) pon('arma', mx, my, -(q.ar + q.inc), P.arma[2] * d.armaP[0], P.arma[3] * d.armaP[1], false);
     pon('ante', ex, ey, t2, ra[2] / 2, (ra[3] - d.aL * RIG_ALTO) * 0.45, os);
-    if (cer && P.escudo) pon('escudo', mx + 0.02, my - 0.01, -(q.inc + (t2 - q.inc - d.brC[0] - d.brC[1]) * 0.4), P.escudo[2] / 2, P.escudo[3] / 2, false);
+    if (cer && P.escudo) pon('escudo', mx + (d.escC ? 0 : 0.02), my - 0.01, d.escC ? 0.12 * sen(fase * TAU - 0.8) - q.inc * 0.5 : -(q.inc + (t2 - q.inc - d.brC[0] - d.brC[1]) * 0.4), P.escudo[2] * d.escP[0], P.escudo[3] * d.escP[1], false);
   };
   brazo(d.sepH, q.bf, true, !d.armaCerca);
+  if (P.cola) { const [X, Y] = enTorso(d.rab[0], d.rab[1]); cadena(x, I.n, P.cola, X * E, Y * E, P.cola[2] * d.colP, E, 8, i => d.colA - q.inc + i * d.colC + d.colO * (0.3 + i / 8) * sen(fase * TAU - i * 0.5)); }
   pierna(q.pf, d.sepC / 2, true);
   pierna(q.pc, -d.sepC / 2, false);
   const [tx, ty] = enTorso(d.torX, -d.torB);
