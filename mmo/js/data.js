@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=553';
+import { FIESTAS } from './calendario.js?v=554';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 553;
+export const VERSION = 554;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 296, fecha: '28 dic 2026', items: [
+    'La Rana y el Sapo avanzan a saltos: se agachan, empujan con las patas de atrás y caen con las manos. La Piraña y el Pez Dardo nadan doblando el cuerpo y muerden.',
+    'En CLASSIC (2D), el Dragón camina con sus cuatro patas y aletea. En DUENDE CAZADOR, el Dragón Místico ondula en el aire de la cabeza a la cola.',
+  ] },
   { n: 295, fecha: '28 dic 2026', items: [
     'La Araña camina con sus ocho patas y levanta las de delante para atacar; el Cangrejo pisa con cada pata y golpea con la pinza.',
     'La Serpiente se desliza ondulando y lanza la mordida; el Pulpo avanza con sus tentáculos y ataca con el orbe. En CLASSIC (2D) y en DUENDE CAZADOR.',

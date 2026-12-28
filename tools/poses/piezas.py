@@ -13,6 +13,7 @@ ANC = {'torso': 1.22, 'brazo': 1.3, 'ante': 1.3, 'muslo': 1.35, 'pierna': 1.25}
 ALTO = 200   # alto de la figura entera en el atlas
 
 def sin_fondo(ruta):
+    if Image.open(ruta).mode == 'RGBA' and Image.open(ruta).getextrema()[3][0] < 10: return np.asarray(Image.open(ruta))   # hoja que ya trae transparencia (peces.py)
     im = np.asarray(Image.open(ruta).convert('RGB')).astype(np.float32)
     r, gr, b = im[..., 0], im[..., 1], im[..., 2]
     mag = np.minimum(r, b) - gr                       # cuanto tiene de magenta

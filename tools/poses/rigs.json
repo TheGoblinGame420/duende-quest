@@ -1622,5 +1622,391 @@
    "tent": 1.15,
    "vent": 1.15
   }
+ },
+ "rana": {
+  "tipo": "cuatro",
+  "celdas": [
+   "cabeza",
+   null,
+   "cuerpo",
+   null,
+   "musloT",
+   "pataT",
+   "musloD",
+   "pataD"
+  ],
+  "espejo": [
+   "cuerpo"
+  ],
+  "h": {
+   "cabeza": 0.44,
+   "cuerpo": 0.55,
+   "musloT": 0.2673,
+   "pataT": 0.3432,
+   "musloD": 0.2376,
+   "pataD": 0.3201
+  },
+  "cy": 0.4,
+  "brinco": 0.3,
+  "paso": 0.17,
+  "salto": 0.22,
+  "sepL": 0.05,
+  "cad": [
+   -0.2,
+   -0.08
+  ],
+  "hom": [
+   0.13,
+   -0.1
+  ],
+  "cue": [
+   0.2,
+   0.06
+  ],
+  "cabP": [
+   0.32,
+   0.75
+  ],
+  "mT": [
+   [
+    0.37,
+    0.23
+   ],
+   [
+    0.77,
+    0.91
+   ]
+  ],
+  "pT": [
+   [
+    0.53,
+    0.1
+   ],
+   [
+    0.14,
+    0.5
+   ]
+  ],
+  "mD": [
+   [
+    0.6,
+    0.2
+   ],
+   [
+    0.25,
+    0.85
+   ]
+  ],
+  "pD": [
+   [
+    0.1,
+    0.08
+   ],
+   [
+    0.38,
+    0.5
+   ]
+  ],
+  "pieT": -0.02,
+  "pieD": 0.06,
+  "punta": 0.05,
+  "esc": 1.2,
+  "tobW": 0.2
+ },
+ "sapo": {
+  "tipo": "cuatro",
+  "celdas": [
+   "cabeza",
+   null,
+   "cuerpo",
+   null,
+   "musloT",
+   "pataT",
+   "musloD",
+   "pataD"
+  ],
+  "espejo": [
+   "cabeza",
+   "cuerpo"
+  ],
+  "h": {
+   "cabeza": 0.5,
+   "cuerpo": 0.62,
+   "musloT": 0.2673,
+   "pataT": 0.3432,
+   "musloD": 0.2376,
+   "pataD": 0.3201
+  },
+  "cy": 0.42,
+  "brinco": 0.3,
+  "paso": 0.17,
+  "salto": 0.22,
+  "sepL": 0.05,
+  "cad": [
+   -0.2,
+   -0.08
+  ],
+  "hom": [
+   0.13,
+   -0.1
+  ],
+  "cue": [
+   0.2,
+   0.06
+  ],
+  "cabP": [
+   0.35,
+   0.7
+  ],
+  "mT": [
+   [
+    0.37,
+    0.23
+   ],
+   [
+    0.77,
+    0.91
+   ]
+  ],
+  "pT": [
+   [
+    0.53,
+    0.1
+   ],
+   [
+    0.14,
+    0.5
+   ]
+  ],
+  "mD": [
+   [
+    0.6,
+    0.2
+   ],
+   [
+    0.25,
+    0.85
+   ]
+  ],
+  "pD": [
+   [
+    0.1,
+    0.08
+   ],
+   [
+    0.38,
+    0.5
+   ]
+  ],
+  "pieT": -0.02,
+  "pieD": 0.06,
+  "punta": 0.05,
+  "esc": 1.12,
+  "tobW": 0.2
+ },
+ "dragon": {
+  "tipo": "cuatro",
+  "celdas": [
+   "cabeza",
+   "cuerpo",
+   "cola",
+   "ala",
+   "musloT",
+   "pataT",
+   "musloD",
+   "pataD"
+  ],
+  "h": {
+   "cabeza": 0.54,
+   "cuerpo": 0.39,
+   "cola": 0.6,
+   "ala": 0.62,
+   "musloT": 0.33,
+   "pataT": 0.25,
+   "musloD": 0.3,
+   "pataD": 0.28
+  },
+  "cy": 0.44,
+  "cad": [
+   -0.17,
+   -0.04
+  ],
+  "hom": [
+   0.13,
+   -0.06
+  ],
+  "cue": [
+   0.16,
+   0.13
+  ],
+  "cabP": [
+   0.44,
+   0.93
+  ],
+  "rab": [
+   -0.24,
+   -0.09
+  ],
+  "colA": -1.35,
+  "colC": -0.13,
+  "colO": 0.14,
+  "mT": [
+   [
+    0.45,
+    0.25
+   ],
+   [
+    0.55,
+    0.85
+   ]
+  ],
+  "pT": [
+   [
+    0.6,
+    0.1
+   ],
+   [
+    0.3,
+    0.7
+   ]
+  ],
+  "mD": [
+   [
+    0.6,
+    0.22
+   ],
+   [
+    0.35,
+    0.85
+   ]
+  ],
+  "pD": [
+   [
+    0.4,
+    0.1
+   ],
+   [
+    0.45,
+    0.74
+   ]
+  ],
+  "paso": 0.1,
+  "salto": 0.18,
+  "lz": [
+   2.9,
+   1.6,
+   1.8,
+   1.65
+  ],
+  "tobW": 0.3
+ },
+ "dragonm": {
+  "tipo": "repta",
+  "celdas": [
+   "cabeza",
+   "cuerpo",
+   "cola",
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "h": {
+   "cabeza": 0.47,
+   "cuerpo": 0.42,
+   "cola": 0.5
+  },
+  "aire": 0.33,
+  "cab": [
+   0.12,
+   0.52
+  ],
+  "cabP": [
+   0.24,
+   0.97
+  ],
+  "cx": 0.22,
+  "amp": 0.1,
+  "lon": 0.95,
+  "largo": 1.75,
+  "colaL": 0.6,
+  "ritmo": 0.55,
+  "lz": [
+   2.8,
+   1.6,
+   1.7,
+   1.5
+  ]
+ },
+ "piranha": {
+  "tipo": "nada",
+  "celdas": [
+   "cuerpo",
+   "mand",
+   "aleta",
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "espejo": true,
+  "h": {
+   "cuerpo": 1,
+   "mand": 0.2365,
+   "aleta": 0.223
+  },
+  "manP": [
+   0.15,
+   0.314
+  ],
+  "manX": -69,
+  "manY": 46,
+  "aleP": [
+   0.95,
+   0.67
+  ],
+  "aleX": 12,
+  "aleY": 42
+ },
+ "dardo": {
+  "tipo": "nada",
+  "celdas": [
+   "cuerpo",
+   "mand",
+   "aleta",
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "espejo": true,
+  "h": {
+   "cuerpo": 1,
+   "mand": 0.1744,
+   "aleta": 0.2326
+  },
+  "manP": [
+   0.19,
+   0.4
+  ],
+  "manX": -151,
+  "manY": 53,
+  "aleP": [
+   0.92,
+   0.1
+  ],
+  "aleX": -34,
+  "aleY": 58,
+  "ancla": 0.45,
+  "ritmo": 1.7,
+  "lz": [
+   3.2,
+   1.6,
+   1.7,
+   1.35
+  ]
  }
 }
