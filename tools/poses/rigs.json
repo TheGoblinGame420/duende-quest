@@ -1448,5 +1448,179 @@
    ]
   ],
   "esc": 1.12
+ },
+ "arana": {
+  "tipo": "patas",
+  "celdas": [
+   "cuerpo",
+   "abdomen",
+   "muslo",
+   "pata",
+   null,
+   null,
+   null,
+   null
+  ],
+  "h": {
+   "cuerpo": 0.5,
+   "abdomen": 0.58,
+   "muslo": 0.44,
+   "pata": 0.52
+  },
+  "anc": {
+   "muslo": 1.25,
+   "pata": 1.25
+  },
+  "cy": 0.4,
+  "tor": [
+   0.18,
+   0.02
+  ],
+  "abd": [
+   -0.18,
+   0.08
+  ],
+  "abdP": [
+   0.95,
+   0.68
+  ],
+  "pt": [
+   [
+    0.26,
+    -0.06,
+    0.56
+   ],
+   [
+    0.16,
+    -0.08,
+    0.32
+   ],
+   [
+    0.06,
+    -0.08,
+    -0.14
+   ],
+   [
+    -0.04,
+    -0.06,
+    -0.42
+   ]
+  ],
+  "zarpa": 1,
+  "pP": [
+   [
+    0.4,
+    0.08
+   ],
+   [
+    0.35,
+    0.97
+   ]
+  ]
+ },
+ "cangrejo": {
+  "tipo": "patas",
+  "celdas": [
+   "cuerpo",
+   "muslo",
+   "pata",
+   "brazo",
+   "pinza",
+   "mano",
+   "tridente",
+   null
+  ],
+  "h": {
+   "cuerpo": 0.44,
+   "muslo": 0.19,
+   "pata": 0.25,
+   "brazo": 0.19,
+   "pinza": 0.48,
+   "mano": 0.3,
+   "tridente": 0.74
+  },
+  "anc": {
+   "muslo": 1.1,
+   "brazo": 1.1
+  },
+  "cy": 0.36,
+  "pt": [
+   [
+    0.16,
+    -0.1,
+    0.4
+   ],
+   [
+    0.1,
+    -0.13,
+    0.24
+   ],
+   [
+    -0.12,
+    -0.13,
+    -0.24
+   ],
+   [
+    -0.17,
+    -0.1,
+    -0.4
+   ]
+  ],
+  "hom": [
+   0.2,
+   -0.02
+  ],
+  "homI": [
+   -0.2,
+   -0.01
+  ],
+  "brA": 1.9,
+  "piA": 0.1,
+  "maA": -0.75,
+  "triP": [
+   0.5,
+   0.7
+  ]
+ },
+ "serpiente": {
+  "tipo": "repta",
+  "celdas": [
+   "cabeza",
+   "cuerpo",
+   "cola",
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "h": {
+   "cabeza": 0.38,
+   "cuerpo": 0.42,
+   "cola": 0.42
+  }
+ },
+ "pulpo": {
+  "tipo": "tentaculos",
+  "celdas": [
+   "cabeza",
+   "tent",
+   "vent",
+   "orbe",
+   null,
+   null,
+   null,
+   null
+  ],
+  "h": {
+   "cabeza": 0.68,
+   "tent": 0.42,
+   "vent": 0.42,
+   "orbe": 0.19
+  },
+  "anc": {
+   "tent": 1.15,
+   "vent": 1.15
+  }
  }
 }

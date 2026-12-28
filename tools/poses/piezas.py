@@ -1,8 +1,9 @@
 """Hoja de piezas de Gemini (magenta, 4x2) -> atlas del esqueleto 2D (mmo/js/rig2d.js).
     python tools/poses/piezas.py            # todos los de rigs.json
+    python tools/poses/piezas.py arana pulpo  # solo esos se recortan; del resto se conserva su atlas (rapido)
 Lee tools/poses/rigs.json { arte: { celdas: [...8 nombres o null], h: { pieza: alto (fraccion de la figura) }, ... } }
 y escribe assets/cazador/rig/<arte>.webp y mmo/js/rigs2d.js (generado: no editar a mano)."""
-import os, json
+import os, sys, json
 import numpy as np, cv2
 from PIL import Image
 AQ = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(os.path.dirname(AQ))
@@ -48,7 +49,13 @@ def premul(im, tam):
     return Image.fromarray(np.clip(b, 0, 255).astype(np.uint8))
 
 cfg = json.load(open(os.path.join(AQ, 'rigs.json'), encoding='utf-8')); js = {}
+solo = sys.argv[1:]; viejo = {}
+if solo:
+    for l in open(os.path.join(RAIZ, 'mmo', 'js', 'rigs2d.js'), encoding='utf-8'):
+        if l.startswith('  ') and ': {' in l: k, v = l.strip().split(': ', 1); viejo[k] = json.loads(v.rstrip(','))['p']
 for arte, c in cfg.items():
+    if solo and arte not in solo and arte in viejo:
+        js[arte] = {'p': viejo[arte], **{k: v for k, v in c.items() if k not in ('celdas', 'h', 'anc', 'espejo')}}; continue
     pz = cortar(sin_fondo(os.path.join(AQ, 'fuentes', arte + '.png')), c['celdas'])
     falta = [x for x in c['celdas'] if x and x not in pz]
     if falta: raise SystemExit(f'{arte}: faltan piezas {falta}')

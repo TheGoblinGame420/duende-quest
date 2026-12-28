@@ -8,7 +8,7 @@
 // · Cada animación se hornea una vez en lienzos chicos, igual que la malla.
 // Piezas: tools/poses (hojas de Gemini) → assets/cazador/rig/*.webp + rigs2d.js.
 // ═══════════════════════════════════════════════════════
-import { RIGS, RIG_ALTO } from './rigs2d.js?v=552';
+import { RIGS, RIG_ALTO } from './rigs2d.js?v=553';
 
 // Medidas por defecto en fracción del alto de la figura (origen: suelo, centro; y hacia arriba negativa).
 // Los ángulos son en radianes: 0 = la pieza cuelga recta; positivo = hacia delante (derecha).
@@ -55,7 +55,7 @@ const BASEV = {
   cabP: [0.25, 0.6], cab0: 0, colP: 0.5, colA: -1.35, colC: 0, colO: 0.08, patA: 0.5, patP: [0.5, 0.12],
   oscuro: 0.62, ritmo: 1, lz: [2.4, 1.2, 2.1, 1.5],
 };
-function datos(a) { const r = RIGS[a]; return _d[a] || (_d[a] = { ...(r.tipo === 'cuatro' ? BASE4 : r.tipo === 'vuela' ? BASEV : BASE), ...r }); }
+function datos(a) { const r = RIGS[a]; return _d[a] || (_d[a] = { ...({ cuatro: BASE4, vuela: BASEV, patas: BASEP, repta: BASES, tentaculos: BASET }[r.tipo] || BASE), ...r }); }
 export function tipoRig(a) { return (RIGS[a] && RIGS[a].tipo) || ''; }
 // Imagen con las piezas (se pide sola la primera vez) y su copia oscurecida para las extremidades de atrás.
 export function rigListo(a, url) {
@@ -84,7 +84,7 @@ function zancada(d, corre) {
   return Math.sqrt(Math.max(0.0025, L * L - h * h)) * d.zanc;
 }
 const APOYO4 = { anda: 0.64, corre: 0.32 };
-export function cicloRig(a, corre) { const d = datos(a); if (d.tipo) return (d.esc || 1) * 2 * (corre ? d.salto : d.paso) / APOYO4[corre ? 'corre' : 'anda']; return 2 * zancada(d, corre) / APOYO[corre ? 'corre' : 'anda']; }
+export function cicloRig(a, corre) { const d = datos(a); if (d.tipo === 'repta') return (d.esc || 1) * (corre ? d.lonC : d.lon); if (d.tipo) return (d.esc || 1) * 2 * (corre ? d.salto : d.paso) / APOYO4[corre ? 'corre' : 'anda']; return 2 * zancada(d, corre) / APOYO[corre ? 'corre' : 'anda']; }
 
 // Camino del pie en su ciclo: [x, altura del tobillo sobre su sitio apoyado, giro del pie (+ = punta arriba)].
 // Entra con el talón, apoya plano, levanta el talón al final y empuja con la punta.
@@ -237,10 +237,111 @@ function armarV(x, a, an, fase, E) {
   ala(false);
 }
 // Dibuja la figura con el origen en el suelo; E = píxeles por alto de figura.
+// ── Muchas patas (araña, cangrejo): cada pata es muslo + pata con la rodilla siempre hacia arriba ──
+const BASEP = {
+  cy: 0.42, tor: [0, 0], abd: [-0.4, 0.13], cabP: [0.5, 0.5], abdP: [0.95, 0.65],   // centro del cuerpo; abdomen respecto a él
+  pt: [],                                     // patas cercanas [x, y de la articulación, x del pie], de delante hacia atrás
+  lej: [0.05, 0.03, 0.05, 0.035],             // las del otro lado: corrimiento de la articulación (x, y) y del pie (x, y)
+  mP: [[0.5, 0.08], [0.5, 0.92]], pP: [[0.5, 0.08], [0.5, 0.97]],
+  hom: [0.2, 0.05], homI: [-0.2, 0.05], brA: 1.9, piA: 0.15, pinP: [0.2, 0.93], maA: -0.35, manP: [0.35, 0.1], punP: [0.4, 0.85], triP: [0.5, 0.6], triA: -0.08,
+  paso: 0.1, salto: 0.15, alza: 0.09, oscuro: 0.6, lz: [2.6, 1.3, 1.6, 1.45],
+};
+// Golpe común: 0-0,35 carga · golpe seco · vuelve. Devuelve [cuánto carga, cuánto pega].
+function golpeAt(p) { const g = p < 0.35 ? -suave(p / 0.35) : p < 0.5 ? mez(-1, 1, suave((p - 0.35) / 0.15)) : 1 - suave((p - 0.5) / 0.5); return [Math.max(0, -g), Math.max(0, g)]; }
+// Pisada: [x, altura]. Apoyado retrocede a la velocidad del suelo; en el aire adelanta levantando la punta.
+function pisa(p, S, ap, alza) { p -= Math.floor(p); if (p < ap) return [mez(S, -S, p / ap), 0]; const k = (p - ap) / (1 - ap); return [mez(-S, S, suave(k)), alza * sen(Math.PI * k)]; }
+function armarP(x, a, an, fase, E) {
+  const d = datos(a), I = _img[a], P = d.p, A = RIG_ALTO, u = E / A, w = fase * TAU, anda = an === 'anda' || an === 'corre', co = an === 'corre';
+  const [at, ad] = an === 'ataca' ? golpeAt(fase) : [0, 0], r = anda || an === 'ataca' ? 0 : sen(w);
+  const bx = -0.07 * at + 0.12 * ad, by = -d.cy - (anda ? 0.012 * cos(2 * w) : 0.012 * r) + 0.04 * at - 0.02 * ad, inc = (anda ? 0.025 * sen(2 * w + 0.6) : 0) - 0.13 * at + 0.1 * ad, ci = cos(inc), si = sen(inc);
+  const en = (tx, ty) => [bx + tx * ci + ty * si, by + tx * si - ty * ci];
+  const pon = (im, r2, X, Y, t, gx, gy, ey = 1) => { x.save(); x.translate(X * E, Y * E); x.rotate(-t); x.scale(u, u * ey); x.drawImage(im, r2[0], r2[1], r2[2], r2[3], -gx * r2[2], -gy * r2[3], r2[2], r2[3]); x.restore(); };
+  const hueso = (r2, q2) => { const dx = (q2[1][0] - q2[0][0]) * r2[2], dy = (q2[1][1] - q2[0][1]) * r2[3]; return [Math.hypot(dx, dy) / A, Math.atan2(dx, dy)]; };
+  const [L1, d1] = hueso(P.muslo, d.mP), [L2, d2] = hueso(P.pata, d.pP), ap = APOYO4[co ? 'corre' : 'anda'];
+  const pata = (i, lejos) => {
+    const [ax, ay, px] = d.pt[i], im = lejos ? I.o : I.n, [X0, Y0] = en(ax + (lejos ? d.lej[0] : 0), ay + (lejos ? d.lej[1] : 0));
+    let [fx, fy] = anda ? pisa(fase + ((i + (lejos ? 1 : 0)) % 2) * 0.5 + i * 0.06, co ? d.salto : d.paso, ap, d.alza * (co ? 1.3 : 1)) : [0, 0];
+    if (!anda && r) fx = 0;
+    if (i === 0 && d.zarpa) { fx += -0.1 * at + 0.16 * ad; fy += 0.42 * at + 0.1 * ad; }      // la araña alza las patas de delante y las descarga
+    const Tx = px + (lejos ? d.lej[2] : 0) + fx, Ty = -fy - (lejos ? d.lej[3] : 0), dx = Tx - X0, dy = Ty - Y0;
+    const D = lim(Math.hypot(dx, dy), Math.abs(L1 - L2) + 0.002, (L1 + L2) * 0.998), dir = Math.atan2(dx, dy), am = Math.acos(lim((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1));
+    const t1 = dir + am * (px >= ax ? 1 : -1), kx = X0 + sen(t1) * L1, ky = Y0 + cos(t1) * L1, t2 = Math.atan2(X0 + sen(dir) * D - kx, Y0 + cos(dir) * D - ky);
+    pon(im, P.pata, kx, ky, t2 - d2, d.pP[0][0], d.pP[0][1]);
+    pon(im, P.muslo, X0, Y0, t1 - d1, d.mP[0][0], d.mP[0][1]);
+  };
+  for (let i = d.pt.length; i--;) pata(i, true);
+  if (P.abdomen) { const [X, Y] = en(d.tor[0] + d.abd[0], d.tor[1] + d.abd[1]); pon(I.n, P.abdomen, X, Y, -inc * 0.5 + 0.05 * sen(anda ? 2 * w - 1 : w - 0.8) + 0.25 * at - 0.12 * ad, d.abdP[0], d.abdP[1], 1 + 0.02 * r); }
+  if (P.mano) {   // brazo del tridente
+    const [X, Y] = en(...d.homI), t = d.maA + 0.1 * sen(w - 0.5) - 0.3 * at + 0.35 * ad, r2 = P.mano, [Lm, dm] = hueso(r2, [d.manP, d.punP]), mx = X + sen(t) * Lm, my = Y + cos(t) * Lm;
+    if (P.tridente) pon(I.n, P.tridente, mx, my, -(d.triA + inc + 0.06 * sen(w - 1) - 0.1 * at + 0.15 * ad), d.triP[0], d.triP[1]);
+    pon(I.n, r2, X, Y, t - dm, d.manP[0], d.manP[1]);
+  }
+  const brazoP = () => {
+    const [X, Y] = en(...d.hom), t1 = d.brA + 0.07 * sen(w - 0.4) + 0.5 * at - 0.45 * ad, Lb = P.brazo[3] * 0.8 / A, ex = X + sen(t1) * Lb, ey = Y + cos(t1) * Lb;
+    pon(I.n, P.brazo, X, Y, t1, 0.5, 0.1);
+    pon(I.n, P.pinza, ex, ey, -(d.piA + 0.08 * sen(w - 1) - 0.35 * at + 1.25 * ad), d.pinP[0], d.pinP[1]);
+  };
+  const [cx, cy] = en(...d.tor); pon(I.n, P.cuerpo, cx, cy, -inc, d.cabP[0], d.cabP[1], 1 + 0.02 * r);
+  for (let i = d.pt.length; i--;) pata(i, false);
+  if (P.pinza) brazoP();
+}
+// ── Cinta: una pieza vertical que se dobla siguiendo una curva (cuerpo de serpiente, tentáculos) ──
+function bez(p, n = 14) { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, m = 1 - t; o.push([0, 1].map(j => m * m * m * p[0][j] + 3 * m * m * t * p[1][j] + 3 * m * t * t * p[2][j] + t * t * t * p[3][j])); } return o; }
+// pts: curva en altos de figura (y hacia arriba) · L: largo a dibujar · tex(s) → [pieza, fila] · k: grosor · volteo: refleja la pieza
+function cinta(x, im, pts, L, tex, k, E, volteo) {
+  const u = E / RIG_ALTO, ds = 0.018, ac = [0]; for (let i = 1; i < pts.length; i++) ac.push(ac[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  L = Math.min(L, ac[ac.length - 1]);
+  const en = s => { s = lim(s, 0, L); let i = 1; while (i < ac.length - 1 && ac[i] < s) i++; const t = (s - ac[i - 1]) / (ac[i] - ac[i - 1] || 1); return [mez(pts[i - 1][0], pts[i][0], t), mez(pts[i - 1][1], pts[i][1], t)]; };
+  for (let n = Math.ceil(L / ds); n--;) {
+    const s = n * ds, [X, Y] = en(s), p0 = en(s - 0.03), p1 = en(s + 0.03), an = Math.atan2(p1[0] - p0[0], -(p1[1] - p0[1])), [r, v, vv] = tex(s, L), hs = Math.min(vv * 1.7, r[3] - v);
+    if (hs <= 0.3) continue;
+    x.save(); x.translate(X * E, -Y * E); x.rotate(-an); x.scale(u * k * (volteo ? -1 : 1), u); x.drawImage(im, r[0], r[1] + v, r[2], hs, -r[2] / 2, 0, r[2], hs * (ds * RIG_ALTO / vv)); x.restore();
+  }
+}
+// ── Reptil sin patas (serpiente): cuello alzado y cuerpo que ondula; la onda se queda quieta en el suelo mientras avanza ──
+const BASES = { r: 0.085, cab: [0.12, 0.62], cabP: [0.2, 0.96], cx: 0.12, amp: 0.13, lon: 0.5, lonC: 0.72, largo: 1.75, colaL: 0.6, oscuro: 0.6, lz: [2.7, 1.55, 1.5, 1.35] };
+function armarS(x, a, an, fase, E) {
+  const d = datos(a), I = _img[a], P = d.p, u = E / RIG_ALTO, w = fase * TAU, anda = an === 'anda' || an === 'corre', co = an === 'corre', [at, ad] = an === 'ataca' ? golpeAt(fase) : [0, 0];
+  const lon = co ? d.lonC : d.lon, hx = d.cx + d.cab[0] + (anda ? 0.02 * sen(w) + (co ? 0.08 : 0.03) : 0.012 * sen(w)) - 0.16 * at + 0.42 * ad, hy = d.cab[1] + (anda ? 0.018 * sen(w + 1) - (co ? 0.06 : 0) : 0.014 * sen(w)) + 0.05 * at - 0.2 * ad;
+  const gx = d.cx - 0.1 + 0.1 * ad, pts = bez([[hx, hy], [hx - 0.06 - 0.1 * ad, hy - 0.26 + 0.1 * ad], [d.cx + 0.34 - 0.1 * at + 0.05 * ad, d.r], [gx, d.r]], 18);
+  const f = anda ? w : 0.25 * sen(w);
+  for (let i = 1; i <= 60; i++) { const q = i * 0.03, e = Math.min(1, q / 0.25); pts.push([gx - q, d.r + d.amp * e * (0.5 - 0.5 * cos(q / lon * TAU - f)) * (anda ? 1 : 0.85)]); }
+  const Lc = d.largo - d.colaL, c = P.cuerpo, q = P.cola, hc = c[3] - 8;
+  cinta(x, I.n, pts, d.largo, s => s < Lc ? [c, 4 + (s * RIG_ALTO) % hc, 3.6] : [q, 2 + (s - Lc) / d.colaL * (q[3] - 3), 0.018 / d.colaL * (q[3] - 3)], 1, E);
+  const h = P.cabeza, t = -0.05 * sen(w - 0.6) + 0.22 * at - 0.12 * ad;
+  x.save(); x.translate(hx * E, -hy * E); x.rotate(-t); x.scale(u, u); x.drawImage(I.n, h[0], h[1], h[2], h[3], -h[2] * d.cabP[0], -h[3] * d.cabP[1], h[2], h[3]); x.restore();
+}
+// ── Pulpo: cada tentáculo es una cinta que pisa, empuja y enrosca la punta ──
+const BASET = { cy: 0.36, cabP: [0.6, 0.9], pt: [[-0.12, -0.42], [-0.05, -0.2], [0.03, 0.05], [0.11, 0.3]], ptL: [[-0.08, -0.3], [0.0, -0.06], [0.1, 0.2]], ancho: 1, mano: [0.42, 0.62], paso: 0.1, salto: 0.15, alza: 0.08, oscuro: 0.62, lz: [2.4, 1.2, 1.6, 1.4] };
+function armarT(x, a, an, fase, E) {
+  const d = datos(a), I = _img[a], P = d.p, u = E / RIG_ALTO, w = fase * TAU, anda = an === 'anda' || an === 'corre', co = an === 'corre', [at, ad] = an === 'ataca' ? golpeAt(fase) : [0, 0];
+  const bx = -0.06 * at + 0.08 * ad + (co ? 0.04 : 0), by = d.cy + (anda ? 0.022 * sen(2 * w) : 0.014 * sen(w)) - 0.05 * at + 0.03 * ad, inc = (co ? 0.12 : anda ? 0.04 : 0) - 0.1 * at + 0.14 * ad, ap = APOYO4[co ? 'corre' : 'anda'];
+  const tex = r => (s, L) => [r, s / L * (r[3] - 1), 0.018 / L * r[3]];
+  const rizo = (pts, dir, R, vueltas, a0) => { const [X, Y] = pts[pts.length - 1]; for (let i = 1; i <= 12; i++) { const t = i / 12 * vueltas, q = R * (1 - 0.45 * i / 12); pts.push([X + dir * q * sen(t + a0) - dir * R * sen(a0), Y + R * cos(a0) - q * cos(t + a0)]); } };
+  const tent = (i, [ax, px], lejos) => {
+    const dir = px >= ax ? 1 : -1, [fx, fy] = anda ? pisa(fase + ((i * 2 + (lejos ? 1 : 0)) % 5) / 5, co ? d.salto : d.paso, ap, d.alza) : [0.012 * sen(w + i), 0], X = px + fx, Y = 0.03 + fy + (lejos ? 0.03 : 0), Ax = bx + ax, Ay = by + 0.05;
+    const pts = bez([[Ax, Ay], [Ax + dir * 0.05, Ay - 0.16], [mez(Ax, X, 0.55) - dir * 0.02, Y - 0.01], [X, Y]], 14);
+    rizo(pts, dir, 0.055 + 0.008 * sen(w + i * 1.3), 3.3 + 0.5 * sen(w + i * 1.7), 0);
+    cinta(x, lejos ? I.o : I.n, pts, 9, tex(i % 2 ? P.vent : P.tent), d.ancho, E, dir < 0);
+  };
+  d.ptL.forEach((q, i) => tent(i, q, true));
+  if (P.orbe) {   // el tentáculo que sostiene el orbe
+    const mx = d.mano[0] + bx - 0.14 * at + 0.2 * ad + 0.015 * sen(w - 0.7), my = d.mano[1] + 0.03 * sen(w - 1) + 0.14 * at - 0.12 * ad, r = P.orbe, k = 1 + 0.15 * at + 0.35 * ad + 0.04 * sen(w * 2);
+    const pts = bez([[bx + 0.12, by + 0.06], [bx + 0.3, by - 0.1], [mx + 0.14, my - 0.2], [mx + 0.03, my - 0.06]], 14); rizo(pts, -1, 0.05, 2.6, 0);
+    cinta(x, I.n, pts, 9, tex(P.vent), d.ancho * 0.85, E, false);
+    x.save(); x.translate(mx * E, -(my + 0.05) * E); x.scale(u * k, u * k); x.drawImage(I.n, r[0], r[1], r[2], r[3], -r[2] / 2, -r[3] / 2, r[2], r[3]); x.restore();
+  }
+  [0, 3, 1, 2].forEach(i => d.pt[i] && tent(i + 1, d.pt[i], false));
+  const h = P.cabeza, ey = 1 + (anda ? 0.03 * sen(2 * w - 0.8) : 0.02 * sen(w - 0.5)) - 0.05 * at + 0.04 * ad;
+  x.save(); x.translate(bx * E, -(by - 0.03) * E); x.rotate(inc); x.scale(u / Math.sqrt(ey), u * ey); x.drawImage(I.n, h[0], h[1], h[2], h[3], -h[2] * d.cabP[0], -h[3] * d.cabP[1], h[2], h[3]); x.restore();
+}
 function armar(x, a, an, fase, E) {
   E *= RIGS[a].esc || 1;   // escala propia, para que mida lo mismo que su arte
   if (RIGS[a].tipo === 'cuatro') return armar4(x, a, an, fase, E);
   if (RIGS[a].tipo === 'vuela') return armarV(x, a, an, fase, E);
+  if (RIGS[a].tipo === 'patas') return armarP(x, a, an, fase, E);
+  if (RIGS[a].tipo === 'repta') return armarS(x, a, an, fase, E);
+  if (RIGS[a].tipo === 'tentaculos') return armarT(x, a, an, fase, E);
   const d = datos(a), I = _img[a], P = d.p, q = pose(d, an, fase), u = E / RIG_ALTO;
   // Pieza con su punto de giro (gx, gy en píxeles del atlas) puesta en (X, Y) con el ángulo t.
   const pon = (n, X, Y, t, gx, gy, os, ex = 1, ey = 1, y0 = 0, y1 = 0) => {
