@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=556';
+import { FIESTAS } from './calendario.js?v=557';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 556;
+export const VERSION = 557;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 299, fecha: '28 dic 2026', items: [
+    'CLASSIC (2D) en el celular: si tocas la espada y el monstruo está a unos pasos, tu duende va hasta él y le pega. Un toque, un golpe; si mueves el joystick, mandas tú.',
+    'CLASSIC (2D): el recuadro del enemigo ya no se queda con uno que dejaste lejos: muestra al que estás golpeando.',
+    'CLASSIC (2D): empezar es más claro. La invitación al 3D, las historias y la fiesta esperan a que termines tus dos primeras misiones, y la ventana de Tito es más corta al principio.',
+  ] },
   { n: 298, fecha: '28 dic 2026', solo3d: true, gancho: 'En el celular, toca ATACAR y tu duende va solo hasta el monstruo cercano y le pega.', items: [
     'En el celular, si tocas ATACAR y el monstruo está a unos pasos, tu duende va hasta él y le pega. Un toque, un golpe; si mueves el joystick, mandas tú.',
     'Empezar es más fácil: de día hasta el nivel 5, menos botones y avisos en las dos primeras misiones, y primero el premio de la misión y luego las alas.',

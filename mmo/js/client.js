@@ -18,35 +18,35 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe,
-} from './data.js?v=556';
-import { vasijasDe } from './vasijas2d.js?v=556';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=556';   // monstruos con el arte del duende y animacion por malla (v450)
-import { rigListo, moverRig, tintarRig } from './rig2d.js?v=556';   // monstruos con esqueleto (v549)
-import { iniciarRegalo } from './regalo.js?v=556';
-import * as vivo from '/js/vivo.js?v=556';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=556';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=556';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=556';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=556';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=556';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=556';
-import { franjaInstalar } from '/js/instalar.js?v=556';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=557';
+import { vasijasDe } from './vasijas2d.js?v=557';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=557';   // monstruos con el arte del duende y animacion por malla (v450)
+import { rigListo, moverRig, tintarRig } from './rig2d.js?v=557';   // monstruos con esqueleto (v549)
+import { iniciarRegalo } from './regalo.js?v=557';
+import * as vivo from '/js/vivo.js?v=557';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=557';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=557';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=557';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=557';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=557';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=557';
+import { franjaInstalar } from '/js/instalar.js?v=557';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=556';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=556';
-import { ambienteDe } from './calendario.js?v=556';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=556';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=556';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=556';
-import { crearPase } from '/js/pase-ui.js?v=556';
-import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=556';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
-import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=556';
-import { crearCasaUI } from '/js/casa-ui.js?v=556';
-import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=556';   // v486: arma propia
-import { verArmaPropia } from './armapropia.js?v=556';   // v485: la casa del duende
-import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=556';
+import { NOVATO_NV, SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=557';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=557';
+import { ambienteDe } from './calendario.js?v=557';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=557';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=557';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=557';
+import { crearPase } from '/js/pase-ui.js?v=557';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=557';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
+import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=557';
+import { crearCasaUI } from '/js/casa-ui.js?v=557';
+import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=557';   // v486: arma propia
+import { verArmaPropia } from './armapropia.js?v=557';   // v485: la casa del duende
+import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=557';
 //   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=556';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=557';   // ventana de mascotas místicas (la misma en ORIGINS)
 // Sin un toque del jugador Chrome bloquea la vibracion y lo apunta como error en la consola: se espera al primer toque.
 try { const v0 = navigator.vibrate && navigator.vibrate.bind(navigator), ua = navigator.userActivation; if (v0 && ua && !navigator.__dqVib) { navigator.__dqVib = 1; navigator.vibrate = p => ua.hasBeenActive ? v0(p) : false; } } catch (e) {}
 
@@ -146,6 +146,11 @@ function mostrarNuevo3d() {
   let visto = false, cerrado = false;
   try { visto = !!localStorage.getItem('dq_visto3d'); cerrado = !!sessionStorage.getItem('dq_cerro3d'); } catch (e) {}
   if (visto || cerrado) return;
+  // v557: tapa media pantalla, asi que solo sale en el pueblo, sin ventanas y con la mision 2 entregada; se quita al salir a cazar.
+  if (!yo || antesMis2() || mapaId !== 'pueblo' || document.querySelector('.modal.on, #dq-regalo.on, #dq-avtg.on')) { clearTimeout(mostrarNuevo3d.t); mostrarNuevo3d.t = setTimeout(mostrarNuevo3d, 4000); return; }
+  if (c.style.display === 'block') return;
+  clearInterval(mostrarNuevo3d.fuera);
+  mostrarNuevo3d.fuera = setInterval(() => { if (mapaId === 'pueblo' && c.style.display === 'block') return; clearInterval(mostrarNuevo3d.fuera); if (c.style.display === 'block') $('nuevo3d-no').click(); }, 1000);
   $('nuevo3d-ir').href = '/mundo/' + (location.hash || '');
   c.style.display = 'block';
   const v = c.querySelector('video');
@@ -793,7 +798,7 @@ function recibir(m) {
       if (tiendaAlEntrar && yo && yo.clase) setTimeout(() => { if (tiendaAlEntrar && yo && !document.querySelector('.modal.on')) { tiendaAlEntrar = false; abrirTiendaHud('bot', true); } }, 1500);
       if (m.nuevo) aviso('Bienvenido al Pueblo Duende, ' + yo.nombre + '. El Guardia Tito tiene tu primera misión.');
       // El servidor puede cambiar el nombre pedido (ya era de otro o imita al equipo).
-      if (soyInvitado && !recInv) recInv = recordarInvitado({ esInvitado: () => soyInvitado, nivel: () => (yo && yo.nivel) || 1, abrir: abrirCuenta, ocupado: () => !yo || P.muerto || enCombate() || !!document.querySelector('.modal.on, #dq-regalo.on, #dq-avtg.on') || chatAbierto() });   // franja «Juegas como invitado» (js/cuenta.js)
+      if (soyInvitado && !recInv) recInv = recordarInvitado({ esInvitado: () => soyInvitado, nivel: () => (yo && yo.nivel) || 1, abrir: abrirCuenta, ocupado: () => !yo || !(yo.mis && yo.mis.i >= 1) || P.muerto || enCombate() || !!document.querySelector('.modal.on, #dq-regalo.on, #dq-avtg.on') || chatAbierto() });   // franja «Juegas como invitado» (js/cuenta.js)
       if (soyInvitado) { try { if (localStorage.getItem('dq_mmo_nombre') !== yo.nombre) { if (m.nuevo && localStorage.getItem('dq_mmo_nombre')) aviso('Ese nombre ya estaba en uso o está reservado: te llamas ' + yo.nombre + '.'); localStorage.setItem('dq_mmo_nombre', yo.nombre); } } catch (e) {} }
       if (m.heredado) { aviso('☁️ Tu progreso de invitado pasó a tu cuenta.', 'ok'); try { localStorage.removeItem('dq_mmo_tok'); } catch (e) {} }
       if (m.regaladas && m.regaladas.length) aviso('🎁 Skins de tu cuenta desbloqueadas: ' + m.regaladas.map(k => SKINS[k].nombre).join(', '), 'ok');
@@ -1281,7 +1286,8 @@ function entrarMapa(m) {
   aviso('📍 ' + mp.nombre + (sinCorte && mp.nv ? ' · Nivel ' + mp.nv[0] + '-' + mp.nv[1] : ''));
   // La leyenda de la zona, una vez por sesion (la misma frase que en ORIGINS).
   const lz = LORE_ZONAS[mapaId];
-  if (lz && !loreZonaVista.has(mapaId)) { const idL = mapaId; loreZonaVista.add(idL); setTimeout(() => { if (mapaId === idL) aviso('📜 ' + lz.intro, '', 9000); }, 1800); }
+  if (lz && !antesMis2() && !loreZonaVista.has(mapaId)) {   // v557: la leyenda espera a la mision 3
+    const idL = mapaId; loreZonaVista.add(idL); setTimeout(() => { if (mapaId === idL) aviso('📜 ' + lz.intro, '', 9000); }, 1800); }
 }
 const loreZonaVista = new Set();
 
@@ -1491,7 +1497,8 @@ function ataqueRemoto(m) {
     if (tipo === 2 && m.s !== -1) lanzarFX('rayo', o.x, o.y - o.alto / 2, .5, false);
     // Sin objetivo elegido, el primero que golpeas pasa a serlo.
     // (Nunca un cadaver: el 'md' llega antes que el golpe que mata.)
-    if (m.p === miId && !objetivo && tipo !== 5 && !o.muereT) objetivo = { k: 'm', id };
+    // v557: el recuadro pasa al que pegas, salvo que el marcado lo eligieras tu (mano) y siga cerca.
+    if (m.p === miId && tipo !== 5 && !o.muereT) { const mo = monObjetivo(); if (!objetivo || (mo && mo !== o && (distMon(mo) > 200 || (!objetivo.mano && !m.h.some(x => x[0] === mo.id))))) objetivo = { k: 'm', id }; }
   }
   if (m.h.length && m.p === miId && !(performance.now() - (P.golpePredicho || 0) < 600)) sfx('golpe', .35);
 }
@@ -1522,6 +1529,7 @@ function fisica() {
   let obj = 0;
   const vel = FIS.vel * velMontura(yo.montado) * (1 + talento(yo, 'agilidad')) * (yo.mv || 1) * (auraMia('reposicion') ? 1.25 : 1) * (yo.dios && yo.diosModo && yo.diosModo.vel ? 3 : 1);
   if (izq) obj -= vel; if (der) obj += vel;
+  if (acerca) obj = pasoAcerca() * vel;   // pasoAcerca se anula solo si el jugador se mueve
   if (obj) P.f = obj > 0 ? 1 : -1;
   // Moverse cancela el lanzamiento (el servidor tambien lo hace; aqui se
   // ve al instante).
@@ -1600,6 +1608,31 @@ function dash() {
   mandar({ t: 'dash' });   // fotogramas de invulnerabilidad: los decide el servidor (DASH2D)
   for (let i = 0; i < 10; i++) particula(P.x - P.f * 10, P.y - 25, '#00eeff', 3);
 }
+// v557: jugador nuevo (Nv 1-4) y ayuda de acercarse. Un toque de ATACAR sin nadie delante lleva al duende
+// hasta el monstruo cercano y da ESE golpe (uno por toque, no es AUTO). Moverse o saltar lo corta.
+const esNovato = () => !!(yo && (yo.nivel || 1) < NOVATO_NV);
+const antesMis2 = () => !!(yo && yo.mis && yo.mis.i < 2);
+let acerca = null;   // { id, hasta }
+function presaCerca(lim) {
+  const q = yo.mis && MISIONES[yo.mis.i], tipo = esNovato() && q && yo.mis.p < q.n ? q.tipo : '';
+  let mejor = null, md = Infinity;
+  for (const m of mons.values()) {
+    if (m.muereT || Math.abs(m.y - P.y) > 40) continue;   // solo a pie llano: no se sube a plataformas
+    const d = Math.abs(m.x - P.x); if (d > lim) continue;
+    const k = d + (m.k === tipo ? 0 : 120);
+    if (k < md) { md = k; mejor = m; }
+  }
+  return mejor;
+}
+// -1, 0 o 1: hacia donde camina el duende por el toque. Al llegar da el golpe.
+function pasoAcerca() {
+  if (!acerca) return 0;
+  const o = mons.get(acerca.id), t = performance.now();
+  if (!o || o.muereT || t > acerca.hasta || !P.suelo || tIzq || tDer || teclas.ArrowLeft || teclas.ArrowRight || teclas.KeyA || teclas.KeyD || castYo || congelado()) { acerca = null; return 0; }
+  const dx = o.x - P.x;
+  if (Math.abs(dx) - o.w / 2 <= 40) { acerca = null; P.f = dx >= 0 ? 1 : -1; atacar(); return 0; }
+  return dx > 0 ? 1 : -1;
+}
 function atacar() {
   if (!yo || P.muerto || chatAbierto() || congelado()) return;
   const ahora = performance.now();
@@ -1633,6 +1666,17 @@ function atacar() {
     if (!golpe1Ok) { golpe1Ok = true; paso('golpe1'); }
     return;
   }
+  if ((TACTIL || esNovato()) && P.suelo && !rivalDuelo()) {
+    const al = ALCANCE_BASE[P.comboT > 0 ? (P.paso + 1) % 3 : 0] * arma.alcance;
+    const pegado = o => !o.muereT && Math.abs(o.x - P.x) - o.w / 2 <= al && Math.abs(o.y - P.y) < 72;
+    const rival = yo.faccion && [...otros.values()].some(q => esFaccEnemiga(q) && !fueraDeFoto(q) && Math.abs(q.x - P.x) < 260);
+    const vasija = vasijasDe(mapaId, VASD).some(v => Math.abs(v.x - P.x) < al + 20 && !(vasRotas[v.i] > ahora));
+    if (!rival && !vasija && ![...mons.values()].some(pegado)) {
+      const o = presaCerca(esNovato() ? 420 : 240);
+      if (o) { if (!acerca || acerca.id !== o.id) acerca = { id: o.id, hasta: ahora + 2200 }; return; }
+    }
+  }
+  acerca = null;
   P.paso = P.comboT > 0 ? (P.paso + 1) % 3 : 0;
   P.comboT = 40;
   P.atk = 14;
@@ -1714,7 +1758,7 @@ function cicloObjetivo() {
   const lista = [...mons.values()].filter(o => !o.muereT && Math.abs(o.x - P.x) < 650).sort((a, b) => distMon(a) - distMon(b));
   if (!lista.length) { objetivo = null; return; }
   const i = objetivo && objetivo.k === 'm' ? lista.findIndex(o => o.id === objetivo.id) : -1;
-  objetivo = { k: 'm', id: lista[(i + 1) % lista.length].id };
+  objetivo = { k: 'm', id: lista[(i + 1) % lista.length].id, mano: 1 };
   sfx('boton', .2);
 }
 // Tocar o hacer clic en el lienzo elige lo que haya debajo.
@@ -1734,7 +1778,7 @@ function elegirEnPantalla(ev) {
     const dx = Math.abs(wx - q.x);
     if (dx < 26 && wy > q.y - 72 && wy < q.y + 20 && dx < md) { md = dx; mejor = { k: 'p', id: q === P ? miId : q.id }; }
   }
-  if (mejor) { objetivo = mejor; sfx('boton', .2); }
+  if (mejor) { mejor.mano = 1; objetivo = mejor; sfx('boton', .2); }
 }
 cv.addEventListener('pointerdown', elegirEnPantalla);
 
@@ -2909,11 +2953,13 @@ $('b-com').onclick = () => COM.ver();
 
 // ── FIESTAS DEL PERÚ ── qué hay lo manda el servidor (functions/mmo/calendario.js)
 let fiestaA = ambienteDe([]), fiestaNoche = false;
+// Lo de ambiente espera a entregar la mision 2 (v557).
+function trasMision2(fn) { setTimeout(() => { if (yo && yo.clase && !antesMis2()) fn(); else trasMision2(fn); }, 2500); }
 function recibirFiesta(m) {
   const antes = fiestaA.pri && fiestaA.pri.id;
   fiestaA = ambienteDe(m.ids); fiestaNoche = !!m.noche;
   const f = fiestaA.pri;
-  if (f && f.id !== antes) setTimeout(() => aviso(f.emoji + ' ' + f.nombre + (fiestaA.tema ? ': busca enemigos de fiesta en las zonas, sueltan un título de recuerdo.' : ''), 'ok', 5000), 2500);
+  if (f && f.id !== antes) trasMision2(() => aviso(f.emoji + ' ' + f.nombre + (fiestaA.tema ? ': busca enemigos de fiesta en las zonas, sueltan un título de recuerdo.' : ''), 'ok', 5000));
 }
 const paramFiesta = mp => ({ g, camX, VW, SUELO, ancho: mp.ancho, t: performance.now(), noche: fiestaNoche, ligero, pueblo: mapaId === 'pueblo' });
 const hayFiesta = mp => fiestaA.lista.length && !instancia && !mp.instancia && !mp.coliseo && !mp.torre;
@@ -4053,9 +4099,9 @@ function dibujarGuia() {
 const TUTORIAL = [
   { id: 'mover', txt: () => TACTIL ? 'Desliza el joystick de la izquierda para moverte (hacia arriba, saltas)' : 'Muévete con las flechas o A / D', hecho: t => Math.abs(P.x - t.x0) > 120 },
   { id: 'ir', txt: () => 'Sigue la flecha amarilla hasta tu misión', hecho: t => (yo.kills || 0) > t.k0 || (MAPAS[mapaId].zona && !instancia) },
-  { id: 'atacar', txt: () => TACTIL ? 'Acércate y toca el botón de la espada (el que late): cada toque es un golpe. Mantenlo pulsado para seguir' : 'Acércate y pulsa Z o J: cada pulsación es un golpe. Mantén para seguir', hecho: t => (yo.kills || 0) > t.k0 },
+  { id: 'atacar', txt: () => TACTIL ? 'Toca la espada (el botón que late): tu duende va al goblin y le pega' : 'Pulsa Z o J: tu duende va al goblin y le pega', hecho: t => (yo.kills || 0) > t.k0 },
   { id: 'habilidad', txt: () => (CLASES[yo.clase] && CLASES[yo.clase].recurso === 'ira') ? 'Pega unas veces a un enemigo para juntar Ira (barra roja) y ' + (TACTIL ? 'toca el botón que late: ' : 'pulsa la tecla 1: ') + ((habsDe(yo.clase)[0] || {}).nombre || 'Golpe del Puma') : ('Usa una habilidad: ' + (TACTIL ? 'el botón que late' : 'tecla 1')), hecho: t => t.usoHab },
-  { id: 'mision', txt: () => (yo.mis && MISIONES[yo.mis.i] && yo.mis.p >= MISIONES[yo.mis.i].n ? 'Misión cumplida. Entrégala al Guardia Tito' : 'Completa la misión: la recompensa llega sola al cumplirla'), hecho: () => (yo.mis && yo.mis.i >= 1) },
+  { id: 'mision', txt: () => (yo.mis && MISIONES[yo.mis.i] && yo.mis.p >= MISIONES[yo.mis.i].n ? 'Misión cumplida. Entrégala al Guardia Tito' : (q => q && q.n > yo.mis.p ? '¡Muy bien! ' + (q.n - yo.mis.p === 1 ? 'Falta 1' : 'Faltan ' + (q.n - yo.mis.p)) + ' para tu premio' : 'Completa la misión: la recompensa llega sola')(yo.mis && MISIONES[yo.mis.i])), hecho: () => (yo.mis && yo.mis.i >= 1) },
 ];
 const tuto = { i: -1, x0: 0, k0: 0, usoHab: false, clave: '' };
 function pintarTutorial() {
@@ -4079,9 +4125,6 @@ function pintarTutorial() {
     if (pe) { try { if (window.dqPaso) window.dqPaso(pe, 'classic'); } catch (er) {} }
     // Recien entregada la primera mision: ahora si se ofrece ORIGINS (una vez).
     if (tuto.i === TUTORIAL.length) setTimeout(mostrarNuevo3d, 5000);
-    // Primera caza: se felicita y se enseña lo que falta del combate (habilidad y alejarse del rojo).
-    // Tercer argumento = duracion en ms (no prioridad, como en ORIGINS): con 1 desaparecia al instante.
-    if (paso.id === 'atacar') aviso('¡Bien hecho! Ahora usa tu habilidad. Si ves una zona roja que parpadea en el suelo, sal de ahí: viene un golpe fuerte.', 'ok', 7000);
     sfx('moneda', .3);
     { const a0 = $('acciones') && $('acciones').firstElementChild; if (a0) ponClase(a0, 'tuto-pulso', false); }
     return;
@@ -5738,7 +5781,7 @@ function barraMini(x, y, w, k, color) {
 // cuerpo vivo: sube en cada paso, se inclina hacia donde va, gira en vez de
 // voltearse de golpe, se aplasta al recibir un golpe y cae al morir.
 // Devuelve false si no hay arte (o no ha llegado): entonces se usa la hoja.
-function urlRig(ar) { return A + 'cazador/rig/' + ar + '.webp?v=556'; }
+function urlRig(ar) { return A + 'cazador/rig/' + ar + '.webp?v=557'; }
 function dibujarFiguraMon(o, def, x, alpha, nace, tinte, flash, extra, ahora) {
   const ar = arteDe(o.k, def);
   if (!ar) return false;
@@ -6806,6 +6849,7 @@ function sugerencias() {
   l.push('🎣 Para descansar: pesca en el estanque del pueblo y cocina con la Artesana.');
   return l.slice(0, 4);
 }
+function cajaManana() { const mn = textoManana(); return mn ? `<div class="mis-caja" style="padding:6px 10px"><b>🎁 ${esc(mn)}</b></div>` : ''; }
 function cajaSugerencias() {
   if (!yo || !yo.clase) return '';
   const mn = textoManana();
@@ -7121,7 +7165,8 @@ function pintarMision() {
     (lista && cercaDeTito() ? '<button class="btn" id="b-entregar" style="width:100%;padding:12px">Entregar misión</button>'
       : lista ? '<p class="centro" style="color:var(--ok)">Cumplida. Entrégasela al Guardia Tito en el pueblo (sigue la flecha amarilla o usa la Piedra de Hogar).</p>'
       : '<p class="centro">Vuelve cuando la termines.</p>') +
-    cajaSugerencias() + cajaExpedicion() + cajaPase() + cajaTiendaTemp() + cajaSemana() + cajaDiaria() + cajaTareas();
+    (i < 3 ? cajaManana()   // v557: en las 3 primeras, solo la mision y lo de mañana
+      : cajaSugerencias() + cajaExpedicion() + cajaPase() + cajaTiendaTemp() + cajaSemana() + cajaDiaria() + cajaTareas());
   conectarPase();
   const b = $('b-entregar');
   if (b) b.onclick = () => { sfx('boton', .3); mandar({ t: 'mision' }); };
@@ -8214,6 +8259,6 @@ inicio();
 requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
-if (location.hostname === 'localhost') window.__dq = { mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, abrirBuscador, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=556').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (location.hostname === 'localhost') window.__dq = { get guia() { return guiaActual(); }, mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, abrirBuscador, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
+if (TRAILER) import('./trailer.js?v=557').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));
