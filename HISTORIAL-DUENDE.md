@@ -291,6 +291,7 @@ Un mismo personaje, oro y skins valen en los dos juegos. Es una beta privada con
 | v555 Los diez que faltaban con esqueleto (28-dic-2026) | hongo, baba, saltarin, alma, fantasma, espectro, acechador, cristal, amatista y angel. `rig2d.js`: tipos `flota` (túnica por franjas que ondea, mangas con retraso) y `gelatina` (onda por la base y ojos que se bambolean); `gel` en `cuatro` (se aplasta y estira); `ala`, `halo` y `cola2` en el de dos piernas. `piezas.py` acepta hojas con fondo verde para los monstruos morados. 51 artes con rig. |
 | v556 Los primeros minutos en ORIGINS (28-dic-2026) | ATACAR lleva al duende hasta el monstruo cercano, de día hasta el Nv 5, HUD reducido en las misiones 1 y 2, tutorial reordenado, avisos aplazados |
 | v557 Los primeros minutos en CLASSIC (28-dic-2026) | ATACAR lleva al duende hasta el monstruo cercano (móvil y Nv 1-4), el recuadro del enemigo sigue al que golpeas, y la tarjeta del 3D, la fiesta, la leyenda y el aviso de invitado esperan a las primeras misiones |
+| v558 El élite raro perdona al nuevo (28-dic-2026) | En ORIGINS, el élite raro (Krampus en Navidad) y sus esbirros no persiguen ni dañan a un Nv 1-4 que no los ataca; el apuntado del nuevo los evita |
 ## Reglas del dueño (siguen vigentes)
 
 - Trabajo autónomo: mejorar, probar y publicar sin preguntar.

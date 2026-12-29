@@ -86,6 +86,7 @@ export function limpiarMapa(s) { mundo.mundoDe(s).mons.clear(); mundo.mundoDe(s)
 
 // ── PRUEBAS ──
 async function pruebas() {
+  if (process.env.DQ_SOLO === 'elite') { await pruebasElitePerdona(); return; }
   if (process.env.DQ_SOLO === 'dif3d') { await pruebasDificultad3d(); return; }
   if (process.env.DQ_SOLO === 'patio') { await pruebasPatio(); await pruebasSedeHerm(); await pruebasDurabilidad(); return; }
   if (process.env.DQ_SOLO === 'dur') { await pruebasDurabilidad(); return; }
@@ -678,6 +679,7 @@ async function pruebas() {
   await pruebasRecetario();
   await pruebasSocial3d();
   await pruebasEventos3d();
+  await pruebasElitePerdona();
   await pruebasTempAbismo();
   await pruebasCopias();
   await pruebasVincular();
@@ -904,6 +906,34 @@ async function pruebasAsedio3d() {
   chequear(![...mundo.m3.mons.values()].some(o => o.asedio && !o.muere), 'al terminar no quedan puerta ni guardián');
   mundo.nucleo = antes; [a.c.uid, b.c.uid] = uids;
   await dejar(a); await dejar(b);
+}
+
+// ── v558: EL ÉLITE RARO Y SUS ESBIRROS NO ATACAN AL NUEVO (Nv 1-4) SI ÉL NO EMPIEZA ──
+async function pruebasElitePerdona() {
+  console.log('Mundo 3D: el élite raro perdona al jugador nuevo');
+  const W3 = await import('../mmo/js/mundo3d.js');
+  const s = await entrar3d('NuevoElite3D', 'e11t');
+  const C = W3.campamentos((await import('../mmo/js/data.js')).MAPAS, (await import('../mmo/js/data.js')).MONSTRUOS).find(c => c.zona === 'noche' && !c.jefe);
+  const B = { x: C.x, z: C.z }, W = mundo.iniciar3d();
+  const monta = nv => {
+    for (const x of [...W.mons.values()]) if (!x.i3 && Math.hypot(x.x - B.x, x.z - B.z) < 60) W.mons.delete(x.id);
+    ponerNivel(s, nv, 'guerrero'); s.p = { x: B.x, z: B.z }; s.movBud = undefined; s.hp = s.st.maxHp; s.inv = 0; s.escudo = 0; s.esqInv = 0; s.muerto = false; s.au = {};
+    const o = mundo.crearEspecial3d('goblin_normal', B.x + 6, B.z, { zona: 'noche', nv: 6, hpX: 6, atkX: 1.3, ex: { raro: 1, nom: 'Prueba', af: 'furioso' }, expira: Date.now() + 6e5 });
+    const e = [-1, 1].map(l => mundo.crearEspecial3d('goblin_normal', B.x + 6, B.z + l * 3, { zona: 'noche', nv: 6, agresivo: true, ex: { esb: o.id }, expira: Date.now() + 6e5 }));
+    return { o, e };
+  };
+  const pasa = n => { for (let i = 0; i < n; i++) { s.p = { x: B.x, z: B.z }; s.movBud = undefined; tick(1); } };
+  const persigue = m => [m.o, ...m.e].filter(x => x.obj === s.id).length;
+  let m = monta(4); pasa(40);
+  chequear(persigue(m) === 0 && s.hp === s.st.maxHp, 'a un Nv 4 que no les pega no lo persiguen ni le quitan vida');
+  m.o.tel = { f: 'c', x: B.x, z: B.z, r: 5, ry: 0, en: Date.now(), dano: 1 }; pasa(3);
+  chequear(s.hp === s.st.maxHp, 'ni el golpe de área del élite le quita vida al nuevo que pasaba');
+  mundo.danar3d(m.o, 1, s); pasa(40);
+  chequear(m.o.obj === s.id && m.e.every(x => x.obj === s.id) && s.hp < s.st.maxHp, 'si el nuevo ataca al élite, él y sus esbirros se defienden');
+  m = monta(5); pasa(40);
+  chequear(m.e.some(x => x.obj === s.id) && s.hp < s.st.maxHp, 'desde el Nv 5 los esbirros atacan como siempre');
+  for (const x of [m.o, ...m.e]) W.mons.delete(x.id);
+  await dejar(s);
 }
 
 // ── RAROS, INVASIONES Y COFRES DEL 3D ──

@@ -22,7 +22,7 @@ import {
   armaDe, PASIVAS, FACCION_NV, VIGIA, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, multArma, talento, velMontura, xpParaSubir, costoReparacion,
   MATERIALES, NODO_CADA_MS, RECOLECTAR_MS, TALA, RARO_ZONA, raroDe, PESCA, hoyUTC, alaDe, MISIONES,
   habPorId, costoHab, GCD_MS, RECURSOS, MELEE, limpiarLook, MUNDIAL_CADA_MS, MUNDIAL_DURA_MS, proximoMundial, mundialDe, TIPO_HAB, DEBIL_EMO, premioBestiario,
-  NIVEL_MAX, NIVEL_FIN, ANCESTRAL } from '../../mmo/js/data.js';
+  NIVEL_MAX, NIVEL_FIN, ANCESTRAL, NOVATO_NV } from '../../mmo/js/data.js';
 import { MUNDO, NPCS3D, NPC_DIST, SPAWN3D, ARENA3D, CASAS, campamentos, revivirEn3d, zonaEn, esNoche, nodos3d, RECOGER_DIST, alturaEn, corrienteEnMundo } from '../../mmo/js/mundo3d.js';
 import { CUEVA, CUEVA_X0, caminable, enCueva, vistaCueva, pasoCueva, PORTAL_PUEBLO } from '../../mmo/js/cueva3d.js';
 import { ARQUETIPOS, ARQ_NIVEL_MIN, ESPECIAL, TIRADOR, CURANDERO, JEFE_FORMAS, JEFE_CONO, JEFE_LINEA, dentroForma, FURIA_MON, REMATES, ESTADOS_REMATE, REMATE_X, SINERGIA_X } from '../../mmo/js/combate3d.js';
@@ -1452,6 +1452,14 @@ export const Mundo3D = {
     return o;
   },
 
+  // v558: el elite raro (en fiestas, el Krampus) y sus esbirros dejan en paz al jugador nuevo (Nv 1-4)
+  // mientras el no les pegue a ellos: ni lo persiguen ni le alcanzan sus golpes de area.
+  perdona3(o, x) {
+    const e = o.ex3;
+    if (!e || !(e.raro || e.esb) || ((x.c && x.c.nivel) || 1) >= NOVATO_NV || o.obj === x.id || o.amen.has(x.id)) return false;
+    const jefe = e.esb && this.iniciar3d().mons.get(e.esb);
+    return !(jefe && jefe.amen.has(x.id));   // si ataca al elite, sus esbirros lo defienden
+  },
   ia3d(o, vivos, ahora) {
     const dt = 0.1;
     const casa = { x: o.hx, z: o.hz };
@@ -1562,7 +1570,7 @@ export const Mundo3D = {
     const vigia = !o.jefe && !o.cueva && !o.agresivo && !o.ex3 && !o.i3 && (o.nv || 0) >= VIGIA.nv;
     const meVe = x => { const dx = x.p.x - o.x, dz = x.p.z - o.z, d = Math.hypot(dx, dz) || 1; return d < VIGIA.cerca3 || (dx * Math.sin(o.ry || 0) + dz * Math.cos(o.ry || 0)) / d > VIGIA.cono; };
     if (!s && (o.jefe || o.cueva || o.agresivo || vigia) && !o.vuelve) {
-      const cerca = vivos.find(x => !this.refugio3(x) && dist(x.p, o) < (o.agresivo ? 20 : o.jefe ? 16 : vigia ? VIGIA.m3 : 11) && (!vigia || meVe(x)) && !this.aura(x, 'sigilo') && !(x.h > 8) && ve(x.p.x, x.p.z) && enSuIsla(x) && (o.cueva || enAbismo(o.x) || zonaEn(x.p.x, x.p.z) !== 'pueblo'));
+      const cerca = vivos.find(x => !this.refugio3(x) && !this.perdona3(o, x) && dist(x.p, o) < (o.agresivo ? 20 : o.jefe ? 16 : vigia ? VIGIA.m3 : 11) && (!vigia || meVe(x)) && !this.aura(x, 'sigilo') && !(x.h > 8) && ve(x.p.x, x.p.z) && enSuIsla(x) && (o.cueva || enAbismo(o.x) || zonaEn(x.p.x, x.p.z) !== 'pueblo'));
       if (cerca) {
         o.obj = cerca.id; s = cerca;
         // En la cueva acude el grupo entero de esa sala.
@@ -1595,7 +1603,7 @@ export const Mundo3D = {
       let dio = 0;
       const furioso = o.ex3 && o.ex3.af === 'furioso' && o.hp < o.max * 0.3 ? 1.5 : 1;
       for (const x of vivos) {
-        if (x.muerto || x.h > 4 || !dentroForma(T, x.p.x, x.p.z) || !(enA || zonaEn(x.p.x, x.p.z) !== 'pueblo') || !enSuIsla(x)) continue;
+        if (x.muerto || x.h > 4 || this.perdona3(o, x) || !dentroForma(T, x.p.x, x.p.z) || !(enA || zonaEn(x.p.x, x.p.z) !== 'pueblo') || !enSuIsla(x)) continue;
         const hp0 = x.hp;
         this.herir(x, o.atk * T.dano * furioso, { id: o.id, suelo: o.suelo, tel: 1 });
         if (x.hp < hp0 || x.muerto) dio++;
