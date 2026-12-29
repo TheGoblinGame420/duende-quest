@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=559';
+import { FIESTAS } from './calendario.js?v=560';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 559;
+export const VERSION = 560;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,12 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 302, fecha: '29 dic 2026', items: [
+    'Rondas de entrenamiento: si tu misión pide un enemigo muy fuerte para ti, cada 12 monstruos de tu altura te dan oro, experiencia y una poción. Verás tu cuenta en el recuadro de la misión.',
+    'CLASSIC (2D): mientras subes de nivel, la flecha te lleva con los vecinos de la zona: pides su encargo, lo cazas y vuelves a cobrar.',
+    'CLASSIC (2D) en el celular: si un pájaro o un fantasma vuela sobre ti, toca la espada y tu duende salta y le pega.',
+    'ORIGINS (3D): mientras subes de nivel, la luz amarilla sigue la historia de tu zona en vez de mandarte siempre al mismo campamento.',
+  ] },
   { n: 301, fecha: '29 dic 2026', items: [
     'Si tu misión pide un enemigo muy fuerte para ti (como el Sabueso Infernal), el juego te dice hasta qué nivel subir y la flecha te lleva a cazar algo a tu medida.',
     'ORIGINS (3D): en el celular, el recuadro de la misión se lee entero y el aviso de misión nueva sale al momento.',
@@ -2824,6 +2830,18 @@ export const MISIONES = [
 // de tu nivel o hasta 5 por debajo, para que no se cumpla farmeando la
 // primera zona con un personaje alto.
 export const DIARIA = { nombre: 'Caza del día', n: 25 };
+// ── RONDAS DE ENTRENAMIENTO ── (v560) Cuando la mision principal pide un monstruo muy superior, el camino hasta ese
+// nivel eran 100+ presas sin ninguna meta. Cada RONDA.n presas de tu altura pagan un premio chico (lo cuenta el
+// servidor en c.ent). La XP va por presa y no por nivel, para no acortar el camino: equivale a 2 presas de cada 12.
+export const RONDA = { n: 12, margen: 3 };
+// Niveles que faltan para la mision en curso si aun no conviene ir (0 = ya esta a tu alcance). En el 3D el jefe se evita antes.
+export function nivelesQueFaltan(mis, nivel, es3d) {
+  const q = mis && MISIONES[mis.i], m = q && MONSTRUOS[q.tipo];
+  if (!m || (mis.p || 0) >= q.n) return 0;
+  const min = es3d && m.jefe ? 3 : 4, d = m.nivel - nivel;
+  return d >= min ? d - min + 1 : 0;
+}
+export const premioRonda = (nivel, xpPresa) => ({ xp: Math.max(1, Math.round(xpPresa * 2)), oro: 5 * nivel, pocion: 1 });
 export function premioDiaria(nivel) { return { xp: Math.round(xpParaSubir(nivel) * 0.3), oro: 40 * nivel, pocion: 3 }; }
 // Dia de juego: empieza a la medianoche de Lima (UTC-5, Peru no cambia de hora).
 // Antes era UTC y el reinicio caia a las 19:00, en plena hora punta. Los nombres

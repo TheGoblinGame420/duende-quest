@@ -86,6 +86,7 @@ export function limpiarMapa(s) { mundo.mundoDe(s).mons.clear(); mundo.mundoDe(s)
 
 // ── PRUEBAS ──
 async function pruebas() {
+  if (process.env.DQ_SOLO === 'ronda') { await pruebasRonda(); return; }
   if (process.env.DQ_SOLO === 'elite') { await pruebasElitePerdona(); return; }
   if (process.env.DQ_SOLO === 'dif3d') { await pruebasDificultad3d(); return; }
   if (process.env.DQ_SOLO === 'patio') { await pruebasPatio(); await pruebasSedeHerm(); await pruebasDurabilidad(); return; }
@@ -680,6 +681,7 @@ async function pruebas() {
   await pruebasSocial3d();
   await pruebasEventos3d();
   await pruebasElitePerdona();
+  await pruebasRonda();
   await pruebasTempAbismo();
   await pruebasCopias();
   await pruebasVincular();
@@ -909,6 +911,23 @@ async function pruebasAsedio3d() {
 }
 
 // ── v558: EL ÉLITE RARO Y SUS ESBIRROS NO ATACAN AL NUEVO (Nv 1-4) SI ÉL NO EMPIEZA ──
+// ── v560: RONDAS DE ENTRENAMIENTO MIENTRAS LA MISION PIDE A ALGUIEN MUY SUPERIOR ──
+async function pruebasRonda() {
+  console.log('Rondas de entrenamiento');
+  const D = await import('../mmo/js/data.js');
+  const s = await entrar3d('Ronda3D', 'e12a');
+  const presa = (k, x = {}) => mundo.dar(s, 0, 0, { k, nv: D.MONSTRUOS[k].nivel, id: 1, ...x }, 1, true);
+  ponerNivel(s, 8, 'guerrero'); s.c.mis = { i: 7, p: 0 }; s.c.ent = 0;   // La corona del caballero (jefe Nv 14)
+  s.c.pw.pocion = 5; for (let i = 0; i < D.RONDA.n - 1; i++) presa('pajaro');
+  chequear(s.c.ent === D.RONDA.n - 1 && s.c.pw.pocion === 5, 'ronda: cuenta cada presa de tu altura');
+  const oro = s.c.oro; presa('pajaro');
+  chequear(s.c.ent === 0 && s.c.pw.pocion === 6 && s.c.oro >= oro + 40, 'ronda: al completarla paga oro y una poción y vuelve a empezar');
+  presa('goblin_normal'); presa('jefe_sabueso', { jefe: true });
+  chequear(s.c.ent === 0, 'ronda: ni los muy débiles ni los jefes cuentan');
+  ponerNivel(s, 12, 'guerrero'); s.c.mis = { i: 7, p: 0 }; presa('goblin_knight');
+  chequear(s.c.ent === 0, 'ronda: con la misión a tu alcance no hay ronda');
+  chequear(D.nivelesQueFaltan({ i: 7, p: 0 }, 8, true) === 4 && D.nivelesQueFaltan({ i: 7, p: 0 }, 8, false) === 3 && D.nivelesQueFaltan({ i: 7, p: 1 }, 8, true) === 0 && D.nivelesQueFaltan({ i: 999, p: 0 }, 8) === 0, 'ronda: niveles que faltan');
+}
 async function pruebasElitePerdona() {
   console.log('Mundo 3D: el élite raro perdona al jugador nuevo');
   const W3 = await import('../mmo/js/mundo3d.js');

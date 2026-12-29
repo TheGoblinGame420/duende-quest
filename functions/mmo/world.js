@@ -13,7 +13,7 @@
 // ═══════════════════════════════════════════════════════
 
 import {
-  armaPara, xpPorNivel, PVP_PROTEGE_MS, DASH2D, MAPAS, MONSTRUOS, statsMonstruo, statsJugador, xpParaSubir, SKINS, precioOro, ARMAS, PODERES, MISIONES, DIARIA, premioDiaria, hoyUTC,
+  armaPara, xpPorNivel, PVP_PROTEGE_MS, DASH2D, MAPAS, MONSTRUOS, statsMonstruo, statsJugador, xpParaSubir, SKINS, precioOro, ARMAS, PODERES, MISIONES, DIARIA, premioDiaria, RONDA, nivelesQueFaltan, premioRonda, hoyUTC,
   FORJA_MAX, costoForja, multForja,
   RANURAS, RAREZAS, BOLSA_MAX, baseItem, precioVenta, nombreItem, costoReforja, textoBonos,
   LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, RACHA_HITOS, LOGROS, MUNDIAL_DURA_MS, proximoMundial,
@@ -2292,7 +2292,7 @@ export class MmoWorld {
       nombre: c.nombre, nivel: c.nivel, xp: c.nivel >= NIVEL_MAX ? (c.mae || {}).p || 0 : c.xp, xpSig: c.nivel >= NIVEL_MAX ? MAESTRIA_XP : xpParaSubir(c.nivel), mae: (c.mae || {}).n || 0, oro: c.oro,
       hp: Math.ceil(s.hp), maxHp: s.st.maxHp, atk: s.st.atk, def: s.st.def,
       arma: c.arma, armas: c.armas, skin: c.skin, skins: c.skins, pw: c.pw,
-      ap: c.ap || null, ley: c.ley | 0, kills: c.kills, jefes: c.jefes, muerto: s.muerto, mis: c.mis, forja: c.forja,
+      ap: c.ap || null, ley: c.ley | 0, kills: c.kills, jefes: c.jefes, muerto: s.muerto, mis: c.mis, forja: c.forja, ent: c.ent | 0,
       eq: c.eq, bolsa: c.bolsa, logros: c.logros, titulo: c.titulo, mundiales: c.mundiales, login: c.login, crit: s.st.crit,
       clase: c.clase, rec: Math.round(s.rec || 0), recMax: s.st.recMax, combo: s.combo || 0, mazDia: c.mazDia || null, mazmorras: c.mazmorras || 0, torreSem: this.torreSem(c).max, torreMax: c.torreMax || 0, exped: c.exped || null, nVisitadas: c.nVisitadas || 0, visitadas: c.visitadas || [], especies: c.especies || {}, nEspecies: c.nEspecies || 0, dorados: c.dorados || 0, seca: c.seca || 0, secaEp: c.secaEp || 0, exped8: c.exped8 || 0, peces: c.peces || 0, expediciones: c.expediciones || 0, duelosG: c.duelosG || 0, desafioMax: c.desafioMax || 0, amigosN: c.amigos || 0, desafio: c.desafio || {}, ...Object.fromEntries(TEMPORADAS.map(t => [t.campo, c[t.campo] || 0])), chicha: this.infoChicha(c), temp: (temporadaDe() || {}).id || '', herm: c.herm || null, pid: pub(c.uid), descanso: c.descanso || 0, tareas: this.infoTareas(c), mat: c.mat || {}, tal: c.tal || {}, talGratis8: !c.talR8 ? 1 : 0, best: c.best || {}, bestR: c.bestR || {}, sellos: c.sellos || {},
       boveda: c.boveda, bovedaOpc: c.bovedaOpc || null, pase: this.infoPase(c), banda: this.infoBanda(c), runas: c.runas || {}, gestaCob: c.gestaCob || null, cuevaHoy: c.cuevaDia && c.cuevaDia.d === hoyUTC() ? Math.min(3, c.cuevaDia.n) : 0, cuevaRec: c.cuevaRecord || 0, cuevaEsp: Math.max(0, (c.cuevaFinT || 0) + CUEVA_REPONE_MS - Date.now(), (c.cuevaCreadaT || 0) + CUEVA_NUEVA_MS - Date.now()), recetas: c.recetas || {}, bestD: c.bestD || {},
@@ -2320,7 +2320,7 @@ export class MmoWorld {
   // CLASSIC 2D: lo mismo pero al momento (sin tick3d): 'yoC' de ~250 B por
   // caza en vez del 'yo' entero; con AUTO continuo ahorra datos moviles.
   yoLuego(s, full) { if (!s.m3) { if (full) return this.actualizarYo(s); return this.enviar(s, { t: 'yoC', yo: { ...this.datosCaza(s), best: s.c.best || {}, bestR: s.c.bestR || {}, sellos: s.c.sellos || {} } }); } s.yoPend = full || s.yoPend === 'full' ? 'full' : 'caza'; }
-  datosCaza(s) { const c = s.c, max = c.nivel >= NIVEL_MAX; return { nivel: c.nivel, xp: max ? (c.mae || {}).p || 0 : c.xp, xpSig: max ? MAESTRIA_XP : xpParaSubir(c.nivel), mae: (c.mae || {}).n || 0, oro: c.oro, kills: c.kills, jefes: c.jefes, mis: c.mis, diaria: c.diaria, pw: c.pw, descanso: c.descanso || 0, mat: c.mat || {}, frag: c.frag || 0, ...(c.huevo ? { huevo: this.infoHuevo(c) } : null) }; }
+  datosCaza(s) { const c = s.c, max = c.nivel >= NIVEL_MAX; return { nivel: c.nivel, xp: max ? (c.mae || {}).p || 0 : c.xp, xpSig: max ? MAESTRIA_XP : xpParaSubir(c.nivel), mae: (c.mae || {}).n || 0, oro: c.oro, kills: c.kills, jefes: c.jefes, mis: c.mis, ent: c.ent | 0, diaria: c.diaria, pw: c.pw, descanso: c.descanso || 0, mat: c.mat || {}, frag: c.frag || 0, ...(c.huevo ? { huevo: this.infoHuevo(c) } : null) }; }
   vaciarYo(s, ahora) {
     if (!s.yoPend || ahora - (s.yoT || 0) < 1000) return;
     if (s.yoPend === 'full') return this.actualizarYo(s);
@@ -2982,7 +2982,7 @@ export class MmoWorld {
         // Llegaste a tiempo: quien se unio con la fiesta ya empezada cobra doble sus primeras 80.
         if ((c.creado || 0) >= tp.ini && (c[tp.campo] || 0) < 80) {
           cal += Math.min(cal, 80 - (c[tp.campo] || 0));   // el doble solo hasta llegar a 80
-          if (c.tardeAv !== tp.id) { c.tardeAv = tp.id; this.enviar(s, { t: 'toast', ok: true, m: `🎉 Llegaste a tiempo: tus primeras ${tp.emoji} ${tp.cosas} cuentan doble` }); }
+          if (c.tardeAv !== tp.id) { c.tardeAv = tp.id; this.enviar(s, { t: 'toast', ok: true, m: `🎉 ¡Llegaste a tiempo! Al principio te cuentan doble: ${tp.emoji} ${tp.cosas}` }); }
         }
         c[tp.campo] = (c[tp.campo] || 0) + cal; this.sumarTempGlobal(tp, cal0);
         if (this.progresoFiesta) this.progresoFiesta(s, 'obj', cal0);   // calendario de la fiesta (tareas.js)
@@ -3084,6 +3084,17 @@ export class MmoWorld {
       if (o.jefe || (o.nv || MONSTRUOS[o.k].nivel) >= c.nivel - 10) this.puntoGesta(s, o.jefe ? 'jefe' : 'caza');
       this.progresoTarea(s, 'caza', o, n || 1);
       if (o.jefe && !o.mazmorra && !o.cueva && !MONSTRUOS[o.k].mundial) this.progresoTarea(s, 'jefe', o);
+    }
+    // v560: rondas de entrenamiento mientras la mision principal pide a alguien muy superior.
+    if (o && participo !== false && !o.jefe && (o.nv || MONSTRUOS[o.k].nivel) >= c.nivel - RONDA.margen && nivelesQueFaltan(c.mis, c.nivel, !!s.m3)) {
+      c.ent = (c.ent | 0) + 1;
+      if (c.ent >= RONDA.n) {
+        c.ent = 0;
+        const pr = premioRonda(c.nivel, statsMonstruo(o.k).xp * xpPorNivel(MONSTRUOS[o.k].nivel, c.nivel));
+        c.oro += pr.oro; c.pw.pocion = Math.min(99, (c.pw.pocion || 0) + pr.pocion);
+        this.enviar(s, { t: 'toast', m: `¡Ronda de entrenamiento lista! +${pr.oro} oro · +${pr.xp} XP · 1 poción.`, ok: true });
+        this.sumarXp(s, pr.xp);
+      }
     }
     // Mision en curso: cuenta si el monstruo es el que pide.
     const q = MISIONES[c.mis.i];

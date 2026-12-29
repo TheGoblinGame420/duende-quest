@@ -293,6 +293,7 @@ Un mismo personaje, oro y skins valen en los dos juegos. Es una beta privada con
 | v557 Los primeros minutos en CLASSIC (28-dic-2026) | ATACAR lleva al duende hasta el monstruo cercano (móvil y Nv 1-4), el recuadro del enemigo sigue al que golpeas, y la tarjeta del 3D, la fiesta, la leyenda y el aviso de invitado esperan a las primeras misiones |
 | v558 El élite raro perdona al nuevo (28-dic-2026) | En ORIGINS, el élite raro (Krampus en Navidad) y sus esbirros no persiguen ni dañan a un Nv 1-4 que no los ataca; el apuntado del nuevo los evita |
 | v559 Entrenar antes del jefe (29-dic-2026) | CLASSIC: con la misión 4+ niveles por encima, flecha y recuadro mandan a entrenar (`entrenoDe`); ORIGINS: ATACAR lleva a la presa del campamento de entreno, recuadro móvil de dos líneas y aviso de misión nueva sin cola |
+| v560 Del nivel 5 al 11 con metas cortas (29-dic-2026) | Había ~150 presas sin meta entre las misiones 7 y 8. Rondas de entrenamiento (`RONDA`, `c.ent`): 12 presas de tu altura pagan oro, XP y una poción; 2D: la guía usa los encargos de los vecinos; 3D: usa la secundaria de la zona; 2D táctil: ATACAR salta para dar a los que vuelan |
 ## Reglas del dueño (siguen vigentes)
 
 - Trabajo autónomo: mejorar, probar y publicar sin preguntar.
