@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=555';
+import { FIESTAS } from './calendario.js?v=556';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 555;
+export const VERSION = 556;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 298, fecha: '28 dic 2026', solo3d: true, gancho: 'En el celular, toca ATACAR y tu duende va solo hasta el monstruo cercano y le pega.', items: [
+    'En el celular, si tocas ATACAR y el monstruo está a unos pasos, tu duende va hasta él y le pega. Un toque, un golpe; si mueves el joystick, mandas tú.',
+    'Empezar es más fácil: de día hasta el nivel 5, menos botones y avisos en las dos primeras misiones, y primero el premio de la misión y luego las alas.',
+    'En el celular, la tarjeta de historia ya no tapa ATACAR en plena pelea: se guarda y vuelve cuando terminas.',
+  ] },
   { n: 297, fecha: '28 dic 2026', items: [
     'Los monstruos que faltaban ya se mueven con esqueleto: el Fantasma, el Espectro y el Alma flotan con la tela ondeando y estiran los brazos para atacar; la Babosa se arrastra y se lanza hacia delante.',
     'El Hongo camina con sus raíces, el Ojo Saltarín se aplasta y rebota, el Acechador corre con sus tentáculos y el Cangrejo de Cristal golpea con la pinza. La Araña de Amatista, en DUENDE CAZADOR; el Ángel Caído bate las alas en CLASSIC (2D).',
@@ -3610,6 +3615,7 @@ export const solesDeStars = st => 'S/ ' + (Math.round(st * STAR_TIENDA_USD * PEN
 // qr: imagen opcional con el QR de Yape del dueño (p. ej. '/assets/pagos/yape.png').
 // Sin numero publicado se cobra como el Pase de Chicha Wars (2-dic-2026): el jugador
 // escribe por WhatsApp con su codigo, El Duende le pasa el Yape y entrega a mano.
+export const NOVATO_NV = 5;   // v556: por debajo, en el 3D es de día y la noche no endurece a los monstruos
 export const PAGO_LOCAL = { nombre: 'Yape / Plin', numero: '', titular: '', qr: '', whatsapp: '51900877863' };
 export const pagoLocalActivo = () => !!String(PAGO_LOCAL.numero || PAGO_LOCAL.whatsapp || '').trim();
 export const waPedido = (codigo, nombre, monto) => 'https://wa.me/' + PAGO_LOCAL.whatsapp + '?text=' + encodeURIComponent(`Hola, quiero pagar por Yape mi pedido #${codigo} de Duende Quest: ${nombre} (S/ ${monto}). ¿A qué número yapeo?`);

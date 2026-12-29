@@ -4068,6 +4068,7 @@ async function pruebasPatio() {
       const oN = { nv: 5, atk: 10 }; t.p = { x: sx + 150, z: sz + 150 }; delete kS.pt.fogata;
       chequear(mundo.nocheMon3(oN, t) === K.SUPERV.noche, 'de noche, a campo abierto, los monstruos pegan más');
       chequear(mundo.nocheMon3({ ...oN, jefe: 1 }, t) === 1, 'los jefes no cambian de noche');
+      { const nvN = t.c.nivel; t.c.nivel = 4; chequear(mundo.nocheMon3(oN, t) === 1, 'a un jugador nuevo (Nv 1-4) la noche no lo castiga'); t.c.nivel = 5; chequear(mundo.nocheMon3(oN, t) === K.SUPERV.noche, 'desde el Nv 5 la noche ya pesa'); t.c.nivel = nvN; }
       const cB = K.baseCentro(kS); t.p = { x: cB.x + 3, z: cB.z + 3 };
       chequear(mundo.nocheMon3(oN, t) === K.SUPERV.noche, 'en tu base sin fogata la noche también pesa');
       kS.pt.fogata = 1;

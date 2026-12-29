@@ -12,7 +12,7 @@
 //   'ampliar'            → sube la casa de nivel · 'like' → ❤ a la casa que visitas (1 por casa y día)
 // Datos y precios: mmo/js/casa.js. Nada de dinero real, mTON ni $DUENDE.
 // ═══════════════════════════════════════════════════════
-import { MAPAS, limpiarNombre, RANURAS, nombreItem } from '../../mmo/js/data.js';
+import { NOVATO_NV, MAPAS, limpiarNombre, RANURAS, nombreItem } from '../../mmo/js/data.js';
 import { dentroCasa, casaGeo, muroVida, muroMax, CASA, CASA_NIVELES, CASA_NV_MAX, MUEBLES, confortCasa, bendicionDe, BENDICION, PATIO, ESTRUCTURAS, depositoDe, costoEstructura, BASE3D, BASE_LEJOS, BASE_MOVER_MS, BASE_IDS, baseCentro, BASE_DEF, PARCELA, ARMERO, armeroMax, BANCO, parcelaChoca, posEstr, baseAMundo, huecoEstr, sitioBase, OBRA_MAT, OBRA_IDS, TALLER_MAX, PARTES, PARTE_IDS, BONO_CASA, confortBase, VISITA_LISTA, CAMA_REV, camaRevivir, SUPERV, HERR, HERR_NV, herrNv, piezasDe, BOLSA, COFRE_MATS } from '../../mmo/js/casa.js';
 import { MUNDO, alturaEn, pendienteEn, zonaEn, esNoche } from '../../mmo/js/mundo3d.js';
 import { NIVEL_MAX, nombreCriatura, xpParaSubir, DESCANSO_MAX, MATERIALES } from '../../mmo/js/data.js';
@@ -250,7 +250,7 @@ export const Casa = {
   fogata3(s) { return !!(s && s.c && s.c.casa && s.c.casa.pt && s.c.casa.pt.fogata && !s.i3 && this.enBase3d(s)); },
   // Multiplicador del golpe de un monstruo de noche (1 si no toca).
   nocheMon3(o, s) {
-    if (!esNoche(Date.now()) || !o || o.jefe || o.mundial3 || o.guardian || o.i3 || !s || s.i3 || s.p.x > 2000) return 1;
+    if (!esNoche(Date.now()) || !o || o.jefe || o.mundial3 || o.guardian || o.i3 || !s || s.i3 || s.p.x > 2000 || (s.c.nivel || 1) < NOVATO_NV) return 1;   // v556: a los nuevos la noche no los castiga
     if (zonaEn(s.p.x, s.p.z) === 'pueblo' || this.fogata3(s)) return 1;
     return SUPERV.noche;
   },
