@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=560';
+import { FIESTAS } from './calendario.js?v=561';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 560;
+export const VERSION = 561;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,12 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 303, fecha: '29 dic 2026', items: [
+    'CLASSIC (2D): cuando cumples tu misión lejos de casa, el botón «Al pueblo» te lleva de vuelta en 3 segundos. Úsalo sin enemigos encima: un golpe lo corta.',
+    'CLASSIC (2D): si un vecino pide el mismo monstruo que tu misión, la flecha te lleva primero con él y cobras los dos premios con la misma caza.',
+    'ORIGINS (3D) en el celular: al llegar a tu misión, ATACAR lleva a tu duende hasta el monstruo que buscas.',
+    'ORIGINS (3D): el aviso de una invasión que aún no empieza ya no tapa tu misión.',
+  ] },
   { n: 302, fecha: '29 dic 2026', items: [
     'Rondas de entrenamiento: si tu misión pide un enemigo muy fuerte para ti, cada 12 monstruos de tu altura te dan oro, experiencia y una poción. Verás tu cuenta en el recuadro de la misión.',
     'CLASSIC (2D): mientras subes de nivel, la flecha te lleva con los vecinos de la zona: pides su encargo, lo cazas y vuelves a cobrar.',
@@ -2283,6 +2289,7 @@ export function costoHab(h, recMax, espec, arma) {
 export const VARA = { rango: 430, cdMs: 700, mult: 1.1 };
 // Piedra de hogar: volver al pueblo tras 6 s quieto.
 export const HOGAR_MS = 6000;
+export const HOGAR_ENTREGA_MS = 3000;   // v561: con la mision principal cumplida, la mitad (vas a entregarla)
 export const HOGAR_CD_MS = 60000;
 // Estados que viajan en cada foto del servidor (bits).
 export const FJ = { escudo: 1, fuego: 2, muerto: 4, escudoPoder: 8, renovar: 16, muro: 32, evasion: 64, bloque: 128, sigilo: 256, lanza: 512, grito: 1024, supresion: 2048, aturdido: 4096 };

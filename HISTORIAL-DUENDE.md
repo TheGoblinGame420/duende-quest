@@ -294,6 +294,7 @@ Un mismo personaje, oro y skins valen en los dos juegos. Es una beta privada con
 | v558 El élite raro perdona al nuevo (28-dic-2026) | En ORIGINS, el élite raro (Krampus en Navidad) y sus esbirros no persiguen ni dañan a un Nv 1-4 que no los ataca; el apuntado del nuevo los evita |
 | v559 Entrenar antes del jefe (29-dic-2026) | CLASSIC: con la misión 4+ niveles por encima, flecha y recuadro mandan a entrenar (`entrenoDe`); ORIGINS: ATACAR lleva a la presa del campamento de entreno, recuadro móvil de dos líneas y aviso de misión nueva sin cola |
 | v560 Del nivel 5 al 11 con metas cortas (29-dic-2026) | Había ~150 presas sin meta entre las misiones 7 y 8. Rondas de entrenamiento (`RONDA`, `c.ent`): 12 presas de tu altura pagan oro, XP y una poción; 2D: la guía usa los encargos de los vecinos; 3D: usa la secundaria de la zona; 2D táctil: ATACAR salta para dar a los que vuelan |
+| v561 Del nivel 11 al 20 (29-dic-2026) | 2D: botón contextual «Al pueblo» (`hogarUtil`) con la misión cumplida y Piedra de Hogar en 3 s (`HOGAR_ENTREGA_MS`); la guía manda antes con el vecino que pide el mismo monstruo o que ya tiene premio. 3D: ATACAR se acerca a la presa de cualquier misión de caza en el celular; la cuenta atrás de la invasión va debajo de la misión con la caja plegada. Jefes medidos en 3D (Nv 14 y Nv 20): quieto se pierde; moviéndose ganan todas las clases (mago y sacerdote, el Nv 20 desde el Nv 18). Sin cambios de balance. |
 ## Reglas del dueño (siguen vigentes)
 
 - Trabajo autónomo: mejorar, probar y publicar sin preguntar.

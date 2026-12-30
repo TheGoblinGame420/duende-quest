@@ -251,6 +251,13 @@ async function pruebas() {
   await r.mandar({ t: 'regreso' });
   tick(61);
   chequear(r.k === 'pueblo', 'llega al pueblo');
+  // v561: con la misión principal cumplida tarda la mitad; sin cumplirla, los 6 s de siempre.
+  { const mis0 = r.c.mis;
+    await aMapa(r, 'noche', 900); limpiarMapa(r); r.cdHogar = 0; avanzar(1000); r.c.mis = { i: 0, p: 0 };
+    await r.mandar({ t: 'regreso' }); tick(35); chequear(r.k !== 'pueblo' && !!r.cast, 'piedra: sin misión cumplida, a los 3,5 s aún no llega');
+    await r.mandar({ t: 'cancelar' }); avanzar(2000); r.c.mis = { i: 0, p: 5 }; limpiarMapa(r);
+    await r.mandar({ t: 'regreso' }); tick(33); chequear(r.k === 'pueblo', 'piedra: con la misión cumplida llega en 3 s');
+    r.c.mis = mis0; r.cdHogar = 0; }
 
   console.log('Grupos');
   const a1 = await entrar('Uno', 6), a2 = await entrar('Dos', 7), a3 = await entrar('Tres', 8);

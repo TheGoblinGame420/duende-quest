@@ -11,7 +11,7 @@
 // objetivo" y aqui se valida alcance, recurso, tiempos y objetivo.
 // ═══════════════════════════════════════════════════════
 import {
-  MAPAS, CLASES, RECURSOS, habPorId, costoHab, CLASE_FIJA_NV, claseElegida, GCD_MS, VARA, HOGAR_MS, HOGAR_CD_MS,
+  MAPAS, CLASES, RECURSOS, habPorId, costoHab, CLASE_FIJA_NV, claseElegida, GCD_MS, VARA, HOGAR_MS, HOGAR_ENTREGA_MS, HOGAR_CD_MS, MISIONES,
   ARMAS, SKINS, ATAQUE_CD_MS, ALCANCE_BASE, COMBO_MULT, multForja, multArma, FIS, FJ, FM,
   armaDe, armaPara, PASIVAS, ESPECS, ESPEC_NIVEL, especDe, MONTURAS, MONTAR_MS, talento, hoyUTC,
 } from '../../mmo/js/data.js';
@@ -696,8 +696,9 @@ export const Combate = {
     if (ahora < (s.gcdHasta || 0)) return;
     if (ahora < (s.cdHogar || 0)) return this.no(s, `La Piedra de Hogar se recarga en ${Math.ceil((s.cdHogar - ahora) / 1000)} s.`);
     s.gcdHasta = ahora + GCD_MS;
-    s.cast = { h: 'hogar', fin: ahora + HOGAR_MS, x: s.x, y: s.y, tg: 0 };
-    this.aClave(s.k, { t: 'cast', p: s.id, id: 'hogar', ms: HOGAR_MS });
+    const q = MISIONES[(s.c.mis || {}).i], ms = q && s.c.mis.p >= q.n ? HOGAR_ENTREGA_MS : HOGAR_MS;
+    s.cast = { h: 'hogar', fin: ahora + ms, x: s.x, y: s.y, tg: 0 };
+    this.aClave(s.k, { t: 'cast', p: s.id, id: 'hogar', ms });
   },
 
   // ── CADA TICK ──

@@ -18,35 +18,35 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe, RONDA,
-} from './data.js?v=560';
-import { vasijasDe } from './vasijas2d.js?v=560';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=560';   // monstruos con el arte del duende y animacion por malla (v450)
-import { rigListo, moverRig, tintarRig } from './rig2d.js?v=560';   // monstruos con esqueleto (v549)
-import { iniciarRegalo } from './regalo.js?v=560';
-import * as vivo from '/js/vivo.js?v=560';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=560';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=560';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=560';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=560';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=560';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=560';
-import { franjaInstalar } from '/js/instalar.js?v=560';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=561';
+import { vasijasDe } from './vasijas2d.js?v=561';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=561';   // monstruos con el arte del duende y animacion por malla (v450)
+import { rigListo, moverRig, tintarRig } from './rig2d.js?v=561';   // monstruos con esqueleto (v549)
+import { iniciarRegalo } from './regalo.js?v=561';
+import * as vivo from '/js/vivo.js?v=561';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=561';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=561';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=561';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=561';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=561';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=561';
+import { franjaInstalar } from '/js/instalar.js?v=561';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { NOVATO_NV, SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=560';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=560';
-import { ambienteDe } from './calendario.js?v=560';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=560';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=560';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=560';
-import { crearPase } from '/js/pase-ui.js?v=560';
-import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=560';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
-import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=560';
-import { crearCasaUI } from '/js/casa-ui.js?v=560';
-import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=560';   // v486: arma propia
-import { verArmaPropia } from './armapropia.js?v=560';   // v485: la casa del duende
-import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=560';
+import { NOVATO_NV, SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=561';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=561';
+import { ambienteDe } from './calendario.js?v=561';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=561';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=561';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=561';
+import { crearPase } from '/js/pase-ui.js?v=561';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=561';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
+import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=561';
+import { crearCasaUI } from '/js/casa-ui.js?v=561';
+import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=561';   // v486: arma propia
+import { verArmaPropia } from './armapropia.js?v=561';   // v485: la casa del duende
+import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=561';
 //   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=560';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=561';   // ventana de mascotas místicas (la misma en ORIGINS)
 // Sin un toque del jugador Chrome bloquea la vibracion y lo apunta como error en la consola: se espera al primer toque.
 try { const v0 = navigator.vibrate && navigator.vibrate.bind(navigator), ua = navigator.userActivation; if (v0 && ua && !navigator.__dqVib) { navigator.__dqVib = 1; navigator.vibrate = p => ua.hasBeenActive ? v0(p) : false; } } catch (e) {}
 
@@ -1809,7 +1809,15 @@ function cercano() {
   if (!instancia) for (const v of vecinosDe(mapaId)) if (Math.abs(P.x - v.x) < 90) return { tipo: 'vecino', v };
   if (tienePiedra(mapaId) && !instancia && Math.abs(P.x - PIEDRA_X) < 60) return { tipo: 'piedra' };
   if (mapaId === 'pueblo' && Math.abs(P.x - VITRINA_X) < 40) return { tipo: 'vitrina' };
-  return nodoCercano() || pesqueroCercano() || cofreCercano();
+  return nodoCercano() || pesqueroCercano() || cofreCercano() || (hogarUtil() ? { tipo: 'hogar' } : null);
+}
+// v561: con la misión cumplida y lejos del pueblo (hasta 3 mapas a pie), el botón ofrece la Piedra de Hogar.
+// Es lo último de la lista: nunca tapa otra acción. Pasados 1500 px del portal o a más de un mapa, compensa.
+function hogarUtil() {
+  if (instancia || castYo || !misionLista() || mapaId === 'pueblo' || !(MAPAS[mapaId] || {}).zona || performance.now() < (cdPoder.hogar || 0)) return false;
+  for (const o of mons.values()) if (!o.muereT && o.hp > 0 && Math.abs(o.x - P.x) < 160) return false;   // con uno encima, el golpe la corta: primero quítatelo
+  const p = portalHacia('pueblo');
+  return !!p && (p.a !== 'pueblo' || Math.abs(p.x - P.x) > 1500);
 }
 // ── PESCA ── (ver PESCA en data.js)
 function pesqueroCercano() {
@@ -1885,6 +1893,7 @@ function interactuar() {
   sfx('boton', .3);
   if (c.tipo === 'res') { usarHabDef(habPorId('resurreccion'), c.q.id); return; }
   if (c.tipo === 'cofre') { abrirCofre(c.c); return; }
+  if (c.tipo === 'hogar') { volverAlPueblo(); return; }
   if (c.tipo === 'piedra') { abrirViajes(); return; }
   if (c.tipo === 'vecino') { abrirVecino(c.v); return; }
   if (c.tipo === 'vitrina') { tabTienda = 'skin'; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === 'skin')); abrirTienda(); return; }
@@ -4041,6 +4050,12 @@ function objetivoGuia() {
   if (!yo || !yo.clase || P.muerto || instancia || !yo.mis) return null;
   const q = MISIONES[yo.mis.i];
   if (!q) return null;
+  // v561: antes de irte del mapa, cobra al vecino que ya cumpliste; y si uno pide el mismo monstruo que tu misión, acéptalo primero.
+  if (!entrenoDe(q)) for (const v of vecinosDe(mapaId)) {
+    const e = encargoVecino(v, vec2, yo.nivel), est = estadoVecino(v);
+    if (est === 'listo') return { x: v.x, txt: 'Cobrar: ' + v.nombre };
+    if (est === 'nuevo' && yo.mis.p < q.n && e.q.k === q.tipo) return { x: v.x, txt: 'Encargo: ' + v.nombre };
+  }
   if (yo.mis.p >= q.n) {
     const tito = MAPAS.pueblo.npcs.find(n => n.tipo === 'guia');
     if (mapaId === 'pueblo') return { x: tito.x, txt: 'Entregar: Guardia Tito' };
@@ -5798,7 +5813,7 @@ function barraMini(x, y, w, k, color) {
 // cuerpo vivo: sube en cada paso, se inclina hacia donde va, gira en vez de
 // voltearse de golpe, se aplasta al recibir un golpe y cae al morir.
 // Devuelve false si no hay arte (o no ha llegado): entonces se usa la hoja.
-function urlRig(ar) { return A + 'cazador/rig/' + ar + '.webp?v=560'; }
+function urlRig(ar) { return A + 'cazador/rig/' + ar + '.webp?v=561'; }
 function dibujarFiguraMon(o, def, x, alpha, nace, tinte, flash, extra, ahora) {
   const ar = arteDe(o.k, def);
   if (!ar) return false;
@@ -6632,7 +6647,7 @@ function dibujar() {
   ponCss(bi, 'display', 'block');
   if (c && yo && !P.muerto) {
     ponCss(bi, 'visibility', 'visible');
-    ponTxt(bi, c.tipo === 'res' ? 'RESUCITAR' : c.tipo === 'portal' ? (c.p.etiqueta === 'Salida' ? (TACTIL ? 'SALIR' : 'E · SALIR') : (TACTIL ? (c.p.a && MAPAS[c.p.a] && MAPAS[c.p.a].zona ? 'ENTRAR · ' + MAPAS[c.p.a].nombre.split(' ')[0] : 'ENTRAR') : 'E · ENTRAR')) : c.tipo === 'cofre' ? (TACTIL ? 'ABRIR' : 'E · ABRIR') : c.tipo === 'vitrina' ? (TACTIL ? 'VER SKINS' : 'E · VER SKINS') : c.tipo === 'piedra' ? (TACTIL ? 'VIAJAR' : 'E · VIAJAR') : c.tipo === 'vecino' ? (estadoVecino(c.v) === 'listo' ? (TACTIL ? 'COBRAR' : 'E · COBRAR') : (TACTIL ? 'HABLAR' : 'E · HABLAR')) : c.tipo === 'nodo' ? (TACTIL ? 'RECOGER' : 'E · RECOGER') : c.tipo === 'pesca' ? (castYo && castYo.id === 'pica' ? (TACTIL ? 'TIRAR' : 'E · TIRAR') : castYo && castYo.id === 'pescar' ? 'Espera…' : (TACTIL ? 'PESCAR' : 'E · PESCAR')) : (c.n.tipo === 'guia' && misionLista() ? (TACTIL ? 'ENTREGAR' : 'E · ENTREGAR') : (TACTIL ? 'HABLAR' : 'E · HABLAR')));
+    ponTxt(bi, c.tipo === 'res' ? 'RESUCITAR' : c.tipo === 'portal' ? (c.p.etiqueta === 'Salida' ? (TACTIL ? 'SALIR' : 'E · SALIR') : (TACTIL ? (c.p.a && MAPAS[c.p.a] && MAPAS[c.p.a].zona ? 'ENTRAR · ' + MAPAS[c.p.a].nombre.split(' ')[0] : 'ENTRAR') : 'E · ENTRAR')) : c.tipo === 'cofre' ? (TACTIL ? 'ABRIR' : 'E · ABRIR') : c.tipo === 'vitrina' ? (TACTIL ? 'VER SKINS' : 'E · VER SKINS') : c.tipo === 'hogar' ? (TACTIL ? 'AL PUEBLO' : 'E · AL PUEBLO') : c.tipo === 'piedra' ? (TACTIL ? 'VIAJAR' : 'E · VIAJAR') : c.tipo === 'vecino' ? (estadoVecino(c.v) === 'listo' ? (TACTIL ? 'COBRAR' : 'E · COBRAR') : (TACTIL ? 'HABLAR' : 'E · HABLAR')) : c.tipo === 'nodo' ? (TACTIL ? 'RECOGER' : 'E · RECOGER') : c.tipo === 'pesca' ? (castYo && castYo.id === 'pica' ? (TACTIL ? 'TIRAR' : 'E · TIRAR') : castYo && castYo.id === 'pescar' ? 'Espera…' : (TACTIL ? 'PESCAR' : 'E · PESCAR')) : (c.n.tipo === 'guia' && misionLista() ? (TACTIL ? 'ENTREGAR' : 'E · ENTREGAR') : (TACTIL ? 'HABLAR' : 'E · HABLAR')));
   } else ponCss(bi, 'visibility', 'hidden');
 }
 
@@ -8299,5 +8314,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { get guia() { return guiaActual(); }, mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, abrirBuscador, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=560').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=561').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));
