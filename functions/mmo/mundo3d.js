@@ -53,6 +53,9 @@ const CORREA = 50;             // m: un monstruo no se aleja mas de su campament
 const MELEE3D = 3.2;              // m: alcance del golpe cuerpo a cuerpo (x arma.alcance)
 const RANGO_VARA = 24;          // m: disparo de vara de magos y sacerdotes
 const MON_MELEE = 2.4, MON_DISPARO = 15;
+// v562: el disparo de un jefe de campamento no se esquiva caminando (el golpe de cerca, sí), y a su nivel -2, que es
+// cuando la misión te manda, casi nadie ganaba al Ángel. Pega 0,6 en vez de 0,9; sus ataques avisados, igual.
+const TIRO_JEFE3 = 0.6;
 // Aviso del golpe cuerpo a cuerpo: 550-650 ms antes (segun el tick) se manda 'mpre'
 // a su presa (los jefes, a todos los de cerca; los tiradores no avisan); el cliente lo muestra agachado y en rojo para que
 // pueda retroceder. No cambia el ritmo ni el daño.
@@ -1757,7 +1760,7 @@ export const Mundo3D = {
           if (furiaM && !o.furiaM) { o.furiaM = 1; this.aCerca3d(o, { t: 'mfur', id: o.id }, 60); } else if (!furiaM && o.hp > o.max * 0.6) o.furiaM = 0;
           o.atkEn = ahora + (o.jefe ? 1250 : 1600) * ritmoMon3(o, s) * (furiaM ? FURIA_MON.ritmo : 1);   // v489: el que te saca niveles ataca más seguido
           if (o.jefe && o.campo >= 0 && !o.cueva && o.expuesto > ahora) o.atkEn = Math.max(o.atkEn, o.expuesto + 300);   // la apertura ¡AHORA! empieza tras la mordida avisada
-          const golpe = o.atk * (o.jefe ? 0.7 : 1) * (o.dispara ? 0.9 : 1) * (1 + 0.06 * (o.furia || 0)) * (o.ex3 && o.ex3.af === 'furioso' && o.hp < o.max * 0.3 ? 1.5 : 1);   // élite Furioso: +50 % bajo el 30 % de vida
+          const golpe = o.atk * (o.jefe ? 0.7 : 1) * (o.dispara ? o.jefe && o.campo >= 0 ? TIRO_JEFE3 : 0.9 : 1) * (1 + 0.06 * (o.furia || 0)) * (o.ex3 && o.ex3.af === 'furioso' && o.hp < o.max * 0.3 ? 1.5 : 1);   // élite Furioso: +50 % bajo el 30 % de vida
           if (o.dispara) this.aCerca3d(o, { t: 'b3', de: o.id, a: s.id });
           this.herir(s, golpe * (this.nocheMon3 ? this.nocheMon3(o, s) : 1), { jefe: o.jefe, bala: o.dispara, mundial: o.mundial3 || o.guardian, id: o.id, suelo: o.suelo });   // v507: de noche pegan más
           // Revancha (Nv < 10): si te derriba casi muerto, queda herido 90 s y no se cura al volver.

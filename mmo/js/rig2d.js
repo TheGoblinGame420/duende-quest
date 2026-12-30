@@ -8,7 +8,7 @@
 // · Cada animación se hornea una vez en lienzos chicos, igual que la malla.
 // Piezas: tools/poses (hojas de Gemini) → assets/cazador/rig/*.webp + rigs2d.js.
 // ═══════════════════════════════════════════════════════
-import { RIGS, RIG_ALTO } from './rigs2d.js?v=561';
+import { RIGS, RIG_ALTO } from './rigs2d.js?v=562';
 
 // Medidas por defecto en fracción del alto de la figura (origen: suelo, centro; y hacia arriba negativa).
 // Los ángulos son en radianes: 0 = la pieza cuelga recta; positivo = hacia delante (derecha).

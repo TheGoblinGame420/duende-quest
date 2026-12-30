@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=561';
+import { FIESTAS } from './calendario.js?v=562';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -562,7 +562,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 561;
+export const VERSION = 562;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +581,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 304, fecha: '29 dic 2026', solo3d: true, items: [
+    'ORIGINS (3D): en el celular, los iconos de arriba ya no tapan la ficha del enemigo. «Más» está siempre en la primera fila.',
+    'ORIGINS (3D): el disparo de los jefes que atacan de lejos, como el Ghoul Infernal o el Ángel Caído, pega menos. Esquiva sus golpes rojos y lleva pociones.',
+    'ORIGINS (3D): los encargos de cazar o recoger te señalan dónde hacerlo, y la luz de tu duende sigue la forma del suelo de noche.',
+  ] },
   { n: 303, fecha: '29 dic 2026', items: [
     'CLASSIC (2D): cuando cumples tu misión lejos de casa, el botón «Al pueblo» te lleva de vuelta en 3 segundos. Úsalo sin enemigos encima: un golpe lo corta.',
     'CLASSIC (2D): si un vecino pide el mismo monstruo que tu misión, la flecha te lleva primero con él y cobras los dos premios con la misma caza.',
