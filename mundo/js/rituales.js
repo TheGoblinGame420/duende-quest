@@ -9,7 +9,7 @@
 //     hora que elijas. Solo se envía con el permiso de avisos de siempre.
 //   · Filas para la sección HOY de «Mis objetivos» (no añade nada al HUD).
 // No entrega nada: todo lo decide el servidor (mensaje 'rit'). Lo de mundo.js llega por `c`.
-import { EXPEDICION, DIARIA, premioDiaria, mascotaViaja } from '/mmo/js/data.js?v=562';
+import { EXPEDICION, DIARIA, premioDiaria, mascotaViaja } from '/mmo/js/data.js?v=563';
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
 const num = n => (Number(n) || 0).toLocaleString('es');
@@ -211,7 +211,7 @@ export function crearRituales(c) {
     t._i = setInterval(() => { if (t.id && (c.peleando() || document.querySelector('#ob-sig,#dq-noche'))) { quitarTarjeta(); if (inf && inf.am && amReintentos < 2) { amReintentos++; amVista = -1; clearTimeout(revisar.t); revisar.t = setTimeout(revisar, 30000); } } }, 1000);
     try { c.sfx && c.sfx(); } catch (e) {}
   }
-  const libre = () => { try { return !c.ocupado() && !abierta() && !document.querySelector('#dq-rit,#ob-sig,#dq-noche'); } catch (e) { return false; } };
+  const libre = () => { try { return !c.ocupado() && !abierta() && !document.querySelector('#dq-rit,#ob-sig,#dq-noche,#dqt'); } catch (e) { return false; } };
   function tarjetaAmanecer() {
     const y = yo(), h = horaLima(), d = y.diaria || {}, L = [];
     // Lineas cortas (una sola en 360 px) y pocas en el celular: la tarjeta no baja hasta la zona del joystick.

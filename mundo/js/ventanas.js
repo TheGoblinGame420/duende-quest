@@ -25,9 +25,9 @@ import {
   temporadaDe, TEMPORADAS, TEMP_DIAS, premioDiaFiesta, esNochebuena, diaFiesta, diasFiesta,
   ESPECIES, MAPAS, MONSTRUOS, BESTIARIO_HITOS, premioBestiario, DEBIL_EMO,
   skinVisible, DUR, durMax, durDe, rotoItem, durArma, durMaxArma, oroRepItem, oroRepArma,
-} from '/mmo/js/data.js?v=562';
-import { LORE_MONSTRUOS } from './lore.js?v=562';
-import * as vivo from '/js/vivo.js?v=562';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+} from '/mmo/js/data.js?v=563';
+import { LORE_MONSTRUOS } from './lore.js?v=563';
+import * as vivo from '/js/vivo.js?v=563';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
 
 const A = '/assets/';
 const TACTIL = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -575,6 +575,7 @@ function htmlTalentos(y) {
   if (y.nivel < TALENTO_NIVEL) return `<p class="vv-vacio">Los talentos se desbloquean a nivel ${TALENTO_NIVEL}: desde ahí ganas 1 punto por nivel para repartir.</p>` + htmlListaTal(tal, 0, true, y);
   const libres = talentosLibres(y);
   let h = `<div class="vv-sec">Talentos <small>Puntos libres: <b class="${libres ? 'vv-ok' : ''}">${libres}</b> · un punto por nivel desde el ${TALENTO_NIVEL}</small></div>`;
+  if (libres) h += btn(`Repartir ${libres === 1 ? 'el punto' : 'los ' + libres + ' puntos'} por mí`, 'tal-auto', {}, 'vv-full');
   h += htmlListaTal(tal, libres, false, y);
   if (Object.values(tal).some(Boolean)) {
     const k = 'talReset';
@@ -1429,6 +1430,7 @@ const ACC = {
   tal: b => { H.sfx('boton', 0.3); H.mandar({ t: 'talento', id: b.dataset.id }); },
   // Pre-elección Nv 7-9: solo se guarda en este equipo; no se manda ni se gasta nada.
   'tal-pre': b => { const y = H.yo(); if (!y) return; try { localStorage.setItem(talPreClave(y), b.dataset.id); } catch (e) {} H.sfx('boton', 0.2); pintarLibro(); },
+  'tal-auto': () => { H.sfx('boton', 0.3); H.mandar({ t: 'talento', auto: 1 }); },
   'tal-reset': b => { if (!b.dataset.g && !confirmar('talReset')) { marcarSeguro(b); return; } H.sfx('explosion', 0.3); H.mandar({ t: 'talentoReset' }); },
   espec: b => {
     const y = H.yo(); if (!y) return;

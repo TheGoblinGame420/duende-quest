@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=562';
+import { FIESTAS } from './calendario.js?v=563';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -493,6 +493,20 @@ export const TALENTOS_SUGERIDOS = {
 };
 export const talentosSugeridos = (clase, espec) => { const c = TALENTOS_SUGERIDOS[clase] || {}; return c[espec] || c._ || []; };
 export const puntosTalento = nivel => Math.max(0, nivel - TALENTO_NIVEL + 1);
+export const talentosLibres = (nivel, tal) => Math.max(0, puntosTalento(nivel) - Object.values(tal || {}).reduce((a, b) => a + b, 0));
+// v563: reparte los puntos libres: primero los tres de su rol, por igual; al llenarse, vida, defensa, fuerza y lo demás.
+export function repartoTalentos(clase, espec, tal, nivel) {
+  const r = { ...(tal || {}) }, rol = talentosSugeridos(clase, nivel >= ESPEC_NIVEL ? espec : null);
+  let n = talentosLibres(nivel, r);
+  const cabe = id => (r[id] || 0) < TALENTO_MAX;
+  while (n > 0) {
+    const l = rol.filter(cabe);
+    const id = l.length ? l.reduce((a, b) => (r[b] || 0) < (r[a] || 0) ? b : a) : ['vida', 'defensa', 'fuerza', 'critico', 'celeridad', ...TALENTOS.map(t => t.id)].find(cabe);
+    if (!id) break;
+    r[id] = (r[id] || 0) + 1; n--;
+  }
+  return r;
+}
 export const costoReinicioTalentos = nivel => 100 * nivel;
 // Bonus de un talento (0 si no tiene rangos).
 export function talento(c, id) {
@@ -562,7 +576,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 562;
+export const VERSION = 563;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -581,6 +595,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 305, fecha: '29 dic 2026', items: [
+    'Desde el nivel 12, si tienes 3 o más puntos de talento sin usar, el juego te avisa. Toca «Repartir por mí» y tu duende gana ataque, vida y defensa según su clase. También funciona en CLASSIC.',
+    'El Libro tiene el mismo botón «Repartir por mí» en ORIGINS (3D) y en CLASSIC (2D). Si prefieres elegir tú, toca «Elegir yo».',
+    'ORIGINS (3D): la tarjeta «¡Buen trabajo hoy!» ya no sale con monstruos cerca.',
+  ] },
   { n: 304, fecha: '29 dic 2026', solo3d: true, items: [
     'ORIGINS (3D): en el celular, los iconos de arriba ya no tapan la ficha del enemigo. «Más» está siempre en la primera fila.',
     'ORIGINS (3D): el disparo de los jefes que atacan de lejos, como el Ghoul Infernal o el Ángel Caído, pega menos. Esquiva sus golpes rojos y lleva pociones.',

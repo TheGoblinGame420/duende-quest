@@ -577,6 +577,15 @@ async function pruebas() {
   await tl.mandar({ t: 'talento', id: 'fuerza' }); await tl.mandar({ t: 'talentoReset' });
   chequear(!Object.keys(tl.c.tal).length && tl.c.oro === 5000 - 1100, 'después, reiniciar cuesta 100 × nivel y devuelve los puntos');
 
+  // v563: «Repartir por mí»
+  tl.c.tal = {}; ponerNivel(tl, 40, 'guerrero'); { const v0 = tl.st.maxHp;
+    await tl.mandar({ t: 'talento', auto: 1 });
+    const T = tl.c.tal, suma = () => Object.values(T).reduce((a, b) => a + b, 0);
+    chequear(suma() === 31 && Object.values(T).every(x => x <= 8), 'Repartir por mí usa los 31 puntos del Nv 40 sin pasar de 8 por talento');
+    chequear(T.fuerza === 8 && T.vida === 8 && T.critico === 8 && tl.st.maxHp > v0, 'llena primero los tres de su rol y se nota en la vida');
+    await tl.mandar({ t: 'talento', auto: 1 });
+    chequear(Object.values(tl.c.tal).reduce((a, b) => a + b, 0) === 31, 'repetirlo no regala puntos'); }
+
   console.log('Doble entrada simultánea de una cuenta');
   {
     const w1 = new WsFalso(), w2 = new WsFalso();

@@ -22,7 +22,7 @@ import {
   temporadaDe, TEMPORADAS, TEMP_PROB, TEMP_JEFE, TEMP_META,
   TINTES, PROTECTOR_COMPRA_MAX, MASCOTAS, mascotaViaja, enOfertaAmbulante, ambulanteActivo, mundialDe,
   CONJUNTOS, CONJUNTO_PROB,
-  semanaUTC, horaFelizActiva, HORA_FELIZ, PASE, MAESTRIA_XP, premioMaestria, afijosSemana, DES_SEM_MIN, premioDesSem, BESTIARIO_HITOS, premioBestiario, talento, TALENTOS, TALENTO_MAX, puntosTalento, costoReinicioTalentos, costoReparacion, SUELO, TICK_MS, NIVEL_MAX, NIVEL_FIN, FIS, limpiarNombre, CLASES, HABS, MONTURAS, velMontura, descansoGanado, DESCANSO_MAX, limpiarLook, ALAS,
+  semanaUTC, horaFelizActiva, HORA_FELIZ, PASE, MAESTRIA_XP, premioMaestria, afijosSemana, DES_SEM_MIN, premioDesSem, BESTIARIO_HITOS, premioBestiario, talento, TALENTOS, TALENTO_MAX, puntosTalento, talentosLibres, repartoTalentos, costoReinicioTalentos, costoReparacion, SUELO, TICK_MS, NIVEL_MAX, NIVEL_FIN, FIS, limpiarNombre, CLASES, HABS, MONTURAS, velMontura, descansoGanado, DESCANSO_MAX, limpiarLook, ALAS,
 } from '../../mmo/js/data.js';
 import { getEnv, verifyInitData, internoAutorizado, verifySupabaseUser, supabaseQuery, tg, getSolPriceUsd, getDuendePriceSeguro, SOL_DEV_WALLET } from '../api/lib.js';
 import { MMO_URL } from '../api/telegram-bot.js';
@@ -1128,6 +1128,13 @@ export class MmoWorld {
   // ── TALENTOS ──
   subirTalento(s, m) {
     const c = s.c;
+    if (m.auto === 1) {   // v563: «Repartir por mí»
+      const n = s.muerto || !c.clase ? 0 : talentosLibres(c.nivel, c.tal);
+      if (!n) return;
+      c.tal = repartoTalentos(c.clase, c.espec, c.tal, c.nivel);
+      this.recalcular(s);
+      return this.enviar(s, { t: 'toast', m: `Repartidos ${n} puntos de talento según tu clase. Puedes cambiarlos en el Libro.`, ok: true });
+    }
     const t = TALENTOS.find(x => x.id === m.id);
     if (!t || s.muerto) return;
     c.tal = c.tal || {};
