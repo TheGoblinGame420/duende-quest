@@ -934,10 +934,11 @@ async function pruebasRonda() {
   const s = await entrar3d('Ronda3D', 'e12a');
   const presa = (k, x = {}) => mundo.dar(s, 0, 0, { k, nv: D.MONSTRUOS[k].nivel, id: 1, ...x }, 1, true);
   ponerNivel(s, 8, 'guerrero'); s.c.mis = { i: 7, p: 0 }; s.c.ent = 0;   // La corona del caballero (jefe Nv 14)
+  const azar = Math.random; Math.random = () => 0.999;   // sin botín al azar: una poción suelta hacía fallar la cuenta 1 de cada 4 veces
   s.c.pw.pocion = 5; for (let i = 0; i < D.RONDA.n - 1; i++) presa('pajaro');
   chequear(s.c.ent === D.RONDA.n - 1 && s.c.pw.pocion === 5, 'ronda: cuenta cada presa de tu altura');
   const oro = s.c.oro; presa('pajaro');
-  chequear(s.c.ent === 0 && s.c.pw.pocion === 6 && s.c.oro >= oro + 40, 'ronda: al completarla paga oro y una poción y vuelve a empezar');
+  chequear(s.c.ent === 0 && s.c.pw.pocion === 6 && s.c.oro >= oro + 40, 'ronda: al completarla paga oro y una poción y vuelve a empezar'); Math.random = azar;
   presa('goblin_normal'); presa('jefe_sabueso', { jefe: true });
   chequear(s.c.ent === 0, 'ronda: ni los muy débiles ni los jefes cuentan');
   ponerNivel(s, 12, 'guerrero'); s.c.mis = { i: 7, p: 0 }; presa('goblin_knight');
