@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=564';
+import { FIESTAS } from './calendario.js?v=565';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -576,7 +576,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 564;
+export const VERSION = 565;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -595,6 +595,10 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 307, fecha: '31 dic 2026', solo3d: true, items: [
+    'ORIGINS (3D): los disparos de los jefes de zona, que no se pueden esquivar caminando, te quitan menos vida. El Leviatán y el Rey Cangrejo ya se pueden ganar al nivel en que te llega su misión.',
+    'Cuando limpias un campamento, la flecha y la luz te llevan al siguiente en vez de dejarte esperando.',
+  ] },
   { n: 306, fecha: '31 dic 2026', solo3d: true, items: [
     'ORIGINS (3D): si una valla, una mesa o una roca te corta el paso, tu duende la rodea solo. Antes se quedaba pegado empujando.',
     'En el celular, la cuenta de tu misión se lee completa mientras peleas.',

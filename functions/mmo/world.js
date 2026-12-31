@@ -248,6 +248,8 @@ const pagoTarde = (tx, desde) => !!(tx.tiempo && tx.tiempo > desde + PEDIDO_VIGE
 // tiene que instalar Telegram y comprar Stars antes de pagar (el precio en Stars es fijo).
 const vigenciaPd = x => x.metodo === 'yape' ? YAPE_VIGENCIA_MS : (x.metodo === 'stars' && !String(x.uidPago || x.uid || '').startsWith('tg:')) ? 3 * 3600000 : PEDIDO_VIGENCIA_MS;
 
+// v565: en ORIGINS el disparo de un jefe de campamento no se esquiva caminando; su mínimo (% de tu vida) baja como TIRO_JEFE3.
+const TIRO_MIN3 = 0.65;
 export class MmoWorld {
   constructor(state, env) {
     this.state = state;
@@ -3210,7 +3212,7 @@ export class MmoWorld {
     let real = Math.max(1, Math.round(Math.max(brutoN * suelo, brutoN - s.st.def * 0.6)));
     if (fuente && fuente.jefe && mo && !fuente.mundial) {
       const minPct = gap >= 0 ? Math.min(0.25, 0.05 + 0.01 * gap) : Math.max(0.02, 0.05 + 0.006 * gap);
-      real = Math.max(real, Math.round(s.st.maxHp * minPct * (fuente.bala ? 0.8 : 1) * rnd(0.92, 1.08)));
+      real = Math.max(real, Math.round(s.st.maxHp * minPct * (fuente.bala ? (s.m3 && mo.campo >= 0 ? TIRO_MIN3 : 0.8) : 1) * rnd(0.92, 1.08)));
     }
     // Jefe mundial: un % de la vida de cada uno, asi todos los niveles
     // pueden pelear juntos (y ninguno muere de un toque).

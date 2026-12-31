@@ -968,6 +968,15 @@ async function pruebasElitePerdona() {
   chequear(m.o.obj === s.id && m.e.every(x => x.obj === s.id) && s.hp < s.st.maxHp, 'si el nuevo ataca al élite, él y sus esbirros se defienden');
   m = monta(5); pasa(40);
   chequear(m.e.some(x => x.obj === s.id) && s.hp < s.st.maxHp, 'desde el Nv 5 los esbirros atacan como siempre');
+  // v565: el mínimo del disparo de un jefe de campamento es menor que el de los demás jefes
+  const bala = campo => {
+    const o = mundo.crear3d({ id: 9700, x: B.x + 6, z: B.z, k: 'jefe_leviatan', n: 1, jefe: true, vivos: new Set(), zona: 'noche' }); o.campo = campo; W.mons.set(o.id, o);
+    ponerNivel(s, 56, 'guerrero'); let d = 0;
+    for (let i = 0; i < 20; i++) { s.hp = s.st.maxHp; s.inv = 0; s.escudo = 0; s.esqInv = 0; s.muerto = false; s.au = {}; mundo.herir(s, 1, { jefe: true, bala: true, id: o.id }); d += s.st.maxHp - s.hp; }
+    W.mons.delete(o.id); return d;
+  };
+  const enCampo = bala(9700), fuera = bala(-1);
+  chequear(enCampo > 0 && enCampo < fuera * 0.9, 'el disparo de un jefe de campamento quita menos que el de otro jefe (' + enCampo + ' / ' + fuera + ')');
   for (const x of [m.o, ...m.e]) W.mons.delete(x.id);
   await dejar(s);
 }
