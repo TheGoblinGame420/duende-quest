@@ -944,6 +944,15 @@ async function pruebasRonda() {
   ponerNivel(s, 12, 'guerrero'); s.c.mis = { i: 7, p: 0 }; presa('goblin_knight');
   chequear(s.c.ent === 0, 'ronda: con la misión a tu alcance no hay ronda');
   chequear(D.nivelesQueFaltan({ i: 7, p: 0 }, 8, true) === 4 && D.nivelesQueFaltan({ i: 7, p: 0 }, 8, false) === 3 && D.nivelesQueFaltan({ i: 7, p: 1 }, 8, true) === 0 && D.nivelesQueFaltan({ i: 999, p: 0 }, 8) === 0, 'ronda: niveles que faltan');
+  // v566: cacerías de leyenda tras la historia, en bucle
+  const H = D.HISTORIA_N, nx = D.MISIONES.length, L = D.MISIONES.slice(H);
+  chequear(H === 40 && L.length === 12 && L.every(q => D.MONSTRUOS[q.tipo]) && D.siguienteMision(H - 1) === H && D.siguienteMision(nx - 1) === H && D.siguienteMision(3) === 4, 'cacerías: siguen a la historia y vuelven a empezar');
+  chequear(L.reduce((x, q) => x + q.xp, 0) < D.xpParaSubir(64), 'cacerías: una vuelta entera da menos de un nivel');
+  ponerNivel(s, 70, 'guerrero'); s.c.mis = { i: H, p: 0 }; for (let i = 0; i < L[0].n; i++) presa(L[0].tipo);
+  chequear(s.c.mis.i === H + 1 && s.c.mis.p === 0, 'cacerías: quien ya acabó la historia recibe la primera y pasa a la segunda');
+  s.c.mis = { i: nx - 1, p: 0 }; presa('jefe_dragon', { jefe: true });
+  chequear(s.c.mis.i === H && s.c.mis.p === 0, 'cacerías: tras la última empieza otra vuelta');
+  chequear(D.nivelesQueFaltan({ i: 39, p: 0 }, 61, false) === 1 && D.nivelesQueFaltan({ i: 39, p: 0 }, 62, false) === 0, 'a los jefes altos del 2D se va 2 niveles antes');
 }
 async function pruebasElitePerdona() {
   console.log('Mundo 3D: el élite raro perdona al jugador nuevo');

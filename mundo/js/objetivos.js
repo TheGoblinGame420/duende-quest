@@ -9,10 +9,10 @@
 // mismos mensajes y ventanas del juego. Lo que depende de mundo.js llega por `c`.
 //
 // El premio real no cambia con la historia: 2 litros en Nv 60 con sus requisitos.
-import { MISIONES, MONSTRUOS, MAPAS, CHICHA, mesChicha, DIARIA, premioDiaria, EXPEDICION, horaFelizTiempos, zonaDeNivel } from '/mmo/js/data.js?v=565';
-import { SECUNDARIAS, secundariaDe } from '/mmo/js/secundarias.js?v=565';
-import { encargosDe, ZONAS_ENC } from '/mmo/js/encargos3d.js?v=565';
-import * as LORE from './lore.js?v=565';
+import { MISIONES, HISTORIA_N, MONSTRUOS, MAPAS, CHICHA, mesChicha, DIARIA, premioDiaria, EXPEDICION, horaFelizTiempos, zonaDeNivel } from '/mmo/js/data.js?v=566';
+import { SECUNDARIAS, secundariaDe } from '/mmo/js/secundarias.js?v=566';
+import { encargosDe, ZONAS_ENC } from '/mmo/js/encargos3d.js?v=566';
+import * as LORE from './lore.js?v=566';
 
 const { CAPITULOS, capituloDe, LORE_ZONAS, LORE_MISIONES } = LORE;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
@@ -54,8 +54,8 @@ export function migrarClavesViejas(y) {
 // El capitulo actual: numero, titulo, zona y por que mision del capitulo vas.
 export function capituloActual(misI) {
   const i = +misI || 0, cap = capituloDe(i), sig = CAPITULOS[cap.n];
-  const total = (sig ? sig.desde : MISIONES.length) - cap.desde;
-  return { n: cap.n, titulo: cap.titulo, z: cap.z, k: Math.min(i - cap.desde + 1, total), total, fin: i >= MISIONES.length };
+  const total = (sig ? sig.desde : HISTORIA_N) - cap.desde;
+  return { n: cap.n, titulo: cap.titulo, z: cap.z, k: Math.min(i - cap.desde + 1, total), total, fin: i >= HISTORIA_N };
 }
 // El ultimo gancho ganado: nunca adelanta lo que aun no has vivido. x3 cumplida trae la
 // carta y x4 el caso cerrado. Devuelve solo el texto; quien lo dice va en quienGancho.

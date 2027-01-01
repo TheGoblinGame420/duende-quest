@@ -13,7 +13,7 @@
 // ═══════════════════════════════════════════════════════
 
 import {
-  armaPara, xpPorNivel, PVP_PROTEGE_MS, DASH2D, MAPAS, MONSTRUOS, statsMonstruo, statsJugador, xpParaSubir, SKINS, precioOro, ARMAS, PODERES, MISIONES, DIARIA, premioDiaria, RONDA, nivelesQueFaltan, premioRonda, hoyUTC,
+  armaPara, xpPorNivel, PVP_PROTEGE_MS, DASH2D, MAPAS, MONSTRUOS, statsMonstruo, statsJugador, xpParaSubir, SKINS, precioOro, ARMAS, PODERES, MISIONES, siguienteMision, DIARIA, premioDiaria, RONDA, nivelesQueFaltan, premioRonda, hoyUTC,
   FORJA_MAX, costoForja, multForja,
   RANURAS, RAREZAS, BOLSA_MAX, baseItem, precioVenta, nombreItem, costoReforja, textoBonos,
   LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, RACHA_HITOS, LOGROS, MUNDIAL_DURA_MS, proximoMundial,
@@ -3154,7 +3154,7 @@ export class MmoWorld {
     c.oro += q.oro;
     if (this.ritualOro) this.ritualOro(s, q.oro);   // rituales.js: intencion de misiones
     for (const k in (q.pw || {})) c.pw[k] = Math.min(99, (c.pw[k] || 0) + q.pw[k]);
-    c.mis = { i: c.mis.i + 1, p: 0 };
+    c.mis = { i: siguienteMision(c.mis.i), p: 0 };
     if (c.mis.i === 1 && this.hitoEmbudo) this.hitoEmbudo(c, 'm1');
     if (c.mis.i === 1 && this.ofrecerAvisoTg) this.ofrecerAvisoTg(s).catch(() => {});   // «Avísame por Telegram» (web e invitados)
     const xpQ = this.xpMisionMascota(c, q.xp);   // Búho Sabio

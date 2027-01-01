@@ -5,7 +5,7 @@
 // algo (daño, oro, experiencia, compras) lo decide el servidor.
 // ═══════════════════════════════════════════════════════
 import {
-  VH, SUELO, FIS, HOJAS, MONSTRUOS, MAPAS, SKINS, precioOro, anotarMisSkins, ARMAS, PODERES, ATAQUE_CD_MS, ALCANCE_BASE, MISIONES, DIARIA,
+  VH, SUELO, FIS, HOJAS, MONSTRUOS, MAPAS, SKINS, precioOro, anotarMisSkins, ARMAS, PODERES, ATAQUE_CD_MS, ALCANCE_BASE, MISIONES, HISTORIA_N, JEFE_ALTO, DIARIA,
   statsMonstruo, sueloEn, zonaDe, premioDiaria, FORJA_MAX, costoForja, multForja,
   RANURAS, RAREZAS, RAREZAS_MASCOTA, MISTICAS, mascotaViaja, BOLSA_MAX, nombreItem, iconoItem, precioVenta, costoReforja, textoBonos, LOGROS, temporadaDe, TEMPORADAS, TEMP_DIAS, premioDiaFiesta, esNochebuena, diaFiesta, diasFiesta, TINTES, MASCOTAS, NOVEDADES, PASE, premioPase, ambulanteActivo, ambulanteOferta, semanaUTC, GESTOS, horaFelizTiempos, CHICHA, CONJUNTOS, piezasConjunto, textoConjunto, LOGIN_PREMIOS, multLogin, diaRacha, semanaRacha, multSemanaRacha, premioRacha, NIVEL_MAX, NIVEL_FIN, DESAFIO_MAX, multDesafio, AFIJOS, afijosSemana, DES_SEM_MIN, premioDesSem, BOVEDA_UMBRALES, opcionesBoveda,
   MTON_POR_TON, RETIRO_MIN_MTON, MTON_NIVEL_MIN, WALLET_ESPERA_MS,
@@ -18,36 +18,36 @@ import {
   statsJugador,
   PIEDRA_X, costoViaje, tienePiedra, VERSION, waChicha, mesChicha,
   CAPTURA, nodosDe, RONDA,
-} from './data.js?v=565';
-import { vasijasDe } from './vasijas2d.js?v=565';   // vasijas rompibles de las zonas (v438)
-import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=565';   // monstruos con el arte del duende y animacion por malla (v450)
-import { rigListo, moverRig, tintarRig } from './rig2d.js?v=565';   // monstruos con esqueleto (v549)
-import { iniciarRegalo } from './regalo.js?v=565';
-import * as vivo from '/js/vivo.js?v=565';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
-import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=565';   // vecinos y encargos de las zonas (mundo vivo)
-import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=565';
-import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=565';
-import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=565';
-import { avisoTalentos } from '/js/talentos.js?v=565';
-import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=565';
-import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=565';
-import { franjaInstalar } from '/js/instalar.js?v=565';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
+} from './data.js?v=566';
+import { vasijasDe } from './vasijas2d.js?v=566';   // vasijas rompibles de las zonas (v438)
+import { ARTES, arteDe, tiñeArte, miraArte, estiloArte, ritmo, cupoMalla, cuadroMalla, siluetaCuadro } from './figura2d.js?v=566';   // monstruos con el arte del duende y animacion por malla (v450)
+import { rigListo, moverRig, tintarRig } from './rig2d.js?v=566';   // monstruos con esqueleto (v549)
+import { iniciarRegalo } from './regalo.js?v=566';
+import * as vivo from '/js/vivo.js?v=566';   // inventario y botones vivos: resorte, brillo por rareza, vibracion (solo presentacion)
+import { vecinosDe, encargoVecino, pedidoDia } from './vecinos2d.js?v=566';   // vecinos y encargos de las zonas (mundo vivo)
+import { iniciarAvisoTg, escribirTgPendiente } from './avisotg.js?v=566';
+import { marioneta, dibujarMarioneta, tiempoMuerto } from './marioneta.js?v=566';
+import { fondoCielo, fondoMundo, fondoTono, fondoEstanque, fondoSombra, fondoFrente } from './fondo2d.js?v=566';
+import { avisoTalentos } from '/js/talentos.js?v=566';
+import { formCuenta, recordarInvitado } from '/js/cuenta.js?v=566';
+import { authAparato, guardarAparato, falloAparato, tieneAparato, ottListo, avisoOtt, abrirNavegador, cerrarSesionTotal, unirCuentaWeb, respuestaUnir, nombrarAparato } from '/js/llave.js?v=566';
+import { franjaInstalar } from '/js/instalar.js?v=566';   // «Añadir a pantalla de inicio» dentro del juego   // tu cuenta de Telegram en Chrome   // formulario de cuenta comun a todos los juegos (correo + contraseña)
 
-import { NOVATO_NV, SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=565';
-import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=565';
-import { ambienteDe } from './calendario.js?v=565';
-import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=565';   // la leyenda del Cantaro tambien en CLASSIC (v446)
-import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=565';   // fiestas del Perú: nieve, banderas, luces, trajes
-import { crearComercio } from '/js/comercio-ui.js?v=565';
-import { crearPase } from '/js/pase-ui.js?v=565';
-import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=565';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
-import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=565';
-import { crearCasaUI } from '/js/casa-ui.js?v=565';
-import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=565';   // v486: arma propia
-import { verArmaPropia } from './armapropia.js?v=565';   // v485: la casa del duende
-import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=565';
+import { NOVATO_NV, SECRETOS, RUNA_ZONAS, RUNAS2D, CHANCAY2D, HUACA2D, CLASE_FIJA_NV, claseFija } from './data.js?v=566';
+import { GASTOS_DUENDE, MASCOTA_NV_MAX, skinVisible, armaDe, armaPara, textoArma, RZ_ARMA, waPedido } from './data.js?v=566';
+import { ambienteDe } from './calendario.js?v=566';
+import { LORE_ZONAS, LORE_MISIONES, LORE_MISIONES_FIN, capituloDe } from '/mundo/js/lore.js?v=566';   // la leyenda del Cantaro tambien en CLASSIC (v446)
+import { fiestaFondo, fiestaFrente, gorroNpc } from './fiesta2d.js?v=566';   // fiestas del Perú: nieve, banderas, luces, trajes
+import { crearComercio } from '/js/comercio-ui.js?v=566';
+import { crearPase } from '/js/pase-ui.js?v=566';
+import { crearExplorador, tocarHuayno } from '/js/explorador-ui.js?v=566';   // v484: diario del explorador, leyendas, capítulo y meta (lo mismo en ORIGINS)
+import { DORMIR_MS, LEYENDAS, LEYENDA_IDS } from './leyendas.js?v=566';
+import { crearCasaUI } from '/js/casa-ui.js?v=566';
+import { crearTaller, dibujarArmaPropia } from '/js/armapropia-ui.js?v=566';   // v486: arma propia
+import { verArmaPropia } from './armapropia.js?v=566';   // v485: la casa del duende
+import { CASA_NIVELES, MUEBLES, ESTRUCTURAS, ESTRUCTURA_IDS, PATIO } from './casa.js?v=566';
 //   // pase de temporada: dos pistas y retos (lo mismo en ORIGINS)   // tratos, Bloques de la Suerte, facción e infusión (lo mismo en ORIGINS)   // gastos en $DUENDE (los pinta js/mascotas-ui.js)
-import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=565';   // ventana de mascotas místicas (la misma en ORIGINS)
+import { htmlMisticas, clicMisticas, HUEVO_SVG } from '/js/mascotas-ui.js?v=566';   // ventana de mascotas místicas (la misma en ORIGINS)
 // Sin un toque del jugador Chrome bloquea la vibracion y lo apunta como error en la consola: se espera al primer toque.
 try { const v0 = navigator.vibrate && navigator.vibrate.bind(navigator), ua = navigator.userActivation; if (v0 && ua && !navigator.__dqVib) { navigator.__dqVib = 1; navigator.vibrate = p => ua.hasBeenActive ? v0(p) : false; } } catch (e) {}
 
@@ -5817,7 +5817,7 @@ function barraMini(x, y, w, k, color) {
 // cuerpo vivo: sube en cada paso, se inclina hacia donde va, gira en vez de
 // voltearse de golpe, se aplasta al recibir un golpe y cae al morir.
 // Devuelve false si no hay arte (o no ha llegado): entonces se usa la hoja.
-function urlRig(ar) { return A + 'cazador/rig/' + ar + '.webp?v=565'; }
+function urlRig(ar) { return A + 'cazador/rig/' + ar + '.webp?v=566'; }
 function dibujarFiguraMon(o, def, x, alpha, nace, tinte, flash, extra, ahora) {
   const ar = arteDe(o.k, def);
   if (!ar) return false;
@@ -7165,14 +7165,14 @@ function cajaPase() {
 // Mision muy por encima de tu nivel (4+; v559: medido con el Sabueso Nv 8, a
 // Nv 4 pierden las cuatro clases y a Nv 5 casi todas ganan): que diga donde subir antes, si no el jugador se queda pegado a
 // un monstruo que lo tumba sin saber que hacer.
-function misionAlta(q) { const m = q && MONSTRUOS[q.tipo]; const d = m ? m.nivel - yo.nivel : 0; return m && d >= 4 ? d : 0; }
+function misionAlta(q) { const m = q && MONSTRUOS[q.tipo]; const d = m ? m.nivel - yo.nivel : 0; return m && d >= (m.jefe && m.nivel >= JEFE_ALTO ? 3 : 4) ? d : 0; }
 // v559: donde y a quien cazar mientras tanto: { k, z, nv } (nv = nivel al que ya conviene ir), o null si la mision esta a tu alcance.
 function entrenoDe(q) {
   if (!q || yo.mis.p >= q.n || !misionAlta(q)) return null;
   const z = zonaDeNivel(yo.nivel), l = ((MAPAS[z] || {}).monstruos || []).filter(k => MONSTRUOS[k] && !MONSTRUOS[k].jefe);
   if (!l.length) return null;
   const pts = k => { const m = MONSTRUOS[k]; return m.nivel > yo.nivel ? -m.nivel : m.nivel - (m.vuela || m.dispara ? 1.5 : 0); };   // a tu altura; mejor si no vuela ni dispara
-  const r = { k: l.reduce((a, b) => pts(b) > pts(a) ? b : a), z, nv: MONSTRUOS[q.tipo].nivel - 3 };
+  const r = { k: l.reduce((a, b) => pts(b) > pts(a) ? b : a), z, nv: MONSTRUOS[q.tipo].nivel - (MONSTRUOS[q.tipo].jefe && MONSTRUOS[q.tipo].nivel >= JEFE_ALTO ? 2 : 3) };
   // v560: mientras tanto, los encargos de los vecinos de esa zona: cobrar, seguir el que ya tienes o pedir uno nuevo.
   let nuevo = null, curso = null;
   for (const v of vecinosDe(z)) {
@@ -7213,8 +7213,9 @@ function pintarMision() {
   const extra = q.pw ? ' · ' + Object.entries(q.pw).map(([k, v]) => { const p = PODERES.find(p => p.id === k); return v + ' ' + (v === 1 ? p.nombre : p.plural); }).join(', ') : '';
   const pide = def.jefe ? 'Participa en la caída de <b style="display:inline;color:var(--txt)">' + esc(def.nombre) + '</b>' : 'Derrota a ' + q.n + ' <b style="display:inline;color:var(--txt)">' + esc(def.nombre) + '</b>';
   cuerpo.innerHTML =
-    '<p>Misión ' + (i + 1) + ' de ' + MISIONES.length + '</p>' +
-    '<p style="color:var(--oro);font-size:12px;letter-spacing:.04em">Capítulo ' + capituloDe(i).n + ' · ' + esc(capituloDe(i).titulo) + '</p>' +
+    (i >= HISTORIA_N ? '<p style="color:var(--oro);font-size:12px;letter-spacing:.04em">Cacería de leyenda ' + (i - HISTORIA_N + 1) + ' de ' + (MISIONES.length - HISTORIA_N) + ' · al terminar la última, empiezan de nuevo</p>' :
+    '<p>Misión ' + (i + 1) + ' de ' + HISTORIA_N + '</p>' +
+    '<p style="color:var(--oro);font-size:12px;letter-spacing:.04em">Capítulo ' + capituloDe(i).n + ' · ' + esc(capituloDe(i).titulo) + '</p>') +
     '<div class="mis-caja"><b>' + esc(q.nombre) + '</b>' + (LORE_MISIONES[i] ? '<p style="font-style:italic;color:#e9d5ff">«' + esc(LORE_MISIONES[i]) + '»</p>' : '') +
     '<p>' + pide + ' en ' + esc(zona ? zona.nombre : '?') + ' (<span style="color:' + colorNivel(def.nivel) + '">' + marcaNivel(def.nivel) + 'Nv ' + def.nivel + '</span>).</p>' + avisoMisionAlta(q, lista) +
     '<div class="mis-barra"><i style="width:' + Math.round(yo.mis.p / q.n * 100) + '%"></i></div>' +
@@ -8318,5 +8319,5 @@ requestAnimationFrame(bucle);
 // Solo en el servidor local de pruebas (tools/mmo_local.mjs): acceso al
 // estado para los scripts que prueban el juego.
 if (location.hostname === 'localhost') window.__dq = { get guia() { return guiaActual(); }, mandar, P, mons, otros, get yo() { return yo; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; }, usarHab, usarHabDef, atacar, capturar, pintarRed, abrirCriaturas, abrirBuscador, recibirFiesta, recibirLluvia, recibirCaravana, get mapaId() { return mapaId; } };
-if (TRAILER) import('./trailer.js?v=565').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
+if (TRAILER) import('./trailer.js?v=566').then(m => m.iniciarTrailer({ P, mons, cv, ajustarVista, cerrarModales, esJefe: o => !!(MONSTRUOS[o.k] || {}).jefe, cargado: () => cargadas >= porCargar,
   get yo() { return yo; }, get camX() { return camX; }, get VW() { return VW; }, get OY() { return OY; }, get objetivo() { return objetivo; }, set objetivo(v) { objetivo = v; } })).catch(e => console.error('[trailer]', e));

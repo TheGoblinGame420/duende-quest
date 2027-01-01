@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=565';
+import { FIESTAS } from './calendario.js?v=566';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -576,7 +576,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 565;
+export const VERSION = 566;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -595,6 +595,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 308, fecha: '31 dic 2026', items: [
+    'Cacerías de leyenda: después del Dragón Ancestral, el Guardia Tito te sigue dando misiones. Son 12, con 4 jefes, y al terminar la última vuelven a empezar.',
+    'Si ya habías terminado la historia, tu primera cacería te está esperando.',
+    'CLASSIC (2D): a los tres últimos jefes la flecha te manda un nivel más tarde, para que llegues mejor preparado.',
+  ] },
   { n: 307, fecha: '31 dic 2026', solo3d: true, items: [
     'ORIGINS (3D): los disparos de los jefes de zona, que no se pueden esquivar caminando, te quitan menos vida. El Leviatán y el Rey Cangrejo ya se pueden ganar al nivel en que te llega su misión.',
     'Cuando limpias un campamento, la flecha y la luz te llevan al siguiente en vez de dejarte esperando.',
@@ -2510,7 +2515,7 @@ export const LOGROS = [
   { id: 'nv100',     titulo: 'Leyenda Centenaria', desc: 'Llega a nivel 100 (el máximo)',   oro: 100000, cond: c => c.nivel >= 100 },
   { id: 'forja10',   titulo: 'Herrero Maestro',    desc: 'Forja un arma a +10',            oro: 5000,  cond: c => Object.values(c.forja || {}).some(n => n >= 10) },
   { id: 'skins',     titulo: 'Coleccionista',      desc: 'Consigue las 6 skins',           oro: 10000, cond: c => (c.skins || []).length >= 6 },
-  { id: 'misiones',  titulo: 'Leyenda del Pueblo', desc: 'Completa todas las misiones',    oro: 20000, cond: c => ((c.mis || {}).i || 0) >= MISIONES.length },
+  { id: 'misiones',  titulo: 'Leyenda del Pueblo', desc: 'Completa la historia de Tito',   oro: 20000, cond: c => ((c.mis || {}).i || 0) >= HISTORIA_N },
   // Encargos de zona de ORIGINS (mmo/js/encargos3d.js).
   { id: 'explora1',  titulo: 'Explorador',         desc: 'Completa los encargos de una zona de ORIGINS', oro: 1500,  cond: c => (c.encZonas || 0) >= 1 },
   { id: 'explora5',  titulo: 'Cartógrafo',         desc: 'Completa los encargos de 5 zonas de ORIGINS',  oro: 8000,  cond: c => (c.encZonas || 0) >= 5 },
@@ -2866,6 +2871,26 @@ export const MISIONES = [
   { nombre: 'La orden del paladín',     tipo: 'paladin_goblin',    n: 15, xp: 7500,  oro: 5200, pw: { pocion: 20 } },
   { nombre: 'El Dragón Ancestral',      tipo: 'jefe_dragon',       n: 1,  xp: 50000, oro: 60000, pw: { rayo: 10, escudo: 10, fuego: 10 } },
 ];
+// ── CACERIAS DE LEYENDA ── (v566) Tras el Dragón la cadena se acababa y del 64 al 100 no quedaba ninguna meta ni luz.
+// Van detras de la historia y se repiten: al entregar la ultima se vuelve a la primera (siguienteMision). La XP de una
+// vuelta entera es menos de un nivel, para no acortar el camino. HISTORIA_N = misiones de la historia (el logro y el
+// lore cuentan hasta ahi: no uses MISIONES.length para saber si la historia termino).
+export const HISTORIA_N = MISIONES.length;
+MISIONES.push(
+  { nombre: 'Cacería: patas de ceniza',    tipo: 'arana',          n: 20, xp: 5000,  oro: 2500 },
+  { nombre: 'Cacería: ojos de fuego',      tipo: 'hellgato',       n: 20, xp: 5000,  oro: 2500, pw: { pocion: 10 } },
+  { nombre: 'Cacería: el Coloso',          tipo: 'jefe_coloso',    n: 1,  xp: 12000, oro: 9000, pw: { rayo: 3 } },
+  { nombre: 'Cacería: pinzas de cristal',  tipo: 'cangrejo',       n: 20, xp: 5000,  oro: 2500 },
+  { nombre: 'Cacería: el pantano',         tipo: 'cosa',           n: 20, xp: 5000,  oro: 2500, pw: { pocion: 10 } },
+  { nombre: 'Cacería: el Rey Cangrejo',    tipo: 'jefe_cangrejo',  n: 1,  xp: 12000, oro: 9000, pw: { escudo: 3 } },
+  { nombre: 'Cacería: dientes abisales',   tipo: 'pez',            n: 20, xp: 5000,  oro: 2500 },
+  { nombre: 'Cacería: luces ahogadas',     tipo: 'espectro',       n: 20, xp: 5000,  oro: 2500, pw: { pocion: 10 } },
+  { nombre: 'Cacería: el Leviatán',        tipo: 'jefe_leviatan',  n: 1,  xp: 12000, oro: 9000, pw: { fuego: 3 } },
+  { nombre: 'Cacería: alas de tormenta',   tipo: 'aguila',         n: 20, xp: 5000,  oro: 2500 },
+  { nombre: 'Cacería: la orden rota',      tipo: 'paladin_goblin', n: 20, xp: 5000,  oro: 2500, pw: { pocion: 10 } },
+  { nombre: 'Cacería: el Dragón',          tipo: 'jefe_dragon',    n: 1,  xp: 12000, oro: 9000, pw: { rayo: 3, escudo: 3 } },
+);
+export const siguienteMision = i => (i + 1 >= MISIONES.length ? HISTORIA_N : i + 1);
 // Mision diaria repetible (se reinicia cada dia de juego, medianoche de Lima). Solo cuentan monstruos
 // de tu nivel o hasta 5 por debajo, para que no se cumpla farmeando la
 // primera zona con un personaje alto.
@@ -2874,11 +2899,13 @@ export const DIARIA = { nombre: 'Caza del día', n: 25 };
 // nivel eran 100+ presas sin ninguna meta. Cada RONDA.n presas de tu altura pagan un premio chico (lo cuenta el
 // servidor en c.ent). La XP va por presa y no por nivel, para no acortar el camino: equivale a 2 presas de cada 12.
 export const RONDA = { n: 12, margen: 3 };
+// v566: en el 2D, a los jefes desde este nivel tambien se va 2 niveles antes y no 3 (medido: el guerrero perdia todas).
+export const JEFE_ALTO = 50;
 // Niveles que faltan para la mision en curso si aun no conviene ir (0 = ya esta a tu alcance). En el 3D el jefe se evita antes.
 export function nivelesQueFaltan(mis, nivel, es3d) {
   const q = mis && MISIONES[mis.i], m = q && MONSTRUOS[q.tipo];
   if (!m || (mis.p || 0) >= q.n) return 0;
-  const min = es3d && m.jefe ? 3 : 4, d = m.nivel - nivel;
+  const min = m.jefe && (es3d || m.nivel >= JEFE_ALTO) ? 3 : 4, d = m.nivel - nivel;
   return d >= min ? d - min + 1 : 0;
 }
 export const premioRonda = (nivel, xpPresa) => ({ xp: Math.max(1, Math.round(xpPresa * 2)), oro: 5 * nivel, pocion: 1 });
