@@ -22,7 +22,7 @@ import {
   armaDe, PASIVAS, FACCION_NV, VIGIA, PVP_PROTEGE_MS, MAPAS, MONSTRUOS, SKINS, ARMAS, CLASES, PODERES, VARA, statsMonstruo, multForja, multArma, talento, velMontura, xpParaSubir, costoReparacion,
   MATERIALES, NODO_CADA_MS, RECOLECTAR_MS, TALA, RARO_ZONA, raroDe, PESCA, hoyUTC, alaDe, MISIONES,
   habPorId, costoHab, GCD_MS, RECURSOS, MELEE, limpiarLook, MUNDIAL_CADA_MS, MUNDIAL_DURA_MS, proximoMundial, mundialDe, TIPO_HAB, DEBIL_EMO, premioBestiario,
-  NIVEL_MAX, NIVEL_FIN, ANCESTRAL, NOVATO_NV } from '../../mmo/js/data.js';
+  NIVEL_MAX, NIVEL_FIN, ANCESTRAL, SUPREMO, nivelSupremo, nombreMon, NOVATO_NV } from '../../mmo/js/data.js';
 import { MUNDO, NPCS3D, NPC_DIST, SPAWN3D, ARENA3D, CASAS, campamentos, revivirEn3d, zonaEn, esNoche, nodos3d, RECOGER_DIST, alturaEn, corrienteEnMundo } from '../../mmo/js/mundo3d.js';
 import { CUEVA, CUEVA_X0, caminable, enCueva, vistaCueva, pasoCueva, PORTAL_PUEBLO } from '../../mmo/js/cueva3d.js';
 import { ARQUETIPOS, ARQ_NIVEL_MIN, ESPECIAL, TIRADOR, CURANDERO, JEFE_FORMAS, JEFE_CONO, JEFE_LINEA, dentroForma, FURIA_MON, REMATES, ESTADOS_REMATE, REMATE_X, SINERGIA_X } from '../../mmo/js/combate3d.js';
@@ -567,7 +567,7 @@ export const Mundo3D = {
     }
     this.mecMuere(o);
     const base = statsMonstruo(o.k, o.nv);
-    if (o.premioX) { base.xp = Math.round(base.xp * o.premioX); base.oro = Math.round(base.oro * o.premioX); }
+    if (o.premioX) { base.xp = Math.round(base.xp * o.premioX); base.oro = Math.round(base.oro * (o.oroX || o.premioX)); }
     const total = [...o.dano.values()].reduce((a, b) => a + b, 0) || 1;
     const cobraron = new Set();
     // Resumen personal del jefe: puesto por daño (se ordena una sola vez).
@@ -654,7 +654,7 @@ export const Mundo3D = {
     else if (o.ex3 && o.ex3.cap) { /* el aviso lo da la invasion */ }
     else if (o.jefe) {
       const quien = [...cobraron].map(id => this.sesiones.get(id)?.c?.nombre).filter(Boolean).slice(0, 4).join(', ');
-      const avD = { t: 'aviso', m: `${MONSTRUOS[o.k].nombre} fue derrotado en ORIGINS${quien ? ' por ' + quien : ''}.` };
+      const avD = { t: 'aviso', m: `${nombreMon(o.k, o.anc)} fue derrotado en ORIGINS${quien ? ' por ' + quien : ''}.` };
       if (jefeNovato(o)) this.aCerca3d(o, avD, 120); else this.a3d(avD);
     }
   },
@@ -800,6 +800,7 @@ export const Mundo3D = {
         }
       }
       c.gente = gente;
+      if (c.jefe && cerca < SUPREMO.r3 && ahora >= (c.supEn || 0)) { c.supEn = ahora + 2000; this.ajustarSupremo3d(c); }
       const extra = gente >= 2 && !c.jefe && !c.k2 && ((MONSTRUOS[c.k] || {}).nivel || 99) <= NV_PRIMERA_HORA ? Math.min(2, gente >> 1) : 0;
       if (cerca < ACTIVO && c.vivos.size < c.n + (c.k2 ? c.n2 || 1 : 0) + extra && ahora >= c.prox) {
         this.crear3d(c);
@@ -840,7 +841,19 @@ export const Mundo3D = {
     if (++W.foto % FOTO_CADA === 0) this.paso('3d-fotos', () => this.fotos3d(W, jugadores, ahora));
   },
 
-  crear3d(c) {
+  nvSupremo3d(c) { return nivelSupremo(c.k, this.sesiones3d().filter(s => !s.muerto && !s.i3 && dist(s.p, c) < SUPREMO.r3).map(s => s.c.nivel | 0)); },
+  // Cambia el jefe de normal a supremo, o al revés, solo si nadie lo ha tocado.
+  ajustarSupremo3d(c) {
+    if (!c.jefe || !SUPREMO.jefes.includes(c.k) || !c.vivos.size) return;
+    const W = this.iniciar3d(), o = W.mons.get([...c.vivos][0]);
+    if (!o || !o.jefe || o.muere || o.obj || o.hp < o.max || o.amen.size || o.dano.size) return;
+    if (!this.sesiones3d().some(s => !s.muerto && !s.i3 && dist(s.p, c) < SUPREMO.r3)) return;
+    const nv = this.nvSupremo3d(c);
+    if (nv ? o.anc && o.nv <= nv && nv - o.nv <= 2 : !o.anc) return;
+    W.mons.delete(o.id); c.vivos.delete(o.id); this.crear3d(c, true);
+  },
+
+  crear3d(c, callado) {
     const W = this.iniciar3d();
     // Campamento mixto: primero los de cuerpo a cuerpo; con ellos completos sale
     // el tirador (k2), 4 m detras del claro mirando desde el pueblo. Al morir,
@@ -877,13 +890,18 @@ export const Mundo3D = {
         o.nv = nv; o.hp = o.max = Math.round(s2.hp * d2.vida * ANCESTRAL.vida); o.atk = Math.round(s2.atk * d2.dano); o.suelo = d2.suelo; o.premioX = d2.premio * ANCESTRAL.premio; o.anc = 1;
       }
     }
+    // v568: JEFE SUPREMO si todos los que están cerca son de Nv 70 o más (SUPREMO en data.js).
+    if (o.jefe) {
+      const nv = this.nvSupremo3d(c);
+      if (nv) { const s2 = statsMonstruo(tipo, nv); o.nv = nv; o.hp = o.max = Math.round(s2.hp * SUPREMO.vida3); o.atk = s2.atk; o.premioX = SUPREMO.xp; o.oroX = SUPREMO.oro; o.anc = 1; }
+    }
     // Monstruo nocturno: de noche, 1 de cada 10 comunes del mundo abierto sale morado (+25 % de oro).
     o.noct = !o.anc && !o.jefe && !o.i3 && !o.ex3 && !enCueva(o.x) && !enAbismo(o.x) && esNoche(Date.now()) && Math.random() < 0.1 ? 1 : 0;
     const fi = !o.noct && !o.jefe && !o.i3 && !enCueva(o.x) && !enAbismo(o.x) && this.fiestaEnemigo();   // enemigo de fiesta (calendario.js)
     if (fi) { o.fi = fi.id; o.hp = o.max = Math.round(o.max * 1.4); }
     W.mons.set(o.id, o);
     c.vivos.add(o.id);
-    if (o.jefe) { const avA = { t: 'aviso', m: `${def.nombre} ha aparecido en ORIGINS (${MAPAS[c.zona].nombre}).` }; if (jefeNovato(o)) this.aCerca3d(o, avA, 120); else this.a3d(avA); }
+    if (o.jefe && !callado) { const avA = { t: 'aviso', m: `${nombreMon(tipo, o.anc)} ha aparecido en ORIGINS (${MAPAS[c.zona].nombre}).` }; if (jefeNovato(o)) this.aCerca3d(o, avA, 120); else this.a3d(avA); }
     return o;
   },
 
@@ -1511,7 +1529,7 @@ export const Mundo3D = {
       if (!(o.avisoAtk === o.atkEn && ahora < o.atkEn)) o.atkEn = Math.max(o.atkEn || 0, o.expuesto + 300);   // ya filtrado: campo >= 0 y sin cueva
       o.pzjProx = Math.max(o.pzjProx || 0, o.expuesto + 1500);   // sin circulo rojo nuevo encima del ¡AHORA!
       this.aCerca3d(o, { t: 'expuesto', id: o.id, ms: msExp2 });
-      this.aCerca3d(o, { t: 'aviso', m: `¡FASE 2! ${MONSTRUOS[o.k].nombre} pisotea más seguido: ¡sal del rojo y pégale cuando esté expuesto!` });
+      this.aCerca3d(o, { t: 'aviso', m: `¡FASE 2! ${nombreMon(o.k, o.anc)} pisotea más seguido: ¡sal del rojo y pégale cuando esté expuesto!` });
     }
     if (o.dormido) { if (!(o.ex3 && o.ex3.ladron)) o.st = 0; return; }   // el Guardian espera a que caiga la puerta (el Ladron se mueve en huirLadron3d)
     // Sorbo del Cantaro: lo cortan Patada, Zurrar, Contrahechizo, Silencio o un aturdimiento.

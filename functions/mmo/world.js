@@ -39,7 +39,7 @@ import { Caravana2d } from './caravana2d.js';
 import { Eventos3D } from './eventos3d.js';
 import { Temporada } from './temporada.js';
 import { Copias } from './copias.js';
-import { VERSION as VERSION_JUEGO, ANCESTRAL, ENTREGA, VASO, claseElegida, DENSIDAD_2D, VIGIA, MATERIALES } from '../../mmo/js/data.js';   // va en 'bienvenido': el cliente viejo se recarga solo
+import { VERSION as VERSION_JUEGO, ANCESTRAL, SUPREMO, nivelSupremo, nombreMon, ENTREGA, VASO, claseElegida, DENSIDAD_2D, VIGIA, MATERIALES } from '../../mmo/js/data.js';   // va en 'bienvenido': el cliente viejo se recarga solo
 import { Vincular } from './vincular.js';
 import { Llave, cookieSesion } from './llave.js';   // «Jugar en Chrome»: la cuenta de Telegram fuera de Telegram
 import { rangoDe, enAbismo, islaEn } from '../../mmo/js/abismo3d.js';
@@ -2825,7 +2825,7 @@ export class MmoWorld {
       for (const s of b.miembros) {
         const mult = ((((SKINS[s.c.skin] || {}).buffs || {}).oroMult) || 1) * (1 + talento(s.c, 'fortuna'));
         const xp = Math.max(1, Math.round(base.xp * k * (1 + talento(s.c, 'erudicion')) * (o.xpX || 1)));
-        const oro = Math.max(1, Math.round(base.oro * k * rnd(0.8, 1.2) * mult));
+        const oro = Math.max(1, Math.round(base.oro * (o.oroX || 1) * k * rnd(0.8, 1.2) * mult));
         premios.push([s.id, xp, oro]);
         cobraron.add(s.id);
         // Solo quien peleo de verdad (pego o curo) avanza la caza del dia:
@@ -2853,7 +2853,7 @@ export class MmoWorld {
     if (o.jefe && !o.mazmorra) {
       this.mundoK(o.cl).jefeEn = Date.now() + JEFE_REAPARECE_MS;
       const quien = premios.map(p => this.sesiones.get(p[0])?.c?.nombre).filter(Boolean).slice(0, 4).join(', ');
-      this.aTodos({ t: 'aviso', m: `⚔️ ${MONSTRUOS[o.k].nombre} fue derrotado${quien ? ' por ' + quien : ''}` });
+      this.aTodos({ t: 'aviso', m: `⚔️ ${nombreMon(o.k, o.anc)} fue derrotado${quien ? ' por ' + quien : ''}` });
     }
   }
 
@@ -3012,7 +3012,7 @@ export class MmoWorld {
         // Banda: botin propio, una vez por semana y jefe (mazmorras.js).
         item = this.botinBanda(s, o, participo !== false);
       } else if (o.jefe && !o.cueva) {
-        const it0 = generarItem(nvM, o.final || (c.secaEp || 0) >= 25 ? 2 : 1);   // la Suerte del duende tambien vale con jefes
+        const it0 = generarItem(nvM, o.final || (c.secaEp || 0) >= 25 || (o.anc && Math.random() < SUPREMO.epico) ? 2 : 1);   // la Suerte del duende tambien vale con jefes
         // Jefe de mazmorra: a veces la pieza es de su conjunto.
         const idMaz = o.mazmorra && this.mundo[o.cl] && this.mundo[o.cl].inst && this.mundo[o.cl].inst.id;
         if (idMaz && CONJUNTOS[idMaz] && Math.random() < CONJUNTO_PROB) it0.cj = idMaz;
@@ -3253,7 +3253,7 @@ export class MmoWorld {
     // Los ultimos golpes, para explicar la muerte ("te mató...").
     s.golpes = (s.golpes || []).filter(x => ahora - x.t < 12000).slice(-4);
     const atacante = pvp ? this.sesiones.get(pvp) : null;
-    s.golpes.push({ t: ahora, n: mo ? MONSTRUOS[mo.k].nombre : atacante && atacante.c ? atacante.c.nombre : 'Daño', nv: mo ? (mo.nv || MONSTRUOS[mo.k].nivel) : atacante && atacante.c ? atacante.c.nivel : 0, d: real, vi: mo && mo.max > 0 ? Math.max(1, Math.ceil(mo.hp / mo.max * 100)) : undefined });
+    s.golpes.push({ t: ahora, n: mo ? nombreMon(mo.k, mo.anc) : atacante && atacante.c ? atacante.c.nombre : 'Daño', nv: mo ? (mo.nv || MONSTRUOS[mo.k].nivel) : atacante && atacante.c ? atacante.c.nivel : 0, d: real, vi: mo && mo.max > 0 ? Math.max(1, Math.ceil(mo.hp / mo.max * 100)) : undefined });
     if (!pct && !duelo && !pvp) s.inv = ahora + INVULNERABLE_GOLPE_MS;
     s.golpeT = ahora;
     s.combateT = ahora;
@@ -4007,9 +4007,10 @@ export class MmoWorld {
       }
       if (mapa.jefe && w.jefeEn && ahora >= w.jefeEn && ![...w.mons.values()].some(m => m.jefe)) {
         w.jefeEn = 0;
-        const j = this.crearMonstruo(clave, mapa.jefe, mapa.jefeX || mapa.ancho * 0.62);
-        this.aTodos({ t: 'aviso', m: `${MONSTRUOS[j.k].nombre} ha aparecido en ${mapa.nombre}.` });
+        const j = this.crearMonstruo(clave, mapa.jefe, mapa.jefeX || mapa.ancho * 0.62, this.opSupremo(mapa.jefe, jugadores));
+        this.aTodos({ t: 'aviso', m: `${nombreMon(j.k, j.anc)} ha aparecido en ${mapa.nombre}.` });
       }
+      if (ahora >= (w.supEn || 0)) { w.supEn = ahora + 2000; this.ajustarSupremo(w, mapa, clave, jugadores); }
     }
 
     // Recursos, lanzamientos, curas en el tiempo; y la vida: rapida en zona
@@ -4169,6 +4170,22 @@ export class MmoWorld {
     return { nv: Math.max(NIVEL_FIN + 1, Math.min(NIVEL_MAX, alto + Math.round(rnd(-2, 2)))), hpX: ANCESTRAL.vida2, xpX: ANCESTRAL.premio2, anc: 1 };
   }
 
+  // v568: jefe supremo (ver SUPREMO en data.js). Cambia de normal a supremo, o al revés, solo si nadie lo ha tocado.
+  opSupremo(k, jugadores) {
+    const nv = nivelSupremo(k, jugadores.filter(s => !s.muerto).map(s => s.c.nivel | 0));
+    return nv ? { nv, hpX: SUPREMO.vida, xpX: SUPREMO.xp, oroX: SUPREMO.oro, anc: 1 } : undefined;
+  }
+
+  ajustarSupremo(w, mapa, clave, jugadores) {
+    if (!SUPREMO.jefes.includes(mapa.jefe) || !jugadores.some(s => !s.muerto)) return;
+    const o = [...w.mons.values()].find(m => m.k === mapa.jefe && !m.muere);
+    if (!o || o.ex || o.hp < o.max || o.amen.size || o.dano.size) return;
+    const op = this.opSupremo(mapa.jefe, jugadores);
+    if (op ? o.anc && Math.abs(o.nv - op.nv) <= 2 && o.nv <= op.nv : !o.anc) return;
+    w.mons.delete(o.id); this.aClave(clave, { t: 'md', id: o.id, pr: [], fuera: 1 });
+    this.crearMonstruo(clave, mapa.jefe, mapa.jefeX || mapa.ancho * 0.62, op);
+  }
+
   crearMonstruo(clave, k, xFija, op) {
     const w = this.mundoK(clave);
     const mapa = MAPAS[w.mapa];
@@ -4190,7 +4207,7 @@ export class MmoWorld {
       dano: new Map(), amen: new Map(), au: {}, cast: null, obj: 0, golpeHasta: 0, ataqueEn: 0, pasoEn: 0, dir: 0,
       aviso: false, embiste: false, faseEn: Date.now() + 4000, fase: 0, nacio: Date.now(),
     };
-    if (op) for (const kk of ['nv', 'agresivo', 'mazmorra', 'radioAgro', 'grupo', 'guion', 'xpX', 'sinEmbestida', 'jefeMaz', 'ex', 'anc']) if (op[kk] !== undefined) o[kk] = op[kk];
+    if (op) for (const kk of ['nv', 'agresivo', 'mazmorra', 'radioAgro', 'grupo', 'guion', 'xpX', 'oroX', 'sinEmbestida', 'jefeMaz', 'ex', 'anc']) if (op[kk] !== undefined) o[kk] = op[kk];
     w.mons.set(o.id, o);
     this.aClave(clave, { t: 'ms', m: this.infoMonstruo(o) });
     // Con el 'ms' todos los de la clave ya lo conocen: la foto no lo repite en 'mn' (monstruosDe).
@@ -4234,10 +4251,13 @@ export class MmoWorld {
       let md = territorio ? 520 : vigia ? VIGIA.px : (o.radioAgro || 230);
       // El jefe de zona no va a por quien esta 3+ niveles por debajo (salvo
       // que le pegue: entonces entra por la amenaza, arriba).
+      // v568: mientras peleas con un jefe supremo, los de alrededor no se meten solos (sí, si les pegas).
+      const sup = vigia && SUPREMO.jefes.includes(mapa.jefe) ? [...this.mundoK(o.cl).mons.values()].find(m => m.jefe && m.anc && !m.muere) : null;
       const nvJefe = territorio ? (o.nv || MONSTRUOS[o.k].nivel || 0) : 0;
       for (const s of jugadores) {
         if (s.muerto || this.aura(s, 'sigilo') || Math.abs(s.y - o.y) > 220) continue;
         if (territorio && s.c.nivel <= nvJefe - 3) continue;
+        if (sup && sup.amen.has(s.id)) continue;
         if (o.anc && s.c.nivel <= o.nv - 6) continue;   // v567: un ancestral no va a por quien está muy por debajo, salvo que le pegue
         if (vigia && Math.sign(s.x - o.x) !== (o.f || 1) && Math.abs(s.x - o.x) > VIGIA.espalda) continue;   // a su espalda no te ve
         const d = Math.abs(s.x - (territorio ? o.casaX : o.x));

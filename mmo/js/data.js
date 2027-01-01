@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=567';
+import { FIESTAS } from './calendario.js?v=568';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -16,6 +16,15 @@ export const NIVEL_FIN = 60;
 // v514: MONSTRUOS ANCESTRALES (contenido del 61 al 100 en ORIGINS). En las 4 zonas más altas, si hay un duende de nivel
 // > NIVEL_FIN cerca de un campamento, parte de sus monstruos nacen a su nivel (hasta 100), dorados, más duros y con más premio.
 export const ANCESTRAL = { zonas: ['cumbres', 'cavernas', 'abismo', 'acantilados'], prob: .55, radio: 140, vida: 1.25, premio: 1.6, vida2: 2, premio2: 2 };   // v567: vida2/premio2 = CLASSIC (2D)
+// v568: JEFES SUPREMOS. Si todos los que están cerca son de Nv 70 o más, los 4 jefes altos salen al nivel del más bajo de ellos.
+// Con alguien de menos nivel sale el de siempre (su misión lo pide). Mismo mTON y misma espera que el normal: aquí no se toca.
+export const SUPREMO = { jefes: ['jefe_coloso', 'jefe_cangrejo', 'jefe_leviatan', 'jefe_dragon'], nv: 70, vida: 1.25, vida3: 1, xp: 4, oro: 2, epico: .35, r3: 90 };
+export const nivelSupremo = (k, niveles) => {
+  if (!SUPREMO.jefes.includes(k) || !niveles.length) return 0;
+  const lo = Math.min(...niveles);
+  return lo >= SUPREMO.nv ? Math.min(NIVEL_MAX, lo) : 0;
+};
+export const nombreMon = (k, anc) => ((MONSTRUOS[k] || {}).nombre || '') + (anc && (MONSTRUOS[k] || {}).jefe ? ' Supremo' : '');
 export const TICK_MS = 100;     // simulacion del servidor a 10 Hz
 
 // Fisica del jugador (por fotograma a 60 fps). El servidor solo la usa para
@@ -576,7 +585,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 567;
+export const VERSION = 568;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -595,6 +604,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 310, fecha: '1 ene 2027', items: [
+    'Jefes Supremos: desde el nivel 70, el Coloso de Hueso, el Rey Cangrejo, el Leviatán y el Dragón Ancestral salen a tu nivel, en 2D y en 3D.',
+    'Dan cuatro veces la experiencia y el doble de oro de un jefe de su nivel, y sueltan equipo de tu nivel con más opciones de que sea épico.',
+    'Salen si todos los que están cerca son de nivel 70 o más. Si hay alguien de menos nivel, aparece el jefe de siempre para que pueda cumplir su misión.',
+  ] },
   { n: 309, fecha: '1 ene 2027', items: [
     'CLASSIC (2D): desde el nivel 61 aparecen monstruos ancestrales de tu nivel en Cumbres, Cavernas, Abismo y Acantilados. Llevan borde dorado, aguantan más y dan el doble de experiencia.',
     'Con ellos puedes volver a conseguir equipo de tu nivel y cumplir la caza del día en el 2D, hasta el nivel 100.',

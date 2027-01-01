@@ -947,6 +947,31 @@ async function pruebasAncestral2d(D) {
   chequear(mundo.perdona3(o3, q3) && !mundo.perdona3(o3, { id: 78, c: { nivel: 78 } }) && !mundo.perdona3({ ...o3, amen: new Map([[77, 1]]) }, q3), 'ancestral 3D: no va a por uno mucho menor si no le pega');
 }
 
+async function pruebasSupremo(D) {
+  const a = await entrar('Sup2D', 'a68a'), b = await entrar('SupB2D', 'a68b');
+  ponerNivel(a, 85, 'mago'); ponerNivel(b, 60, 'mago');
+  chequear(D.nivelSupremo('jefe_dragon', [85, 92]) === 85 && !D.nivelSupremo('jefe_dragon', [85, 60]) && !D.nivelSupremo('jefe_dragon', [69]) && !D.nivelSupremo('jefe_sabueso', [85]) && !D.nivelSupremo('jefe_dragon', []), 'supremo: al nivel del más bajo y solo si todos son de Nv 70+');
+  const M = D.MAPAS.acantilados; mundo.entrarMapa(a, 'acantilados', 300); const w = mundo.mundoDe(a), jefe = () => [...w.mons.values()].find(m => m.jefe && !m.muere);
+  for (const m of [...w.mons.values()]) if (m.jefe) w.mons.delete(m.id);
+  mundo.crearMonstruo(a.k, 'jefe_dragon', 1600); mundo.ajustarSupremo(w, M, a.k, [a]);
+  const j1 = jefe(); chequear(j1.anc === 1 && j1.nv === 85 && j1.max === Math.round(D.statsMonstruo('jefe_dragon', 85).hp * D.SUPREMO.vida), 'supremo 2D: el jefe intacto pasa al nivel del duende');
+  mundo.ajustarSupremo(w, M, a.k, [a]); chequear(jefe() === j1, 'supremo 2D: no se rehace si ya está bien');
+  j1.amen.set(a.id, 5); mundo.ajustarSupremo(w, M, a.k, [a, b]); chequear(jefe() === j1, 'supremo 2D: en plena pelea no cambia'); j1.amen.clear();
+  mundo.ajustarSupremo(w, M, a.k, [a, b]); const j2 = jefe(); chequear(j2 !== j1 && !j2.anc && !j2.nv, 'supremo 2D: con alguien de menos nivel vuelve el de siempre');
+  mundo.ajustarSupremo(w, M, a.k, [a]); const j3 = jefe(); w.mons.clear(); w.mons.set(j3.id, j3);
+  const v = mundo.crearMonstruo(a.k, 'paladin_goblin', 900); v.f = -1; a.x = 800; a.y = v.y; a.muerto = false; const mira = () => { v.amen.clear(); v.obj = 0; v.f = -1; mundo.pensar(v, [a], Date.now(), .1, M); return v.obj === a.id; };
+  j3.amen.set(a.id, 5); const con = mira(); j3.amen.clear(); chequear(!con && mira(), 'supremo 2D: los vigías no se suman solos a la pelea con el jefe');
+  a.c.xp = 0; a.c.descanso = 0; const n0 = a.c.nivel, real = mundo.darMton, mt = []; mundo.darMton = (s, x) => { mt.push(x); return 0; };
+  a.x = j3.x; j3.dano.set(a.id, j3.max); mundo.matar(j3); mundo.darMton = real;
+  chequear(a.c.nivel === n0 && a.c.xp >= D.statsMonstruo('jefe_dragon', 85).xp * D.SUPREMO.xp * .95, 'supremo 2D: paga su experiencia (' + a.c.xp + ')');
+  chequear(mt.length === 1 && Math.abs(mt[0] - 20 * D.MONSTRUOS.jefe_dragon.nivel / 30) < 1e-9, 'supremo 2D: el mTON es el mismo del jefe normal');
+  const s = await entrar3d('Sup3D', 'a68c'), W = mundo.iniciar3d(), c = W.campos.find(x => x.k === 'jefe_dragon'); ponerNivel(s, 80, 'mago'); s.p = { x: c.x + 60, z: c.z };
+  for (const id of c.vivos) W.mons.delete(id); c.vivos.clear(); const J = () => W.mons.get([...c.vivos][0]);
+  mundo.crear3d(c); chequear(J().anc === 1 && J().nv === 80 && mundo.perdona3(J(), { id: 5, c: { nivel: 64 } }), 'supremo 3D: nace al nivel del duende y no va a por los muy menores');
+  s.c.nivel = 64; mundo.ajustarSupremo3d(c); chequear(!J().anc && J().nv === 64 && c.vivos.size === 1, 'supremo 3D: con un Nv 64 cerca sale el de siempre');
+  s.c.nivel = 80; J().hp--; mundo.ajustarSupremo3d(c); chequear(!J().anc, 'supremo 3D: herido no cambia'); J().hp++; mundo.ajustarSupremo3d(c); chequear(J().anc === 1, 'supremo 3D: intacto sí');
+}
+
 async function pruebasRonda() {
   console.log('Rondas de entrenamiento');
   const D = await import('../mmo/js/data.js');
@@ -963,7 +988,7 @@ async function pruebasRonda() {
   ponerNivel(s, 12, 'guerrero'); s.c.mis = { i: 7, p: 0 }; presa('goblin_knight');
   chequear(s.c.ent === 0, 'ronda: con la misión a tu alcance no hay ronda');
   chequear(D.nivelesQueFaltan({ i: 7, p: 0 }, 8, true) === 4 && D.nivelesQueFaltan({ i: 7, p: 0 }, 8, false) === 3 && D.nivelesQueFaltan({ i: 7, p: 1 }, 8, true) === 0 && D.nivelesQueFaltan({ i: 999, p: 0 }, 8) === 0, 'ronda: niveles que faltan');
-  await pruebasAncestral2d(D);
+  await pruebasAncestral2d(D); await pruebasSupremo(D);
   // v566: cacerías de leyenda tras la historia, en bucle
   const H = D.HISTORIA_N, nx = D.MISIONES.length, L = D.MISIONES.slice(H);
   chequear(H === 40 && L.length === 12 && L.every(q => D.MONSTRUOS[q.tipo]) && D.siguienteMision(H - 1) === H && D.siguienteMision(nx - 1) === H && D.siguienteMision(3) === 4, 'cacerías: siguen a la historia y vuelven a empezar');
