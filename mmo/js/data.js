@@ -5,7 +5,7 @@
 // formulas, asi el servidor valida exactamente lo que el cliente muestra.
 // ═══════════════════════════════════════════════════════
 
-import { FIESTAS } from './calendario.js?v=566';
+import { FIESTAS } from './calendario.js?v=567';
 export const VW = 800;          // ancho logico de la vista
 export const VH = 450;          // alto logico de la vista
 export const SUELO = 400;       // y de los pies sobre el suelo, en todos los mapas
@@ -15,7 +15,7 @@ export const NIVEL_MAX = 100;
 export const NIVEL_FIN = 60;
 // v514: MONSTRUOS ANCESTRALES (contenido del 61 al 100 en ORIGINS). En las 4 zonas más altas, si hay un duende de nivel
 // > NIVEL_FIN cerca de un campamento, parte de sus monstruos nacen a su nivel (hasta 100), dorados, más duros y con más premio.
-export const ANCESTRAL = { zonas: ['cumbres', 'cavernas', 'abismo', 'acantilados'], prob: .55, radio: 140, vida: 1.25, premio: 1.6 };
+export const ANCESTRAL = { zonas: ['cumbres', 'cavernas', 'abismo', 'acantilados'], prob: .55, radio: 140, vida: 1.25, premio: 1.6, vida2: 2, premio2: 2 };   // v567: vida2/premio2 = CLASSIC (2D)
 export const TICK_MS = 100;     // simulacion del servidor a 10 Hz
 
 // Fisica del jugador (por fotograma a 60 fps). El servidor solo la usa para
@@ -576,7 +576,7 @@ export function limpiarLook(l) {
 // Version del juego: la misma N que los ?v= de los HTML/JS y la cache dq-vN de
 // sw.js (las sube todas juntas `node tools/version.mjs N`). El servidor la manda
 // en 'bienvenido': un cliente con una N menor se recarga solo cuando es seguro.
-export const VERSION = 566;
+export const VERSION = 567;
 
 // Tienda de la portada (index.html, js/tienda-portada.js): recuerda en ESTE navegador que skins
 // tiene el duende, solo para marcar «Ya la tienes». No es autoridad de nada: la compra la valida
@@ -595,6 +595,11 @@ export function anotarMisSkins(yo) {
 // sin gancho se usa el primer item. Siempre lo que GANA un jugador que vuelve, nunca un arreglo para novatos ni algo tecnico.
 // solo3d: true en los parches que solo cambian ORIGINS (CLASSIC no abre la ventana y el aviso de Telegram solo va a quien juega en 3D).
 export const NOVEDADES = [
+  { n: 309, fecha: '1 ene 2027', items: [
+    'CLASSIC (2D): desde el nivel 61 aparecen monstruos ancestrales de tu nivel en Cumbres, Cavernas, Abismo y Acantilados. Llevan borde dorado, aguantan más y dan el doble de experiencia.',
+    'Con ellos puedes volver a conseguir equipo de tu nivel y cumplir la caza del día en el 2D, hasta el nivel 100.',
+    'Si compartes zona con un duende mucho más alto que tú, sus ancestrales ya no te atacan, salvo que les pegues primero (2D y 3D).',
+  ] },
   { n: 308, fecha: '31 dic 2026', items: [
     'Cacerías de leyenda: después del Dragón Ancestral, el Guardia Tito te sigue dando misiones. Son 12, con 4 jefes, y al terminar la última vuelven a empezar.',
     'Si ya habías terminado la historia, tu primera cacería te está esperando.',

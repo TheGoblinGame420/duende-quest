@@ -1458,6 +1458,8 @@ export const Mundo3D = {
   // v558: el elite raro (en fiestas, el Krampus) y sus esbirros dejan en paz al jugador nuevo (Nv 1-4)
   // mientras el no les pegue a ellos: ni lo persiguen ni le alcanzan sus golpes de area.
   perdona3(o, x) {
+    // v567: un ancestral (nacido para un duende de más de 60) no va a por quien está 6 niveles o más por debajo, salvo que le pegue.
+    if (o.anc && ((x.c && x.c.nivel) || 1) <= o.nv - 6 && o.obj !== x.id && !o.amen.has(x.id)) return true;
     const e = o.ex3;
     if (!e || !(e.raro || e.esb) || ((x.c && x.c.nivel) || 1) >= NOVATO_NV || o.obj === x.id || o.amen.has(x.id)) return false;
     const jefe = e.esb && this.iniciar3d().mons.get(e.esb);

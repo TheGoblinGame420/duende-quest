@@ -928,6 +928,25 @@ async function pruebasAsedio3d() {
 
 // ── v558: EL ÉLITE RARO Y SUS ESBIRROS NO ATACAN AL NUEVO (Nv 1-4) SI ÉL NO EMPIEZA ──
 // ── v560: RONDAS DE ENTRENAMIENTO MIENTRAS LA MISION PIDE A ALGUIEN MUY SUPERIOR ──
+async function pruebasAncestral2d(D) {
+  const a = await entrar('Anc2D', 'a67a'), b = await entrar('Bajo2D', 'a67b'), azar = Math.random;
+  ponerNivel(a, 80, 'guerrero'); mundo.entrarMapa(a, 'acantilados', 800); const w = mundo.mundoDe(a), mapa = D.MAPAS.acantilados;
+  w.mons.clear(); Math.random = () => 0.5;
+  const op = mundo.ancestral2d(w, mapa, 'aguila', [a]); Math.random = azar;
+  chequear(op && op.anc === 1 && Math.abs(op.nv - 80) <= 2, 'ancestral 2D: nace al nivel del duende alto');
+  ponerNivel(b, 55, 'guerrero'); Math.random = () => 0.5;
+  chequear(mundo.ancestral2d(w, mapa, 'aguila', [b]) === null && mundo.ancestral2d(mundo.mundoK('selva'), D.MAPAS.selva, 'rana', [a]) === null, 'ancestral 2D: ni para Nv 60 o menos ni en zonas bajas');
+  chequear(mundo.ancestral2d(w, mapa, 'aguila', [a, b]) === null, 'ancestral 2D: con alguien de menos nivel, primero uno normal de cada tipo'); Math.random = azar;
+  const o = mundo.crearMonstruo(a.k, 'aguila', 900, op);
+  chequear(mundo.infoMonstruo(o).an === 1 && o.nv === op.nv && o.max === Math.round(D.statsMonstruo('aguila', o.nv).hp * D.ANCESTRAL.vida2), 'ancestral 2D: el cliente lo sabe y es más duro');
+  b.c.mis = { i: D.MISIONES.findIndex(q => q.tipo === 'aguila'), p: 0 };
+  chequear(mundo.tiposQueFaltan(w, mapa, [b]).includes('aguila'), 'ancestral 2D: no cuenta como presa de misión para el de menos nivel');
+  a.c.descanso = 0; a.c.xp = 0; const x0 = a.c.xp, n0 = a.c.nivel; o.dano.set(a.id, o.max); mundo.matar(o);
+  chequear(a.c.nivel === n0 && a.c.xp - x0 >= D.statsMonstruo('aguila', o.nv).xp * D.ANCESTRAL.premio2 * .95, 'ancestral 2D: paga XP completa a Nv 80 (' + (a.c.xp - x0) + ')');
+  const q3 = { id: 77, c: { nivel: 55 } }, o3 = { anc: 1, nv: 80, obj: 0, amen: new Map() };
+  chequear(mundo.perdona3(o3, q3) && !mundo.perdona3(o3, { id: 78, c: { nivel: 78 } }) && !mundo.perdona3({ ...o3, amen: new Map([[77, 1]]) }, q3), 'ancestral 3D: no va a por uno mucho menor si no le pega');
+}
+
 async function pruebasRonda() {
   console.log('Rondas de entrenamiento');
   const D = await import('../mmo/js/data.js');
@@ -944,6 +963,7 @@ async function pruebasRonda() {
   ponerNivel(s, 12, 'guerrero'); s.c.mis = { i: 7, p: 0 }; presa('goblin_knight');
   chequear(s.c.ent === 0, 'ronda: con la misión a tu alcance no hay ronda');
   chequear(D.nivelesQueFaltan({ i: 7, p: 0 }, 8, true) === 4 && D.nivelesQueFaltan({ i: 7, p: 0 }, 8, false) === 3 && D.nivelesQueFaltan({ i: 7, p: 1 }, 8, true) === 0 && D.nivelesQueFaltan({ i: 999, p: 0 }, 8) === 0, 'ronda: niveles que faltan');
+  await pruebasAncestral2d(D);
   // v566: cacerías de leyenda tras la historia, en bucle
   const H = D.HISTORIA_N, nx = D.MISIONES.length, L = D.MISIONES.slice(H);
   chequear(H === 40 && L.length === 12 && L.every(q => D.MONSTRUOS[q.tipo]) && D.siguienteMision(H - 1) === H && D.siguienteMision(nx - 1) === H && D.siguienteMision(3) === 4, 'cacerías: siguen a la historia y vuelven a empezar');

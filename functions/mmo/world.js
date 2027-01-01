@@ -39,7 +39,7 @@ import { Caravana2d } from './caravana2d.js';
 import { Eventos3D } from './eventos3d.js';
 import { Temporada } from './temporada.js';
 import { Copias } from './copias.js';
-import { VERSION as VERSION_JUEGO, ENTREGA, VASO, claseElegida, DENSIDAD_2D, VIGIA, MATERIALES } from '../../mmo/js/data.js';   // va en 'bienvenido': el cliente viejo se recarga solo
+import { VERSION as VERSION_JUEGO, ANCESTRAL, ENTREGA, VASO, claseElegida, DENSIDAD_2D, VIGIA, MATERIALES } from '../../mmo/js/data.js';   // va en 'bienvenido': el cliente viejo se recarga solo
 import { Vincular } from './vincular.js';
 import { Llave, cookieSesion } from './llave.js';   // «Jugar en Chrome»: la cuenta de Telegram fuera de Telegram
 import { rangoDe, enAbismo, islaEn } from '../../mmo/js/abismo3d.js';
@@ -2354,7 +2354,7 @@ export class MmoWorld {
   }
 
   infoMonstruo(m) {
-    return { id: m.id, k: m.k, x: Math.round(m.x), y: Math.round(m.y), f: m.f, hp: Math.ceil(m.hp), mx: m.max, st: this.codigoEstado(m), au: this.aurasVivas(m.au), nv: m.nv || undefined, ex: m.ex || undefined };
+    return { id: m.id, k: m.k, x: Math.round(m.x), y: Math.round(m.y), f: m.f, hp: Math.ceil(m.hp), mx: m.max, st: this.codigoEstado(m), au: this.aurasVivas(m.au), nv: m.nv || undefined, ex: m.ex || undefined, an: m.anc ? 1 : undefined };
   }
 
   codigoEstado(m) {
@@ -3994,7 +3994,7 @@ export class MmoWorld {
       if (vivos2 < max && ahora >= w.spawnEn) {
         const kf = faltan.length ? faltan[Math.floor(Math.random() * faltan.length)] : this.tipoAReponer(w, mapa, jugadores, max);
         const fi = !faltan.length && this.fiestaEnemigo();   // enemigo de fiesta (calendario.js): algo mas duro, puede soltar el recuerdo
-        this.crearMonstruo(clave, kf, 0, fi ? { hpX: 1.4, xpX: 1.4, ex: { fi: fi.id, nom: MONSTRUOS[kf].nombre + ' ' + fi.fi, ti: fi.color } } : undefined);
+        this.crearMonstruo(clave, kf, 0, (!fi && this.ancestral2d(w, mapa, kf, jugadores)) || (fi ? { hpX: 1.4, xpX: 1.4, ex: { fi: fi.id, nom: MONSTRUOS[kf].nombre + ' ' + fi.fi, ti: fi.color } } : undefined));
         w.spawnEn = ahora + (vivos2 < max / 2 ? 700 : 2500);
       }
       // Zona llena de monstruos que nadie toca (p. ej. fantasmas que un
@@ -4114,7 +4114,7 @@ export class MmoWorld {
     const ids = [], nuevos = [], visto = new Set();
     for (const o of w.mons.values()) {
       const dx = Math.abs(o.x - s.x);
-      if (tipoMis && o.k === tipoMis && !o.muere && dx < misD) { misD = dx; misMejor = o; }
+      if (tipoMis && o.k === tipoMis && !o.muere && dx < misD && !(o.anc && s.c.nivel <= NIVEL_FIN)) { misD = dx; misMejor = o; }
       const ya = s.mv.has(o.id);
       if (!(dx <= (ya ? VISTA_MON + MARGEN_MON : VISTA_MON) || o.jefe || o.ex)) continue;
       visto.add(o.id); ids.push(o.id);
@@ -4131,12 +4131,12 @@ export class MmoWorld {
   // mision), y el que piden las misiones de los presentes sale el doble.
   // Tipos de mision de los presentes que no tienen ningun ejemplar vivo aqui.
   tiposQueFaltan(w, mapa, jugadores) {
-    const hay = new Set();
-    for (const m of w.mons.values()) if (!m.muere) hay.add(m.k);
+    const hay = new Set(), normal = new Set();   // v567: a quien no pasó del 60 un ancestral no le sirve para su misión
+    for (const m of w.mons.values()) if (!m.muere) { hay.add(m.k); if (!m.anc) normal.add(m.k); }
     const f = [];
     for (const s of jugadores) {
       const q = MISIONES[s.c.mis && s.c.mis.i];
-      if (q && !MONSTRUOS[q.tipo].jefe && mapa.monstruos.includes(q.tipo) && s.c.mis.p < q.n && !hay.has(q.tipo) && !f.includes(q.tipo)) f.push(q.tipo);
+      if (q && !MONSTRUOS[q.tipo].jefe && mapa.monstruos.includes(q.tipo) && s.c.mis.p < q.n && !(s.c.nivel > NIVEL_FIN ? hay : normal).has(q.tipo) && !f.includes(q.tipo)) f.push(q.tipo);
     }
     return f;
   }
@@ -4155,6 +4155,18 @@ export class MmoWorld {
     }
     const lista = bolsa.length ? bolsa : tipos;
     return lista[Math.floor(Math.random() * lista.length)];
+  }
+
+  // v567: ANCESTRALES en CLASSIC. Del 70 en adelante las presas del 2D (Nv 42-59) pagaban el 20 % y no soltaban equipo:
+  // 12 000 presas para un solo nivel. Como en ORIGINS, en las 4 zonas altas parte nace al nivel del duende de más de NIVEL_FIN.
+  ancestral2d(w, mapa, k, jugadores) {
+    if (!ANCESTRAL.zonas.includes(w.mapa) || Math.random() >= ANCESTRAL.prob) return null;
+    const altos = jugadores.filter(s => (s.c.nivel | 0) > NIVEL_FIN);
+    if (!altos.length) return null;
+    // Con alguien de Nv 60 o menos en la zona, siempre queda al menos uno normal de cada tipo (su misión lo pide).
+    if (altos.length < jugadores.length && ![...w.mons.values()].some(m => m.k === k && !m.muere && !m.anc)) return null;
+    const alto = altos[Math.floor(Math.random() * altos.length)].c.nivel | 0;
+    return { nv: Math.max(NIVEL_FIN + 1, Math.min(NIVEL_MAX, alto + Math.round(rnd(-2, 2)))), hpX: ANCESTRAL.vida2, xpX: ANCESTRAL.premio2, anc: 1 };
   }
 
   crearMonstruo(clave, k, xFija, op) {
@@ -4178,7 +4190,7 @@ export class MmoWorld {
       dano: new Map(), amen: new Map(), au: {}, cast: null, obj: 0, golpeHasta: 0, ataqueEn: 0, pasoEn: 0, dir: 0,
       aviso: false, embiste: false, faseEn: Date.now() + 4000, fase: 0, nacio: Date.now(),
     };
-    if (op) for (const kk of ['nv', 'agresivo', 'mazmorra', 'radioAgro', 'grupo', 'guion', 'xpX', 'sinEmbestida', 'jefeMaz', 'ex']) if (op[kk] !== undefined) o[kk] = op[kk];
+    if (op) for (const kk of ['nv', 'agresivo', 'mazmorra', 'radioAgro', 'grupo', 'guion', 'xpX', 'sinEmbestida', 'jefeMaz', 'ex', 'anc']) if (op[kk] !== undefined) o[kk] = op[kk];
     w.mons.set(o.id, o);
     this.aClave(clave, { t: 'ms', m: this.infoMonstruo(o) });
     // Con el 'ms' todos los de la clave ya lo conocen: la foto no lo repite en 'mn' (monstruosDe).
@@ -4226,6 +4238,7 @@ export class MmoWorld {
       for (const s of jugadores) {
         if (s.muerto || this.aura(s, 'sigilo') || Math.abs(s.y - o.y) > 220) continue;
         if (territorio && s.c.nivel <= nvJefe - 3) continue;
+        if (o.anc && s.c.nivel <= o.nv - 6) continue;   // v567: un ancestral no va a por quien está muy por debajo, salvo que le pegue
         if (vigia && Math.sign(s.x - o.x) !== (o.f || 1) && Math.abs(s.x - o.x) > VIGIA.espalda) continue;   // a su espalda no te ve
         const d = Math.abs(s.x - (territorio ? o.casaX : o.x));
         if (d < md) { md = d; obj = s; }
